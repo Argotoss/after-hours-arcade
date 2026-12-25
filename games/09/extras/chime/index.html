@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boot Chime · Mallow 12 Sound Studio</title>
+<meta name="description" content="Compose a tiny startup tune on a 12-step pixel piano roll, try three synth voices and match three musical patterns offline.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#25223a;--paper:#fff6e2;--lilac:#b8a7ff;--mint:#84efc2;--sun:#ffca66}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:clamp(9px,3vw,40px);background:radial-gradient(#c6b8db 1px,transparent 1.4px) 0 0/14px 14px,#e6def7;color:var(--ink);font: bold 14px 'Courier New',monospace}
+main{width:min(100%,810px);min-width:0;background:var(--paper);border:3px solid;border-radius:20px;box-shadow:0 6px var(--ink),0 16px 30px #44337126;overflow:hidden}
+header,.row,footer,.title{display:flex;align-items:center;gap:10px}
+header{background:var(--lilac);border-bottom:3px solid;padding:10px 20px;letter-spacing:1.6px;font-size:12px}
+.stripes{flex:1;height:10px;background:repeating-linear-gradient(var(--ink) 0 2px,transparent 2px 4px)}
+section{padding:clamp(10px,3vw,26px);display:grid;gap:18px}
+.title{gap:15px}
+svg{width:72px;flex:none}
+h1{font:1000 clamp(32px,6.6vw,58px)/1 Arial,sans-serif;letter-spacing:-.065em;margin:0 0 5px}
+small{font-size:12px}
+button,select{font:inherit;color:inherit;background:#fffdf5;border:2px solid var(--ink);border-radius:8px;box-shadow:0 3px var(--ink);padding:9px 13px;cursor:pointer;touch-action:manipulation}
+button:hover,select:hover{filter:brightness(.95)}
+button:active{transform:translateY(2px);box-shadow:none}
+:focus-visible{outline:3px solid #ee6746;outline-offset:2px}
+button[aria-pressed=true],#play{background:var(--mint)}
+#mode{margin-left:auto;background:var(--sun)}
+.row{flex-wrap:wrap}
+#presets button[aria-pressed=true]{background:var(--lilac)}
+#clear{margin-left:auto}
+.screen{background:var(--ink);color:#e5ddff;padding:14px;border:3px solid #151327;border-radius:13px;box-shadow:inset 0 3px #514963}
+#roll{display:grid;grid-template-columns:24px repeat(12,minmax(0,1fr));gap:4px;text-align:center;align-items:center;font-size:12px}
+#roll button{background:#403c58;border:0;border-radius:4px;box-shadow:inset 0 -3px #0002;padding:0;width:100%;height:clamp(26px,4.4vw,39px);position:relative}
+#roll button.beat{background:#514b6e}
+#roll button.goal{outline:2px dashed var(--tone);outline-offset:-4px}
+#roll button.on{background:var(--tone);box-shadow:inset 0 -4px #0002,inset 0 3px #ffffff59;outline:none}
+#roll button.on:after{content:'';position:absolute;inset:30% auto auto 20%;width:17%;height:17%;background:#fff9}
+#roll button.wrong{background:#ff716e}
+#roll .now{box-shadow:inset 0 0 0 2px white;color:white}
+#roll button:focus-visible{outline:2px solid white;outline-offset:0}
+#roll span{padding:3px 0}
+#guide{font-size:13px;color:var(--mint);margin-top:13px;line-height:1.4;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#next{background:var(--sun);color:var(--ink);white-space:nowrap}
+#play{min-width:104px}
+label{display:flex;align-items:center;gap:7px}
+input{accent-color:var(--ink);width:clamp(85px,15vw,150px);margin:0}
+#speed{margin-left:auto}
+footer{padding:11px 20px;background:#f4e8d2;border-top:2px solid;font-size:12px;justify-content:space-between}
+#lamp{display:inline-block;width:10px;height:10px;background:#b9adc8;border:2px solid;border-radius:50%}
+#lamp.lit{background:#43dc91}
+@media(max-width:600px){
+body{font-size:12px;padding-bottom:18px}
+section{gap:14px}
+svg{width:45px}
+.title,.row{gap:6px}
+small,footer,header{font-size:10px;letter-spacing:0}
+header,footer{padding:10px}
+button,select{padding:9px 7px}
+#roll{gap:3px;font-size:10px;grid-template-columns:17px repeat(12,minmax(0,1fr))}
+#roll button{height:clamp(30px,8.5vw,39px);border-radius:3px}
+.screen{padding:9px 6px}
+#guide{font-size:11px}
+#play{min-width:76px}
+#speed{width:100%;margin:10px 0 0}
+input{flex:1}
+#presets{gap:5px}
+#presets button{padding-inline:6px}
+}
+@media(max-width:380px){svg{display:none}#presets{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>✦ MALLOW OS</span><div class="stripes"></div> SOUND / 01</header>
+<section>
+<div class="title">
+<svg viewBox="0 0 36 32" aria-hidden="true" shape-rendering="crispEdges">
+<path fill="#25223a" d="M3 0H30V2H32V25H29V27H24V29H28V32H7V29H11V27H3V25H1V2H3Z"/>
+<path fill="#ffca66" d="M3 2H30V24H3Z"/>
+<path fill="#25223a" d="M5 4H28V20H5Z"/>
+<path fill="#84efc2" d="M10 8H13V12H10ZM20 8H23V12H20ZM12 14H14V16H19V14H21V16H19V18H14V16H12Z"/>
+<path fill="#fff6e2" d="M4 2H29V3H4ZM6 21H13V23H6Z"/>
+<path fill="#25223a" d="M24 21H28V23H24Z"/></svg>
+<div><h1>Boot Chime</h1><small>Design a startup sound.</small></div>
+<button id="mode">★ Match</button>
+</div>
+<div class="row" id="presets">
+<button>Dewdrop</button><button>Orbit</button><button>Popcorn</button><button id="clear">Clear</button>
+</div>
+<div class="screen">
+<div id="roll" role="group" aria-label="Piano roll"></div>
+<div id="guide"><span id="hint" role="status"></span><button hidden id="next">Next →</button></div>
+</div>
+<div class="row">
+<button id="play">▶ Play</button>
+<button id="loop" aria-pressed="false">↻ Loop</button>
+<select id="wave" aria-label="Waveform"><option value="sine">∿ Sine</option><option value="triangle">△ Triangle</option><option value="square">⊓ Square</option></select>
+<label id="speed"><input type="range" id="tempo" min="60" max="200" value="120" aria-label="Tempo"><output id="bpm"></output> BPM</label>
+</div>
+</section>
+<footer><span><i id="lamp"></i> <span id="state">READY</span></span><span>12 STEPS / 8 KEYS</span><button id="sound" aria-pressed="true">Sound on</button></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),keys=['C4','D4','E4','F4','G4','A4','B4','C5'],
+hz=[261.63,293.66,329.63,349.23,392,440,493.88,523.25],
+colors=['#ff9b94','#ffb17d','#ffcd70','#f0e979','#82efbe','#86dcff','#bba7ff','#f2a6e3'],
+songs=[['0.2.4..7.5.4','sine',120],['4.147.6.4.2.','triangle',96],['002.44.57.4.','square',164]],
+patterns=['0..2..4..7..','7.4.5.2.30..','024.57.642.0'],
+cells=[],heads=[],presets=[...$('presets').children].slice(0,3)
+let notes=[],level=-1,saved,ctx,timer,step=-1,voices=new Set(),preset=0
+const pressed=b=>b.getAttribute('aria-pressed')==='true',set=(b,v)=>b.setAttribute('aria-pressed',v)
+function audio(){
+ if(!pressed($('sound')))return
+ try{
+ ctx??=new (window.AudioContext||window.webkitAudioContext)()
+ if(ctx.state==='suspended')ctx.resume().catch(silent)
+ }catch{silent()}
+}
+function silent(){set($('sound'),false);$('sound').textContent='Sound off'}
+function ping(n){
+ if(!ctx||!pressed($('sound'))||n<0)return
+ const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime
+ o.type=$('wave').value;o.frequency.value=hz[n]
+ g.gain.setValueAtTime(.0001,t)
+ g.gain.exponentialRampToValueAtTime(o.type==='square'?.055:.16,t+.009)
+ g.gain.exponentialRampToValueAtTime(.0001,t+.48)
+ o.connect(g).connect(ctx.destination);voices.add(o)
+ o.onended=()=>{voices.delete(o);g.disconnect()}
+ o.start(t);o.stop(t+.5)
+}
+function quiet(){for(const o of voices)o.stop();voices.clear()}
+function stop(){
+ clearTimeout(timer);quiet();step=-1
+ $('play').textContent='▶ Play';$('state').textContent='READY';$('lamp').className=''
+ highlight()
+}
+function highlight(){
+ heads.forEach((h,i)=>h.classList.toggle('now',step===i))
+ cells.forEach((b,i)=>b.classList.toggle('now',step===i%12))
+}
+function tick(){
+ if(++step===12){
+ if(!pressed($('loop'))){step=-1;highlight();timer=setTimeout(stop,350);return}
+ step=0
+ }
+ highlight();ping(notes[step]);timer=setTimeout(tick,30000/$('tempo').value)
+}
+$('play').onclick=()=>{
+ if(timer&&$('lamp').className)return stop()
+ audio();$('play').textContent='■ Stop';$('state').textContent='PLAYING';$('lamp').className='lit';tick()
+}
+$('sound').onclick=function(){
+ if(pressed(this)){quiet();silent()}else{set(this,true);this.textContent='Sound on';audio();ping(4)}
+}
+$('loop').onclick=function(){set(this,!pressed(this))}
+$('tempo').oninput=()=>$('bpm').value=$('tempo').value
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+window.addEventListener('pagehide',stop)
+function add(tag,label){
+ let b=document.createElement(tag);b.textContent=label;$('roll').append(b);return b
+}
+add('span','')
+for(let i=0;i<12;i++)heads.push(add('span',i+1))
+for(let n=7;n>=0;n--){
+ add('span',keys[n]).style.color=colors[n]
+ for(let i=0;i<12;i++){
+ let b=add('button','');cells.push(b)
+ b.style.setProperty('--tone',colors[n]);b.classList.toggle('beat',i%4===0)
+ b.onclick=()=>{
+ notes[i]=notes[i]===n?-1:n;preset=-1
+ if(notes[i]>=0&&step<0){audio();ping(n)}
+ draw()
+ }
+ }
+}
+const decode=s=>[...s].map(x=>x==='.'?-1:+x)
+function draw(){
+ const target=level<0?[]:decode(patterns[level])
+ cells.forEach((b,j)=>{
+ const i=j%12,n=7-Math.floor(j/12),on=notes[i]===n,goal=target[i]===n
+ b.classList.toggle('on',on);b.classList.toggle('goal',goal)
+ b.classList.toggle('wrong',level>=0&&on&&!goal);set(b,on)
+ b.setAttribute('aria-label','Step '+(i+1)+' '+keys[n]+(goal?' target':''))
+ })
+ presets.forEach((b,i)=>{b.hidden=level>=0;set(b,preset===i)})
+ $('mode').textContent=level<0?'★ Match':'← Studio'
+ const left=target.filter((n,i)=>notes[i]!==n).length
+ $('hint').textContent=level<0?'Tap a tile to add a note. Tap again to erase.':
+ left?'Match '+(level+1)+'/3 · Fill outlines, erase red · '+left+' left':
+ level===2?'★ All three matched!':'★ Pattern matched!'
+ $('next').hidden=level<0||left>0
+ $('next').textContent=level===2?'Finish ✓':'Next →'
+}
+function load(i){
+ stop();preset=i;let [s,w,t]=songs[i]
+ notes=decode(s);$('wave').value=w;$('tempo').value=t;$('tempo').oninput();draw()
+}
+presets.forEach((b,i)=>b.onclick=()=>load(i))
+$('clear').onclick=()=>{stop();notes.fill(-1);preset=-1;draw()}
+$('mode').onclick=()=>{
+ stop()
+ if(level<0){saved=[notes,preset];level=0;notes=Array(12).fill(-1);preset=-1}
+ else{level=-1;[notes,preset]=saved}
+ draw()
+}
+$('next').onclick=()=>{if(level===2)return $('mode').click();level++;$('clear').click()}
+load(0)
+</script>
+</body>
+</html>

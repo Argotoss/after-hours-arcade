@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Play Palimpsest, an illuminated Lights Out puzzle in the Infinite Library. Extinguish the gilded glyphs to uncover hidden poems, one page at a time.">
+<title>Palimpsest · The Infinite Library</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#e4bd75;--line:#887044;--ink:#f7ecd1;--size:min(92vw,66vh,540px)}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 68% 47%,#19433d 0,transparent 55%),radial-gradient(ellipse at 20% 5%,#132e2d,transparent 48%),#061615;color:var(--ink);font:17px/1.5 Georgia,'Times New Roman',serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.075;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0H170V170H0z'/%3E%3C/svg%3E")}
+main{display:grid;grid-template-columns:minmax(305px,385px) var(--size);gap:clamp(35px,7vw,112px);width:fit-content;max-width:94vw;align-items:center;padding:36px 0}
+.eyebrow,.stats,.folio,button{font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.eyebrow,.folio{color:var(--gold);display:flex;align-items:center;gap:12px}
+.eyebrow:before,.folio:before,.folio:after{content:"";height:1px;width:34px;background:currentColor;opacity:.6}
+h1{font-size:clamp(60px,6.65vw,87px);font-weight:400;line-height:1;letter-spacing:-.055em;margin:19px 0 22px}
+p{margin:0;color:#c2d0c4;max-width:33ch;font-size:clamp(17px,1.42vw,20px)}
+em{color:#f2d394}
+.stats{display:flex;align-items:center;gap:24px;color:#afc3b9;margin:32px 0 20px;border-top:1px solid #d5b87944;padding-top:20px;letter-spacing:.12em}
+.stats b{font:normal 23px Georgia,serif;color:var(--ink);margin-right:4px;font-variant-numeric:tabular-nums}
+.stats span+span{border-left:1px solid #d5b87944;padding-left:23px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button{color:var(--gold);background:#0b211f99;cursor:pointer;border:1px solid #cfa66068;border-radius:4px;padding:12px 15px;letter-spacing:.1em;touch-action:manipulation;transition:background .16s,box-shadow .16s,border-color .16s}
+button:hover:enabled{background-color:#294740;border-color:var(--gold)}
+button:focus-visible{outline:2px solid #fff4bb;outline-offset:3px;z-index:2}
+button:disabled{opacity:.42;cursor:default}
+#hint{background:#e2bf7c;color:#152721;border-color:#f1d99f}
+#hint:hover:enabled{background:#f8daa0}
+#next{border:0;background:none;color:#b6c8bc;padding:17px 0 0;letter-spacing:.12em}
+#next:hover,#next.ready{color:#ffe0a2}
+#next span{font-size:18px;margin-left:6px;vertical-align:-1px}
+figure{margin:0;position:relative;width:var(--size)}
+.folio{position:absolute;bottom:calc(100% + 17px);width:100%;justify-content:center;letter-spacing:.23em;font-size:10px}
+.frame{position:relative;width:100%;aspect-ratio:1;padding:5.7%;border:1px solid #b3985e;background:linear-gradient(135deg,#29504a,#112c29 42%,#0d2321);box-shadow:0 26px 56px #0007,0 0 0 4px #0e211e,0 0 0 5px #ae8a4c80,inset 0 0 22px #0009;border-radius:5px}
+.frame:before,.frame:after{content:"";position:absolute;inset:2.5%;border:1px solid #b292505e;pointer-events:none}
+.frame:after{inset:4.6%;border-color:#b69350a6}
+.corner{position:absolute;top:.3%;left:.3%;width:15%;color:#e2bf77;pointer-events:none}
+.corner:nth-child(2){left:auto;right:.3%;transform:scaleX(-1)}
+.corner:nth-child(3){top:auto;bottom:.3%;transform:scaleY(-1)}
+.corner:nth-child(4){inset:auto .3% .3% auto;transform:rotate(180deg)}
+#board{height:100%;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:1.35%;background:#081816;box-shadow:0 0 0 4px #081816}
+.tile{min-width:0;min-height:0;padding:0;display:grid;place-items:center;position:relative;background:linear-gradient(145deg,#193a35,#102723);color:#53766a;border:1px solid #37554a;border-radius:6%;box-shadow:inset 0 1px #ffffff0c,0 2px 3px #0006}
+.tile svg{width:81%;height:81%;position:absolute}
+.tile.lit{background:radial-gradient(ellipse at 45% 32%,#69502a,#3a2b17 78%);border-color:#d4a654;color:#ffe197;box-shadow:inset 0 0 0 3px #372511,inset 0 0 0 4px #c797454d,inset 0 0 18px #edb34d33,0 0 8px #f4ac3922}
+.lit svg{filter:drop-shadow(0 0 4px #ffc44b88)}
+.tile:hover:enabled{border-color:#ffdf94;box-shadow:inset 0 0 20px #ffcf6833}
+.tile.suggest{outline:3px solid #a3f6e2;outline-offset:-3px;box-shadow:0 0 16px #91e6c6;z-index:1}
+#page{height:100%;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#392910;background:radial-gradient(ellipse,#f9e8ba,#e4cb92 85%);box-shadow:inset 0 0 29px #7f54177d;border:4px double #957037;animation:open .6s ease-out}
+#page svg{width:58%;height:31%;color:#765422}
+h2{font-size:clamp(24px,calc(var(--size)*.066),36px);font-weight:400;line-height:1.2;margin:4% 0}
+#verse{font-size:calc(var(--size)*.036);line-height:1.55;font-style:italic;white-space:pre-line;color:inherit}
+#page:after{content:"✦";margin-top:5%;color:#926620}
+[hidden]{display:none!important}
+@keyframes open{from{opacity:0;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:850px),(max-aspect-ratio:1/1){
+:root{--size:min(87vw,49svh,470px)}
+main{display:flex;flex-direction:column;gap:0;text-align:center;padding:24px 0;width:94vw}
+section{display:contents}
+.eyebrow{justify-content:center;font-size:10px}.eyebrow:after{content:"";height:1px;width:34px;background:currentColor;opacity:.6}
+h1{font-size:clamp(47px,12vw,68px);margin:10px 0 12px}
+p{font-size:16px;max-width:37ch;padding:0 5px}
+figure{order:1;margin:20px 0 0}.folio{display:none}
+.stats{order:2;border:none;margin:17px 0 12px;padding:0;font-size:10px}
+nav{order:3}#next{order:4;padding-top:10px}
+}
+@media(max-height:520px) and (min-aspect-ratio:3/2){
+:root{--size:min(44vw,82svh)}
+main{display:grid;grid-template-columns:1fr var(--size);gap:24px;padding:14px 0;text-align:left}
+section{display:block}.eyebrow{justify-content:start}.eyebrow:after,.folio{display:none}figure{margin:0}
+h1{font-size:44px;margin:9px 0}p{font-size:15px;padding:0}.stats{margin:10px 0;padding:0;border:0}nav button{padding:9px}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="vine" viewBox="0 0 80 80"><g stroke="currentColor" fill="none" stroke-width="1.2"><path d="M5 74V5H74M10 58V10H58M5 36Q21 26 15 15Q26 21 36 5M5 19Q20 5 19 5"/><path fill="currentColor" d="M5 78 2 65 5 59 8 65ZM78 5 65 2 59 5 65 8ZM11 11 22 15 26 26 15 22Z"/></g></symbol>
+<symbol id="g0" viewBox="0 0 64 64"><circle cx="32" cy="32" r="13"/><circle cx="32" cy="32" r="8"/><path d="M32 4l3 11h-6ZM32 60l3-11h-6ZM4 32l11-3v6ZM60 32l-11-3v6ZM12 12l10 6-4 4ZM52 52l-10-6 4-4ZM12 52l6-10 4 4ZM52 12l-6 10-4-4Z"/></symbol>
+<symbol id="g1" viewBox="0 0 64 64"><path d="M33 8A24 24 0 1 0 55 42A23 23 0 0 1 33 8Z"/><path d="M42 8l2.5 10 9.5 3-9.5 3L42 34l-3-10-9-3 9-3ZM17 26q-5 15 11 22"/></symbol>
+<symbol id="g2" viewBox="0 0 64 64"><path d="M5 32Q32 1 59 32 32 63 5 32ZM32 6v7M16 11l4 6M48 11l-4 6M32 51v7M16 53l4-6M48 53l-4-6"/><circle cx="32" cy="32" r="11"/><path d="M32 24l4 8-4 8-4-8Z" fill="currentColor"/></symbol>
+<symbol id="g3" viewBox="0 0 64 64"><path d="M32 5Q15 23 32 48 49 23 32 5ZM32 48Q26 21 7 19 8 45 32 48ZM32 48Q38 21 57 19 56 45 32 48ZM32 49Q19 40 7 49 18 57 32 49 46 57 57 49 45 40 32 49ZM32 18v39"/></symbol>
+<symbol id="g4" viewBox="0 0 64 64"><path d="M32 4l7 21 21 7-21 7-7 21-7-21-21-7 21-7ZM32 21l11 11-11 11-11-11ZM12 12l8 8m24 24 8 8M12 52l8-8m24-24 8-8"/><circle cx="32" cy="32" r="3" fill="currentColor"/></symbol>
+<symbol id="g5" viewBox="0 0 64 64"><path d="M15 8h34M15 56h34M20 8c0 20 24 28 24 48M44 8c0 20-24 28-24 48M23 18h18M22 51l10-8 10 8ZM32 32v5M10 32h7M47 32h7"/></symbol>
+</defs>
+</svg>
+<main>
+<section>
+<div class="eyebrow">The Infinite Library</div>
+<h1>Palimpsest</h1>
+<p id="rules">Extinguish every <em>golden glyph</em> to reveal the hidden page. Press a tile to flip it and its neighbors above, below, left and right.</p>
+<div class="stats" role="status" aria-atomic="true"><span><b id="lit">0</b> lit</span><span><b id="moves">0</b> moves</span></div>
+<nav aria-label="Puzzle controls"><button id="hint">Hint</button><button id="undo">Undo</button><button id="reset">Reset</button></nav>
+<button id="next">New puzzle <span aria-hidden="true">→</span></button>
+</section>
+<figure>
+<figcaption class="folio" id="folio"></figcaption>
+<div class="frame">
+<svg class="corner" viewBox="0 0 80 80" aria-hidden="true"><use href="#vine"/></svg>
+<svg class="corner" viewBox="0 0 80 80" aria-hidden="true"><use href="#vine"/></svg>
+<svg class="corner" viewBox="0 0 80 80" aria-hidden="true"><use href="#vine"/></svg>
+<svg class="corner" viewBox="0 0 80 80" aria-hidden="true"><use href="#vine"/></svg>
+<div id="board" role="group" aria-label="Five by five glyph puzzle" aria-describedby="rules"></div>
+<article id="page" hidden tabindex="-1" aria-labelledby="poem" aria-describedby="verse">
+<svg viewBox="0 0 240 110" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<circle cx="120" cy="52" r="28"/><circle cx="120" cy="52" r="24"/>
+<path d="M120 2v17M105 7l5 13M91 13l9 12M80 24l12 9M73 40l14 3M135 7l-5 13M149 13l-9 12M160 24l-12 9M167 40l-14 3M35 32h26m-16-5h22m106 5h20m-15 5h32"/>
+<path fill="#ead49d" d="M4 84l44-37 16 11 16-14 43 34 39-30 15 10 15-15 44 41Z"/>
+<path d="M12 84l36-37-10 24 17-11 9 10 16-26-5 20 9-5 27 23M132 82l30-34-5 20 10-7 10 9 15-27-4 23 9-5 29 23M9 89h75l-5 5h39l-10 7h30l-11 6M152 89h76m-57 5h32M40 95h26m-6 5h19m62-3h17"/>
+</svg>
+<h2 id="poem"></h2><p id="verse"></p>
+</article>
+</div>
+</figure>
+</main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id), board=byId('board'), page=byId('page'), hint=byId('hint'), undo=byId('undo'), reset=byId('reset'), next=byId('next');
+const poems=[
+['The Other Shore','The river took the mountains in\nand carried them all night.\nAt dawn it laid them down again,\na little to the right.'],
+['A Borrowed Sky','I kept a feather in this book\nto mark the place I knew.\nWhen next I came to read the page,\nthe sky came falling through.'],
+['The Mapmaker','She drew the roads in walnut ink,\nthe sea in powdered stone,\nand left a little patch of white\nfor getting lost alone.'],
+['Night Shift','The moth who tends the reading room\nflies low from light to light.\nEach wing is half a page of dust.\nShe writes the book of night.'],
+['Marginalia','A tiny boat beside a word,\na line of waves below.\nSomeone, halfway down this page,\nhad somewhere else to go.'],
+['Daybreak','The sun has found a narrow shelf\nbetween the door and floor.\nAlready there are golden books\nwhere none had been before.']
+];
+const masks=Array.from({length:25},(_,i)=>(1<<i)|(i>=5?1<<(i-5):0)|(i<20?1<<(i+5):0)|(i%5?1<<(i-1):0)|(i%5<4?1<<(i+1):0));
+const designs=[1,4,0,3,2,3,2,5,1,4,4,1,0,2,5,5,3,2,4,1,2,0,4,1,3],names=['sun','moon','eye','lotus','star','hourglass'];
+let state=0,initial=0,number=0,historyStack=[],marked=-1;
+const tiles=designs.map((shape,i)=>{
+ const b=document.createElement('button');
+ b.className='tile';
+ b.innerHTML='<svg aria-hidden="true" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><use href="#g'+shape+'"/></svg>';
+ b.onclick=()=>{historyStack.push(state);state^=masks[i];draw()};
+ b.onkeydown=e=>{
+  const j={ArrowUp:i-5,ArrowDown:i+5,ArrowLeft:i%5?i-1:i,ArrowRight:i%5<4?i+1:i}[e.key];
+  if(j!==undefined){e.preventDefault();tiles[j]?.focus()}
+ };
+ board.append(b);return b
+});
+function draw(suggestion=-1){
+ marked=suggestion;
+ let lit=0;
+ tiles.forEach((b,i)=>{
+  const on=!!(state&(1<<i));lit+=Number(on);
+  b.classList.toggle('lit',on);b.classList.toggle('suggest',i===marked);
+  b.setAttribute('aria-pressed',String(on));
+  b.setAttribute('aria-label',(i===marked?'Hint, press this tile. ':'')+'Row '+(1+Math.floor(i/5))+', column '+(1+i%5)+', '+names[designs[i]]+(on?', lit':', dark'));
+ });
+ byId('lit').textContent=lit;byId('moves').textContent=historyStack.length;
+ board.hidden=!state;page.hidden=!!state;hint.disabled=!state;
+ undo.disabled=reset.disabled=!historyStack.length;
+ next.classList.toggle('ready',!state);
+ next.firstChild.nodeValue=state?'New puzzle ':'Next page ';
+ if(!state){
+  const [title,lines]=poems[(number-1)%poems.length];
+  byId('poem').textContent=title;byId('verse').textContent=lines;page.focus({preventScroll:true});page.scrollIntoView({block:'nearest'});
+ }
+}
+function begin(){
+ number++;
+ let pattern=0;
+ if(number===1)for(const i of [2,6,9,12,15,18,22])pattern^=masks[i];
+ else do{
+  pattern=0;
+  for(const mask of masks)if(Math.random()<.38)pattern^=mask;
+ }while(!pattern||pattern===initial||pattern===state);
+ initial=state=pattern;historyStack=[];
+ byId('folio').textContent='Folio '+String(number).padStart(3,'0');draw()
+}
+hint.onclick=()=>{
+ // Each choice for the top row forces every subsequent row.
+ let best;
+ for(let row=0;row<32;row++){
+  let trial=state;const taps=[];
+  for(let i=0;i<25;i++){
+   if(i<5?row&(1<<i):trial&(1<<(i-5))){trial^=masks[i];taps.push(i)}
+  }
+  if(!trial&&(!best||taps.length<best.length))best=taps;
+ }
+ if(best?.length){draw(best[0]);tiles[best[0]].focus()}
+};
+undo.onclick=()=>{if(historyStack.length){state=historyStack.pop();draw()}};
+reset.onclick=()=>{state=initial;historyStack=[];draw()};
+next.onclick=begin;begin();
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lighthouse No. 8 · Bad Patent Office</title><meta name="description" content="Turn mirrors, split beams and focus the lantern to guide a fleet of toy ships through six handcrafted lighthouse puzzles.">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f8e6bc;background:radial-gradient(ellipse at top,#234751,#091d29 80%);min-height:100vh;font:16px Georgia,serif}main{width:min(1190px,96%,155vh);margin:auto;padding:2vh 0}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:14px}h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,40px);font-weight:normal;letter-spacing:-.04em}i{color:#efb76d}button,select{cursor:pointer;border:1px solid #aa956a;border-radius:4px;padding:10px 13px;background:#102d38;color:#ffe9bb;font:bold 14px Georgia}button:hover,select:hover{background:#355760}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #f59341;outline-offset:3px}.desk{display:grid;grid-template-columns:minmax(0,1fr) 26%;border:1px solid #dfb066;box-shadow:0 12px 40px #0006;background:#102d38}svg{display:block;width:100%;height:auto;align-self:center}aside,dialog{color:#173740;background:repeating-linear-gradient(3deg,#87542106 0 1px,transparent 1px 5px),linear-gradient(110deg,#f9edce,#e6ce9d);padding:clamp(16px,2vw,30px);box-shadow:inset 0 0 27px #a66c3538}aside{display:flex;flex-direction:column;gap:17px;border-left:4px double #956533}small{font:bold 11px/1.5 system-ui;letter-spacing:2px;text-transform:uppercase;color:#925129}h2{font-size:clamp(27px,2.7vw,39px);line-height:1;font-weight:normal;margin-top:8px}p{line-height:1.45}#fleet{border-top:3px double #946738}.ship{padding:10px 0;border-bottom:1px solid #876c4555;font-style:italic;display:flex;align-items:center;gap:9px}.ship b{font:18px Georgia;color:#98653d}.ship.on b{color:#197258}.ship span{margin-left:auto;font: bold 10px system-ui;letter-spacing:1px}#status{margin-top:auto}aside button{width:100%}#hint{font-style:italic;font-size:15px}nav{padding:15px 0}#moves{margin-right:auto;margin-left:10px;color:#cebf9e}dialog{border:4px double #815634;width:min(420px,95vw)}dialog p{margin:15px 0}dialog::backdrop{background:#021722ca}.optic{cursor:pointer;outline:none;touch-action:manipulation}.optic:hover .rim,.optic:focus .rim{stroke:white;stroke-width:4}.spark{animation:run 1s linear infinite}@keyframes run{to{stroke-dashoffset:-40}}.lit{animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}@media(max-width:870px){main{width:min(100%,680px);padding:10px 0}header,nav{padding:0 10px;margin:6px 0 12px}.desk{display:flex;flex-direction:column}aside{gap:10px;border:0;padding:16px}#fleet{display:flex;flex-wrap:wrap;gap:12px}.ship{padding:5px 0;gap:4px}.ship span{font-size:9px}aside h2{display:inline;margin-left:10px;font-size:24px}button,select{padding:9px;font-size:13px}nav{margin-top:12px}#moves{font-size:13px;margin:0 auto 0 1px}header h1 i{font-size:20px}}@media(max-width:410px){h1{font-size:20px}header button,select{padding:7px}#moves{font-size:12px}}
+</style></head><body><main>
+<header><h1>Lighthouse <i>No. 8</i></h1><div class="row"><select id="charts" aria-label="Select chart"></select><button id="help">How to play</button></div></header>
+<div class="desk"><svg viewBox="0 0 860 630" xmlns="http://www.w3.org/2000/svg" aria-label="Cutaway lighthouse and beam controls">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#081f33"/><stop offset=".68" stop-color="#336675"/><stop offset="1" stop-color="#e4a06b"/></linearGradient>
+<linearGradient id="gold"><stop stop-color="#945327"/><stop offset=".4" stop-color="#ffdb8d"/><stop offset="1" stop-color="#ad6b37"/></linearGradient>
+<radialGradient id="room"><stop stop-color="#25505a"/><stop offset="1" stop-color="#0b2836"/></radialGradient>
+<radialGradient id="halo"><stop stop-color="#fff47f" stop-opacity=".85"/><stop offset="1" stop-color="#f8a432" stop-opacity="0"/></radialGradient>
+<pattern id="brick" width="48" height="24" patternUnits="userSpaceOnUse"><path d="M0 0H48M0 12H48M24 0V12M0 12V24" fill="none" stroke="#001928" opacity=".4"/></pattern>
+<pattern id="etch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L6 0" stroke="#061d24" opacity=".4"/></pattern>
+<filter id="blur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<g id="scene"></g><g id="light"></g><g id="boats"></g><g id="parts"></g>
+</svg>
+<aside><div><small id="number"></small><h2 id="title"></h2></div><p id="brief"></p><div id="fleet"></div><p id="hint"></p><p id="status" role="status"></p><button id="action"></button></aside></div>
+<nav><button id="undo">↶ Undo</button><button id="reset">Reset</button><span id="moves"></span><span id="done"></span></nav>
+<dialog id="guide"><small>Keeper’s handbook</small><h2>Light the fleet</h2><p>Turn an instrument with a click or tap, or use Tab and Enter. Light every ship at the same time.</p><p><b>Silver mirrors</b> reflect the beam at a right angle. Follow the glowing line from the lantern below.</p><p><b>Pink prisms</b> pass one beam straight through and reflect another along the sloping silver edge.</p><p><b>Blue lenses</b> must point their arrows along the beam. A focused beam glows white and can light a star-marked ship. Solid gears block light.</p><p>Use Z to undo. Reset restores the current chart. Your chart and completed voyages are saved on this device when storage is available.</p><button onclick="this.parentNode.close()">Back to the tower</button></dialog>
+</main><script>
+const $=id=>document.getElementById(id),seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),X=c=>150+70*c,Y=r=>142+74*r;
+const levels=[
+['First Light','Turn the silver mirrors to light the little tug. Start where the beam goes astray.','33m0 53m1 51m1',[1],'Send the light up at the right-hand corner, then turn it toward the tug.'],
+['Twins at Sea','A pink prism splits the light. One ray carries on, the other reflects like a mirror.','34m0 54p1 51m1 11m0 10m1',[0,4],'Split upward. Send the high ray left, then up again at the far mirror.'],
+['Thick Fog','Starred ships need focused light. Align the blue arrows with the ray to focus it.','34m1 14m0 12l0 11m1 41m1 43m0 63l1 33g0',[13],'Go up the left side through the lens, across the top and down to the last lens.'],
+['The Narrows','Light both starred vessels. The old brass gears stop any ray they catch.','35m0 05m1 02p1 00m1 40l1 22m0 24m0 54l1 32g0 31g0 55m0',[10,14],'Take the bottom beam all the way left. Split upward and right, then bend the right ray down before the gear.'],
+['Three Bells','Thread three paths through the tower. Crossing rays travel independently.','34p0 14m0 11p1 10m1 40l1 51m0 55m0 32m1 62l1 02g0 44g0',[10,12,5],'The low prism should point left. Use the high prism to supply the highest and lowest boats.'],
+['Night Parade','Bring the whole fleet home. A focused ray stays focused after splitting.','35p0 05m0 04l0 03p1 00m1 20m0 21m0 32p1 30m1 60l1 52m0 55m0 65l1',[10,11,13,15],'Split left at the lantern. Focus that branch before splitting right. The middle prism supplies the top and bottom boats.']
+];
+let seed=82;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+const tower='M108 99H612L653 562H67Z';
+$('scene').innerHTML=`<rect width="860" height="630" fill="url(#sky)"/>
+${seq(210,()=>`<circle cx="${rand()*860}" cy="${rand()*490}" r="${rand()*1.35}" fill="#f3e7c2" opacity="${rand()}"/>`)}
+<circle cx="724" cy="58" r="80" fill="url(#halo)" opacity=".25"/><path d="M743 30A34 34 0 1 0 758 69A31 31 0 0 1 743 30" fill="#ffe4a3"/>
+<path d="M0 458L45 425L101 469L600 472L696 430L765 466L860 402V560H0" fill="#224557"/><path d="M0 500L57 463L108 500H645L716 480L777 503L860 455V554H0" fill="#162f3b"/>
+<path d="M0 518H860V630H0" fill="#0c3948"/>${seq(125,()=>`<path d="M${rand()*860} ${520+rand()*110}q8 -3 16 0t20 0" fill="none" stroke="#7ab5ac" opacity="${rand()*.7}"/>`)}
+<g stroke="#071d27" stroke-width="3"><path d="${tower}" fill="#e1cba1"/><path d="M99 201H621L630 299H90ZM80 399H640L648 495H72Z" fill="#b94e36"/><path d="${tower}" fill="url(#brick)"/>
+<path d="M128 102H592L626 556H94Z" fill="url(#room)" stroke="url(#gold)" stroke-width="7"/>
+<path d="M360 16L90 91H630Z" fill="#50837f"/>${seq(23,i=>`<path d="M360 16L${96+24*i} 91" stroke="#183e47" stroke-width="2"/>`)}
+<path d="M360 16L90 91H630Z" fill="url(#etch)"/><circle cx="360" cy="15" r="10" fill="url(#gold)"/>
+<path d="M76 90H644V104H76Z M55 554H665V574H55Z" fill="url(#gold)"/>
+<path d="M48 574H672L712 630H8Z" fill="#273f47"/><path d="M48 574H672L712 630H8Z" fill="url(#brick)"/>
+<path d="M69 91V65H651V91" fill="none"/>${seq(30,i=>`<path d="M${70+i*20} 65v26"/>`)}
+<rect x="285" y="584" width="150" height="34" rx="14" fill="#102832" stroke="#e2bb79"/><text x="360" y="607" text-anchor="middle" stroke="none" fill="#e2bb79" font-size="17" letter-spacing="4">Nº 08</text>
+<path d="M340 557V541Q360 515 380 541V557Z" fill="#ffce6c"/><circle cx="360" cy="546" r="44" fill="url(#halo)" stroke="none"/></g>
+${seq(42,i=>`<g transform="translate(${X(i%7)} ${Y(Math.floor(i/7))})" stroke="#96c6bc" opacity=".45"><path d="M-5 0H5M0 -5V5"/></g>`)}
+${seq(12,i=>`<circle cx="${98+i*47}" cy="97" r="2.5" fill="#60371c"/>`)}
+<g fill="none" stroke="#112c37" stroke-width="3"><path d="M14 163q12 -6 21 5q5 -11 18 -10M43 139q9 -5 16 4q6 -10 14 -7M795 99q10 -4 17 4q4 -10 14 -8"/></g>`;
+let data={};try{data=JSON.parse(localStorage.getItem('bpo-lighthouse8-v1'))||{}}catch{}
+let index=levels[data.index]?Number(data.index):0,completed=new Set(data.done||[]),pieces=[],historyStack=[],won=false,targets=[],hinted=false;
+function piece(o,i){
+let {x,y,t,v}=o,rot=v?90:0;
+if(t==='g')return `<g transform="translate(${X(x)} ${Y(y)})"><circle r="21" stroke="#a67948" stroke-dasharray="7 5" stroke-width="10" fill="#77502f"/><circle r="10" fill="#112735" stroke="#edba71" stroke-width="3"/></g>`;
+return `<g class="optic" role="button" tabindex="0" data-i="${i}" aria-label="${({m:'Mirror',p:'Prism',l:'Lens'})[t]}, column ${x+1}, row ${y+1}, ${t==='l'?(v?'vertical':'horizontal'):(v?'backslash':'slash')}. Turn"><g transform="translate(${X(x)} ${Y(y)})"><circle r="34" fill="transparent"/><circle cy="3" r="27" fill="#051d29"/><circle class="rim" r="25" fill="#193140" stroke="url(#gold)" stroke-width="4"/><g transform="rotate(${rot})">${t==='l'?'<ellipse rx="9" ry="21" fill="#89dcff" stroke="white" stroke-width="2"/><path d="M-12 -6L-21 0L-12 6M12 -6L21 0L12 6" fill="#8bdcff"/>':(t==='p'?'<path d="M-17 17L17 -17L15 15Z" fill="#f37aac" stroke="#ffc4e9" stroke-width="3"/>':'')+'<path d="M-17 17L17 -17" stroke="#6babc0" stroke-width="9"/><path d="M-19 15L15 -19" stroke="#fff9dc" stroke-width="4"/>'}</g></g></g>`
+}
+function draw(){
+let hits=new Set(),seen=new Set(),lines='',queue=[[3,5.48,0,-1,false]];
+while(queue.length){
+let [a,b,dx,dy,f]=queue.pop(),x=a,y=b;
+for(;;){
+x+=dx;y=b===5.48&&y===b?5:y+dy;
+let edge=x<0||x>6||y<0||y>5,o=pieces.find(p=>p.x===x&&p.y===y);
+if(!edge&&!o)continue;
+let key=[x,y,dx,dy,f].join();if(seen.has(key))break;seen.add(key);
+let ship=targets.find(s=>s%10===y),end=x>6?(ship===undefined?860:764):x<0?100:X(x),ey=y<0?105:y>5?553:Y(y);
+let color=f?'#b8ffff':'#ffd05e',d='M'+X(a)+' '+Y(b)+'L'+end+' '+ey;
+lines+=`<path d="${d}" stroke="${color}" stroke-width="14" filter="url(#blur)" opacity=".55"/><path d="${d}" stroke="${color}" stroke-width="${f?7:4}"/><path class="spark" d="${d}" stroke="#fff" stroke-width="2.5" stroke-dasharray="9 31"/>`;
+if(edge){if(x>6&&ship!==undefined&&(ship<10||f))hits.add(ship);break}
+if(o.t==='l'){if(o.v===Math.abs(dy))queue.push([x,y,dx,dy,true])}
+else if(o.t!=='g'){if(o.t==='p')queue.push([x,y,dx,dy,f]);let k=o.v?1:-1;queue.push([x,y,k*dy,k*dx,f])}break
+}}
+$('light').innerHTML=lines;
+$('parts').innerHTML=pieces.map(piece).join('');
+$('boats').innerHTML=targets.map((s,i)=>`<g transform="translate(764 ${Y(s%10)})"><g class="${hits.has(s)?'lit':''}">${hits.has(s)?'<circle r="76" fill="url(#halo)"/>':''}<g stroke="#112935" stroke-width="3" stroke-linejoin="round"><path d="M0 0V-60M-42 -9H48L32 10H-25Z" fill="${hits.has(s)?'#e97e37':'#a94332'}"/><path d="M-5 -54Q-12 -35 -35 -15H-5ZM5 -48L35 -15H5Z" fill="${hits.has(s)?'#fff5a2':'#ede2c4'}"/><path d="M0 -60L23 -55L0 -49" fill="#f16142"/><circle r="10" fill="${hits.has(s)?'#fff68a':'#173545'}" stroke="#efbc66"/></g><text text-anchor="middle" y="5" fill="${hits.has(s)?'#75412c':'#fff'}" font-size="15">${s>=10?'★':'•'}</text><path d="M-48 15q8 -6 16 0t16 0t16 0t16 0t16 0t16 0" stroke="#bce3d6" fill="none"/></g></g>`).join('');
+$('fleet').innerHTML=targets.map((s,i)=>`<div class="ship ${hits.has(s)?'on':''}"><b>${hits.has(s)?'✓':'○'}</b>${['Minnow','Pickle','Puffin','Teacup'][i]}<span>${hits.has(s)?'LIT':s>=10?'★ FOCUS':'WAITING'}</span></div>`).join('');
+won=hits.size===targets.length;if(won)completed.add(index);
+$('status').textContent=won?(completed.size===levels.length?'All six charts complete!':'All aboard! Every ship is lit.'):(hits.size+' of '+targets.length+' ships lit');
+$('action').textContent=won?(index===5?'Return to first chart':'Next chart →'):(hinted?'Hide hint':'Need a hint?');
+$('hint').textContent=hinted&&!won?levels[index][4]:'';
+$('moves').textContent=historyStack.length+' turns';$('undo').disabled=!historyStack.length;$('done').textContent=completed.size+' / 6 charts';
+$('charts').innerHTML=seq(6,i=>`<option value="${i}">${completed.has(i)?'✓ ':''}Chart ${i+1}</option>`);$('charts').value=index;
+try{localStorage.setItem('bpo-lighthouse8-v1',JSON.stringify({index,done:[...completed],values:pieces.map(p=>p.v)}))}catch{}
+}
+function load(n,resume=false){
+index=n;let [title,brief,layout,ships]=levels[n];targets=ships;historyStack=[];hinted=false;
+pieces=layout.split(' ').map(([x,y,t,v],i)=>({x:+x,y:+y,t,v:resume&&[0,1].includes(data.values?.[i])?data.values[i]:+v}));
+$('number').textContent='Chart 0'+(n+1);$('title').textContent=title;$('brief').textContent=brief;draw()
+}
+function rotate(e){let item=e.target.closest('.optic');if(!item)return;let i=+item.dataset.i;historyStack.push(i);pieces[i].v^=1;draw();if(e.type==='keydown')$('parts').querySelector('[data-i="'+i+'"]').focus()}
+$('parts').onclick=rotate;$('parts').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)rotate(e)}};
+$('charts').onchange=e=>load(+e.target.value);$('reset').onclick=()=>load(index);$('undo').onclick=()=>{if(historyStack.length){pieces[historyStack.pop()].v^=1;draw()}};
+$('action').onclick=()=>{if(won)load((index+1)%6);else{hinted=!hinted;draw()}};
+$('help').onclick=()=>$('guide').showModal();document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='z'&&!$('guide').open){e.preventDefault();$('undo').click()}});load(index,true);
+</script></body></html>

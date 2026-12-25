@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Odd Weight · Secondhand</title>
+<meta name="description" content="Find a single heavy brass weight with an antique balance. A two-weighing deduction game from the ferry town repair shop.">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#46665b,#102c2b 82%);color:#fff2cf;font:18px Georgia,serif;padding:18px}
+main{width:min(834px,100%);text-align:center;min-width:0}header{display:flex;justify-content:space-between;font:bold 12px monospace;letter-spacing:2px;color:#edc782;text-transform:uppercase;align-items:center}a{color:inherit}h1{font:italic 600 clamp(38px,6vw,66px)/1 Baskerville,Georgia;margin:24px auto 10px}p{line-height:1.45;max-width:620px;margin:12px auto;font-size:clamp(15px,2.1vw,18px)}
+#balance{width:100%;max-height:34vh;display:block;margin:auto;overflow:visible}
+#parts{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin:12px 0;padding:10px;box-shadow:inset 0 4px 8px #1a0d05,0 3px #cb8a50,0 9px 10px #0f201f;border-radius:12px;background:repeating-linear-gradient(3deg,#462717 0 1px,#5d341d 2px 6px)}
+button{cursor:pointer;border:1px solid #e8c07788;background:#142b29;color:#fff4ce;font:bold 16px Georgia;border-radius:6px;min-height:43px;padding:8px 17px}
+#parts button{min-width:0;background:#1f100b38;border:1px solid #dfac581c;padding:3px;display:grid;place-items:center}
+#parts button svg{width:100%;height:auto}
+#parts button span{font:bold 12px monospace}#parts button.loaded{background:#122c2a80;border-color:#ffc96277}
+button:focus-visible,button:hover,#parts button:hover{outline:2px solid #ffe394;outline-offset:1px}
+button:disabled{opacity:.5;cursor:default}
+.primary,[aria-pressed=true]{color:#2e2112;background:#e6bc76}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:25px auto 14px}
+#result{color:#f3d9ac;min-height:2.9em}#history{font:15px/1.6 monospace;color:#e3ddbd;min-height:1.6em}
+@media(max-width:550px){#parts{grid-template-columns:repeat(5,1fr);gap:3px;padding:7px}#parts button svg{max-height:49px}header{font-size:10px;letter-spacing:1px}button{padding:9px 11px;font-size:14px}h1{margin-top:15px}p{margin:9px auto}nav{margin:16px auto 9px}}
+</style></head>
+<body><main>
+<header><a href="../../index.html">Secondhand</a><span id="counter"></span></header>
+<h1>The Odd Weight</h1>
+<p>Nine brass weights. One has been filled with lead. Find the heavier one in two weighings.</p>
+<svg id="balance" viewBox="0 0 780 286" aria-label="Brass balance with two pans"></svg>
+<div id="parts" aria-label="Choose weights"></div>
+<nav><button id="weigh" class="primary">Weigh</button><button id="clear">Empty pans</button><button id="choose" aria-pressed="false">Make a guess</button><button id="hint">Clue</button></nav>
+<p id="result" aria-live="polite"></p><div id="history"></div>
+</main><script>
+'use strict';
+const by=id=>document.getElementById(id);
+let heavy,groups,log,guessing,over,tip;
+const label=i=>'ABCDEFGHI'[i],indices=Array.from({length:9},(_,i)=>i);
+function weight(i){
+ return '<path d="M22 18Q14 2 32 2Q50 2 42 18L38 23H26Z" fill="url(#ore)" stroke="#362110"/><circle cx="32" cy="12" r="6" fill="#38231b"/><path d="M19 18H45L54 27L58 61H6L10 27Z" fill="url(#ore)" stroke="#2b170a" stroke-width="2"/><path d="M11 28H53M8 57H56M20 20H44" stroke="#fff4b4" stroke-width="2"/><text x="32" y="51" fill="#351d0d" font-size="24" font-weight="bold" text-anchor="middle">'+label(i)+'</text>';
+}
+const pan=g=>indices.filter(i=>groups[i]===g);
+function draw(){
+ const panArt=(g,x,y)=>{
+   const items=pan(g);
+   return '<g transform="translate('+x+' '+y+')"><path d="M-131 156L0 0L131 156" fill="none" stroke="#e5c28a" stroke-width="2"/><circle r="8" fill="url(#ore)" stroke="#332012"/>'+
+     items.map((i,n)=>'<g transform="translate('+((n-items.length/2)*58+2)+' 103) scale(.85)">'+weight(i)+'</g>').join('')+
+     '<path d="M-139 156H139Q122 201 0 202Q-122 201 -139 156" fill="url(#ore)" stroke="#2c1c10" stroke-width="2"/><path d="M-132 161H132" stroke="#fff4b7" stroke-width="4"/><text x="0" y="185" text-anchor="middle" fill="#362019" font-family="monospace" font-size="16" font-weight="bold" letter-spacing="3">'+(g===1?'LEFT':'RIGHT')+'</text></g>';
+ };
+ by('balance').innerHTML='<defs><linearGradient id="ore"><stop stop-color="#885026"/><stop offset=".18" stop-color="#fbdd88"/><stop offset=".36" stop-color="#bd7836"/><stop offset=".62" stop-color="#ffdf90"/><stop offset=".86" stop-color="#b1712c"/><stop offset="1" stop-color="#593713"/></linearGradient></defs>'+
+ '<path d="M290 264H490L463 244H428L413 224L402 64H378L367 224L352 244H317Z" fill="url(#ore)" stroke="#372113" stroke-width="3"/>'+
+ '<path d="M341 42Q390 0 439 42L390 94Z" fill="#f3dcab" stroke="#a9773f" stroke-width="5"/>'+
+ '<g transform="rotate('+(-tip*5.2)+' 390 67)"><path d="M172 61Q310 59 390 49Q470 59 608 61V75L390 81L172 75Z" fill="url(#ore)" stroke="#3a2411" stroke-width="2"/><path d="M390 17L384 65H396Z" fill="#922e1c"/></g><circle cx="390" cy="67" r="18" fill="url(#ore)" stroke="#241808" stroke-width="3"/>'+
+ panArt(1,172,67+tip*20)+panArt(2,608,67-tip*20);
+ by('counter').textContent='Weighings  '+log.length+' / 2';
+ by('history').innerHTML=log.join('<br>');
+ by('parts').innerHTML=indices.map(i=>'<button data-weight="'+i+'" class="'+(groups[i]?'loaded':'')+'" '+(over?'disabled':'')+' aria-label="Weight '+label(i)+', '+['on shelf','left pan','right pan'][groups[i]]+'"><svg viewBox="0 0 64 66">'+weight(i)+'</svg><span>'+((over&&heavy===i)?'HEAVY':['·','LEFT','RIGHT'][groups[i]])+'</span></button>').join('');
+ by('weigh').disabled=over||guessing||!pan(1).length||pan(1).length!==pan(2).length;
+ by('choose').textContent=over?'New round':guessing?'Back to pans':'Make a guess';
+ by('choose').disabled=!over&&log.length===2;
+ by('choose').setAttribute('aria-pressed',String(guessing));
+ by('clear').disabled=over||guessing;by('hint').disabled=over;
+}
+function say(t){by('result').textContent=t}
+function explain(){say(guessing?'Pick the one weight you think is heavy.':'Tap a weight to cycle through left pan, right pan and shelf. Put equal numbers on both sides.')}
+function reset(){groups=indices.map(()=>0);log=[];heavy=Math.floor(Math.random()*9);guessing=over=false;tip=0;draw();explain()}
+by('parts').onclick=e=>{
+ const b=e.target.closest('button');if(!b||over)return;
+ const i=+b.dataset.weight;
+ if(guessing){
+  over=true;guessing=false;
+  say(i===heavy?'Right! '+label(i)+' is the heavy one. The ferry’s parcel scale is true again.':'You chose '+label(i)+'. The heavy one was '+label(heavy)+'. The old weigh slips are below.');
+ }else{
+  tip=0;groups[i]=(groups[i]+1)%3;
+  if(groups[i]&&pan(groups[i]).length>4)groups[i]=groups[i]===1&&pan(2).length<4?2:0;
+  explain();
+ }
+ draw();if(!over)by('parts').children[i].focus({preventScroll:true});
+};
+by('weigh').onclick=()=>{
+ tip=[0,1,-1][groups[heavy]];
+ const slip=pan(1).map(label).join('')+'  '+(tip===0?'=':tip===1?'&gt;':'&lt;')+'  '+pan(2).map(label).join('');
+ log.push(slip);guessing=log.length===2;draw();
+ say((tip===0?'They balance.':tip>0?'The left pan is heavier.':'The right pan is heavier.')+(guessing?' Choose the heavy weight.':' One weighing remains.'));
+};
+by('clear').onclick=()=>{groups.fill(0);tip=0;draw();explain()};
+by('choose').onclick=()=>{if(over)return reset();guessing=!guessing;draw();explain()};
+by('hint').onclick=()=>say(!log.length?'Start with three against three. If they balance, the heavy one must be on the shelf.':log.length===1?'From the suspect group, put one weight on either side. A tie points to the one left out.':'Read the slips. A tie clears both pans. An imbalance means the heavy one was on the lower side.');
+reset();
+</script></body></html>

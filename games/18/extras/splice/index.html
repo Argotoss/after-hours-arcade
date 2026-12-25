@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tape Rescue — The Coastal Film Archive</title>
+<meta name="description" content="Restore three lost animated shorts in this offline film puzzle. Rearrange scrambled frames, repair mirrored and upside-down shots, then screen your restored reel.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#202c2b;--red:#b53d26;--paper:#f5edd9;--line:#b8ad96;--green:#22665f}
+body{margin:0;color:var(--ink);background:#efe5cc;background-image:repeating-linear-gradient(90deg,transparent 0 3px,#70572a04 3px 4px),radial-gradient(ellipse at 42% 25%,#fff9e9,transparent 75%);font:16px/1.45 Georgia,serif;min-height:100vh}
+main{width:min(1170px,94%);margin:auto;padding:22px 0}
+header,.row,.tools,footer,.caps,.keys{display:flex;align-items:center;gap:12px}
+header,.row,footer{justify-content:space-between}
+header{border-top:5px solid;border-bottom:1px solid;padding:14px 0 16px}
+.logo{display:flex;align-items:center;gap:15px}
+.logo svg{width:63px;height:63px;color:var(--red)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(36px,5vw,66px);letter-spacing:-.07em;line-height:1;font-weight:900}
+h1 i{color:var(--red)}
+.caps,.tag,.keys,button,select,footer,.slot,.counter{font:700 12px/1.25 'Courier New',monospace;text-transform:uppercase;letter-spacing:.09em}
+.tag{color:var(--red);margin-bottom:6px}
+button,select{cursor:pointer;border:1.5px solid var(--ink);color:inherit;background:transparent;padding:12px 15px;border-radius:4px;transition:background .15s,transform .15s}
+button:hover:enabled,select:hover{background:#e2d6bb}
+button:active:enabled{transform:translateY(2px)}
+button:focus-visible,select:focus-visible{outline:3px solid #e08424;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+.primary{color:#fffae9;background:var(--red);border-color:#96301f;box-shadow:0 3px #772c1d}
+.primary:hover:enabled{background:#982f1c}
+.studio{display:grid;grid-template-columns:1.6fr 1fr;gap:clamp(20px,3vw,44px);margin:24px 0;align-items:center}
+.viewer{background:#202725;border-radius:11px;padding:13px 15px 10px;box-shadow:0 4px 0 #111b19,0 6px 12px #291B1021;color:#f6ebcf;min-width:0}
+.screen{position:relative;overflow:hidden;border-radius:5px;background:#141a19;aspect-ratio:2}
+.screen svg{display:block;width:100%;height:100%}
+.screen:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 50%,#38271027 100%),repeating-linear-gradient(0deg,#2c1b0e05 0 1px,transparent 1px 3px);box-shadow:inset 0 0 12px #21211c55}
+.controls{margin-top:10px}
+.controls button{color:inherit;border-color:#aaa48e;padding:8px 13px}
+.controls button:hover:enabled{background:#3d4845}
+.counter{white-space:nowrap;letter-spacing:.06em}
+.progress{background:#56605a;height:3px;flex:1}
+#bar{background:#eaa158;height:100%;display:block}
+h2{font-size:clamp(32px,3.8vw,52px);letter-spacing:-.055em;line-height:1.05;margin:9px 0 12px}
+#about{font-size:clamp(16px,1.48vw,19px);max-width:42ch}
+.details{border-block:1px solid var(--line);margin:18px 0 14px;padding:13px 0}
+.tools{gap:7px;flex-wrap:wrap}
+.tools button{flex:1;white-space:nowrap;letter-spacing:0;padding:11px 9px}
+.tools .symbol{font:20px/1 Georgia;vertical-align:-1px;margin-right:5px}
+#message{font-size:16px;min-height:3em;margin:10px 0;color:var(--green);font-weight:bold}
+.cta{display:flex;gap:9px}
+#rating{font:12px/1.35 Georgia,serif;color:#5e5546;margin:11px 0 0}
+#rating b{color:var(--red);letter-spacing:.05em}
+#marks{word-spacing:2px}
+.cta .primary{flex:1}
+#film{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:7px;padding:18px 11px;background:#242a27;border-radius:6px;position:relative;box-shadow:0 3px #161b1a}
+#film:before,#film:after{content:"";height:7px;left:8px;right:8px;position:absolute;background:repeating-linear-gradient(90deg,var(--paper) 0 11px,transparent 11px 21px)}
+#film:before{top:5px}#film:after{bottom:5px}
+.frame{padding:0;border:2px solid transparent;position:relative;display:block;min-width:0;border-radius:3px;overflow:hidden;background:#101815;touch-action:manipulation}
+.frame svg{display:block;width:100%;aspect-ratio:1.55;pointer-events:none}
+.frame[aria-pressed=true]{border-color:#fff1b1;box-shadow:0 0 0 3px #e75b34;z-index:1}
+.frame:hover:enabled{border-color:white}
+.frame.over{outline:3px dashed #fff}
+.slot{position:absolute;bottom:0;left:0;padding:3px 6px;background:#152420d9;color:#fff4d8;font-size:11px;pointer-events:none}
+.frame[aria-pressed=true] .slot{background:var(--red)}
+.striphead{margin:4px 0 11px;flex-wrap:wrap}
+.striphead button{font-size:11px;padding:6px 10px}
+.keys{font-size:11px;letter-spacing:.025em;gap:17px;flex-wrap:wrap}
+kbd{border:1px solid #b2a58a;padding:3px 5px;border-radius:3px;background:#fff8e4;font:inherit}
+footer{padding-top:16px;border-top:1px solid;margin-top:22px;font-size:11px}
+#marks{color:var(--red);white-space:nowrap}
+[hidden]{display:none!important}
+@media(max-width:900px){.studio{grid-template-columns:1.3fr 1fr;gap:20px}.details{margin:10px 0;padding:9px 0}.tools button{padding:10px 5px}.tools .symbol{display:none}.cta button{padding:12px 7px}.keys{gap:9px}.frame svg{aspect-ratio:1.3}}
+@media(max-width:730px){main{padding-top:9px;width:94%}header{padding:9px 0;gap:5px}.logo{gap:6px}.logo svg{width:36px;height:36px}.logo .tag{display:none}h1{font-size:clamp(26px,7vw,39px)}select{font-size:11px;padding:8px 4px;max-width:36vw}.studio{display:contents}main{display:flex;flex-direction:column}header{order:0}.viewer{order:1;margin:13px 0 15px;padding:8px}.controls{margin-top:7px}.controls button{padding:6px 9px}.striphead{order:2;margin:2px 0 8px;gap:5px}.striphead .caps{font-size:11px}.striphead button{padding:6px}.striphead .tools{gap:5px}#film{order:3;grid-template-columns:repeat(var(--mobile),minmax(0,1fr));gap:8px;padding:16px 8px}.frame svg{aspect-ratio:1.65}.slot{font-size:10px;padding:2px 4px}aside{order:4;margin-top:17px}h2{display:inline;font-size:29px}aside .tag{display:inline-block;margin-right:8px;font-size:11px}#about{margin-top:5px;max-width:none}.details{padding:8px 0;margin:9px 0 5px}.tools .symbol{display:inline}#message{min-height:0;margin:7px 0 10px;font-size:15px}footer{order:5;flex-wrap:wrap;margin-top:18px}.keys{display:none}.cta button{min-height:43px}.counter{font-size:11px}.controls{gap:8px}}
+@media(max-width:400px){.logo svg{display:none}.tools .symbol{display:none}.caps{letter-spacing:.04em}.striphead button{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="logo">
+<svg viewBox="0 0 72 72" aria-hidden="true"><path d="M37 67H71" stroke="currentColor" stroke-width="5"/><circle cx="35" cy="35" r="32" fill="none" stroke="currentColor" stroke-width="5"/><g fill="currentColor"><circle cx="35" cy="35" r="5"/><circle cx="35" cy="16" r="8"/><circle cx="53" cy="29" r="8"/><circle cx="46" cy="50" r="8"/><circle cx="24" cy="50" r="8"/><circle cx="17" cy="29" r="8"/></g></svg>
+<div><div class="tag">Coastal Film Archive &nbsp; / &nbsp; 16 mm</div><h1>Tape <i>Rescue</i></h1></div>
+</div>
+<select id="reels" aria-label="Choose a reel"><option>01 · Air mail</option><option>02 · Updraft</option><option>03 · Night run</option></select>
+</header>
+<section class="studio">
+<div class="viewer">
+<div class="screen" id="screen" role="img" aria-label="Selected film frame"></div>
+<div class="row controls">
+<button id="play" aria-keyshortcuts="Space">▶ Preview</button>
+<div class="progress"><span id="bar"></span></div>
+<span id="counter" class="counter"></span>
+</div>
+</div>
+<aside>
+<div id="tag" class="tag"></div>
+<h2 id="title"></h2>
+<p id="about"></p>
+<div class="details">
+<div class="row caps" style="margin-bottom:10px"><span id="selected"></span><span id="moves"></span></div>
+<div class="tools"><button id="mirror" aria-keyshortcuts="M"><span class="symbol">↔</span>Mirror</button><button id="turn" aria-keyshortcuts="R"><span class="symbol">↻</span>Turn 180°</button><button id="hint" aria-keyshortcuts="H"><span class="symbol">✦</span>Hint</button></div>
+</div>
+<p id="message" role="status"></p>
+<div class="cta"><button id="check" class="primary">Splice &amp; play &nbsp; ▶</button><button id="reset">Restart</button></div>
+<p id="rating"></p>
+</aside>
+</section>
+<div class="row striphead"><div class="caps">Cutting table &nbsp; →</div><div class="tools"><button id="undo" aria-keyshortcuts="Control+z">↶ Undo</button><button id="left" aria-label="Move selected frame left">← Move</button><button id="right" aria-label="Move selected frame right">Move →</button></div></div>
+<div id="film" role="group" aria-label="Film strip"></div>
+<footer><div class="keys"><span><kbd>←</kbd> <kbd>→</kbd> Select</span><span><kbd>Shift</kbd> + arrows Move</span><span><kbd>M</kbd> Mirror</span><span><kbd>R</kbd> Turn</span><span><kbd>Space</kbd> Play</span></div><div id="marks"></div></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const levels=[
+ {title:'Air Mail',grade:'Easy',subject:'biplane',about:'Follow the red biplane from left to right. Keep the lighthouse on the right and its lantern at the top.',order:[2,0,4,1,3],flip:[4],turn:[],sky:'#8cc8c5',haze:'#f3d9a1',sun:'#fff0b5',ridge:'#648f89',cliff:'#295956',sea:'#357f82',foam:'#9dd3bf'},
+ {title:'Updraft',grade:'Medium',subject:'balloon',about:'Trace the balloon’s climb from lower left to upper right. Watch the basket and the lighthouse as the wind changes.',order:[4,1,5,0,3,2],flip:[0,3],turn:[4,1],sky:'#dda083',haze:'#f5cf94',sun:'#ffecad',ridge:'#a87865',cliff:'#503e43',sea:'#7b6661',foam:'#e6ab83'},
+ {title:'Night Run',grade:'Hard',subject:'sailboat',about:'Guide the cutter from left to right through the moonlit bay. Its bow points forward and the beacon belongs on the right.',order:[5,2,7,0,6,3,1,4],flip:[2,6,0],turn:[1,6,3],sky:'#293f56',haze:'#577b88',sun:'#fff1bb',ridge:'#355567',cliff:'#172f3a',sea:'#204558',foam:'#7aadb1'}
+];
+const pad=n=>String(n).padStart(2,'0');
+let level=0,frames=[],selected=0,undo=[],hints=0,solved=false,playing=false,anim=0,drag=null,armed=false,bests=[0,0,0];
+try{const saved=JSON.parse(localStorage.getItem('coastal-film-v1'));if(Array.isArray(saved)&&saved.length===3&&saved.every(x=>Number.isInteger(x)&&x>=0&&x<=3))bests=saved}catch{}
+function subject(t){
+ const x=67+466*t, y=level===0?123-58*Math.sin(Math.PI*t)+9*Math.sin(2*Math.PI*t):level===1?150-101*t+6*Math.sin(2*Math.PI*t):237+10*Math.sin(t*7);
+ if(level===0)return `<g transform="translate(${x} ${y}) rotate(${-19*Math.cos(t*Math.PI)})">
+ <path d="M-50 1 Q-93 8 -139 3" fill="none" stroke="#fff4cc" stroke-width="3" stroke-dasharray="14 5 4 5"/>
+ <path d="M-39 1L-50-19L-38-19L-25-5L-7-6Q5-21 17-8L32-8Q49 1 32 10Q-6 15-39 1" fill="#b83221" stroke="#622f28" stroke-width="2"/>
+ <path d="M-9-5Q3-20 12-6Z" fill="#253e42"/><path d="M-36 0L32 2" stroke="#fdd378" stroke-width="3"/>
+ <path d="M-10-19L-4 14M19-19L13 14M0 9L5 22M17 7L5 22" fill="none" stroke="#34352e" stroke-width="2.5"/><circle cx="5" cy="22" r="6" fill="#292f2e"/><circle cx="5" cy="22" r="2" fill="#f3d19e"/>
+ <path d="M-19-19H29M-14 13H23" stroke="#cf4628" stroke-width="7" stroke-linecap="round"/><path d="M-18-22H29M-12 10H23" stroke="#ffc77b" stroke-width="2"/>
+ <ellipse cx="42" cy="1" rx="3" ry="${7+15*Math.abs(Math.cos(t*75))}" fill="#273d3a"/><circle cx="41" cy="1" r="4" fill="#f1b643"/></g>`;
+ if(level===1)return `<g transform="translate(${x} ${y}) rotate(${5*Math.sin(9*t)})">
+ <path d="M-14 20L-7 39H7L14 20" fill="none" stroke="#513830" stroke-width="2"/><path d="M-10 37H10L8 49H-8Z" fill="#764232"/><path d="M-10 39H10" stroke="#efac49" stroke-width="3"/>
+ <path d="M-10 28C-25 12-38-2-29-24C-20-45 20-45 29-24Q42-3 10 28Z" fill="#b6382b"/>
+ <path d="M-7 28C-30-14-14-39 0-39C14-39 30-14 7 28Z" fill="#ffdfa1"/><path d="M-3 28Q-11-34 0-39Q11-34 3 28Z" fill="#c6452c"/><path d="M-29 1Q0 17 29 1" fill="none" stroke="#52383a" stroke-width="4"/></g>`;
+ return `<g transform="translate(${x} ${y}) rotate(${4*Math.cos(10*t)})">
+ <path d="M-43 4H-130M-25 10H-90" stroke="#bce0ce" stroke-width="3" stroke-dasharray="21 8 6 6"/>
+ <path d="M-3-7V-86" stroke="#132932" stroke-width="4"/><path d="M-2-86L-26-82L-2-75Z" fill="#ea5730"/>
+ <path d="M-8-74Q-39-44-44-15H-8Z" fill="#fff1bc"/><path d="M3-67L39-15H3Z" fill="#e8a24b"/><path d="M-45-10H50L29 5H-29Z" fill="#cb4b2c"/><path d="M-44-10H50" stroke="#ffdda0" stroke-width="4"/><path d="M-53 6H49" stroke="#e4edcf" stroke-width="3"/></g>`;
+}
+function scene(t,flip=false,turn=false){
+ const l=levels[level], night=level===2;
+ let waves='',stars='';
+ for(let i=0;i<57;i++){let x=(i*163)%640,y=202+(i*29)%99;waves+=`<path d="M${x-25+5*Math.sin(i+12*t)} ${y}h${10+(i*7)%49}" opacity="${.28+(i%5)/10}"/>`}
+ if(night)for(let i=0;i<32;i++)stars+=`<circle cx="${(17+i*89)%600}" cy="${(13+i*37)%140}" r="${i%3===0?1.8:1}" fill="#fef0bf"/>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true"><g transform="translate(300 150) scale(${flip?-1:1} 1) rotate(${turn?180:0}) translate(-300 -150)">
+ <path fill="${l.sky}" d="M0 0H600V300H0Z"/><path fill="${l.haze}" opacity=".28" d="M0 94L600 69V215H0Z"/><path fill="${l.haze}" opacity=".51" d="M0 150L600 115V215H0Z"/>
+ ${stars}<circle cx="138" cy="82" r="46" fill="${l.sun}"/>
+ <g fill="#fff2cd" opacity="${night ? .18 : .79}"><path d="M-5 75H36Q43 60 59 64Q69 43 90 61Q104 56 113 70L176 76H-5Z"/><path d="M285 52L345 47Q349 33 366 37Q382 13 404 35Q419 30 426 43L487 52Z"/><path d="M160 120L232 115Q239 101 252 107Q269 89 287 110L343 120Z"/></g>
+ <path fill="${l.ridge}" d="M0 129L52 147L85 142L150 173L183 166L222 178L281 157L309 163L373 138L394 148L426 142L509 180L600 141V201H0Z"/>
+ <path fill="${l.sea}" d="M0 193H600V300H0Z"/>
+ <g stroke="${l.foam}" stroke-width="2">${waves}</g>
+ <path d="M108 200H166M115 206H153M94 214H175M110 225H155M126 234H160M107 247H145M126 260H172M112 275H155M129 288H144" stroke="${l.sun}" opacity=".76" stroke-width="3"/>
+ <g fill="${l.cliff}"><path d="M0 164L44 179L51 196L104 207H0Z"/><path d="M366 217L408 202L420 183L450 177L476 153L522 151L556 172L600 162V221Z"/></g>
+ <path d="M412 199L439 184L476 154L524 152L507 163L480 168L466 184L443 189Z" fill="${l.ridge}"/>
+ ${night?'<path d="M496 83L299 46L298 107Z" fill="#ffe397" opacity=".34"/>':''}
+ <g transform="translate(496 0)"><path d="M-18 159L-10 96H10L19 159Z" fill="#faeac4"/><path d="M-12 112H12L14 130H-14Z" fill="#bb3f2a"/><path d="M-3 159V145Q0 140 4 145V159M-13 96V78H13V96M-18 77L0 63L18 77Z" fill="#203d40"/><path d="M-9 80H9V91H-9Z" fill="#ffdc72"/><path d="M-17 95H17M0 65V57" stroke="#203d40" stroke-width="4"/></g>
+ <path d="M516 161V139H548V167Z" fill="#f4d5a5"/><path d="M511 139L529 125L554 139Z" fill="#b04328"/><path d="M526 147H534V161H526Z" fill="#293d3b"/>
+ <path d="M325 109q6-6 12 1q5-9 13-7M358 91q5-5 10 1q4-7 11-6M302 91q4-4 8 0q4-6 10-5" fill="none" stroke="${l.cliff}" stroke-width="2.8" stroke-linecap="round"/>
+ ${subject(t)}<path d="M0 296L33 277L67 281L89 269L121 300H0ZM600 261L563 274L532 271L490 300H600Z" fill="${l.cliff}"/></g></svg>`;
+}
+function load(n){
+ solved=false;stop();level=n;$('reels').selectedIndex=n;
+ const l=levels[n];frames=l.order.map(id=>({id,flip:l.flip.includes(id),turn:l.turn.includes(id)}));
+ selected=0;undo=[];hints=0;armed=false;
+ $('title').textContent=l.title;$('tag').textContent='Reel '+pad(n+1)+' / '+l.grade;$('about').textContent=l.about;
+ $('check').textContent='Splice & play   ▶';$('message').textContent='Select two frames to swap them, or drag one onto another.';render();
+}
+function show(i,t){
+ const f=frames[i];$('screen').innerHTML=scene(t??f.id/(frames.length-1),f.flip,f.turn);
+ $('counter').textContent=pad(i+1)+' / '+pad(frames.length);
+ $('bar').style.width=((i+1)/frames.length*100)+'%';
+ $('screen').setAttribute('aria-label',describe(f,i));
+}
+function describe(f,i){return 'Frame '+(i+1)+', '+levels[level].subject+' at '+Math.round(100*(f.flip!==f.turn?1-f.id/(frames.length-1):f.id/(frames.length-1)))+'% of the route from the left, lighthouse on the '+(f.flip!==f.turn?'left':'right')+', '+(f.turn?'upside down':'upright')}
+function render(focus=false){
+ const film=$('film'),n=frames.length;
+ film.style.setProperty('--count',n);film.style.setProperty('--mobile',n===8?4:3);
+ film.innerHTML=frames.map((f,i)=>`<button class="frame" draggable="${!solved}" data-i="${i}" aria-label="${describe(f,i)}" aria-pressed="${i===selected}">${scene(f.id/(n-1),f.flip,f.turn)}<span class="slot">${pad(i+1)}</span></button>`).join('');
+ $('rating').innerHTML=solved?(bests.every(Boolean)?'<b>Archive complete.</b> All three reels are back in circulation.':'Use Replay to screen the restored film again.'):'<b>★★★</b> Finish in '+(n*2)+' moves or fewer without hints. Each hint costs one star.';
+ $('moves').textContent=undo.length+(undo.length===1?' move':' moves');$('selected').textContent='Frame '+pad(selected+1)+(armed?' · swap':'');
+ for(const id of ['mirror','turn','hint','left','right','undo'])$(id).disabled=solved;
+ $('undo').disabled=solved||!undo.length;$('left').disabled=solved||!selected;$('right').disabled=solved||selected===n-1;
+ $('marks').textContent=bests.map((x,i)=>pad(i+1)+' '+('★'.repeat(x)+'☆'.repeat(3-x))).join('   /   ');
+ show(selected);if(focus)film.children[selected].focus({preventScroll:true});
+}
+function stop(){cancelAnimationFrame(anim);playing=false;$('play').textContent=solved?'▶ Replay':'▶ Preview'}
+function play(){
+ if(playing){stop();render();return}
+ playing=true;armed=false;$('play').textContent='■ Stop';let start=performance.now(),last=-1,lastExposure=-1;
+ function tick(now){
+ if(!playing)return;
+ const t=Math.min(1,(now-start)/(solved?4400:frames.length*600)),i=Math.min(frames.length-1,Math.floor(t*frames.length));
+ const exposure=Math.floor((now-start)*24/1000);
+ if(solved?(lastExposure!==exposure||t===1):last!==i)show(i,solved?t:undefined);
+ lastExposure=exposure;
+ if(last!==i){$('selected').textContent='Frame '+pad(i+1);[...$('film').children].forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)));last=i}
+ if(t<1)anim=requestAnimationFrame(tick);else{stop();if(solved)selected=i;render()}
+ }anim=requestAnimationFrame(tick)
+}
+function choose(i,focus=true){
+ stop();if(!solved&&armed&&selected!==i){swap(selected,i,focus);return}
+ armed=!solved&&(!armed||selected!==i);selected=i;
+ if(!solved)$('message').textContent=armed?'Choose another frame to swap, or use the repair tools.':'Choose any frame to begin a swap.';
+ render(focus)
+}
+function edit(fn,focus=false){
+ if(solved)return;stop();undo.push({frames:frames.map(f=>({...f})),selected});armed=false;fn();
+ $('message').textContent='Preview the strip to spot jumps or reversed shots.';render(focus)
+}
+function swap(a,b,focus=false){if(a===b||b<0||b>=frames.length)return;edit(()=>{[frames[a],frames[b]]=[frames[b],frames[a]];selected=b},focus)}
+function repair(key){edit(()=>{frames[selected][key]=!frames[selected][key]})}
+function back(){if(solved||!undo.length)return;stop();({frames,selected}=undo.pop());armed=false;$('message').textContent='Last move undone.';render()}
+function hint(){
+ if(solved)return;stop();armed=false;
+ const i=frames.findIndex((f,k)=>f.id!==k||f.turn||f.flip);
+ if(i===-1){$('message').textContent='The reel is ready. Splice it to watch the film.';render();return}
+ hints++;selected=i;const f=frames[i];
+ $('message').textContent='Frame '+pad(i+1)+' · '+(f.id!==i?'Swap with frame '+pad(frames.findIndex(x=>x.id===i)+1)+'.':f.turn?'Turn this shot 180°.':'Mirror this shot.');armed=f.id!==i;render()
+}
+function check(){
+ if(solved){load((level+1)%3);return}
+ stop();armed=false;render();
+ const wrong=frames.filter((f,i)=>f.id!==i).length,bad=frames.filter(f=>f.flip||f.turn).length;
+ if(wrong||bad){$('message').textContent=[wrong?wrong+' out of sequence':'',bad?bad+' facing the wrong way':''].filter(Boolean).join(' · ')+'. Keep cutting.';return}
+ solved=true;const stars=Math.max(1,3-Math.min(2,hints)-(undo.length>frames.length*2?1:0));
+ bests[level]=Math.max(stars,bests[level]);try{localStorage.setItem('coastal-film-v1',JSON.stringify(bests))}catch{}
+ $('message').textContent='★'.repeat(stars)+'☆'.repeat(3-stars)+'   Restored in '+undo.length+' moves with '+hints+(hints===1?' hint.':' hints.');
+ $('check').textContent=level===2?'Back to reel 01 ↻':'Next reel →';render();play()
+}
+$('reels').onchange=e=>load(e.target.selectedIndex);
+$('play').onclick=play;$('check').onclick=check;$('reset').onclick=()=>load(level);$('undo').onclick=back;
+$('mirror').onclick=()=>repair('flip');$('turn').onclick=()=>repair('turn');$('hint').onclick=hint;
+$('left').onclick=()=>swap(selected,selected-1);$('right').onclick=()=>swap(selected,selected+1);
+const film=$('film'),frameAt=e=>e.target.closest('.frame');
+film.onclick=e=>{const el=frameAt(e);if(el)choose(+el.dataset.i)};
+film.ondragstart=e=>{const el=frameAt(e);if(!el||solved){e.preventDefault();return}stop();drag=+el.dataset.i;e.dataTransfer.setData('text/plain',String(drag));e.dataTransfer.effectAllowed='move'};
+film.ondragover=e=>{if(drag!==null&&frameAt(e)){e.preventDefault();frameAt(e).classList.add('over')}};
+film.ondragleave=e=>frameAt(e)?.classList.remove('over');
+film.ondrop=e=>{e.preventDefault();const el=frameAt(e);if(drag!==null&&el){el.classList.remove('over');swap(drag,+el.dataset.i)}drag=null};
+film.ondragend=()=>{drag=null;film.querySelectorAll('.over').forEach(el=>el.classList.remove('over'))};
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='SELECT'||e.altKey)return;
+ const key=e.key.toLowerCase();
+ if(e.metaKey||e.ctrlKey){if(key==='z'){e.preventDefault();back()}return}
+ if(e.target.classList.contains('frame')&&['arrowleft','arrowright','r','m'].includes(key))selected=+e.target.dataset.i;
+ if(key==='arrowleft'||key==='arrowright'){
+ e.preventDefault();const i=selected+(key==='arrowleft'?-1:1);if(i<0||i>=frames.length)return;
+ if(e.shiftKey)swap(selected,i,true);else{stop();selected=i;armed=false;render(true)}return}
+ if(key===' '){e.preventDefault();if(!e.repeat)play()}
+ if((key==='m'||key==='r')&&!e.repeat){
+ const refocus=e.target.classList.contains('frame');repair(key==='m'?'flip':'turn');
+ if(refocus)film.children[selected].focus({preventScroll:true})
+ }
+ if(key==='h'&&!e.repeat)hint();
+ if(key==='escape'){stop();armed=false;render()}
+});
+load(0)
+</script>
+</body>
+</html>

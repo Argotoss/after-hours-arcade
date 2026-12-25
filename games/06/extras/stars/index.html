@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Atlas · Merrow Basin</title>
+<meta name="description" content="Trace three constellations above the moonlit waters of Merrow Basin in this offline stargazing puzzle.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080f23;color:#edf6ff;text-align:center;font:16px/1.5 system-ui}main{max-width:760px;margin:auto;padding:20px 12px}small{letter-spacing:.28em;color:#9be2db}h1{font:normal clamp(30px,6vw,48px) Georgia;margin:5px}p{margin:8px 0 15px}section{display:flex;align-items:center;justify-content:center;gap:24px;color:#ffdfa2}#map{width:128px;background:#121e39;border-radius:12px}article{position:relative;margin:14px auto;border-radius:24px;background:linear-gradient(#111837,#293972 51%,#bf799a 78%,#ffc798);overflow:hidden}svg{display:block;width:100%}button{background:#1b2b48;color:inherit;border:1px solid #536281;font:inherit;border-radius:30px;padding:10px 20px;cursor:pointer;margin:3px}button:hover,button:focus-visible{outline:2px solid #ffdc92}article button{position:absolute;transform:translate(-50%,-50%);padding:0;margin:0;width:42px;height:42px;border:0;background:transparent;font-size:26px;text-shadow:0 0 10px #bdefff}button[aria-pressed=true],#next{color:#122344;background:#ffde9e}#status{color:#a0e9e1;min-height:24px}button:disabled{opacity:.5}
+</style>
+<main><small>MERROW BASIN</small><h1>Star Atlas</h1>
+<p>Choose two stars to draw a line. Match the chart in any order.</p>
+<section><svg id="map" viewBox="0 0 600 300" aria-hidden="true"></svg><div id="name"></div></section>
+<article aria-label="Night sky">
+<svg viewBox="0 0 600 420" aria-hidden="true">
+<defs><linearGradient id="lake" x2="0" y2="1"><stop stop-color="#6473a2"/><stop offset="1" stop-color="#101e40"/></linearGradient></defs>
+<g id="dust" fill="white"></g>
+<path fill="#fff2c3" d="M529 20a24 24 0 1 0 26 34 27 27 0 0 1-26-34"/>
+<path fill="#494575" d="M0 250l115 69 98-42 90 49 151-50 47 13 99-62v150H0"/>
+<path fill="#222c54" d="M0 289l179 51 84-17 63 17 158-28 116-42v100H0"/>
+<path fill="url(#lake)" d="M0 345H600V420H0z"/>
+<path stroke="#ffdab6" opacity=".8" d="M469 351h89m-72 6h39m-20 8h43m-64 8h49m-46 12h72m-54 9h20"/>
+<path fill="#0c1932" d="M0 305l98 39 134 16L0 373M600 324l-102 21-111 11 213 6M0 390l154 18 98 12H0M600 379l-201 41h201"/>
+<g id="lines"></g></svg>
+</article>
+<div role="status" id="status"></div>
+<button id="undo">Undo</button><button id="reset">Reset</button><button hidden id="next">Next chart</button>
+</main>
+<script>
+const $=id=>document.getElementById(id),sky=document.querySelector('article'),
+points=[[87,104],[207,52],[354,96],[484,134],[132,218],[255,166],[375,238],[509,251]],
+charts=[['The Skiff','45 56 67 34 37'],['The Heron','01 12 25 35 56 46'],['The Lantern','15 12 23 36 56 45 04 01 67']]
+let level=0,chosen=null,drawn=[],goal=[]
+const line=(pair,w)=>{let [[x,y],[a,b]]=[...pair].map(i=>points[i]);return '<line stroke="#ffde97" stroke-width="'+w+'" x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'"/>'}
+for(let i=0;i<165;i++)$('dust').innerHTML+='<circle opacity=".55" cx="'+Math.random()*600+'" cy="'+Math.random()*305+'" r="'+Math.random()*1.4+'"/>'
+const stars=points.map(([x,y],i)=>{
+let b=document.createElement('button')
+b.style.left=x/6+'%';b.style.top=y/4.2+'%';b.textContent='✦'
+b.setAttribute('aria-label','Star '+(i+1))
+b.onclick=()=>{
+if(chosen===null)chosen=i
+else{
+let edge=[chosen,i].sort().join('')
+chosen=null
+if(!goal.includes(edge)||drawn.includes(edge)){render('Try another pair.');return}
+drawn.push(edge)
+}
+render()
+}
+sky.append(b);return b
+})
+function render(msg=''){
+let won=drawn.length===goal.length
+stars.forEach((b,i)=>{b.disabled=won;b.setAttribute('aria-pressed',chosen===i)})
+$('lines').innerHTML=drawn.map(e=>line(e,3)).join('')
+$('undo').disabled=!drawn.length&&chosen===null
+$('next').hidden=!won
+$('next').textContent=level===2?'Play again':'Next chart'
+$('status').textContent=won?(level===2?'All three constellations shine over Merrow Basin!':'Constellation complete!'):msg|| (chosen===null?drawn.length+' of '+goal.length+' lines':'Star '+(chosen+1)+' selected')
+if(won)$('next').focus()
+}
+function start(){
+chosen=null;drawn=[]
+let [title,edges]=charts[level];goal=edges.split(' ')
+$('name').textContent=(level+1)+' / 3 · '+title
+$('map').innerHTML=goal.map(e=>line(e,8)).join('')+points.map(([x,y])=>'<circle fill="white" cx="'+x+'" cy="'+y+'" r="13"/>').join('')
+sky.setAttribute('aria-label','Join stars '+goal.map(e=>[...e].map(i=>+i+1).join(' to ')).join(', '))
+render()
+}
+$('undo').onclick=()=>{if(chosen===null)drawn.pop();chosen=null;render()}
+$('reset').onclick=start
+$('next').onclick=()=>{level=(level+1)%3;start();stars[0].focus()}
+start()
+</script></html>

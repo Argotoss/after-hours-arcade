@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cabinet Cartographer — Republic of Orsena Railway Survey, 1961</title>
+<meta name="description" content="Draw the terrain of the Republic of Orsena, build a railway within the 1961 public works budget, and dispatch a freight train across your own map in Cabinet Cartographer.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#203f39;--paper:#f6efd9;--red:#af422a;--faint:#b5b39a;--muted:#606d5e;--gold:#e4b75c}
+body{margin:0;color:var(--ink);background:#e5ddc6;background-image:repeating-linear-gradient(90deg,#58431405 0 1px,transparent 1px 5px),radial-gradient(ellipse at 42% 0,#f6f1e2,transparent 85%);font:15px/1.4 Arial,Helvetica,sans-serif;min-height:100vh}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid #8e9884;background:#fff9e854;border-radius:4px;padding:9px 12px;min-height:40px;touch-action:manipulation}
+button:hover:not(:disabled),select:hover{background:#fffaeb;border-color:var(--ink)}
+button:focus-visible,select:focus-visible,#map:focus-visible{outline:3px solid #cf7e29;outline-offset:3px}
+button:disabled,select:disabled{opacity:.42;cursor:default}
+button:active:not(:disabled){transform:translateY(1px)}
+button.active,button.active:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+h1,h2,p{margin:0}h1,h2,.serif{font-family:Georgia,'Times New Roman',serif;font-weight:normal}
+.small,.label,.mono,select,.num{font-family:'Courier New',monospace}
+.label,.small{font-size:11px;font-weight:bold;letter-spacing:1.55px;text-transform:uppercase}
+.mast{background:#1d3c36;color:#fff4d7;border-bottom:3px solid #bb8e4a}
+.wrap{max-width:1390px;margin:auto;padding:0 clamp(16px,3.8vw,60px)}
+.mast .wrap,.heading,.row,.toolbar,.foot,.mastname,.tools,.money,.tickethead,.station,.key,.toolstrip{display:flex;align-items:center}
+.mast .wrap,.heading,.row,.toolbar,.foot,.money,.tickethead{justify-content:space-between}
+.mast .wrap{min-height:50px;gap:12px}.mastname{gap:13px}.mastname svg{width:44px;height:32px;color:#ebc77f}
+.mast .label{letter-spacing:2px}.mast .small{color:#ddcfaa}
+.heading{padding:24px 0 21px;gap:16px;flex-wrap:wrap}
+h1{font-size:clamp(36px,4.35vw,66px);line-height:1.04;letter-spacing:-.052em}
+.heading p{color:var(--muted);margin:7px 0 0;font:italic 17px Georgia,serif}
+.scenario{display:flex;flex-direction:column;gap:5px}.scenario label{color:var(--muted)}
+select{font-weight:bold;font-size:14px;padding-right:24px;border:1px solid var(--ink);background:#f9f2df}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(278px,24vw,334px);gap:22px;align-items:start}
+.board,.ticket,.kit{background:var(--paper);border:1px solid #9a9d84;box-shadow:0 2px 0 #847f6626,0 6px 16px #473c2510}
+.board{padding:13px;min-width:0;position:relative}
+.toolbar{gap:9px;padding-bottom:12px;flex-wrap:wrap}
+.tools,.toolstrip{gap:6px;flex-wrap:wrap}
+.tools button,.toolstrip button{font-weight:bold;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button svg{width:21px;height:21px;flex:none;vertical-align:middle}
+.toolstrip button{border-color:transparent;padding:7px 8px;background:transparent}
+.chart{position:relative;border:1px solid #4f6858;background:#eae5c7;overflow:hidden;isolation:isolate}
+#map{display:block;width:100%;height:auto;touch-action:none;user-select:none;cursor:crosshair;-webkit-user-select:none}
+.chart:after{position:absolute;inset:0;pointer-events:none;content:"";opacity:.24;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.6' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hint{display:flex;align-items:center;gap:10px;font-size:13px;min-height:43px;padding:11px 3px 0}
+.hint b{flex:none;color:var(--red);font-size:18px;font-family:Georgia,serif;font-style:italic;border:1px solid;width:22px;height:22px;line-height:20px;text-align:center;border-radius:50%}
+aside{display:grid;gap:16px}
+.ticket{position:relative;background:#fbf4df}
+.tickethead{padding:11px 17px;background:var(--ink);color:var(--paper)}
+.tickethead .small{color:#f0c983}
+.pad{padding:16px 18px}
+.money{align-items:baseline;gap:5px}
+.money strong{font:normal 37px/1.2 Georgia,serif;letter-spacing:-1.3px}.money strong small{font-size:19px}
+.muted{color:var(--muted)}.num{font-size:13px;font-weight:bold}
+.track{height:8px;margin:9px 0 5px;background:#d9d4b8;overflow:hidden;border-radius:1px}
+#balance{height:100%;background:#437157;transition:width .18s}
+.perf{border-top:1px dashed #9fa58d;margin:0 5px;position:relative}
+.perf:before,.perf:after{position:absolute;content:"";border:1px solid #9a9d84;border-radius:50%;height:11px;width:11px;background:#e7dfc9;top:-7px}
+.perf:before{left:-12px;clip-path:inset(0 0 0 50%)}.perf:after{right:-12px;clip-path:inset(0 50% 0 0)}
+h2{font-size:25px;line-height:1.1;letter-spacing:-.8px}
+#brief{font:italic 15px/1.4 Georgia,serif;margin:6px 0 13px;color:#586454}
+.station{gap:10px;position:relative;min-height:34px}
+.station:not(:last-child):before{content:"";position:absolute;height:19px;left:11px;top:24px;border-left:2px dotted #979b7d}
+.dot{z-index:1;display:grid;place-items:center;background:var(--paper);color:var(--red);border:2px solid;border-radius:50%;width:24px;height:24px;font:bold 13px 'Courier New',monospace}
+.station.done .dot{background:var(--ink);border-color:var(--ink);color:white}
+.station .num{margin-left:auto;font-size:11px;letter-spacing:.4px}
+.station b{font:600 16px Georgia,serif}
+#run{margin:15px 0 0;color:#fff6e3;background:var(--red);border:1px solid #89341f;box-shadow:0 3px 0 #762d1b;width:100%;font-size:16px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:47px;font-weight:bold}
+#run:hover{background:#96351e}
+#run svg{width:28px;height:26px}
+#routeInfo{text-align:center;margin-top:11px;font-size:12px}
+.kit{padding:15px 16px}.kit .row{margin-bottom:11px;gap:7px}
+.palette{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.palette button{padding:7px 5px;display:flex;align-items:center;gap:7px;text-align:left;line-height:1.12;font-size:13px;font-weight:bold}
+.palette button svg{width:32px;height:32px;border-radius:2px}
+.palette small{display:block;font:12px 'Courier New',monospace;margin-top:4px}
+.kit p{margin-top:11px;font-size:12px}
+.foot{padding:18px 0 25px;gap:16px;color:#66715f;flex-wrap:wrap}
+.foot .small{font-size:10px;letter-spacing:1.1px}
+dialog{background:var(--paper);padding:26px;color:var(--ink);border:4px double var(--ink);max-width:min(400px,92vw);box-shadow:0 12px 60px #10231e55}
+dialog::backdrop{background:#142f2b88}
+dialog h2{margin:10px 0;font-size:34px}
+dialog p{margin:10px 0 20px;white-space:pre-line}
+#score{font:48px Georgia,serif;color:var(--red)}
+dialog .row{justify-content:flex-end;gap:8px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(min-width:1450px){.wrap{max-width:1460px}}
+@media(max-width:1020px){main{gap:14px}.board{padding:9px}.tools button,.toolstrip button{font-size:12px;padding:7px}.pad{padding:13px}.kit{padding:13px}.palette button{gap:5px}.heading{padding:18px 0}.wrap{padding:0 20px}}
+@media(max-width:870px){main{grid-template-columns:1fr}aside{grid-template-columns:1fr 1fr;align-items:start}.ticket{grid-row:span 2}.heading p{font-size:15px}.mast .label{font-size:10px}.mast .small{font-size:10px}.kit{position:sticky;top:8px}}
+@media(max-width:600px){.wrap{padding:0 11px}.heading{gap:12px;padding:16px 2px 12px}.heading p{font-size:14px}.scenario{flex-direction:row;align-items:center;width:100%;justify-content:space-between}.mast .wrap{min-height:42px}.mast .label{letter-spacing:1px}.mastname{gap:7px}.mastname svg{width:33px}.mast .small{letter-spacing:1px}.dept{display:none}select{font-size:13px;max-width:75%;min-height:35px;padding:6px}.board{padding:6px}.toolbar{gap:4px;padding-bottom:6px}.tools,.toolstrip{gap:3px}.tools button,.toolstrip button{min-height:37px;padding:6px;font-size:12px;gap:4px}.toolstrip span{display:none}.toolstrip button{padding:5px}.hint{font-size:12px;padding:7px 1px 2px;min-height:40px;line-height:1.3}.hint b{width:19px;height:19px;line-height:17px;font-size:15px}aside{display:flex;flex-direction:column;gap:11px}aside>*{width:100%}.kit{order:-1;position:static;padding:10px}.palette{grid-template-columns:repeat(4,1fr);gap:5px}.palette button{font-size:12px;flex-direction:column;text-align:center;padding:5px 1px;gap:4px}.palette small{margin-top:2px}.palette button svg{height:25px;width:25px}.kit .row{margin-bottom:6px}.kit p{margin-top:7px}.pad{padding:12px 16px}main{gap:10px}.foot{padding:12px 0 20px}.foot .small{font-size:9px}.money strong{font-size:32px}.mobileFunds{display:flex!important;justify-content:space-between;padding:4px 2px 9px;align-items:center}.mobileFunds b{font: bold 13px 'Courier New',monospace}}
+.mobileFunds{display:none}
+@media(max-width:390px){.tools button svg{display:none}.mast .small{font-size:9px}.mast .label{font-size:9px}.tools button{padding:6px 8px}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap"><div class="mastname">
+<svg viewBox="0 0 64 42" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 12h19M6 18h16M12 24h11M62 12H43M58 18H42M52 24H41"/><circle cx="32" cy="19" r="13"/><circle cx="32" cy="19" r="4"/><path d="M32 6v9m0 8v9M19 19h9m8 0h9M23 10l6 6m6 6 6 6m0-18-6 6m-6 6-6 6M16 37h32M25 31l-4 6m18-6 4 6"/></svg>
+<span class="label">Republic of Orsena <span class="dept"> &nbsp; / &nbsp; Ministry of Railways</span></span></div><span class="small">Survey · 1961</span></div></header>
+<div class="wrap">
+<div class="heading"><div><h1>Cabinet Cartographer</h1><p>Shape the land, lay the rails and deliver the freight.</p></div>
+<div class="scenario"><label class="label" for="scenario">Survey sheet</label><select id="scenario"><option>01 · The Amber Vale</option><option>02 · Northern Pass</option><option>03 · Tidal Flats</option><option>04 · Blank survey</option></select></div></div>
+<main>
+<section class="board" aria-label="Map editor">
+<div class="mobileFunds"><b id="mini"></b><b id="miniRoute"></b></div>
+<div class="toolbar"><div class="tools">
+<button data-tool="rail" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17 17 3M7 21 21 7M11 5l8 8M7 9l8 8M3 13l8 8"/></svg>Railway</button>
+<button data-tool="town"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7"/></svg>Town</button>
+<button data-tool="erase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 14 14 3l7 7-11 11H9zM8 9l7 7M9 21h13"/></svg>Erase</button>
+</div><div class="toolstrip">
+<button id="undo" aria-label="Undo" title="Undo (Ctrl or Cmd + Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h11a6 6 0 0 1 0 12h-4M9 4l-6 6 6 6" transform="translate(0 -2)"/></svg><span>Undo</span></button>
+<button id="reset" aria-label="Reset survey" title="Reset survey"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg><span>Reset</span></button>
+</div></div>
+<div class="chart"><svg id="map" viewBox="0 0 900 600" tabindex="0" role="application" aria-label="Railway map. Use arrows to move and Enter to draw. Escape clears a selection.">
+<defs>
+<pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" stroke="#525d40" stroke-width="1.1" fill="none" opacity=".29" stroke-dasharray="3 4"/></pattern>
+<pattern id="waves" width="44" height="23" patternUnits="userSpaceOnUse"><path d="M3 6q6-3 12 0t12 0M22 18h14" fill="none" stroke="#588f91" opacity=".54" stroke-width="1.5"/></pattern>
+<g id="fir"><path d="M0 1v-5" stroke="#4f5c3a" stroke-width="1.6"/><path d="M0-22-6-10h3l-6 8H9l-6-8h3Z" fill="#527758" stroke="#345d44" stroke-width="1.1"/><path d="M0-19v15l-6 1 5-7h-3Z" fill="#8fa16b"/></g>
+<g id="peak"><path d="M-19 9 0-19 19 9" fill="#d9c499" stroke="#766e52" stroke-width="1.8" stroke-linejoin="round"/><path d="M0-18-2-3 3-4 0 0 11 9H18Z" fill="#938565"/><path d="M-8-6 0-18 8-6 2-9-1-5-4-8Z" fill="#fff6da"/><path d="M-14 8l7-9m-3 10 5-6" stroke="#95805b" fill="none"/></g>
+<g id="cabin"><path d="M-5-3h10v7H-5z" fill="#f3deb4" stroke="#826c4f"/><path d="M-7-3l7-5 7 5z" fill="#a55336"/><path d="M-1 0h2v4h-2z" fill="#694d39"/></g>
+</defs>
+<g id="land"></g><g id="rails"></g><g id="preview"></g><g id="towns"></g><g id="cursor"></g><g id="train"></g>
+</svg></div>
+<div class="hint"><b>i</b><span id="hint" role="status"></span></div>
+</section>
+<aside>
+<section class="ticket"><div class="tickethead"><span class="label">Freight manifest</span><span id="ref" class="small"></span></div>
+<div class="pad"><div class="money"><span class="label muted">Funds left</span><strong id="funds"></strong></div><div class="track"><div id="balance"></div></div><div class="row num muted"><span id="spent"></span><span id="budget"></span></div></div>
+<div class="perf"></div><div class="pad"><h2 id="cargo"></h2><p id="brief"></p><div id="stops"></div>
+<button id="run"><svg viewBox="0 0 32 26" fill="currentColor"><path d="M2 3h12v3H2zM4 6h9v12H4zM13 10h13v9H13zM20 3h6l-1 7h-4zM2 17h26l3 4H2z"/><path d="M6 7h5v5H6z" fill="#ad432b"/><circle cx="9" cy="21" r="4" stroke="#96351e"/><circle cx="22" cy="21" r="4" stroke="#96351e"/></svg><span id="runText">Dispatch freight</span></button>
+<p id="routeInfo" class="mono muted"></p></div></section>
+<section class="kit"><div class="row"><span class="label">Terrain brush</span><span class="num muted">Rail cost / tile</span></div><div class="palette" id="palette"></div><p class="muted">Paint freely on open ground. Water needs a bridge and peaks need a tunnel. Erase rails for a full refund.</p></section>
+</aside>
+</main>
+<footer class="foot"><span class="small">Orsena State Railways &nbsp; · &nbsp; Cartographic Office</span><span class="small" id="best"></span></footer>
+</div>
+<dialog id="modal"><div class="label" id="eyebrow"></div><h2 id="dialogTitle"></h2><div id="score"></div><p id="detail"></p><div class="row"><button id="cancel">Cancel</button><button class="active" id="confirm">Continue</button></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), map=$('map'),W=18,H=12,N=W*H;
+const sheets=[
+{names:['Belmont','Arden','Port Vela'],towns:[145,79,141],cap:310,cargo:'Grain to the coast',brief:'Collect grain in Belmont, weigh it at Arden and deliver it to Port Vela.',start:[146,147,148]},
+{names:['Dorna','High Tor','Valen'],towns:[164,61,88],cap:390,cargo:'Steel for the north',brief:'Haul steel from Dorna through High Tor to the works in Valen.',start:[146,128]},
+{names:['Aster','Maris','Selka'],towns:[37,171,52],cap:440,cargo:'Timber for Selka',brief:'Load timber at Aster, call at Maris and reach the shipyard in Selka.',start:[38,39]},
+{names:['Weston','Central','Easton'],towns:[145,81,142],cap:340,cargo:'A line of your own',brief:'Paint a landscape and move the towns. Run freight from A via B to C.',start:[]}
+];
+const terrain=['Plain','Forest','Peak','Water'],cost=[10,16,34,26],color=['#eae5c7','#abbc8b','#d5c39f','#9cc6c6'];
+const samples=['<path d="M4 23h21M9 18l-3-5m3 5v-8m0 8 4-6m8 7v-5m0 5 3-4" stroke="#8c9660" fill="none" stroke-width="1.5"/>','<path d="M11 4 3 21h16zm10 6-7 14h15z" fill="#43684b"/><path d="M11 21v5m10-3v5" stroke="#415a39" stroke-width="2"/>','<path d="M2 24 15 4l14 20" fill="#b09a73" stroke="#665f49" stroke-width="1.5"/><path d="M9 15 15 5l6 10-6-3z" fill="#fff9e4"/>','<path d="M3 11q4-4 9 0t9 0 9 0M3 19q4-4 9 0t9 0 9 0" fill="none" stroke="#467f86" stroke-width="2"/>'];
+$('palette').innerHTML=terrain.map((t,i)=>'<button data-tool="'+i+'"><svg viewBox="0 0 32 32"><rect width="32" height="32" fill="'+color[i]+'"/>'+samples[i]+'</svg><span>'+t+'<small>'+cost[i]+' kr</small></span></button>').join('');
+let index=0, sheet, cells, towns, track, history=[],tool='rail',anchor=null,drag=null,journey=null,keyboard=0,dirty=false,records=[0,0,0,0],action=null;
+const X=i=>i%W*50+25,Y=i=>Math.floor(i/W)*50+25,xy=i=>X(i)+','+Y(i),letter=i=>'ABC'[i],town=i=>towns.indexOf(i),has=i=>track.has(i)||town(i)>=0;
+const adj=i=>[i-W,i+1,i+W,i-1].filter(j=>j>=0&&j<N&&Math.abs(j%W-i%W)<=1);
+const spent=()=>Array.from(track).reduce((a,i)=>a+cost[cells[i]],0);
+const snap=()=>({cells:cells.slice(),towns:towns.slice(),track:[...track]});
+function save(s){history.push(s);if(history.length>100)history.shift();dirty=true}
+function message(s){$('hint').textContent=s}
+function help(){
+message(tool==='rail'?'Tap two points to lay the cheapest line, or drag to draw it yourself. Connect A → B → C.':tool==='town'?'Select a town, then tap open land to move it. You can also drag a town.':tool==='erase'?'Tap or drag across rails to reclaim their cost. Erase terrain with the Plain brush.':'Drag to paint '+terrain[+tool].toLowerCase()+'. Rails and towns stay in place.')
+}
+function choose(next){if(journey)return;anchor=null;tool=next;$('preview').innerHTML='';$('cursor').innerHTML='';document.querySelectorAll('[data-tool]').forEach(b=>{b.classList.toggle('active',b.dataset.tool===tool);b.setAttribute('aria-pressed',String(b.dataset.tool===tool))});help()}
+function load(n){
+index=n;sheet=sheets[n];$('scenario').selectedIndex=n;towns=sheet.towns.slice();track=new Set(sheet.start);history=[];dirty=false;drag=null;keyboard=towns[0];cells=[];
+for(let i=0;i<N;i++){
+let x=i%W,y=Math.floor(i/W),v=0;
+const oval=(a,b,c,d)=>((x-a)/c)**2+((y-b)/d)**2<1;
+if(n===0){
+if(oval(3,3,3.2,2.1)||oval(7,9,2.8,1.9)||oval(13,2,2.6,2.5)||oval(14,9,1.8,1.6))v=1;
+if(oval(6,0,3.8,2.5)||oval(1,1,1.6,1.8)||oval(2,11,3.2,1.5)||oval(14,5,1.9,1.2))v=2;
+if(x===[11,11,10,10,11,11,10,10,9,9,10,10][y]||oval(17,10,2.6,2.4)||oval(17,1,1.5,2.8))v=3;
+}else if(n===1){
+if(oval(3,4,3.5,3.2)||oval(12,10,4,3)||oval(16,1,2.6,2.7))v=1;
+if(Math.abs(x-9-2*Math.cos(y*.68))<2.1||oval(3,0,4,2.1)||oval(14,6,2.7,1.7))v=2;
+if(y===Math.round(8+1.6*Math.cos(x*.5))&&x>7||oval(1,1,2.1,2))v=3;
+}else if(n===2){
+if(oval(2,7,3.2,3)||oval(9,3,3.6,3)||oval(16,8,2,2))v=1;
+if(oval(0,10,3,2)||oval(10,0,2.7,1.8))v=2;
+if(Math.abs(x-5-Math.sin(y*.65)*2)<1||Math.abs(x-13+Math.cos(y*.65))<1||oval(10,11,4,1.7)||oval(1,0,2.4,1.6))v=3;
+}
+cells.push(v)
+}
+towns.concat(sheet.start).forEach(i=>cells[i]=0);
+$('cargo').textContent=sheet.cargo;$('brief').textContent=sheet.brief;$('ref').textContent='No. 06'+(n+1);choose('rail');drawLand();refresh()
+}
+function drawLand(){
+let seed=246813+index,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+let base='<rect width="900" height="600" fill="'+color[0]+'"/>',details='',coast='';
+for(let q=0;q<50;q++){
+let x=rand()*900,y=rand()*600,a=rand()*55+30,b=rand()*40+20;
+base+='<g transform="translate('+x+' '+y+') rotate('+(rand()*120-60)+')" fill="none" stroke="#9e9a61" stroke-width="1" opacity=".22">'+[0,6,12].map(k=>'<ellipse rx="'+(a+k)+'" ry="'+(b+k)+'"/>').join('')+'</g>'
+}
+for(let i=0;i<N;i++){
+let x=X(i),y=Y(i),v=cells[i],l=i%W>0&&cells[i-1]===v,r=i%W<W-1&&cells[i+1]===v,t=cells[i-W]===v,b=cells[i+W]===v;
+if(v){
+let a=!l&&!t?17:0,d=!r&&!t?17:0,e=!r&&!b?17:0,f=!l&&!b?17:0;
+let p='M'+(-25+a)+' -25H'+(25-d)+'Q25 -25 25 '+(-25+d)+'V'+(25-e)+'Q25 25 '+(25-e)+' 25H'+(-25+f)+'Q-25 25 -25 '+(25-f)+'V'+(-25+a)+'Q-25 -25 '+(-25+a)+' -25Z';
+let shape='<path transform="translate('+x+' '+y+')" d="'+p+'"';
+if(v===3)coast+=shape+' fill="none" stroke="#628c88" stroke-width="7"/>'+shape+' fill="none" stroke="#f4ecce" stroke-width="4"/>';
+base+=shape+' fill="'+color[v]+'" stroke="'+color[v]+'" stroke-width="1.2"/>';
+if(v===3)details+=shape+' fill="url(#waves)"/>';
+}
+const use=(id,dx,dy,s)=>'<use href="#'+id+'" transform="translate('+(x+dx)+' '+(y+dy)+') scale('+s+')"/>';
+if(v===1){for(let j=0;j<6;j++)details+=use('fir',-16+(j%3)*16+rand()*6-3,j<3?rand()*10-1:rand()*8+14,.73+rand()*.45)}
+if(v===2)details+=use('peak',-8,-2,.81)+use('peak',7,8,.95);
+if(!v&&rand()<.48)details+='<path d="M'+(x-8)+' '+(y+5)+'l-4-7m4 7 1-10m1 10 4-6m10 11 2-6m0 6 5-4" stroke="#8e965f" opacity=".65" stroke-width="1.6" fill="none"/>';
+}
+let bg=base.indexOf('<path transform=');
+if(bg<0)bg=base.length;
+$('land').innerHTML=base.slice(0,bg)+coast+base.slice(bg)+details+'<rect width="900" height="600" fill="url(#grid)"/><rect x="4" y="4" width="892" height="592" fill="none" stroke="#324d3b" opacity=".55" stroke-width="1.4"/><g transform="translate(847 55)" fill="#2b483c" pointer-events="none" opacity=".88"><circle r="26" fill="#f4edd4" fill-opacity=".72" stroke="#304839"/><path d="M0-25 8 15 0 9-8 15Z"/><path d="M0-20V7L6 12Z" fill="#faf2d8"/><text y="-30" font-size="16" font-family="Georgia" text-anchor="middle" font-weight="bold">N</text></g><g transform="translate(20 577)" font-family="monospace" font-size="14" fill="#30483c"><path d="M0-5h100v6H0z" fill="#fff6da" stroke="#30483c"/><path d="M0-5h25v6H0zM50-5h25v6H50z"/><text x="109" y="2" stroke="#f4edd4" stroke-width="3" paint-order="stroke">10 km</text></g>'
+}
+function route(a,b,build=false){
+let dist=Array(N).fill(Infinity),prev=[],open=new Set([a]);dist[a]=0;
+while(open.size){
+let u=-1;for(let i of open)if(u<0||dist[i]<dist[u])u=i;
+open.delete(u);if(u===b)break;
+for(let j of adj(u)){
+if(!build&&!has(j))continue;
+let w=build?(has(j)?0:cost[cells[j]])*1000+1:1;
+if(dist[u]+w<dist[j]){dist[j]=dist[u]+w;prev[j]=u;open.add(j)}
+}
+}
+if(dist[b]===Infinity)return null;
+let path=[b];while(path[0]!==a)path.unshift(prev[path[0]]);return path
+}
+function line(a,b){
+let x=a%W,y=Math.floor(a/W),dx=b%W-x,dy=Math.floor(b/W)-y,ax=Math.abs(dx),ay=Math.abs(dy),u=0,v=0,p=[a];
+while(u<ax||v<ay){if((1+2*u)*ay<(1+2*v)*ax){x+=Math.sign(dx);u++}else{y+=Math.sign(dy);v++}p.push(x+y*W)}return p
+}
+function renderTracks(){
+let d='',circles='',bridges='';
+for(let i=0;i<N;i++)if(has(i)){
+let near=adj(i).filter(has);
+for(let j of near)if(j>i)d+='M'+xy(i)+'L'+xy(j);
+if(track.has(i)&&near.length<2)circles+='<circle cx="'+X(i)+'" cy="'+Y(i)+'" r="7" stroke="#263b32" stroke-width="4" fill="#fff6db"/>';
+if(track.has(i)&&cells[i]===3)for(let j of near)bridges+='M'+xy(i)+'l'+(X(j)-X(i))*.51+','+(Y(j)-Y(i))*.51;
+}
+$('rails').innerHTML='<g fill="none"><path d="'+bridges+'" stroke="#745c43" stroke-width="25"/><path d="'+bridges+'" stroke="#dcc9a3" stroke-width="20"/><path d="'+d+'" stroke="#403e32" stroke-width="17" stroke-dasharray="3 5"/><path d="'+d+'" stroke="#263b32" stroke-width="10"/><path d="'+d+'" stroke="#efe7cd" stroke-width="4"/></g>'+circles;
+$('towns').innerHTML=towns.map((i,k)=>{
+let x=X(i),y=Y(i),ty=y<65?41:-25,tx=Math.max(63,Math.min(837,x))-x;
+return '<g transform="translate('+x+' '+y+')"><use href="#cabin" x="-21" y="8"/><use href="#cabin" x="21" y="-8"/><use href="#cabin" x="19" y="10"/><circle r="18" fill="#fff5d8" stroke="#873924" stroke-width="2"/><circle r="14" fill="#ad4028"/><text y="7" text-anchor="middle" fill="#fff7df" font-size="20" font-weight="bold" font-family="Arial">'+letter(k)+'</text><text x="'+tx+'" y="'+ty+'" fill="#243e32" font-size="23" text-anchor="middle" stroke-linejoin="round" stroke="#f9f1d9" stroke-width="6" paint-order="stroke" font-family="Georgia" font-weight="bold">'+sheet.names[k]+'</text></g>'
+}).join('')
+}
+function refresh(){
+renderTracks();let paid=spent(),left=sheet.cap-paid,ab=route(towns[0],towns[1]),bc=route(towns[1],towns[2]),ready=ab&&bc;
+$('funds').innerHTML=left+' <small>kr</small>';$('spent').textContent=paid+' spent';$('budget').textContent=sheet.cap+' kr total';$('balance').style.width=(100*left/sheet.cap)+'%';$('balance').style.background=left<40?'#ad4028':'#437157';
+$('mini').textContent=left+' kr left';$('miniRoute').textContent=ready?'Ready to dispatch':(ab?'A — B':'A · B')+(bc?' — C':' · C');
+$('stops').innerHTML=towns.map((i,k)=>'<div class="station '+((k===0||k===1&&ab||k===2&&ready)?'done':'')+'"><span class="dot">'+letter(k)+'</span><b>'+sheet.names[k]+'</b><span class="num muted">'+['DEPART','CALL AT','ARRIVE'][k]+'</span></div>').join('');
+$('routeInfo').textContent=ready?((ab.length+bc.length-2)*5)+' km · Ready to depart':(Number(!!ab)+Number(!!bc))+' of 2 legs connected';
+$('undo').disabled=!history.length||!!journey;$('best').textContent='Session best · '+(records[index]?records[index]+' points':'No delivery yet');
+}
+function ring(i){$('cursor').innerHTML=i==null?'':'<rect x="'+(X(i)-23)+'" y="'+(Y(i)-23)+'" width="46" height="46" rx="8" stroke="#a73e25" stroke-width="3" stroke-dasharray="7 4" fill="#e2aa4033"/>'}
+function estimate(path){let n=0;for(let i of new Set(path))if(!has(i))n+=cost[cells[i]];return n}
+function showPath(path){
+let price=estimate(path),ok=price<=sheet.cap-spent();
+$('preview').innerHTML='<polyline points="'+path.map(xy).join(' ')+'" stroke="'+(ok?'#b87819':'#bc3027')+'" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 9" fill="none"/>';
+message((ok?'Line costs '+price+' kr.':'Over budget by '+(price+spent()-sheet.cap)+' kr.')+' '+(drag?'Release to finish.':'Tap to build, or press Escape to cancel.'))
+}
+function lay(path){
+let price=estimate(path);if(price+spent()>sheet.cap){message('Over budget by '+(price+spent()-sheet.cap)+' kr. Try a shorter line or refund some rails.');return}
+if(price){save(snap());for(let i of path)if(town(i)<0)track.add(i);refresh()}
+message(route(towns[0],towns[1])&&route(towns[1],towns[2])?'All stops linked. Dispatch your freight!':price?'Railway built for '+price+' kr. Continue from any rail or town.':'That line is already in place.')
+}
+function apply(path,moved){
+$('preview').innerHTML='';ring(null);
+let a=path[0],b=path[path.length-1];
+if(tool==='rail'){
+if(moved){anchor=null;lay(path)}
+else if(anchor==null){anchor=a;ring(a);message('Start selected. Tap the destination to build, or tap here again to cancel.')}
+else{let from=anchor;anchor=null;if(a===from)help();else lay(route(from,a,true))}
+}else if(tool==='town'){
+if(!moved&&town(a)>=0){anchor=anchor===a?null:a;ring(anchor);if(anchor==null)help();else message('Choose open land for '+sheet.names[town(a)]+'.');return}
+let from=moved?a:anchor;
+if(from==null||town(from)<0){message('Select one of the three lettered towns first.');return}
+if(has(b)||cells[b]===3){message('Towns need empty land. Choose a tile without water, rails or another town.');ring(anchor);return}
+save(snap());towns[town(from)]=b;anchor=null;refresh();message('Town moved. Check your rail connections.')
+}else{
+let old=snap(),changed=false;for(let i of path){
+if(tool==='erase'){if(track.delete(i))changed=true}
+else if(!has(i)&&cells[i]!==+tool){cells[i]=+tool;changed=true}
+}
+if(changed){save(old);if(tool!=='erase')drawLand();refresh();help()}else message(tool==='erase'?'Choose a rail tile to refund it.':'Choose empty land. Erase rails first to change the ground beneath them.')
+}
+}
+function locate(e){let r=map.getBoundingClientRect();return Math.max(0,Math.min(W-1,Math.floor((e.clientX-r.left)*W/r.width)))+W*Math.max(0,Math.min(H-1,Math.floor((e.clientY-r.top)*H/r.height)))}
+map.addEventListener('pointerdown',e=>{if(journey||drag||e.button!==0)return;e.preventDefault();map.setPointerCapture(e.pointerId);let i=locate(e);drag={id:e.pointerId,path:[i],last:i};ring(i)});
+map.addEventListener('pointermove',e=>{
+if(journey)return;let i=locate(e);
+if(!drag){if(tool==='rail'&&anchor!==null&&i!==anchor)showPath(route(anchor,i,true));return}
+if(e.pointerId!==drag.id||i===drag.last)return;
+drag.path.push(...line(drag.last,i).slice(1));drag.last=i;ring(i);
+if(tool==='rail')showPath(drag.path);
+else if(tool!=='town')$('preview').innerHTML=[...new Set(drag.path)].map(j=>'<rect x="'+(X(j)-24)+'" y="'+(Y(j)-24)+'" width="48" height="48" fill="'+(tool==='erase'?'#ad4028':color[+tool])+'" opacity=".75" stroke="#504d37"/>').join('')
+});
+map.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;let p=drag.path,i=locate(e);if(i!==drag.last)p.push(...line(drag.last,i).slice(1));drag=null;apply(p,p.length>1)});
+map.addEventListener('pointercancel',()=>{drag=null;choose(tool)});
+map.addEventListener('pointerleave',()=>{if(!drag&&anchor!==null){$('preview').innerHTML='';message('Tap the destination or select the same tile to cancel.')}});
+map.addEventListener('keydown',e=>{if(journey)return;let d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-W,ArrowDown:W}[e.key];if(d){e.preventDefault();if(adj(keyboard).includes(keyboard+d))keyboard+=d;ring(keyboard);if(anchor!==null&&tool==='rail')showPath(route(anchor,keyboard,true))}
+if(e.key==='Enter'||e.key===' '){e.preventDefault();apply([keyboard],false)}});
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>choose(b.dataset.tool));
+$('undo').onclick=()=>{if(!history.length||journey)return;let s=history.pop();cells=s.cells;towns=s.towns;track=new Set(s.track);dirty=history.length>0;choose(tool);drawLand();refresh();message('Last edit undone.')};
+document.addEventListener('keydown',e=>{if($('modal').open||journey)return;if(e.key==='Escape'){drag=null;choose(tool)}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click()}});
+function ask(tag,title,body,ok,fn,score=''){
+$('eyebrow').textContent=tag;$('dialogTitle').textContent=title;$('detail').textContent=body;$('score').textContent=score;$('confirm').textContent=ok;$('cancel').textContent=score?'Keep editing':'Cancel';action=fn;$('modal').showModal()
+}
+$('cancel').onclick=()=>$('modal').close();$('confirm').onclick=()=>{$('modal').close();action()};
+function change(n){if(journey)return;if(!dirty){load(n);return}ask('Survey office',n===index?'Reset this map?':'Change survey?', 'Your edits to this sheet will be cleared. Your best score will stay for this session.',n===index?'Reset map':'Load survey',()=>load(n))}
+$('reset').onclick=()=>change(index);$('scenario').onchange=()=>{let n=$('scenario').selectedIndex;$('scenario').selectedIndex=index;change(n)};
+function lock(on){document.querySelectorAll('[data-tool],#reset,#scenario,#undo').forEach(b=>b.disabled=on);$('runText').textContent=on?'Finish journey':'Dispatch freight';map.style.cursor=on?'default':'crosshair'}
+function finish(){
+let trip=journey;if(!trip)return;cancelAnimationFrame(trip.frame);journey=null;$('train').innerHTML='';lock(false);
+let km=(trip.path.length-1)*5,savings=sheet.cap-spent(),points=1000+savings*3+Math.max(0,500-km*2);
+records[index]=Math.max(records[index],points);refresh();message('Freight delivered. Edit the map to improve your result or try another survey.');
+ask('Orsena State Railways · Receipt','Freight delivered!',sheet.names.join(' → ')+'\n'+km+' km travelled · '+spent()+' kr spent\n\nDelivery  +1,000\nUnspent funds  +'+savings*3+'\nShort route bonus  +'+Math.max(0,500-km*2),'Next survey',()=>load((index+1)%sheets.length),points.toLocaleString('en-US')+' pts')
+}
+$('run').onclick=()=>{
+if(journey){finish();return}
+let a=route(towns[0],towns[1]),b=route(towns[1],towns[2]);choose('rail');
+if(!a||!b){let k=a?1:0;ring(towns[k]);anchor=towns[k];message('Missing line. Tap '+sheet.names[k+1]+' to connect it to '+sheet.names[k]+', or draw your own route.');return}
+let path=a.concat(b.slice(1)),start=performance.now(),step=matchMedia('(prefers-reduced-motion: reduce)').matches?38:245;journey={path,frame:0,start,paused:null,step:frame};lock(true);$('preview').innerHTML='';
+$('train').innerHTML='<g id="engine"><rect x="-24" y="-12" width="48" height="24" rx="6" fill="#fff5da" stroke="#253932" stroke-width="2"/><rect x="-21" y="-10" width="16" height="20" rx="2" fill="#ae4029"/><rect x="-4" y="-8" width="22" height="16" rx="5" fill="#243c36"/><circle cx="11" r="5" fill="#dcaa52" stroke="#111"/><path d="M20-7v14" stroke="#b53e26" stroke-width="4"/></g>';
+function frame(now){
+if(!journey)return;let u=Math.max(0,(now-journey.start)/step),j=Math.floor(u);
+if(j>=path.length-1){finish();return}
+let p=path[j],q=path[j+1],dx=X(q)-X(p),dy=Y(q)-Y(p),f=u-j;
+$('engine').setAttribute('transform','translate('+(X(p)+dx*f)+' '+(Y(p)+dy*f)+') rotate('+(Math.atan2(dy,dx)*180/Math.PI)+')');
+$('routeInfo').textContent=Math.floor(u*5)+' / '+(path.length-1)*5+' km';message('Freight in transit · Next stop '+sheet.names[j<a.length-1?1:2]+'.');journey.frame=requestAnimationFrame(frame)
+}journey.frame=requestAnimationFrame(frame)
+};
+document.addEventListener('visibilitychange',()=>{
+ if(!journey)return;
+ if(document.hidden){
+  cancelAnimationFrame(journey.frame);
+  journey.paused=performance.now();
+ }else if(journey.paused!==null){
+  journey.start+=performance.now()-journey.paused;
+  journey.paused=null;
+  journey.frame=requestAnimationFrame(journey.step);
+ }
+});
+load(0)
+</script>
+</body>
+</html>

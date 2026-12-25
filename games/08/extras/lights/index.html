@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101229">
+<meta name="description" content="Lurker Lights, a tiny offline puzzle game from Dead Internet. Flip the apartment lights, solve twelve nighttime towers and send every last lurker to sleep.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Lurker Lights · Dead Internet</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23c1fc69' d='M4 1h8v2h3v10h-3v2H4v-2H1V3h3z'/%3E%3Cpath fill='%23101328' d='M4 6h3v3H4zm5 0h3v3H9z'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--lime:#c1fc69;--gold:#ffdf83;--muted:#c0bbe1;--mono:ui-monospace,Menlo,Consolas,monospace;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f9f6ff;background:#0d1026}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;isolation:isolate;position:relative}
+button{color:inherit;background:#22223e;border:1px solid #525176;border-radius:10px;font:inherit;font-weight:650;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:8px;touch-action:manipulation;min-width:0;padding:0 15px;min-height:44px;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.48;cursor:default}
+button:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+button:active:not(:disabled){translate:0 2px}
+@media(hover:hover){button:hover:not(:disabled,.pane){border-color:#d6d2fb;filter:brightness(1.13)}}
+svg{display:block}
+[hidden]{display:none!important}
+.visually{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#night{position:absolute;inset:0;overflow:hidden;z-index:-3;background:radial-gradient(ellipse at 74% 64%,#91488160,transparent 58%),linear-gradient(#0c1026,#222052 43%,#654181 67%,#e18391 84%,#191938)}
+#night>svg{position:absolute;width:100%;height:100%;inset:0}
+#night:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 42% 63% at 31% 57%,#0b0b27a8 20%,transparent 100%),linear-gradient(transparent 70%,#090d22ab)}
+#moon{position:absolute;top:13%;right:7%;width:clamp(54px,7vw,125px);filter:drop-shadow(0 0 24px #fff3a477)}
+header,main{width:min(90%,1120px);margin-inline:auto}
+header,nav,.brand,.bar,.actions,.stats,.heading,.rule,.closeRow{display:flex;align-items:center}
+header,.bar,.closeRow{justify-content:space-between}
+header{padding: max(20px,env(safe-area-inset-top)) 0 10px;gap:10px}
+.brand{font:950 17px/1 "Arial Black",Arial,sans-serif;letter-spacing:-.7px;gap:9px}
+.brand svg{height:30px;width:30px}
+nav{gap:9px}
+nav button,.close{border-radius:11px;background:#1a1b36b8;border-color:#393c60;font-size:14px;min-height:40px;padding:0 12px}
+.square,.close{width:40px;padding:0}
+.icon{width:19px;height:19px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+main{width:min(90%,960px);flex:1;display:grid;grid-template-columns: minmax(310px,390px) minmax(330px,1fr);column-gap:clamp(36px,8vw,110px);align-content:center;align-items:center;padding:12px 0 max(42px,5vh)}
+.copy{grid-area:1/1;align-self:end}
+h1{width:min(89%,324px);margin:0 0 24px 2px;filter:drop-shadow(0 6px 0 #16132d)}
+h1 svg{width:100%;height:auto;overflow:visible}
+.tag{color:#f5ebff;font-size:clamp(16px,1.5vw,19px);font-weight:550;letter-spacing:-.35px;margin-bottom:26px;text-shadow:0 2px 6px #131127}
+.panel,.console{background:#15162def;border:1px solid #525179;padding:20px;box-shadow:0 10px 38px #0f0d283d}
+.panel{border-radius:17px 17px 0 0;border-bottom:0;padding-bottom:0}
+.bar{gap:8px}
+.eyebrow,.stats,.stamp,.label{font:700 12px/1.3 var(--mono);letter-spacing:1.2px;text-transform:uppercase}
+.eyebrow{color:var(--lime)}
+#dots{display:flex;gap:4px}
+#dots i{display:block;width:6px;height:10px;background:#414265;border-radius:1px}
+#dots .done{background:var(--lime)}
+#dots .here{outline:1px solid white;outline-offset:1px}
+h2{font-size:clamp(22px,2.1vw,27px);letter-spacing:-.8px;line-height:1.2;margin:8px 0 16px}
+.rule{gap:14px;color:#d4d0ee;font-size:15px;line-height:1.4;min-height:52px}
+#pattern{flex:none;display:grid;grid-template-columns:repeat(3,12px);gap:3px;background:#101125;border-radius:9px;padding:7px;box-shadow:0 0 0 1px #343658}
+#pattern i{height:12px;background:#34365b;border-radius:2px}
+#pattern .affected{background:var(--gold)}
+#pattern i:nth-child(5){background:var(--lime)}
+.console{grid-area:2/1;align-self:start;border-radius:0 0 17px 17px  ;border-top:0;padding-top:16px}
+.stats{border-top:1px solid #3b3b58;justify-content:space-between;padding:15px 0 17px;gap:6px;font-size:11px;letter-spacing:.7px;color:var(--muted)}
+.stats span{display:flex;gap:6px;align-items:center}
+.stats strong{color:white;font-size:17px;letter-spacing:0}
+#awake{color:var(--gold)}
+.actions{gap:8px}
+.actions button{flex:1;padding:0 8px;min-height:46px;font-size:14px;background:#292945}
+.actions .accent,.accent{background:var(--lime);border-color:var(--lime);color:#182013}
+#finish{width:100%}
+#finish button{flex:auto}
+#finish #replay{flex:0 0 46px}
+#note{margin-top:12px;color:var(--lime);font-size:14px}
+.scene{grid-area:1/2/3/3;display:flex;align-items:center;justify-content:center;position:relative;align-self:center;--size:min(100%,52vh,440px);padding-bottom:4px}
+.tower{width:var(--size);min-width:min(100%,305px);position:relative;filter:drop-shadow(0 16px 22px #090a2375);--facade:#373558;--shadow:#252440;--trim:#64618d}
+.roof{display:block;width:104%;margin:0 -2% -1px;position:relative;z-index:1}
+.facade{background:linear-gradient(90deg,#181939 1.4%,transparent 1.4% 98.6%,#181939 98.6%),repeating-linear-gradient(0deg,#15173029 0 2px,transparent 2px 15px),var(--facade);box-shadow:inset 0 10px #10102e55,inset 11px 0 #57588888,inset -11px 0 #242343,7px 0 #131331;border:3px solid #171633;border-block:0;position:relative;padding:7.8% 8.3% 7%}
+.facade:before,.facade:after{position:absolute;content:"";top:0;bottom:0;left:4%;width:1.1%;background:repeating-linear-gradient(0deg,#171932 0 6px,transparent 6px 54px),linear-gradient(90deg,#1d1b3c 50%,#67648f 50%)}
+.facade:after{left:auto;right:3.3%}
+#grid{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:var(--gap);position:relative}
+.pane{display:block;position:relative;width:100%;padding:0;min-height:0;aspect-ratio:1.13;background:#151934;border:0;border-radius:2px;isolation:isolate;box-shadow:0 0 0 3px #191935,0 5px 0 2px #141431;outline:none}
+.pane svg{width:100%;height:100%;overflow:visible}
+.pane:after{content:"";position:absolute;top:100%;left:-6%;width:112%;height:6%;background:#747397;border-bottom:3px solid #1d1b39;box-shadow:inset 0 2px #9691ad}
+.pane.on{box-shadow:0 0 0 3px #201933,0 0 18px 4px #ffad5240}
+.pane.on:after{background:#bc817c;box-shadow:inset 0 2px #ffd087}
+.pane.linked:before,.pane.hint:before,.pane:focus-visible:before{content:"";position:absolute;inset:-5%;outline:2px solid #fff4bc;border-radius:3px;z-index:2;pointer-events:none}
+.pane.hint:before,.pane:focus-visible:before,.pane.origin:before{outline:3px solid var(--lime);box-shadow:0 0 15px #bffa68cc}
+.pane.hint:before{animation:pulse 1.25s infinite}
+.pane .asleep,.pane:not(.on) .online{display:none}
+.pane:not(.on) .asleep{display:block}
+.pane.on .eyes{transform-origin:center;animation:blink 5s infinite;animation-delay:var(--delay)}
+.pane:not(.on) .resident{animation:breathe 3s steps(2) infinite;animation-delay:var(--delay)}
+.pane .sleepZ{animation:drift 3s steps(4) infinite;animation-delay:var(--delay)}
+.base{width:110%;margin:0 -5%;position:relative}
+.beacon{animation:twinkle 2.8s steps(2) infinite}
+@keyframes blink{0%,43%,47%,100%{opacity:1}44%,46%{opacity:.08}}
+@keyframes breathe{50%{transform:translateY(1px)}}
+@keyframes drift{0%{opacity:0}25%,75%{opacity:1}100%{opacity:0;transform:translate(1px,-3px)}}
+@keyframes twinkle{50%{opacity:.3}}
+@keyframes pulse{50%{outline-offset:3px;box-shadow:0 0 20px #c1fc69}}
+dialog{width:min(430px,92vw);max-height:88dvh;background:#191a34;color:#f9f6ff;border:1px solid #64618d;border-radius:20px;padding:24px;box-shadow:0 24px 100px #090922bb}
+dialog::backdrop{background:#07081bbf;backdrop-filter:blur(4px)}
+.closeRow{margin-bottom:16px}
+.closeRow h2{margin:0}
+dialog p{margin:12px 0;color:#d5d3ec;font-size:15px}
+dialog b{color:#fff}
+#list{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#list button{display:flex;flex-direction:column;font:700 19px var(--mono);padding:11px 0;gap:5px}
+#list small{color:#c7c5e1;font:11px var(--mono)}
+#list .perfect small{color:var(--lime)}
+#list [aria-current]{border-color:var(--lime)}
+@media(max-width:780px),(max-aspect-ratio:4/5){
+header{width:min(92%,480px);padding-top:max(12px,env(safe-area-inset-top));padding-bottom:10px}
+.brand{font-size:14px;gap:6px}
+.brand svg{width:24px;height:24px}
+nav{gap:6px}
+nav button{min-height:38px;font-size:13px;padding:0 10px}
+nav .square{width:38px}
+main{grid-template-columns:1fr;grid-template-rows:auto auto auto;width:min(92%,430px);padding:4px 0 max(15px,env(safe-area-inset-bottom));align-content:center}
+.copy{display:contents}
+h1{grid-area:1/1;width:90%;margin:0 auto 9px;filter:drop-shadow(0 3px #14132f)}
+h1 svg{max-height:52px}
+.tag{display:none}
+.panel{grid-area:2/1;padding:11px 14px;display:grid;grid-template-columns:1fr auto;align-items:center;border:1px solid #525179;border-radius:13px;gap:0 8px}
+#dots{display:none}
+.eyebrow{font-size:10px;white-space:nowrap}
+h2{font-size:19px;margin:4px 0}
+.rule{display:contents}
+#pattern{grid-area:1/2/4/3;grid-template-columns:repeat(3,10px);gap:2px;padding:5px}
+#pattern i{height:10px}
+#ruleText{grid-area:3/1;font-size:13px;line-height:1.25}
+.scene{grid-area:3/1;--size:min(82%,40svh,355px);padding:0 0 5px}
+.tower{min-width:min(86%,238px)}
+.console{grid-area:4/1;padding:10px 13px 13px;border:1px solid #525179;border-radius:13px}
+.stats{padding:0 2px 8px;border:0}
+.actions button{min-height:44px;font-size:14px}
+#moon{top:29%;right:3%;width:14%}
+#night:after{background:linear-gradient(transparent 72%,#0d0e25bb)}
+}
+@media(max-width:365px){.brand{font-size:12px}.brand svg{width:21px;height:21px}nav button{padding:0 7px}.actions{gap:5px}.actions button{gap:5px;padding:0 4px}.stats{font-size:10px}.panel{padding:10px}#ruleText{font-size:12px}.tower{min-width:min(85%,219px)}}
+@media(max-height:680px) and (min-width:781px){main{padding:2px 0 15px}header{padding-top:10px}h1{width:65%;margin-bottom:14px}.tag{margin-bottom:14px}.panel{padding-top:14px}.scene{--size:min(100%,50vh,330px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="night" aria-hidden="true">
+<svg id="city" viewBox="0 0 1200 800" preserveAspectRatio="none" shape-rendering="crispEdges"></svg>
+<div id="moon"><svg viewBox="0 0 48 48" shape-rendering="crispEdges"><path fill="#fff3b1" d="M17 3h12v2h6v3h4v4h3v6h2v12h-2v5h-3v4h-5v3h-6v2H17v-2h-6v-3H7v-4H4v-6H2V18h2v-6h3V8h4V5h6z"/><path fill="#f3cf96" d="M8 18h5v5H8zm5 6h3v3h-3zm16 9h6v3h-6zM17 7h3v3h-3z"/><path fill="#9680bd" d="M1 29h14v-2h11v3h5v2H1zm24 8h19v2H25z"/></svg></div>
+</div>
+<header>
+<div class="brand"><svg viewBox="0 0 18 18" aria-hidden="true" shape-rendering="crispEdges"><path fill="#c1fc69" d="M5 1h8v1h2v2h2v9h-3v3h-2v-2h-2v2H8v-2H6v2H4v-3H1V4h2V2h2z"/><path fill="#111419" d="M4 6h1v1h1V6h1v1H6v1h1v1H6V8H5v1H4V8h1V7H4zm7 0h1v1h1V6h1v1h-1v1h1v1h-1V8h-1v1h-1V8h1V7h-1zM8 10h2v2H8z"/></svg> DEAD INTERNET</div>
+<nav aria-label="Game options">
+<button id="choose"><span data-icon="blocks"></span><span id="towerNo">Towers</span></button>
+<button id="sound" class="square" title="Toggle sound" aria-label="Sound" aria-pressed="false"></button>
+<button id="help" class="square" aria-label="How to play" title="How to play (?)"><span data-icon="help"></span></button>
+</nav>
+</header>
+<main>
+<section class="copy" aria-label="Current puzzle">
+<h1><span class="visually">Lurker Lights</span><svg id="logo" aria-hidden="true" shape-rendering="crispEdges"></svg></h1>
+<p class="tag">Put every online lurker to sleep.</p>
+<div class="panel">
+<div class="bar"><span class="eyebrow" id="number"></span><span id="dots" aria-hidden="true"></span></div>
+<h2 id="name"></h2>
+<div class="rule"><div id="pattern" aria-hidden="true"></div><span id="ruleText"></span></div>
+</div>
+</section>
+<section class="scene" aria-label="Apartment tower">
+<div class="tower">
+<svg class="roof" viewBox="0 0 160 31" aria-hidden="true" shape-rendering="crispEdges">
+<path fill="none" stroke="#151432" d="M44 21Q76 36 114 14M45 18Q82 35 112 19"/>
+<path fill="#151431" d="M16 28V12h2v16h16V11h2v17h4V15h2v13h62v-7h4v-6h3V4h2v11h3v6h4v7h19v-8h8v8h10v3H3v-3z"/>
+<path fill="#393457" d="M12 9h28v13H12zM103 22h20v6h-20zm35 0h10v6h-10z"/>
+<path fill="#766286" d="M10 8h32v2H10zm2 6h28v1H12zm0 6h28v1H12zm3-10h3v4h-3zm0 5h3v5h-3zm87 6h22v2h-22zm35 0h12v2h-12z"/>
+<path fill="#1c1b38" d="M10 8h4V6h4V4h5V2h6v2h5v2h4v2h4zM25 10h2v4h-2zm0 5h2v5h-2zm6-5h7v4h-7zm0 5h7v5h-7zM104 9h16v1h-16zm2 4h12v1h-12zM53 22h18v6H53z"/>
+<path fill="#e786a8" d="M11 8h30v1H11zm92 13h20v1h-20zm7-16h4V3h-4z"/>
+<path class="beacon" fill="#ff5884" d="M110 2h4v4h-4z"/><path fill="#fff4c8" d="M111 2h2v2h-2z"/>
+<path fill="#15132e" d="M79 28v-9h2v2h2v1h4v-2h2v-1h1v6h2v2h3v-4h2v5h-2v1H78z"/>
+<path fill="#c1fc69" d="M81 24h2v1h-2zm5 0h2v1h-2z"/>
+<path fill="#8680a6" d="M0 27h160v2H0zM52 21h20v2H52z"/><path fill="#191732" d="M0 29h160v2H0z"/>
+</svg>
+<div class="facade"><div id="grid" role="group" aria-label="Windows. Use arrows to move and Enter or Space to toggle." aria-describedby="ruleText"></div></div>
+<svg class="base" viewBox="0 0 168 19" aria-hidden="true" shape-rendering="crispEdges">
+<path fill="#171833" d="M6 0h156v17H6z"/><path fill="#2d2b4a" d="M8 2h152v15H8z"/>
+<path fill="#16162e" d="M4 0h160v2H4zM70 5h28v12H70zM10 6h18v11H10zm127 0h18v11h-18z"/>
+<path fill="#565379" d="M72 6h24v11H72zM10 8h18v1H10zm0 3h18v1H10zM137 8h18v1h-18zm0 3h18v1h-18z"/>
+<path fill="#202044" d="M74 8h9v9h-9zm11 0h9v9h-9z"/>
+<path fill="#ffda88" d="M77 3h14v1H77zm3 10h2v1h-2zm6 0h2v1h-2z"/>
+<path fill="#10132d" d="M0 17h168v2H0zm2-6h4V9h5v3h4v-2h5v3h3v4H2zm129 2h4v-3h4v2h4v5h-12zm17 3v-5h5V7h6v2h3v4h5v4zM41 8h8v9h-8zm10 2h5v7h-5z"/>
+<path fill="#777095" d="M70 16h28v1H70zm-4 2h36v1H66z"/>
+</svg>
+</div>
+</section>
+<section class="console" aria-label="Puzzle controls">
+<div class="stats"><span><strong id="awake"></strong> awake</span><span><strong id="moves"></strong> moves</span><span><strong id="par"></strong> par</span></div>
+<div class="actions" id="actions"><button id="undo" title="Undo (Z)"><span data-icon="undo"></span>Undo</button><button id="reset" title="Reset (R)"><span data-icon="reset"></span>Reset</button><button id="hint" class="accent" title="Hint (H)"><span data-icon="hint"></span>Hint</button></div>
+<div id="finish" class="actions" hidden><button id="replay" title="Replay tower" aria-label="Replay tower"><span data-icon="reset"></span></button><button class="accent" id="next"></button></div>
+<p id="note" hidden></p>
+<div id="live" class="visually" role="status"></div>
+</section>
+</main>
+<dialog id="modal" aria-labelledby="modalName"><div class="closeRow"><h2 id="modalName"></h2><button class="close" aria-label="Close" id="close"><span data-icon="close"></span></button></div><div id="content"></div></dialog>
+<noscript>Enable JavaScript to play Lurker Lights offline.</noscript>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const icons={
+ blocks:'M3 21V7h7v14M10 21V3h10v18M1 21h22M6 11h1m-1 4h1m7-8h2m-2 4h2m-2 4h2',
+ help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2.2Q12 12 12 14m0 3v.1',
+ undo:'M9 5 3 11l6 6M4 11h10q7 0 7 8',
+ reset:'M3 4v6h6M3 10a9 9 0 1 1 1 7',
+ hint:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4',
+ close:'M6 6l12 12M6 18 18 6',
+ off:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',
+ on:'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14',
+ next:'M4 12h16m-6-6 6 6-6 6'
+};
+const icon=k=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>';
+document.querySelectorAll('[data-icon]').forEach(e=>e.innerHTML=icon(e.dataset.icon));
+const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
+const path=(d,c)=>'<path d="'+d+'" fill="'+c+'"/>';
+function random(seed){return n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n)}}
+const font={L:[16,16,16,16,16,16,31],U:[17,17,17,17,17,17,14],R:[30,17,17,30,20,18,17],K:[17,18,20,24,20,18,17],E:[31,16,16,30,16,16,31],I:[31,4,4,4,4,4,31],G:[15,16,16,23,17,17,15],H:[17,17,17,31,17,17,17],T:[31,4,4,4,4,4,4],S:[15,16,16,14,1,1,30]};
+const small=matchMedia('(max-width:780px),(max-aspect-ratio:4/5)');
+function logo(){
+ let s='';
+ ['LURKER','LIGHTS'].forEach((word,line)=>{
+  let d='';
+  [...word].forEach((letter,i)=>font[letter].forEach((row,y)=>{
+   for(let x=0;x<5;x++)if(row&(16>>x))d+='M'+(x+i*6+(small.matches?line*38:0))+' '+(y+(small.matches?0:line*9))+'h1v1h-1z';
+  }));
+  s+='<g transform="translate(0 .55)">'+path(d,line?'#4c925d':'#8878c2')+'</g>'+path(d,line?'#c1fc69':'#fff8ed');
+ });
+ $('logo').setAttribute('viewBox',small.matches?'0 0 73 8':'0 0 35 17');$('logo').innerHTML=s;
+}
+logo();small.addEventListener('change',logo);
+function skyline(){
+ const r=random(173);
+ let art='';
+ for(let i=0;i<165;i++){
+  const x=r(1200),y=r(480),c=['#8885be','#c9bcdf','#7874aa','#ffeda9'][r(4)];
+  art+=i%15?rect(x,y,2,2,c):'<g class="beacon" style="animation-delay:-'+r(30)/10+'s">'+rect(x-3,y,8,2,c)+rect(x,y-3,2,8,c)+'</g>';
+ }
+ for(let i=0;i<20;i++){
+  const x=r(1200),y=r(280)+170;
+  art+='<g opacity=".11">'+rect(x,y,45+r(110),4,'#db9de0')+rect(x+23,y-5,24+r(50),5,'#db9de0')+'</g>';
+ }
+ ['#655481','#463d70','#2b2851','#181938','#10132c'].forEach((color,k)=>{
+  for(let x=-15;x<1200;){
+   const w=30+r(52)+9*k,y=535+k*57-r(129)-Math.floor(Math.abs(600-x)/7);
+   art+=rect(x,y,w,800-y,color)+rect(x+6,y-9,w/2,9,color);
+   if(r(4)===1)art+=rect(x+14,y-43,3,36,color)+rect(x+14,y-46,3,4,'#ff879a');
+   if(r(5)===0)art+=rect(x+8,y-28,22,18,color)+rect(x+12,y-32,14,4,color);
+   for(let b=y+10;b<800;b+=14+k*2)for(let a=x+6;a<x+w-9;a+=11+k*2)
+    if(r(5)<2)art+=rect(a,b,5+k,6+k,r(8)?['#9172a2','#796596','#53497e','#39325d','#282442'][k]:['#fdba89','#d79aae','#a794ff'][r(3)]);
+   x+=w+r(9);
+  }
+ });
+ art+='<g fill="none" stroke="#101129" stroke-width="3"><path d="M-5 493Q170 646 355 540T740 580T1220 465M-5 510Q178 635 355 540T740 580T1220 487"/></g>';
+ $('city').innerHTML=art;
+}
+skyline();
+function resident(i){
+ const dark='#211d39',light='#fff9cf',sleep='#191b39',eye='#898fc6';
+ const ears=[
+ 'M9 13V6h2v2h2v2h7V8h2V6h2v9z',
+ 'M10 12V6h1V4h3v7h4V4h3v2h1v7z',
+ 'M8 14V9h2V7h4v4h5V7h4v2h2v5z',
+ 'M15 12V7h-2V5h5v2h-1v5zM6 14h20v5H6z',
+ 'M7 13h2V9h3V7h8v2h3v4h2v3H7z',
+ 'M10 13V9h4V7h-2V5h3v2h3V4h3v3h-2v5z'
+ ][(i*5+level)%6];
+ const shape='M5 28v-3h2v-3h3v-2H8v-8h2v-2h3V9h7v1h2v2h2v8h-2v2h3v3h2v3z';
+ const shift=[-1,0,1][i%3];
+ let s='<svg viewBox="0 0 32 28" aria-hidden="true" preserveAspectRatio="none" shape-rendering="crispEdges">';
+ s+='<g class="online">'+rect(0,0,32,28,'#ffce72')+rect(4,4,24,24,'#ffe596')+rect(0,0,32,2,'#d57f5d')+
+ path('M0 2h5v6H4v4H2v4h2v5h1v7H0zM32 2h-4v7h1v5h2v4h-2v6h-1v4h4z','#ed9662')+
+ '<g transform="translate('+shift+' 0)">'+path(ears,dark)+path(shape,dark)+
+ '<g class="eyes">'+path('M10 14h5v5h-5zm8 0h5v5h-5z',light)+path('M12 16h2v3h-2zm7 0h2v3h-2z',dark)+'</g>'+
+ path('M9 19h3v1H9zm12 0h3v1h-3z','#ed8e92')+
+ (i%2?path('M10 22h13v6H10z','#998ad9')+rect(15,24,3,2,'#d6fffa'):rect(14,21,6,7,'#8eeaf3')+rect(15,22,4,1,'#e1fffa')+path('M12 24h3v2h-3zm7 0h3v2h-3z','#655781'))+'</g></g>';
+ s+='<g class="asleep">'+rect(0,0,32,28,'#30365e')+rect(0,0,32,3,'#222648')+
+ path('M3 3h7L0 15V7zm9 0h3L0 21v-3z','#3d436e')+
+ '<g class="resident"><g transform="translate(-2 5)">'+path(ears,sleep)+path(shape,sleep)+path('M10 15h1v1h3v-1h1v2h-5zm8 0h1v1h3v-1h1v2h-5z',eye)+'</g></g>'+
+ path('M0 26h6v-2h14v1h7v-2h5v5H0z','#474972')+'<g class="sleepZ">'+path('M22 6h5v2h-1v1h-1v1h-1v1h3v1h-5v-2h1V9h1V8h1V7h-3z','#b0ade8')+'</g></g></svg>';
+ return s;
+}
+const rules=[
+ ['13457','Tap any window to flip it and its direct neighbors.'],
+ ['02468','Flip a window and its diagonal neighbors.'],
+ ['3457','Flip a window, both sides and the one below.'],
+ ['02345','Flip a window, both sides and both upper diagonals.'],
+ ['013457','Flip a cross plus the upper-left window.'],
+ ['01245678','Flip all nine except the middle left.'],
+ ['012345678','Flip the whole block of nine around a window.']
+];
+const towers=[
+ ['Dial-Up Court',3,3,0,2],['Pixel Place',3,3,1,3],['Thread Terrace',3,3,2,4],
+ ['Cache Crescent',3,4,0,4],['Echo Heights',3,4,3,5],['Reply Row',4,4,1,5],
+ ['Midnight Mods',4,4,6,6],['Refresh Ridge',4,4,2,6],['Offline Oaks',4,4,4,7],
+ ['Signal Spire',4,5,0,7],['Ghost Gardens',5,5,3,8],['Last Seen Lane',5,5,0,9]
+];
+const count=n=>{let k=0;for(;n;n&=n-1)k++;return k};
+const pad=n=>String(n).padStart(2,'0');
+const key='dead-internet.lurker-lights.v1';
+let saved={},storage=true;
+try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{storage=false}
+let level=0,cols,rows,mask,start,board,par,historyMoves=[],panes=[],basis,kernel,hinted=-1,cursor=0;
+const best=towers.map((_,i)=>Number.isSafeInteger(saved.best?.[i])&&saved.best[i]>0?saved.best[i]:0);
+const stars=towers.map((_,i)=>!!best[i]&&saved.stars?.[i]===true);
+const completed=()=>best.filter(Boolean).length;
+function save(){
+ try{localStorage.setItem(key,JSON.stringify({level,best,stars,historyMoves}))}catch{storage=false}
+}
+// Each press is its own inverse. Track press combinations alongside the
+// light vectors so dependent columns give every zero-effect combination.
+function prepare(rule){
+ const n=cols*rows;
+ mask=[];basis=[];kernel=[0];
+ for(let i=0;i<n;i++){
+  let bits=0,press=1<<i;
+  for(const digit of rule){
+   const x=i%cols+digit%3-1,y=Math.floor(i/cols)+Math.floor(digit/3)-1;
+   if(x>=0&&x<cols&&y>=0&&y<rows)bits|=1<<(y*cols+x);
+  }
+  mask.push(bits);
+  while(bits){
+   const b=31-Math.clz32(bits);
+   if(!basis[b]){basis[b]=[bits,press];break}
+   bits^=basis[b][0];press^=basis[b][1];
+  }
+  if(!bits)kernel.push(...kernel.map(v=>v^press));
+ }
+}
+function solve(bits){
+ let p=0;
+ while(bits){const [vector,moves]=basis[31-Math.clz32(bits)];bits^=vector;p^=moves}
+ let shortest=p;
+ for(const z of kernel)if(count(p^z)<count(shortest))shortest=p^z;
+ return shortest;
+}
+function puzzle(target){
+ if(level===0)return mask[0]^mask[8];
+ const r=random(2191+level*357);
+ let candidate=mask[0],distance=1;
+ for(let a=0;a<200;a++){
+  let state=0;
+  const pool=mask.slice();
+  for(let j=0;j<target;j++)state^=pool.splice(r(pool.length),1)[0];
+  const moves=count(solve(state));
+  if(moves>distance){candidate=state;distance=moves}
+  if(distance===target)break;
+ }
+ return candidate;
+}
+let audio,muted=true;
+$('sound').innerHTML=icon('off');
+function tone(win=false){
+ if(muted||!audio)return;
+ const t=audio.currentTime;
+ (win?[392,494,587,784]:[330+count(board)*15]).forEach((f,i)=>{
+  const o=audio.createOscillator(),g=audio.createGain(),at=t+i*.105;
+  o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.07,at+.009);g.gain.exponentialRampToValueAtTime(.0001,at+.35);o.connect(g);g.connect(audio.destination);o.start(at);o.stop(at+.36);
+ });
+}
+$('sound').onclick=()=>{
+ try{audio??=new AudioContext();audio.resume();muted=!muted;$('sound').innerHTML=icon(muted?'off':'on');$('sound').setAttribute('aria-pressed',String(!muted));tone()}
+ catch{note('Sound is unavailable in this browser.')}
+};
+function note(text){$('note').textContent=text;$('note').hidden=!text;$('live').textContent=text}
+function preview(i){
+ panes.forEach((p,j)=>{p.classList.toggle('linked',!!board&&i>=0&&!!(mask[i]&(1<<j)));p.classList.toggle('origin',i===j)});
+}
+function focusCell(i,focus=true){
+ panes[cursor].tabIndex=-1;cursor=i;panes[i].tabIndex=0;
+ if(focus){panes[i].focus({preventScroll:true});preview(i)}
+}
+function draw(){
+ const won=!board;
+ hinted=-1;
+ if(won&&(!best[level]||historyMoves.length<best[level]))best[level]=historyMoves.length;
+ if(won&&best[level]===par)stars[level]=true;
+ $('dots').innerHTML=best.map((b,i)=>'<i class="'+(b?'done ':'')+(level===i?'here':'')+'"></i>').join('');
+ $('awake').textContent=count(board);$('moves').textContent=historyMoves.length;$('par').textContent=par;
+ $('undo').disabled=$('reset').disabled=!historyMoves.length;
+ $('actions').hidden=won;$('finish').hidden=!won;
+ $('next').innerHTML=(level===towers.length-1?'Tower map':'Next tower')+icon('next');
+ panes.forEach((p,i)=>{
+  const on=!!(board&(1<<i));
+  p.classList.toggle('on',on);p.classList.remove('hint');p.disabled=won;
+  p.setAttribute('aria-pressed',String(on));
+  p.setAttribute('aria-label','Row '+(Math.floor(i/cols)+1)+', column '+(i%cols+1)+(on?', awake':', asleep'));
+ });
+ preview(-1);save();
+ if(won){
+  note((completed()===towers.length?'All twelve towers asleep!':'Everyone’s asleep!')+(historyMoves.length===par?' Perfect solve.':' Best here is '+best[level]+'.'));
+ }else{
+  note(storage?'':'Progress is available for this session only.');
+  $('live').textContent=count(board)+' awake. '+historyMoves.length+' moves.';
+ }
+}
+function load(i,restore=false){
+ level=i;let name,rule,target;
+ [name,cols,rows,rule,target]=towers[i];
+ prepare(rules[rule][0]);board=start=puzzle(target);par=count(solve(board));
+ historyMoves=[];cursor=0;
+ if(restore&&Array.isArray(saved.historyMoves)){
+  for(const m of saved.historyMoves){
+   if(!board||!Number.isInteger(m)||m<0||m>=mask.length)break;
+   board^=mask[m];historyMoves.push(m);
+  }
+ }
+ $('name').textContent=name;
+ $('number').textContent='Tower '+pad(i+1)+' / '+towers.length;
+ $('towerNo').textContent='Towers '+completed()+'/'+towers.length;
+ $('ruleText').textContent='Lights out! '+rules[rule][1];
+ $('pattern').innerHTML=Array.from({length:9},(_,j)=>'<i class="'+(rules[rule][0].includes(j)?'affected':'')+'"></i>').join('');
+ const grid=$('grid');grid.replaceChildren();
+ grid.style.setProperty('--cols',cols);grid.style.setProperty('--gap',(12/cols)+'cqw');
+ grid.parentElement.style.containerType='inline-size';
+ grid.parentElement.style.setProperty('--facade',['#373558','#3b3e65','#4c3655','#28455b'][i%4]);
+ panes=mask.map((_,j)=>{
+  const p=document.createElement('button');p.className='pane';p.tabIndex=j?-1:0;
+  p.innerHTML=resident(j);p.style.setProperty('--delay',-(j*1.73%5)+'s');
+  p.onpointerenter=e=>{if(e.pointerType==='mouse')preview(j)};
+  p.onpointerleave=()=>preview(-1);
+  p.onfocus=()=>{focusCell(j,false);preview(j)};p.onblur=()=>preview(-1);
+  p.onclick=e=>{
+   if(!board)return;
+   focusCell(j,false);historyMoves.push(j);board^=mask[j];draw();tone(!board);
+   if(!board){$('towerNo').textContent='Towers '+completed()+'/'+towers.length;$('next').focus({preventScroll:true})}
+   else if(!e.detail||matchMedia('(hover:hover)').matches)preview(j);
+  };
+  grid.append(p);return p;
+ });
+ draw();
+}
+function reset(){board=start;historyMoves=[];draw();focusCell(0)}
+$('reset').onclick=$('replay').onclick=reset;
+$('undo').onclick=()=>{if(!historyMoves.length)return;const i=historyMoves.pop();board^=mask[i];draw();focusCell(i)};
+$('hint').onclick=()=>{
+ if(!board)return;
+ hinted=31-Math.clz32(solve(board));
+ panes[hinted].classList.add('hint');focusCell(hinted);
+ note('Try row '+(Math.floor(hinted/cols)+1)+', column '+(hinted%cols+1)+'. Count from the top left.');
+};
+function modal(title,body){
+ $('modalName').textContent=title;$('content').innerHTML=body;$('modal').showModal();
+}
+$('close').onclick=()=>$('modal').close();
+$('help').onclick=()=>modal('How to play','<p><b>Turn every light off.</b> A glowing window means someone is still scrolling. Tap any window, even a dark one, to flip its light and the neighbors shown in gold. The green square is your tap. The pattern stops at the edges.</p><p><b>Par</b> is the shortest possible solve. There’s no move limit. A hint points to one move on a shortest path from here.</p><p>Use the <b>arrow keys</b> to move, <b>Enter</b> or <b>Space</b> to flip, <b>Z</b> to undo, <b>H</b> for a hint and <b>R</b> to restart.</p><p>Switching towers restarts the current puzzle. Best scores stay saved when local storage is available.</p>');
+function map(){
+ modal('Tower map','<p>'+completed()+' of 12 asleep. A star means you matched par. Switching towers starts a fresh puzzle.</p><div id="list"></div>');
+ towers.forEach(([name],i)=>{
+  const b=document.createElement('button');
+  if(i===level)b.setAttribute('aria-current','true');
+  b.classList.toggle('perfect',stars[i]);
+  b.innerHTML=pad(i+1)+'<small>'+(stars[i]?'★ ':'')+(best[i]?'Best '+best[i]:'Play')+'</small>';
+  b.title=name;b.setAttribute('aria-label',name+', '+b.textContent);
+  b.onclick=()=>{$('modal').close();if(i!==level||!board)load(i);focusCell(0)};
+  $('list').append(b);
+ });
+}
+$('choose').onclick=map;
+$('next').onclick=()=>{if(level===towers.length-1)map();else{load(level+1);focusCell(0)}};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||$('modal').open)return;
+ const k=e.key.toLowerCase();
+ if(k==='?'){$('help').click();return}
+ if(!board)return;
+ const shortcut={z:'undo',r:'reset',h:'hint'}[k];
+ if(shortcut){e.preventDefault();if(!e.repeat)$(shortcut).click();return}
+ if(!k.startsWith('arrow'))return;
+ e.preventDefault();
+ const x=cursor%cols,y=Math.floor(cursor/cols);
+ let next=cursor;
+ if(k==='arrowleft'&&x)next--;
+ if(k==='arrowright'&&x<cols-1)next++;
+ if(k==='arrowup'&&y)next-=cols;
+ if(k==='arrowdown'&&y<rows-1)next+=cols;
+ focusCell(next);
+});
+load(Number.isInteger(saved.level)&&saved.level>=0&&saved.level<towers.length?saved.level:0,true);
+</script>
+</body>
+</html>

@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061e24">
+<meta name="description" content="Pilot the service lift through a flooded Art Deco hotel. Rescue the guests, ration motor power and outsmart the tide in three turn-based nights.">
+<title>Floodline Lift · Moonlight Hotel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23092e30' rx='14'/%3E%3Cpath d='M38 6A24 24 0 1 0 56 41A23 23 0 0 1 38 6' fill='%23ffdc97'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#fff1cf;--gold:#edc27b;--green:#88e2bd;--red:#ff917d;--aqua:#89e7ea;--edge:#ae915956;--serif:Georgia,'Times New Roman',serif;--sans:'Avenir Next','Trebuchet MS',Arial,sans-serif}
+body{margin:0;background:#05191e;color:var(--paper);font:15px/1.35 var(--sans);min-height:100vh;background-image:radial-gradient(ellipse at 42% 15%,#12423f99,transparent 58%),linear-gradient(180deg,#071d22,#041317)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='86' viewBox='0 0 88 86'%3E%3Cpath fill='none' stroke='%2373b59b' stroke-width='.7' d='M0 43 44 0 88 43 44 86ZM0 43h88M44 86 13 43l31-31 31 31ZM44 86 23 43l21-21 21 21ZM44 86 33 43l11-11 11 11ZM44 86V43M0 0l44 43L0 86m88 0L44 43 88 0'/%3E%3C/svg%3E")}
+button,a{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{border:1px solid var(--edge);background:#143c3c;border-radius:6px;cursor:pointer;transition:background .16s,box-shadow .16s,color .16s,transform .13s;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 13px;font-weight:600}
+button:enabled:hover,a:hover{color:#fff3cb;background-color:#27524a;border-color:var(--gold)}
+button:enabled:active{transform:translateY(1px)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #fff3ae;outline-offset:3px}
+a{text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+svg{display:block}.ic{height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3,p{margin:0}h1,h2,h3{font:normal 30px/1.06 var(--serif)}h1{font-size:clamp(29px,3.2vw,42px);letter-spacing:-1.3px}
+small,.caps{font-size:11px;font-weight:700;letter-spacing:1.75px;text-transform:uppercase;line-height:1.3;color:var(--gold)}
+.wrap{position:relative;width:min(1240px,calc(100% - 60px),max(1040px,calc(122svh + 140px)));margin:auto;padding-bottom:20px}
+header,nav,.brand,.inline,.row,.meter,.floorRow,.tools,.stat,.dialogHead,.call{display:flex;align-items:center}
+header{height:clamp(84px,11vh,112px);justify-content:space-between}
+.brand{gap:15px}.brand>svg{width:63px;height:63px;color:var(--gold)}
+.brand small{display:block;letter-spacing:3.3px;margin:0 0 3px 2px;color:#edc587}
+nav{gap:9px}nav button,nav a,.slim{background:#0b282b9e;color:#eadbbd;font-size:14px;font-weight:500;min-height:41px;border-radius:5px}
+nav a{padding:9px 14px;border:1px solid var(--edge);margin-left:8px}
+.square{width:43px;min-width:43px;padding:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(328px,30.2vw,383px);gap:20px;align-items:start}
+.board,.console,dialog{background:linear-gradient(115deg,#113d3d,#082a2d 68%);border:1px solid #bd9a65;border-radius:10px;box-shadow:0 17px 45px #0006,inset 0 0 0 4px #071f21,inset 0 0 0 5px #ad94564d}
+.board{padding:6px;position:relative}
+.meter{height:71px;background:linear-gradient(#154144,#09292d);border-radius:4px 4px 0 0}
+.stat{flex:1;justify-content:center;gap:11px;position:relative;padding:0 8px;line-height:1.1}
+.stat+.stat{border-left:1px solid var(--edge)}
+.stat .ic{width:29px;height:29px;color:var(--green)}.stat:nth-child(2) .ic{color:var(--gold)}.stat:last-child .ic{color:var(--aqua)}
+.stat small{display:block;font-size:10px;letter-spacing:1.6px;color:#bdd1c6;margin-bottom:3px}
+.stat b{font-size:23px;font-variant-numeric:tabular-nums;font-weight:600}
+.stat em{color:#bfd2c9;font:normal 15px var(--sans)}
+.stat:last-child{flex:1.33}.stat.alert b,.stat.alert .ic,.coral{color:var(--red)}
+#scene{position:relative;background:#061b23;isolation:isolate;border-block:1px solid #8e754a;overflow:hidden;border-radius:0 0 4px 4px}
+#hotel{width:100%;height:auto;overflow:hidden}
+#hits{position:absolute;inset:0}
+button.stop{position:absolute;left:0;width:100%;min-height:0;border:0;background:none;color:transparent;padding:0;display:block;border-radius:0}
+button.stop:disabled{opacity:1}
+button.stop:enabled:hover,button.stop:focus-visible{box-shadow:inset 0 0 0 2px #f7d185aa,inset 0 0 40px #ffdc7a22;outline-offset:-3px}
+button.stop:active{transform:none}
+.stop span{position:absolute;right:9px;top:7px;background:#08282bea;box-shadow:0 3px 9px #0006;border:1px solid #f5cc80aa;font-size:12px;padding:5px 8px;border-radius:5px;display:none}
+@media(hover:hover){.stop:hover span{display:block;color:var(--paper)}}
+.stop:focus-visible span{display:block;color:var(--paper)}
+.console{position:relative;padding:18px 19px;display:flex;flex-direction:column;gap:14px;min-width:0;align-self:stretch}
+.row,.dialogHead,.floorRow{justify-content:space-between;gap:8px}
+.night{display:flex;text-align:left;justify-content:space-between;padding:0 0 12px;width:100%;background:none;border:none;border-bottom:1px solid var(--edge);border-radius:0}
+.night:enabled:hover{background:none;color:var(--gold)}
+.night h2{margin-top:4px;font-size:27px}
+.night .ic{color:var(--gold);width:23px}
+.floorRow{gap:9px}.floorRow>div{flex:1;text-align:center}
+.floorRow h3{margin-top:4px;font-size:23px}
+.arrow{width:52px;height:53px;color:#f5d195;background:linear-gradient(135deg,#295353,#0d3335);border:1px solid #c0a47288;box-shadow:inset 0 0 0 3px #0e292b,0 3px 2px #0003}
+.arrow .ic{width:25px;height:25px}
+#waiting{display:grid;gap:7px;min-height:66px}
+.call{gap:10px;justify-content:flex-start;background:#092528b5;padding:7px 8px;border:1px solid #91ba9f33;border-radius:6px}
+.face{width:43px;height:49px;flex:none}
+.guest{flex:1;line-height:1.2}.guest strong{font:normal 21px var(--serif)}.guest p{font-size:12px;color:#bcdbce;margin-top:3px}
+.gold,.gold:enabled:hover{background:linear-gradient(115deg,#ffe6ac,#e9bd73 75%,#e0ad5d);color:#262a1e;border-color:#ffe6a3;box-shadow:inset 0 0 0 2px #b4773644,0 3px 8px #0004}
+.gold:enabled:hover{background:#fff0bf}
+.empty{font-size:14px;color:#c0d8c8;justify-content:center;line-height:1.45;text-align:center;padding:10px}
+.empty .ic{color:var(--green)}
+.weight{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}.weight i{width:8px;height:8px;transform:rotate(45deg);background:var(--gold);border:1px solid #fff1c1}
+#load{display:flex;gap:5px;margin-top:7px}
+.slot{flex:1;display:grid;place-items:center;min-height:35px;font-size:13px;border:1px dashed #7fa69a70;border-radius:4px;background:#07252988;color:#83a49b}
+.slot.full{background:#195143;border:1px solid #77c2a4;color:var(--paper);font-weight:bold}
+#mass{font-size:14px;color:#c9dccf}
+#roof{width:100%;background:linear-gradient(120deg,#1d745c,#175446);border:1px solid #85c29e;color:#fff4d5;justify-content:space-between;min-height:46px}
+#roof:enabled:hover{background:#2b8066}
+.inline{gap:7px}
+.cost{font-size:12px;color:#d4ecdd;font-weight:500;white-space:nowrap}
+.tools{gap:8px}.tools button{flex:1;display:flex;flex-direction:column;gap:3px;padding:10px 4px;background:#0b2b30}
+.tools button:enabled:hover{background:#1b4848}
+.tools .ic{color:var(--aqua)}.tools button+button .ic{color:#f5c58a}.tools b{font-size:14px}
+.tools .cost{font-size:12px;color:#b9d1c8}
+#note{margin-top:auto;position:relative;background:#092627;border:1px solid #51967c70;border-left:3px solid var(--green);border-radius:5px;padding:11px 13px}
+#note small{color:var(--green);display:block;margin-bottom:5px;font-size:10px;letter-spacing:1.5px}
+#note p{font-size:14px;line-height:1.4;color:#eef1d9}
+#note.warn{border-left-color:var(--red)}#note.warn small{color:var(--red)}
+#turn{font:normal 17px var(--serif);color:#eed8b0}
+.slim{padding:4px 10px;min-height:36px;font-size:13px}
+.bottom{gap:6px}.bottom button:last-child{border:0;background:none;color:#b5cbc1;padding-inline:5px;text-decoration:underline;text-underline-offset:4px}
+footer{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0 0;color:#a6c1b6;font-size:13px;text-align:center}
+footer:before,footer:after{content:"";height:1px;background:linear-gradient(90deg,transparent,#bd9a657a);width:50px}footer:after{transform:scaleX(-1)}
+dialog{padding:24px;width:min(490px,calc(100% - 24px));max-height:92svh;color:var(--paper);overflow:auto}
+dialog::backdrop{background:#021113c9;backdrop-filter:blur(4px)}
+.dialogHead{margin-bottom:16px}.dialogHead h2{font-size:29px}
+dialog p,dialog li{font-size:15px;color:#d7e5d7;line-height:1.53}
+dialog p+p{margin-top:10px}
+dialog h3{margin-top:18px;margin-bottom:7px;font-size:21px;color:var(--gold)}
+dialog strong{color:var(--paper)}dialog ol{padding-left:22px}
+dialog li+li{margin-top:8px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.actions button{flex:auto}
+.scenario{width:100%;display:flex;flex-direction:column;align-items:flex-start;padding:15px;text-align:left;gap:4px;margin-top:10px}
+.scenario b{font:normal 24px var(--serif)}.scenario span{font-size:14px;font-weight:normal;color:#d4e4d7}
+.scenario.active{border-color:var(--green);background:#164a41}
+.ribbon{padding:17px 8px;background:linear-gradient(120deg,#113a35,#174c43);border:1px solid #b39458;border-radius:5px;text-align:center;margin:14px 0}
+.ribbon strong{font:normal 42px var(--serif);display:block;color:#ffdf97}
+#cab,#sea{transition:transform .65s cubic-bezier(.44,.01,.16,1)}
+#cab.ride .gates{animation:shut var(--duration,.65s) ease both}
+.gates{transform-box:fill-box;transform-origin:center;opacity:0}
+@keyframes shut{0%,100%{opacity:0;transform:scaleX(.2)}25%,72%{opacity:.85;transform:scaleX(1)}}
+.ripple{animation:sway 4.7s linear infinite}.ripple.back{animation:sway 7s linear infinite reverse}
+@keyframes sway{to{transform:translateX(-96px)}}
+.twinkle{animation:pulse 3s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.45}to{opacity:1}}
+@media(max-height:820px) and (min-width:851px){.console{gap:10px;padding:15px 17px}.night{padding-bottom:10px}.night h2{font-size:24px}.meter{height:62px}#note{padding:9px 11px}.tools button{padding-block:8px}.wrap{width:min(calc(100% - 42px),max(995px,calc(121svh + 135px)))}header{height:79px}.brand>svg{width:54px;height:54px}}
+@media(max-width:1020px) and (min-width:851px){main{gap:12px;grid-template-columns:minmax(0,1fr) 315px}.wrap{width:calc(100% - 28px)}.console{gap:10px;padding:15px}.stat{gap:6px}.stat .ic{width:22px}.stat b{font-size:20px}.stat small{letter-spacing:1px}.meter{height:60px}.board{align-self:center}.brand>svg{width:52px}}
+@media(max-width:850px){.wrap{width:min(660px,calc(100% - 24px))}header{height:78px}.brand>svg{width:45px;height:45px}.brand{gap:9px}.brand small{font-size:9px;letter-spacing:2px}.brand h1{font-size:30px}main{display:flex;flex-direction:column;gap:12px}.board{width:100%}.meter{height:58px}.console{padding:15px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}.night{grid-column:1/-1;padding-bottom:8px}.night h2{display:inline;font-size:21px;margin-left:9px}.night .caps{font-size:10px}.floorRow{grid-column:1}.floorRow h3{font-size:20px}#waiting{grid-column:2;grid-row:2}.loadRow{grid-column:1;grid-row:3}#roof{grid-column:2;grid-row:3}.tools{grid-column:1/-1;grid-row:4}#note{grid-column:1/-1;margin:0}.bottom{grid-column:1/-1}.stat b{font-size:21px}.stat .ic{width:24px}.stat{gap:8px}.stat small{font-size:10px}nav{gap:6px}nav a{margin:0}nav span{display:none}nav button,nav a{width:41px;padding:0;justify-content:center}footer{margin-top:12px;font-size:12px}}
+@media(max-width:580px){.wrap{width:calc(100% - 16px)}header{height:66px}.brand>svg{width:35px}.brand h1{font-size:25px;letter-spacing:-.7px}.brand small{font-size:8px;letter-spacing:1.55px;margin-bottom:2px}.brand{gap:5px}nav{gap:4px}nav button,nav a,nav .square{width:35px;min-width:35px;min-height:38px}nav .ic{height:18px}.board{padding:4px}.stat{gap:5px;padding:0 3px}.stat .ic{width:18px;height:21px}.stat small{font-size:8px;letter-spacing:1px}.stat b{font-size:18px}.stat em{font-size:12px}.meter{height:51px}.console{padding:12px;gap:9px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.night{grid-row:6;padding:8px 0 0;border-top:1px solid var(--edge);border-bottom:0;min-height:35px}.floorRow{grid-column:1/-1;grid-row:1}.floorRow>div{display:flex;justify-content:center;align-items:baseline;gap:10px}.floorRow .caps{font-size:10px}.floorRow h3{font-size:21px}.arrow{width:48px;height:42px}#waiting{grid-column:1/-1;grid-row:2;min-height:50px}.call{padding:5px 8px}.face{height:43px}.guest strong{font-size:19px}.guest p{font-size:12px}.loadRow .caps{font-size:9px}.slot{min-height:27px;font-size:12px}#load{margin-top:4px}#roof{padding:4px;flex-direction:column;gap:2px;min-height:50px;font-size:14px}.tools button{padding:7px 2px}.tools .cost{font-size:11px}#note{grid-row:5;padding:8px 10px}#note p{font-size:13px}#note small{margin-bottom:2px}.bottom{grid-row:7}.slim{min-height:40px}.night h2{font-size:19px}main{gap:8px}.dialogHead h2{font-size:25px}dialog{padding:19px}footer:after,footer:before{display:none}}
+@media(max-width:360px){.brand>svg,.stat .ic{display:none}.night .caps{letter-spacing:1px}.floorRow>div{gap:5px}.tools b{font-size:12px}.guest p{font-size:11px}.tools .ic{width:16px}.bottom .slim{padding-inline:6px}.stat b{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="up" viewBox="0 0 24 24"><path d="M4 13 12 5l8 8m-16 6 8-8 8 8"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m4 5 8 8 8-8M4 11l8 8 8-8"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7Z"/></symbol>
+<symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3.5"/><path d="M2 20v-2q0-5 7-5t7 5v2ZM16 4q6 3 0 7m2 3q5 1 4 6h-3"/></symbol>
+<symbol id="tide" viewBox="0 0 24 24"><path d="M2 7q2 3 5 0t5 0 5 0 5 0M2 12q2 3 5 0t5 0 5 0 5 0M2 17q2 3 5 0t5 0 5 0 5 0"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M4 4v7h7M4 11q9-11 15-3t-3 12H9"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15M5 9l4 1m6 0 4-1"/></symbol>
+<symbol id="mirror" viewBox="0 0 24 24"><path d="M10 2Q9 11 2 12q7 1 8 10 1-9 8-10-7-1-8-10ZM19 2v6m-3-3h6m-3 11v5m-2.5-2.5h5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13-1q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13 1 6 6m0-6-6 6"/></symbol>
+<symbol id="again" viewBox="0 0 24 24"><path d="M4 4v7h7M4 11a8.5 8.5 0 1 1 2 7"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+</defs>
+</svg>
+<div class="wrap">
+<header>
+<div class="brand">
+<svg viewBox="0 0 72 72" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="36" cy="36" r="28"/><circle cx="36" cy="36" r="31" stroke-dasharray="1 3"/><path d="M36 0v12m0 48v12M0 36h12m48 0h12M11 11l8 8m34 34 8 8M11 61l8-8m34-34 8-8"/></g><path fill="currentColor" d="M38 15a21 21 0 1 0 18 29 20 20 0 0 1-18-29Zm8 4q0 10 9 11-9 1-9 11-1-10-10-11 9-1 10-11Z"/></svg>
+<div><small>Moonlight Hotel</small><h1>Floodline Lift</h1></div></div>
+<nav aria-label="Game">
+<button id="help" title="How to play (?)" aria-label="How to play"><svg class="ic"><use href="#book"/></svg><span>How to play</span></button>
+<button id="audio" class="square" title="Enable sound" aria-label="Enable sound" aria-pressed="false"><svg class="ic"><use href="#mute"/></svg></button>
+<button id="reset" class="square" title="Restart night" aria-label="Restart night"><svg class="ic"><use href="#again"/></svg></button>
+<a href="../../index.html" title="Back to the night desk" aria-label="Back to the night desk"><svg class="ic"><use href="#left"/></svg><span>Night desk</span></a>
+</nav>
+</header>
+<main>
+<section class="board" aria-label="Hotel and flood status">
+<div class="meter">
+<div class="stat"><svg class="ic"><use href="#people"/></svg><div><small>Rescued</small><b id="saved"></b></div></div>
+<div class="stat" id="motorStat"><svg class="ic"><use href="#bolt"/></svg><div><small>Motor power</small><b id="motor"></b></div></div>
+<div class="stat" id="tideStat"><svg class="ic"><use href="#tide"/></svg><div><small id="floodTitle">Next flood</small><b id="flood"></b></div></div>
+</div>
+<div id="scene">
+<svg id="hotel" viewBox="0 0 800 665" xmlns="http://www.w3.org/2000/svg" aria-label="Cutaway of the Moonlight Hotel and its service lift" role="img">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#092237"/><stop offset="1" stop-color="#427d80"/></linearGradient>
+<linearGradient id="brass" x2=".28" y2="1"><stop stop-color="#f9de96"/><stop offset=".37" stop-color="#e6ac58"/><stop offset=".69" stop-color="#986032"/><stop offset="1" stop-color="#f0c67a"/></linearGradient>
+<linearGradient id="iron"><stop stop-color="#071f24"/><stop offset=".44" stop-color="#23494c"/><stop offset="1" stop-color="#082629"/></linearGradient>
+<linearGradient id="car" x2="0" y2="1"><stop stop-color="#913e2e"/><stop offset=".48" stop-color="#c66443"/><stop offset="1" stop-color="#742e28"/></linearGradient>
+<linearGradient id="seaColor" x2="0" y2=".6"><stop stop-color="#46d4cf" stop-opacity=".55"/><stop offset=".16" stop-color="#117886" stop-opacity=".76"/><stop offset="1" stop-color="#062e47" stop-opacity=".96"/></linearGradient>
+<linearGradient id="drape"><stop stop-color="#461c22"/><stop offset=".45" stop-color="#c85a45"/><stop offset=".66" stop-color="#773034"/><stop offset="1" stop-color="#3d1824"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#ffe4a0" stop-opacity=".8"/><stop offset="1" stop-color="#ffc067" stop-opacity="0"/></radialGradient>
+<radialGradient id="moonGlow"><stop stop-color="#fef4bd" stop-opacity=".44"/><stop offset="1" stop-color="#b9ebd8" stop-opacity="0"/></radialGradient>
+<pattern id="wall" width="32" height="31" patternUnits="userSpaceOnUse"><path d="M0 31V0l16 16L32 0v31L16 16Zm5-5V10l11 12 11-12v16M16 16V0" fill="none" stroke="#ffe0a2" stroke-width=".8" opacity=".2"/></pattern>
+<pattern id="stripes" width="12" height="4" patternUnits="userSpaceOnUse"><rect width="6" height="4" fill="#060c16" opacity=".18"/></pattern>
+<pattern id="lattice" width="19" height="26" patternUnits="userSpaceOnUse"><path d="M0 0 19 26M19 0 0 26" stroke="#ffd889" stroke-width="2"/></pattern>
+<pattern id="city" width="14" height="12" patternUnits="userSpaceOnUse"><path fill="#f3cf86" opacity=".52" d="M2 3h3v5H2Zm7 0h2v3H9Z"/></pattern>
+<pattern id="foam" width="96" height="54" patternUnits="userSpaceOnUse"><path d="M2 12h26m8 0h9m8 26h34M5 42h20M62 20h18" stroke="#90fbeb" opacity=".35" stroke-width="1.5" stroke-linecap="round"/><circle cx="44" cy="26" r="2" fill="none" stroke="#a2e8de" opacity=".55"/></pattern>
+<g id="lamp">
+<ellipse cy="9" rx="48" ry="48" fill="url(#light)" opacity=".77"/><path d="M-5-8h10L3 10l-3 6-3-6Z" fill="#ffefb5" stroke="#f8c56d" stroke-width="2"/><path d="M0 10v12m-5-11H5" stroke="#b37a3c" stroke-width="3"/>
+</g>
+<g id="window">
+<path d="M-35 77V31a35 30 0 0 1 70 0v46Z" fill="#101e29" stroke="#d09c61" stroke-width="3"/>
+<path d="M-30 75V31a30 26 0 0 1 60 0v44Z" fill="url(#sky)"/>
+<path d="M-30 74V51h10V38h6V22h2v16h5v19H7V46h8V30h6v15h9v29" fill="#102535"/>
+<path d="M-29 70h58v-6h-58Z" fill="url(#city)"/>
+<path d="M0 4v72M-30 32h60M-29 56h58M-23 13 0 32l23-19" stroke="#c3a472" stroke-width="2" fill="none"/>
+<path d="M-39 77h78" stroke="#e0b172" stroke-width="3"/></g>
+<g id="palm">
+<path d="M0 3Q-3-27-12-47M0 1Q0-31 12-52M0 0Q0-32-3-59" fill="none" stroke="#98b573" stroke-width="2"/>
+<path d="M-4-30Q-18-61-32-46q18-1 28 16M0-27Q13-55 32-35Q16-42 0-27M-2-37Q-2-64 17-64Q4-52-2-37M-2-37Q-18-70-27-59Q-12-55-2-37M-2-26Q-26-44-31-23Q-18-35-2-26M4-39Q23-63 30-45Q19-51 4-39" fill="#43946d" stroke="#0f493d" stroke-width="1.5"/>
+<path d="M-13-15h26L8 4H-8Z" fill="#9b592d" stroke="#edba70" stroke-width="2"/><path d="M-7-11-3 2m4-13V2m6-13L4 2" stroke="#e8aa58"/></g>
+<g id="case">
+<rect x="-20" y="-22" width="40" height="22" rx="3" fill="#9a5732" stroke="#e6ae64" stroke-width="2"/><path d="M-6-23v-5H6v5m-17 2v20m22-20v20" stroke="#5d2f22" fill="none" stroke-width="4"/><path d="M-12-16h4m16 0h4" stroke="#ffcd75" stroke-width="4"/></g>
+<g id="chair"><path d="M-20 1v-7m40 0v7" stroke="#c98d4e" stroke-width="4"/><rect x="-23" y="-42" width="46" height="32" rx="12" fill="#8f3c35" stroke="#e5b97c" stroke-width="2"/><rect x="-27" y="-23" width="54" height="18" rx="6" fill="#b44e3f" stroke="#ebbf7b" stroke-width="2"/><path d="M-15-16h30m-20-15h2m7 0h2" stroke="#793431" stroke-width="3"/></g>
+</defs>
+<g id="interior"></g>
+<g id="floorPeople"></g>
+<g id="sea">
+<g class="ripple back"><path id="waveBack" fill="#65e4d2" fill-opacity=".4" stroke="#67d5ca" stroke-width="2"/></g>
+<g class="ripple"><path id="wave" fill="url(#seaColor)" stroke="#afeee0" stroke-width="3"/><rect y="8" width="1000" height="680" fill="url(#foam)"/></g>
+</g>
+<g id="plaques"></g>
+<g id="cab">
+<rect x="236" y="1" width="130" height="97" rx="4" fill="#251920" stroke="#f4c778" stroke-width="3"/>
+<rect x="241" y="6" width="120" height="86" fill="url(#car)" stroke="#c47939" stroke-width="2"/>
+<rect x="242" y="6" width="118" height="85" fill="url(#stripes)"/>
+<path d="M243 64h116M243 10h116M243 87h116" stroke="#f2bc6f" stroke-width="3"/>
+<path d="M249 15h104v69H249zM259 15v69m85-69v69" stroke="#f4b569" fill="none"/>
+<ellipse cx="301" cy="27" rx="60" ry="41" fill="url(#light)"/><path d="M282 9h38l-8 7h-22Z" fill="#ffefaa"/>
+<g id="riders"></g>
+<rect class="gates" x="244" y="9" width="114" height="80" fill="url(#lattice)" stroke="#ffdd86" stroke-width="2"/>
+<path d="M237 2v94h128V2ZM242 5v85h118V5Z" fill="url(#brass)" fill-rule="evenodd"/>
+</g>
+</svg>
+<div id="hits" role="group" aria-label="Select a landing"></div>
+</div>
+</section>
+<section class="console" aria-label="Lift controls">
+<button class="night" id="nights" title="Choose a rescue scenario"><div><span class="caps" id="nightNo"></span><h2 id="nightName"></h2></div><svg class="ic"><use href="#chev"/></svg></button>
+<div class="floorRow"><button class="arrow" id="lower" aria-label="Go down one stop" title="Down one stop (↓)"><svg class="ic"><use href="#down"/></svg></button>
+<div><span class="caps" id="floor"></span><h3 id="where"></h3></div>
+<button class="arrow" id="higher" aria-label="Go up one stop" title="Up one stop (↑)"><svg class="ic"><use href="#up"/></svg></button></div>
+<div id="waiting"></div>
+<div class="loadRow"><div class="row"><small>Cabin load</small><span id="mass"></span></div><div id="load"></div></div>
+<button id="roof"><span class="inline"><svg class="ic"><use href="#up"/></svg>Ride to roof</span><span class="cost" id="roofCost"></span></button>
+<div class="tools">
+<button id="pump"><span class="inline"><svg class="ic"><use href="#tide"/></svg><b id="pumpName"></b></span><span class="cost">−6 tide · 2 power</span></button>
+<button id="express"><span class="inline"><svg class="ic"><use href="#mirror"/></svg><b id="expressName"></b></span><span class="cost">Roof · 1 turn · free</span></button>
+</div>
+<div role="status" aria-live="polite" aria-atomic="true" id="note"><small id="noteTitle"></small><p id="advice"></p></div>
+<div class="row bottom"><span id="turn"></span><button class="slim" id="back" title="Undo last turn (Z)"><svg class="ic"><use href="#undo"/></svg>Undo</button><button class="slim" id="end">End night</button></div>
+</section>
+</main>
+<footer>Choose a floor to travel · Board guests · Reach the roof to rescue them</footer>
+<noscript>Enable JavaScript to run the service lift.</noscript>
+</div>
+<dialog id="sheet" aria-labelledby="modalHeading"><div id="page"></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const icon=id=>'<svg class="ic" aria-hidden="true"><use href="#'+id+'"/></svg>';
+const stops=['−1','G','3','8','12½','R'];
+const names=['Laundry','Lobby','Lounge','Print room','Sky garden','Roof terrace'];
+const topY=i=>535-i*100;
+const use=(id,x,y,s=1)=>'<use href="#'+id+'" transform="translate('+x+' '+y+') scale('+s+')"/>';
+const group=(x,y,content,s=1)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+content+'</g>';
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const txt=(x,y,t,size=14,c='#ffdf9e',f='Georgia',spacing=0)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+c+'" font-family="'+f+'" font-size="'+size+'" letter-spacing="'+spacing+'">'+t+'</text>';
+const rect=(x,y,w,h,fill,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'"/>';
+const circle=(x,y,r,fill)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>';
+const path=(d,fill,stroke='none',sw=1)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+function drawHotel(){
+ let s=rect(0,0,800,140,'url(#sky)')+circle(656,60,130,'url(#moonGlow)')+circle(656,58,43,'#ffe9a8')+circle(668,48,41,'#34616b');
+ s+=repeat(62,i=>circle((i*129.7)%800,(i*31.7)%94,.45+i%4*.27,'#f1e9be'));
+ s+='<g class="twinkle">'+repeat(10,i=>group((i*83+39)%800,12+(i*29%76),path('M0-5 1-1 6 0 1 1 0 5-1 1-6 0-1-1Z','#fff2c0')))+'</g>';
+ s+=path('M33 123 143 0h52L42 123M770 109 714 0h-26l78 114','#bdf7da13');
+ s+=repeat(23,i=>{let x=i*36-5,y=63+((i*71)%42);return rect(x,y,34,136-y,'#122f3d')+rect(x+5,y-7,24,8,'#122f3d')+rect(x+16,y-17,2,12,'#122f3d')+rect(x+3,y+3,28,112-y,'url(#city)')});
+ s+=rect(0,108,800,24,'#11282c')+rect(0,110,800,3,'url(#brass)')+repeat(54,i=>rect(15*i,114,2,14,'#836648'));
+ s+=path('M354 127V72h20V59h15V48h66V36h24V24h20V13h13v11h21v12h24v12h58v11h15v13h19v55Z','#0a3038','#ba985e',2);
+ s+=repeat(9,i=>rect(482+i*6,39-Math.min(i,8-i)*4,2,17,'#ac8650'));
+ s+=rect(379,53,246,41,'#0c242c',3)+rect(383,56,238,2,'#caab68')+rect(383,88,238,2,'#caab68')+txt(504,81,'MOONLIGHT',24,'#ffe7a7','Georgia',4);
+ s+=rect(422,98,160,29,'#27634e')+txt(502,118,'SAFE   •   ROOF',15,'#edffd0','Arial',2);
+ s+=use('palm',156,122,.86)+use('palm',705,123,.85)+use('palm',667,124,.58);
+ s+=path('M747 36v87m1-84q17 8 36 2l-11 11 11 10q-19 6-36-2Z','#cf5945','#f2bd6d',1.8)+circle(747,34,3,'#f6d884');
+ const chairs=use('chair',722,86,.88)+use('lamp',774,29,.83);
+ const art=[
+ rect(118,17,85,66,'#192e33',4)+rect(122,21,76,58,'#507274',3)+circle(160,52,24,'#b3b591')+circle(160,52,20,'#132b32')+circle(160,52,16,'#2c6367')+path('M145 52q8-11 15 0t15 0a15 15 0 0 1-30 0','#90d8cb')+repeat(3,i=>circle(135+9*i,27,2.4,'#e4b776'))+
+ rect(684,14,92,72,'#183b3a')+repeat(3,i=>rect(684,16+i*26,92,4,'#d39b61')+repeat(3,j=>rect(688+j*28,22+26*i,23,10,'#c7ddc7',2)+rect(691+j*28,33+26*i,19,3,'#7caba2',1)))+use('lamp',415,28)+use('case',438,86,1.1),
+ use('palm',151,84,1.02)+use('case',199,84,.8)+use('case',179,84,.78)+use('case',187,65,.72)+use('lamp',123,26,.76)+
+ rect(395,15,69,55,'#352623')+repeat(4,i=>repeat(3,j=>circle(407+i*15,23+j*12,2.9,'#ffcb71')+rect(406+i*15,25+j*12,2,5,'#c49555')))+rect(382,55,96,32,'#834c34')+rect(378,52,103,6,'url(#brass)')+rect(388,62,85,19,'#583328')+rect(392,65,77,13,'#854b31')+path('M437 51h20q0-10-10-10t-10 10','#f3c771')+circle(447,40,2,'#ffe2a3')+use('palm',731,82,.91)+use('lamp',773,29,.83),
+ path('M110 33 194 11 180 33Z','#152531','#e3b067',2)+path('M108 36h98v17q-3 9-17 9h-68q-13-4-13-26Z','#111c24','#ca9351',2)+rect(118,42,79,6,'#ffe4b2')+repeat(16,i=>rect(120+i*5,42,2,4,'#302024'))+path('M121 60v24m64-24v24m-37-22v14','#12191d','#111c20',5)+rect(136,66,33,7,'#ad5646')+use('chair',441,85,1.04)+chairs+path('M680 7q8 33-14 54l7 25h-22l6-25q-23-24-17-54Z','url(#drape)'),
+ rect(112,12,93,72,'#36302a')+repeat(4,i=>rect(113,28+i*17,91,3,'#d4a65d')+repeat(11,j=>rect(117+j*7.7,16+i*17+(j%3),6,12-j%3,['#91543e','#41746c','#bd935f','#943b30'][(i+j)%4])))+
+ rect(690,46,87,38,'#734832')+rect(686,42,96,7,'url(#brass)')+path('M702 41v-9h9V18h45v14h9v9Z','#132b35','#b7874e',2)+rect(715,9,38,19,'#f7e5bb')+repeat(3,i=>rect(722,13+i*5,24-i*3,1,'#674b40'))+use('lamp',403,23,.85)+use('case',435,84),
+ use('palm',157,84,1.15)+use('palm',202,86,.78)+use('palm',405,83,1.09)+use('palm',449,84,.77)+use('palm',762,84,.95)+path('M698 86 717 43l19 43m-19-43v43','none','#dda861',3)+path('m678 58 67-38 7 16-70 29Z','#d4a269','#52312a',2)+path('m741 21 9 18m-14-15 9 17m-49 5 6 11','none','#553626',3)
+ ];
+ for(let i=0;i<5;i++){
+ let a=rect(0,0,800,100,['#2d595b','#356050','#7c3930','#6c4938','#185046'][i])+rect(0,0,800,91,'url(#wall)')+rect(0,59,800,29,'#132f30')+rect(0,59,800,3,'#bb8651')+rect(0,62,800,24,'url(#stripes)')+rect(0,84,800,5,'#be8754');
+ a+=use('window',556,5,.95)+use('window',632,5,.95)+use('lamp',500,26,.83)+use('lamp',664,26,.83)+art[i];
+ a+=rect(0,88,800,12,'#121d23')+rect(0,89,800,3,'url(#brass)')+rect(0,96,800,2,'#926d47')+rect(0,0,800,8,'#100d1850');
+ s+=group(0,topY(i),a);
+ }
+ s+=rect(0,125,800,10,'#071d20')+rect(0,126,800,4,'url(#brass)')+rect(0,635,800,30,'#102d31')+rect(0,638,800,28,'url(#wall)');
+ s+=rect(0,35,102,600,'url(#iron)')+rect(98,35,5,600,'url(#brass)')+rect(0,31,104,4,'url(#brass)');
+ s+=path('M224 635V36h12V25h13V15h27V7h50v8h27v10h13v11h12v599Z','#10252a','#cfa264',2)+rect(235,35,132,600,'#071a22')+rect(238,35,126,598,'url(#stripes)');
+ s+=repeat(6,i=>group(0,topY(i),path('M242 9 359 91M242 91 359 9M242 95h118','none','#284348',5)+path('M242 9 359 91M242 91 359 9','none','#47615b',1.1)+circle(301,50,5,'#6c6951')+rect(241,97,120,2,'#97744e')));
+ s+=repeat(4,i=>rect(263+i*25,33,2,600,'#66706a'))+repeat(2,i=>rect(224+i*146,36,9,599,'url(#brass)')+rect(227+i*146,38,3,595,'#513c2b'))+rect(234,31,133,4,'url(#brass)')+txt(301,26,'◆  M  ◆',15,'#eac182');
+ $('interior').innerHTML=s;
+ const waves='M0 0'+repeat(11,()=> 'q24 -10 48 0t48 0')+'v720H0Z';
+ $('wave').setAttribute('d',waves);$('waveBack').setAttribute('d',waves);
+}
+const people={
+ Ada:{color:'#19444b',skin:'#bd7853',hair:'#392833',hat:'maid',skirt:true},
+ Robin:{color:'#477b89',skin:'#efb887',hair:'#54352a',hat:'cap',w:1,perk:'Mirror ride +1',note:'Robin holds a silver envelope to the glass. A second lift appears.'},
+ Iris:{color:'#944958',skin:'#975b3e',hair:'#34202a',hat:'wide',skirt:true,w:2,perk:'Pump +1',note:'Iris hands you the spare pump key from her handbag.'},
+ Nell:{color:'#ce5744',skin:'#ac6340',hair:'#2c1e27',hat:'feather',skirt:true,w:1,perk:'Tide −2 turns',note:'Nell sings two bars of Borrowed June. The river stops to listen.'},
+ Otis:{color:'#30564c',skin:'#70432f',hair:'#251c21',hat:'porter',w:2,perk:'Power +4',note:'Otis bridges the broken fuse with a brass collar stud.'},
+ Kit:{color:'#996239',skin:'#edbc8e',hair:'#8b4128',hat:'pilot',w:2,perk:'Flight bag',note:'Kit shutters her signal lamp. The launch has seen you.'},
+ Emil:{color:'#47505e',skin:'#d59c6f',hair:'#cbba9e',hat:'specs',w:1,perk:'Power +2',note:'Emil unhooks the battery from the printing press.'},
+ June:{color:'#5a966d',skin:'#d68b5c',hair:'#42252d',hat:'wide',skirt:true,w:1,perk:'Gardener',note:'June carries a cutting from the last orange tree.'},
+ Lou:{color:'#d9c99e',skin:'#8e5135',hair:'#3e2420',hat:'chef',w:2,perk:'Kitchen trunk',note:'Lou has packed enough warm rolls for every seat on the boat.'}
+};
+function figure(name,x,y,scale=1){
+ const p=people[name],c=p.color,h=p.hair,k=p.skin,b='#221f28',g='#e9b766',iv='#fff0cd';
+ let a='<ellipse cx="0" cy="-1" rx="20" ry="3" fill="#04141d66"/>';
+ a+=path('M-11-29h22L9-4H3L0-21-3-4h-7Z',p.skirt?k:b)+path('M-10-6h7v5h-12q0-4 5-5M4-6h6q6 1 6 5H4Z',b);
+ a+=path('M-11-48q-7 1-8 9l-3 15 7 1 5-16M11-48q7 1 8 9l3 15-7 1-5-16',c,b,1.3)+circle(-18,-22,3.8,k)+circle(18,-22,3.8,k);
+ a+=path(p.skirt?'M-10-49Q0-54 10-49l2 15 6 21h-36l6-21Z':'M-12-47Q0-56 12-47l2 27H-14Z',c,b,1.5);
+ a+=path('M-9-49 0-35 9-49Z',iv)+path('M-12-34h24','none',g,1.8)+circle(0,-29,1.35,g);
+ if(name==='Ada')a+=path('M-10-34h20l3 15q-13 6-26 0Z',iv)+path('M-10-48l5 8v7H5v-7l5-8','none',iv,3);
+ if(name==='Robin')a+=path('M-9-48 12-28','none','#753f2b',4)+rect(3,-34,15,12,'#b76d42',2)+path('M4-33l6 5 7-5','none',g,1.5);
+ if(name==='Kit')a+=path('M-11-50Q0-42 12-50v6H6l-3 15-6-3 4-12H-11Z','#f4be5c');
+ if(name==='Otis')a+=repeat(3,i=>circle(-7,-41+i*7,1.6,g)+circle(7,-41+i*7,1.6,g));
+ a+=rect(-4,-55,8,7,k)+circle(0,-62,14,h)+circle(-11,-59,3.5,k)+circle(11,-59,3.5,k)+rect(-11,-69,22,20,k,8);
+ a+=path('M-12-57q-3-19 10-18 17-2 14 17l-5-9q-7 5-15 3Z',h);
+ a+=circle(-4,-59.5,1.35,b)+circle(5,-59.5,1.35,b)+path('M-2-54q3 2 6-1','none','#75362f',1.25);
+ if(p.hat==='maid')a+=path('M-12-70q-5-10 2-9 4-7 10-2 5-5 10 2 7-2 3 9Q0-76-12-70',iv)+path('M-10-73q11-5 20 0','none','#c09a64',1.5);
+ if(p.hat==='cap')a+=path('M-14-67v-5q12-12 26 0l6 5-4 2h-28Z',c,b,1.2)+path('M-11-68h25','none',g,2);
+ if(p.hat==='wide')a+=path('M-22-68q1-3 10-4 1-10 14-9 10 0 11 10 12 1 11 4t-46-1Z',c,b,1.2)+path('M-11-72h23','none',g,2.4)+circle(10,-73,4,iv);
+ if(p.hat==='feather')a+=path('M-13-67h26M-8-67l-5-14','none',g,2.8)+path('M-10-68q-12-3-7-15 9 2 7 15',iv)+circle(-10,-68,3,'#63cbb5')+circle(12,-54,2,g);
+ if(p.hat==='porter')a+=rect(-13,-78,26,12,c,3)+rect(-13,-70,27,3,g)+circle(0,-74,2.4,g)+path('M-6-54q2-4 6-2 5-2 7 2l-6 1Z',b);
+ if(p.hat==='pilot'||p.hat==='specs'){let gy=p.hat==='pilot'?-69:-60;a+=group(0,gy,path('M-11 0h22','none',b,2)+repeat(2,i=>'<circle cx="'+(-5+i*11)+'" r="4.6" fill="#98d3cd55" stroke="'+(gy===-69?g:b)+'" stroke-width="2"/>'))}
+ if(p.hat==='chef')a+=rect(-11,-81,22,13,iv,2)+repeat(3,i=>circle(-9+i*9,-81-(i===1?2:0),6,iv));
+ return group(x,y,a,scale*(name==='Robin'?.88:1))
+}
+const nights=[
+ {name:'First bell',mode:'Guided',start:0,power:18,rate:5,pumps:1,mirrors:0,rooms:[['Robin'],['Iris'],['Nell'],['Otis'],['Kit']],desc:'Learn the controls with five guests and a forgiving tide.'},
+ {name:'Blackout',mode:'Standard',start:2,power:12,rate:4,pumps:0,mirrors:0,rooms:[['Otis'],['Robin'],['Iris','Emil'],['Nell'],['Kit']],desc:'The switchboard is out. Find Otis below the lobby and borrow his spare fuse.'},
+ {name:'High water',mode:'Challenge',start:0,power:10,rate:3,pumps:0,mirrors:1,rooms:[['Robin'],['Iris'],['Kit','Nell'],['Otis','Emil'],['June','Lou']],desc:'Eight guests. Four full cabins. Make every mirror and every pump count.'}
+];
+let state,night,history=[],busy=false,muted=true,ctx=null,modalKind='',animationId=0;
+const config=()=>nights[night];
+const all=()=>config().rooms.flat();
+const weight=()=>state.cabin.reduce((m,n)=>m+people[n].w,0);
+const deadline=i=>(1+i)*config().rate;
+const closed=i=>i<5&&state.tide>=deadline(i);
+const waiting=i=>(config().rooms[i]||[]).filter(n=>!state.cabin.includes(n)&&!state.saved.includes(n)&&!state.lost.includes(n));
+const distance=i=>Math.abs(i-state.floor);
+const cost=i=>distance(i)+(i>state.floor&&weight()===3?1:0);
+const canRide=i=>i>=0&&i<=5&&i!==state.floor&&!closed(i)&&state.power>=cost(i);
+const canBoard=n=>waiting(state.floor).includes(n)&&weight()+people[n].w<=3;
+const turns=n=>n+' turn'+(n===1?'':'s');
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function tone(freq,duration=.18,after=0,level=.05){
+ if(muted||!ctx)return;
+ const t=ctx.currentTime+after,o=ctx.createOscillator(),v=ctx.createGain();
+ o.type='sine';o.frequency.value=freq;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(level,t+.015);v.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(v);v.connect(ctx.destination);o.start(t);o.stop(t+duration+.01);
+}
+function sound(){
+ try{
+ if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();
+ if(ctx.state==='suspended')ctx.resume();
+ muted=!muted;
+ $('audio').innerHTML=icon(muted?'mute':'sound');$('audio').setAttribute('aria-pressed',String(!muted));
+ $('audio').title=muted?'Enable sound':'Mute sound';$('audio').setAttribute('aria-label',$('audio').title);tone(659);tone(988,.4,.12)
+ }catch{message('Sound unavailable','Your browser cannot play the lift bell. The game still works.',true)}
+}
+function start(i){
+ if($('sheet').open)$('sheet').close();
+ clearTimeout(animationId);busy=false;night=i;history=[];
+ const c=config();
+ state={floor:c.start,power:c.power,pumps:c.pumps,mirrors:c.mirrors,turn:0,tide:0,cabin:[],saved:[],lost:[],last:'',done:false};
+ $('cab').classList.remove('ride');$('cab').style.transitionDuration='0s';$('sea').style.transitionDuration='0s';
+ paint();tone(392);tone(587,.4,.15);
+}
+function message(title,text,warn=false){
+ $('noteTitle').textContent=title;$('advice').textContent=text;$('note').classList.toggle('warn',warn)
+}
+function guidance(){
+ const s=state,w=waiting(s.floor),n=w.find(canBoard),low=[0,1,2,3,4].find(i=>waiting(i).length);
+ if(s.lastLost){message('Landing flooded',s.lastLost+' reached a balcony. Undo to try a faster route. Guests in the cabin are safe.',true);return}
+ if(!s.turn){
+ message('Ada · Night maid',night===0?'Board Robin here, then tap G for Iris. Bring them to the roof. The water waits for you to act.':config().desc);return
+ }
+ if(closed(s.floor)){message('Doors sealed','The cabin is watertight. Go up or use a mirror to reach the roof.',true);return}
+ if(s.floor===5&&low!==undefined){
+ const spare=deadline(low)-s.tide-(5-low);
+ message('Roof terrace · '+s.saved.length+' safe',list(waiting(low))+' on '+stops[low]+' next. '+(spare<=0?'Pump before going down or choose a higher landing.':'Tap that floor. You have '+turns(spare)+' to board after arrival.'),spare<=0);return
+ }
+ if(s.floor===0&&s.cabin.includes('Robin')&&waiting(1).length){message('A silver shortcut','Robin gave you a mirror. Go up to G first. Iris fits the two remaining spaces.');return}
+ if(n){message('At the landing','Board '+n+' for '+people[n].w+' load. '+(people[n].perk.match(/[+−]/)?people[n].perk+' on boarding. ':'')+'Boarding takes one turn and no power.');return}
+ if(weight()===3){message('Cabin full',s.mirrors?'Use a mirror to reach the roof in one turn, free. A regular trip with a full cabin costs 1 extra power.':'Tap the roof to unload. A full cabin costs one extra power on the way up.');return}
+ if(s.last){message('Ada’s log',s.last);return}
+ message('Choose a landing',s.cabin.length?'Tap the roof to unload, or collect another guest first.':'Tap a floor with a waiting guest. Each stop you pass costs one turn and one power.')
+}
+function paint(){
+ const s=state,c=config(),load=weight(),w=waiting(s.floor);
+ $('saved').innerHTML=s.saved.length+' <em>/ '+all().length+'</em>';
+ $('motor').innerHTML=s.power+' <em>units</em>';
+ $('motorStat').classList.toggle('alert',s.power<=3);
+ const next=[0,1,2,3,4].find(i=>!closed(i));
+ const remaining=next===undefined?0:deadline(next)-s.tide;
+ $('floodTitle').textContent=next===undefined?'Floodline':(stops[next]+' floods in');
+ $('flood').innerHTML=remaining?remaining+' <em>turn'+(remaining===1?'':'s')+'</em>':'Roof <em>only</em>';
+ $('tideStat').classList.toggle('alert',remaining>0&&remaining<=2);
+ $('nightNo').textContent='Night 0'+(night+1)+' · '+c.mode;
+ $('nightName').textContent=c.name;
+ $('floor').textContent=s.floor===5?'Safe landing':'Floor '+stops[s.floor];
+ $('where').textContent=names[s.floor];
+ $('lower').disabled=busy||!canRide(s.floor-1);$('higher').disabled=busy||!canRide(s.floor+1);
+ $('roof').disabled=busy||!canRide(5);
+ $('roofCost').textContent=s.floor===5?'At roof':cost(5)+' power · '+turns(distance(5));
+ $('pumpName').textContent='Pump ×'+s.pumps;$('pump').disabled=busy||s.pumps<1||s.power<2;
+ $('pump').title='Spend 2 power and one turn to reverse 6 turns of tide (P)';
+ $('expressName').textContent='Mirror ×'+s.mirrors;$('express').disabled=busy||s.mirrors<1||s.floor===5;
+ $('express').title='Travel to the roof for zero power in a single turn (M)';
+ $('turn').textContent='Turn '+String(s.turn).padStart(2,'0');
+ $('mass').textContent=load+' / 3';
+ $('load').innerHTML=s.cabin.map(n=>'<div class="slot full" style="flex:'+people[n].w+'">'+n+' · '+people[n].w+'</div>').join('')+repeat(3-load,()=>'<div class="slot">–</div>');
+ $('waiting').innerHTML=w.map((n,i)=>'<div class="call"><svg class="face" viewBox="-25 -87 50 90" aria-hidden="true">'+figure(n,0,0)+'</svg><div class="guest"><strong>'+n+'</strong><span class="weight" aria-label="'+people[n].w+' load">'+repeat(people[n].w,()=>'<i></i>')+'</span><p>'+people[n].perk+' · '+people[n].w+' load</p></div><button data-board="'+n+'" aria-label="Board '+n+'" class="gold" '+(busy||!canBoard(n)?'disabled':'')+'>'+(canBoard(n)?'Board':'Full')+'</button></div>').join('')||'<div class="call empty">'+icon(closed(s.floor)?'tide':'people')+(s.floor===5?'Guests step off here automatically.':closed(s.floor)?'Flooded · Doors sealed':'Landing clear · Choose another floor')+'</div>';
+ $('back').disabled=busy||!history.length;
+ ['reset','nights','end','help'].forEach(id=>$(id).disabled=busy);
+ let plaques='',passengers='';
+ for(let i=0;i<6;i++){
+ const current=i===s.floor,wet=closed(i),y=topY(i),danger=i<5&&!wet&&deadline(i)-s.tide<=2;
+ const color=current?'#ffe9b2':wet?'#86c7cb':danger?'#ff8b73':'#f1cc86';
+ const label=['LAUNDRY','LOBBY','LOUNGE','PRINT','GARDEN','ROOF'][i];
+ plaques+=group(0,y,rect(3,3,92,94,'#081e26',3)+rect(6,5,86,90,current?'#edbd73':wet?'#306065':'#816844',4)+rect(8,7,82,86,current?'#88432e':wet?'#113c47':i===5?'#165143':'#102f33',3)+path('M15 19h68M15 77h68','none',current?'#f4b65f':'#9a8052',1)+txt(49,54,stops[i],i===4?30:37,color)+txt(49,70,wet?'FLOODED':label,11.5,color,'Arial',1)+txt(49,89,current?'◆':danger?'!':'·',13,color)+circle(14,12,1.8,color)+circle(84,12,1.8,color));
+ let guests=waiting(i);
+ guests.forEach((n,j)=>{
+ const x=guests.length===1?577:528+j*100;
+ passengers+=group(x,y+47,'<ellipse cy="-3" rx="54" ry="52" fill="url(#light)" opacity=".68"/>')+figure(n,x,y+81,.94);
+ plaques+=group(x,y+86,rect(-47,-11,94,23,'#0c2529',5)+rect(-44,-10,88,1,'#c89f5b')+txt(-9,6,n,17,'#fff2cc','Georgia')+repeat(people[n].w,k=>path('M'+(27+k*10)+'-5l4 5-4 5-4-5Z','#f6c36f')));
+ });
+ if(danger&&guests.length)plaques+=group(739,y+19,rect(-46,-13,92,26,'#7c3029',4)+txt(0,5,turns(deadline(i)-s.tide),15,'#ffe5be','Arial'));
+ const el=$('stop'+i),travel=turns(distance(i))+' · '+cost(i)+' power';
+ el.disabled=busy||s.done;
+ el.setAttribute('aria-label',stops[i]+' '+names[i]+'. '+(wet?'Flooded. ':current?'You are here. ':travel+'. ')+guests.map(n=>n+', '+people[n].w+' load, '+people[n].perk).join('. '));
+ el.firstElementChild.textContent=wet?'Flooded':current?'You are here':travel;
+ }
+ $('plaques').innerHTML=plaques;$('floorPeople').innerHTML=passengers;
+ $('riders').innerHTML=['Ada',...s.cabin].map((n,j,arr)=>figure(n,301+(j-(arr.length-1)/2)*(arr.length>3?26:34),87,arr.length>3?.61:.79)).join('');
+ $('cab').style.transform='translateY('+topY(s.floor)+'px)';
+ $('sea').style.transform='translateY('+(635-100*Math.min(5,Math.max(0,s.tide/c.rate)))+'px)';
+ if(!busy)guidance()
+}
+function record(){
+ history.push(JSON.stringify(state));state.last='';state.lastLost=''
+}
+function undo(){
+ if(busy||!history.length)return;
+ if($('sheet').open)$('sheet').close();
+ state=JSON.parse(history.pop());$('cab').style.transitionDuration='.3s';$('sea').style.transitionDuration='.3s';paint();tone(330);tone(247,.25,.13)
+}
+function advance(t,ride=false,mirror=false){
+ const s=state;
+ s.turn+=t;s.tide+=t;
+ let lost=[];
+ for(let i=0;i<5;i++)if(closed(i))lost.push(...waiting(i));
+ s.lost.push(...lost);if(lost.length)s.lastLost=list(lost);
+ const ms=matchMedia('(prefers-reduced-motion: reduce)').matches?0:ride?(mirror?480:420+distanceFromPrevious()*95):0;
+ $('sea').style.transitionDuration=ms?ms+'ms':'.48s';$('cab').style.transitionDuration=ms+'ms';
+ if(ride){
+ busy=true;$('cab').style.setProperty('--duration',ms+'ms');$('cab').classList.add('ride');
+ message(mirror?'Through the glass':'Lift in motion',names[s.floor]+' · '+turns(t));tone(mirror?784:174,.3);
+ if(mirror){tone(988,.35,.09);tone(1318,.4,.18)}
+ paint();animationId=setTimeout(()=>{busy=false;$('cab').classList.remove('ride');tone(880,.5);tone(659,.55,.09);settle()},ms)
+ }else settle()
+}
+function distanceFromPrevious(){return Math.abs(state.floor-JSON.parse(history[history.length-1]).floor)}
+function settle(){
+ const s=state;
+ if(s.floor===5&&s.cabin.length){
+ const arrivals=s.cabin.splice(0);s.saved.push(...arrivals);s.last=list(arrivals)+' reached the roof.';tone(1047,.5,.21)
+ }
+ paint();
+ if(s.saved.length+s.lost.length===all().length)finish('The last landing is quiet.');
+ else if(s.power===0&&!(s.mirrors&&s.floor!==5)&&!waiting(s.floor).some(canBoard))finish('The motor has fallen silent.');
+}
+function go(i,mirror=false){
+ if(busy||state.done||i<0||i>5)return;
+ if(i===state.floor){const n=waiting(i).find(canBoard);if(n)board(n);else guidance();return}
+ if(mirror&&(!state.mirrors||i!==5))return;
+ if(!mirror&&!canRide(i)){message('Cannot travel',closed(i)?'Water has sealed this landing.':'This trip needs '+cost(i)+' power. Try a mirror, a closer stop or Undo.',true);return}
+ const t=mirror?1:distance(i);
+ record();
+ if(mirror)state.mirrors--;else state.power-=cost(i);
+ state.floor=i;advance(t,true,mirror)
+}
+function board(n){
+ if(!n||busy||state.done||!canBoard(n))return;
+ record();state.cabin.push(n);state.last=people[n].note;
+ if(n==='Robin')state.mirrors++;
+ if(n==='Iris')state.pumps++;
+ if(n==='Otis')state.power+=4;
+ if(n==='Emil')state.power+=2;
+ if(n==='Nell')state.tide-=2;
+ tone(523);tone(784,.28,.09);advance(1)
+}
+function pump(){
+ if(busy||state.done||state.pumps<1||state.power<2)return;
+ record();state.power-=2;state.pumps--;state.tide-=6;state.last='Six turns of tide drained. The pump took one turn to run.';tone(147,.45);tone(98,.5,.19);advance(1)
+}
+function modal(kind,title,content,closable=true){
+ modalKind=kind;
+ $('page').innerHTML='<div class="dialogHead"><h2 id="modalHeading">'+title+'</h2>'+(closable?'<button class="square" data-act="close" aria-label="Close">'+icon('close')+'</button>':'')+'</div>'+content;
+ if(!$('sheet').open)$('sheet').showModal();
+ $('sheet').scrollTop=0
+}
+const act=(id,label,primary=false)=>'<button data-act="'+id+'" class="'+(primary?'gold':'')+'">'+label+'</button>';
+const actions=(...a)=>'<div class="actions">'+a.join('')+'</div>';
+function help(){
+ modal('help','The night maid’s guide',
+ '<p>You are <strong>Ada</strong>. The river is coming up the stairs. The rescue boat can only reach the roof. Nothing moves until you take a turn.</p>'+
+ '<h3>Make a rescue</h3><ol><li><strong>Choose a floor</strong> in the picture or use the arrows. Each landing passed costs 1 turn and 1 motor power. A full cabin uses 1 extra power per upward trip.</li><li><strong>Board</strong> one guest for 1 turn, free of motor cost. Gold diamonds show load. The cabin holds 3 units in addition to Ada. Guests stay aboard until the roof.</li><li><strong>Ride to the roof.</strong> Everyone steps off safely, free of charge. Then head down for the next group.</li></ol>'+
+ '<h3>Stay above the river</h3><p>This night, a floor floods every <strong>'+config().rate+' turns</strong>. Boarding on its last turn works. Arriving on that turn is too late. Your sealed cabin stays safe, but guests left behind retreat to balconies and cannot return.</p>'+
+ '<p><strong>Pump</strong> uses 2 power and 1 turn to drain 6 turns of tide. Unused drainage carries forward. A <strong>mirror</strong> jumps from any floor to the roof for 1 turn and zero power. Each use spends one charge.</p>'+
+ '<h3>Guest favors</h3><p>On boarding, Robin gives a mirror, Iris gives a pump, Otis adds 4 power, Emil adds 2 power, and Nell rolls the tide back 2 turns. Plan your stops around them.</p>'+
+ '<h3>Controls</h3><p>↑ ↓ move one landing. 1–6 choose floors from bottom to roof. B boards the first guest who fits. R rides to the roof. M uses a mirror. P pumps. Z undoes. ? opens this guide. Esc closes it.</p>'+
+ '<p>Undo as often as you like. Select the night title to change scenarios. End night counts only guests who have reached the roof.</p>'+actions(act('close','Back to the lift',true)))
+}
+function scenarios(){
+ modal('nights','Choose a night','<p>Starting a night replaces the current run.</p>'+nights.map((c,i)=>'<button class="scenario '+(night===i?'active':'')+'" data-act="night'+i+'"><small>0'+(i+1)+' · '+c.mode+'</small><b>'+c.name+'</b><span>'+c.desc+'</span><span>'+c.power+' power · '+c.rate+' turns per floor</span></button>').join(''))
+}
+function confirmEnd(){
+ modal('end','End the rescue?','<p>'+state.saved.length+' of '+all().length+' guests have reached the roof. Guests still aboard will not count as rescued.</p>'+actions(act('close','Keep going',true),act('finish','End night')))
+}
+function reset(){
+ if(!state.turn){start(night);return}
+ modal('restart','Restart this night?','<p>Return to the first bell with a fresh motor and the river below the laundry. Your current route will be lost.</p>'+actions(act('close','Cancel'),act('restart','Restart',true)))
+}
+function finish(reason){
+ state.done=true;
+ const safe=state.saved.length,total=all().length,perfect=safe===total,left=all().filter(n=>!state.saved.includes(n));
+ const title=perfect?'Every room is empty':safe>=total/2?'A light on the roof':safe?'One more crossing':'The silent bell';
+ const line=perfect?'At dawn, '+list(state.saved)+' sign the register together. Otis saves the last line for Ada.':safe?'The launch pulls away. '+list(state.saved)+' wave back at the hotel. A second boat searches the windows.':'Across the water a searchlight finds the hotel. Ada rings the brass bell for another launch.';
+ if(perfect){tone(523,.5,.2);tone(659,.55,.35);tone(784,.6,.5);tone(1047,.8,.68)}
+ modal('result',title,'<small>'+config().name+' · Night report</small><div class="ribbon"><strong>'+safe+' / '+total+'</strong>Guests rescued · '+turns(state.turn)+' · '+state.power+' power left</div><p>'+line+'</p>'+(perfect?'':'<p>'+reason+' <strong>Still at the hotel</strong> — '+list(left)+'.</p>')+
+ actions(perfect&&night<2?act('night'+(night+1),'Next night',true):'',act('restart','Replay',!perfect),history.length?act('undo','Undo last move'):'',act('choose','All nights')),false)
+}
+$('page').addEventListener('click',e=>{
+ const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+ if(a==='close')$('sheet').close();
+ if(a==='restart')start(night);
+ if(a.startsWith('night'))start(Number(a.slice(-1)));
+ if(a==='choose')scenarios();
+ if(a==='finish')finish('Ada has called the launch.');
+ if(a==='undo')undo()
+});
+$('sheet').addEventListener('cancel',e=>{if(state.done){e.preventDefault();if(modalKind!=='result')finish('The shift is over.')}});
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet')&&!state.done)$('sheet').close()});
+$('help').onclick=help;$('reset').onclick=reset;$('audio').onclick=sound;$('nights').onclick=scenarios;$('end').onclick=confirmEnd;
+$('back').onclick=undo;$('higher').onclick=()=>go(state.floor+1);$('lower').onclick=()=>go(state.floor-1);
+$('pump').onclick=pump;$('express').onclick=()=>go(5,true);$('roof').onclick=()=>go(5);
+$('waiting').onclick=e=>{const target=e.target.closest('[data-board]');if(target)board(target.dataset.board)};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||busy||$('sheet').open||state.done)return;
+ const key=e.key.toLowerCase(),keys={arrowup:()=>go(state.floor+1),arrowdown:()=>go(state.floor-1),b:()=>board(waiting(state.floor).find(canBoard)),r:()=>go(5),m:()=>go(5,true),p:pump,z:undo,'?':help};
+ if(/^[1-6]$/.test(key)){e.preventDefault();go(Number(key)-1)}
+ else if(Object.hasOwn(keys,key)){e.preventDefault();keys[key]()}
+});
+drawHotel();
+$('hits').innerHTML=repeat(6,i=>'<button class="stop" id="stop'+i+'" style="top:'+100*topY(i)/665+'%;height:'+10000/665+'%"><span></span></button>');
+for(let i=0;i<6;i++)$('stop'+i).onclick=()=>go(i);
+start(0);
+</script>
+</body>
+</html>

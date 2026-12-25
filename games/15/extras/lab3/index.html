@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102a36">
+<meta name="description" content="Drive Rookfield FC’s last bus across town. Collect the players after their shifts and reach Lock End before kick-off in this offline route strategy game.">
+<title>The Last Bus · Rookfield FC</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='1' width='26' height='29' rx='6' fill='%23ffbd38'/%3E%3Cpath fill='%23132e39' d='M6 7h20v12H6zM7 23h5v3H7zm13 0h5v3h-5z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112f3d;--gold:#ffbf3c;--paper:#fff6dd;--green:#167667;--rust:#bb442f;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--head:Impact,'Arial Narrow','Helvetica Neue Condensed',sans-serif}
+body{margin:0;color:var(--paper);font:15px/1.38 'Helvetica Neue',Arial,sans-serif;background:radial-gradient(ellipse at 38% 25%,#214657,transparent 73%),#0c2330;min-height:100vh;border-top:5px solid var(--gold);-webkit-font-smoothing:antialiased}
+button{color:inherit;font:inherit;font-weight:700;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+button:not(:disabled):active{transform:translateY(1px)}
+button:focus-visible,summary:focus-visible{outline:3px solid #ee7735;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+main{width:min(1360px,95vw);margin:auto;padding-bottom:24px}
+header,.flex,.spread,.line,.controls,.brand,.legend,.legend span,.route,.tag,.foot,.status{display:flex;align-items:center}
+.spread,.route,header,.foot{justify-content:space-between}
+header{padding:21px 0;gap:14px}
+.brand{gap:16px}
+.brand svg{width:93px;filter:drop-shadow(0 3px 0 #0003)}
+h1{font:900 clamp(32px,3.8vw,54px)/1 var(--head);letter-spacing:-.03em;transform:skewX(-6deg);text-transform:uppercase}
+.small,.label,kbd,.legend,.tag,.tab,.tick{font:700 12px/1.25 var(--mono);letter-spacing:1px;text-transform:uppercase}
+.small{color:var(--gold);display:block;margin:0 0 4px 2px}
+.controls{gap:9px}
+.ctrl{border:1px solid #78909a80;border-radius:6px;min-height:41px;padding:8px 14px;display:inline-flex;align-items:center;gap:9px;background:#10293677;font-size:14px}
+.ctrl:hover{border-color:var(--gold);color:var(--gold)}
+.ico{width:19px;height:19px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.game{display:grid;grid-template-columns:minmax(0,1fr) clamp(332px,28vw,380px);gap:18px;align-items:start}
+.atlas{border-radius:11px;overflow:hidden;border:1px solid #7e9ca37a;background:#102b38;box-shadow:0 12px 26px #06141c38}
+.line{padding:12px 18px;justify-content:space-between;gap:10px;font-size:14px;font-weight:650}
+.tag{gap:9px;color:var(--gold)}
+.tag b{color:#102a36;padding:3px 7px;background:var(--gold);border-radius:3px}
+#town{width:100%;display:block;background:#d1d39e;user-select:none;touch-action:manipulation}
+.legend{gap:18px;flex-wrap:wrap;padding:14px 18px;color:#d6e5e3;font-size:11px;letter-spacing:.55px}
+.legend span{gap:7px}
+.legend i{width:13px;height:13px;border-radius:50%;border:2px solid #fff5d5;background:#167667}
+.legend .shift{background:#bb5639}
+.legend .here{background:var(--gold);border-color:#e3a937;border-radius:2px;width:18px}
+.legend .barrier{width:19px;border-radius:1px;background:repeating-linear-gradient(-55deg,#d14f36 0 4px,#fff 4px 8px);border:1px solid #faebd3}
+.legend .road{height:5px;width:19px;background:#ffc043;border:0;border-radius:1px}
+.legend .roadkey{margin-left:auto;color:var(--gold)}
+.ticket{background:var(--paper);color:var(--ink);border-radius:10px;overflow:hidden;box-shadow:0 13px 22px #04151c47;position:relative}
+.stub{background:#ffc04a;color:#142e37;padding:13px 18px 14px}
+.stub .label{font-weight:900;letter-spacing:1.35px}
+.status{justify-content:space-between;gap:4px;padding-top:14px}
+.status>div{flex:1}
+.status>div+div{padding-left:12px;border-left:1px solid #76562159}
+.status .label{display:flex;align-items:center;gap:5px;letter-spacing:.5px;font-size:11px}
+.status .ico{width:15px;height:15px}
+.metric{font:bold clamp(28px,2.4vw,36px)/1.2 var(--mono);letter-spacing:-2px;white-space:nowrap;display:block;margin-top:3px}
+.metric small{font-size:.64em;letter-spacing:-1px}
+.metric.danger,.warn{color:#a7291a}
+#board{padding:16px 18px 17px}
+#board h2{font-size:25px;line-height:1.2;letter-spacing:-.85px}
+.label{color:inherit}
+#board .label{font-size:11px;letter-spacing:1.2px;color:#506569}
+#board h2{margin-top:3px}
+.message{font-size:14px;margin:6px 0 13px;line-height:1.4;color:#36505b}
+#undo{font-size:12px;gap:4px;display:flex;align-items:center;padding:5px 0 5px 7px}
+#undo .ico{width:16px}
+#routes{display:grid;gap:7px;margin:7px 0 11px}
+.route,.action,.choice{border:1.5px solid #bcbca7;border-radius:6px;background:#fffbed;text-align:left;width:100%;padding:10px 11px;gap:10px;min-height:52px;box-shadow:0 2px 0 #0c202a15}
+.route:hover,.choice:hover,.action:hover{background:#ffdf8a;border-color:#967335}
+.route span:nth-child(2){flex:1}
+.route strong,.choice strong{display:block;font-size:15px;line-height:1.25}
+.route small,.choice small{display:block;color:#54696b;font-weight:500;line-height:1.3;font-size:12px;margin-top:2px}
+kbd{display:grid;place-items:center;min-width:24px;height:25px;border:1px solid #adbaae;border-radius:4px;background:#eeeddb;letter-spacing:0}
+.route .cost{text-align:right;font:700 12px/1.25 var(--mono);white-space:nowrap;color:#34515a}
+.route .cost small{font:600 11px/1.3 var(--mono)}
+.route.goal{background:#146857;color:white;border-color:#146857}
+.route.goal:hover{background:#0d5345}
+.route.goal small,.route.goal .cost{color:#fff3cf}
+.goal kbd{background:#0c4e43;border-color:#96ccc0}
+.route.blocked{background:transparent;box-shadow:none;border:1px dashed #b17e60;opacity:1;color:#994530;min-height:40px;padding-block:6px}
+.route.blocked small{color:#994530}
+.action{display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;min-height:42px}
+.primary{background:var(--gold);border-color:#d29119;color:var(--ink)}
+.extras{display:grid;gap:6px;margin-bottom:12px}
+.hint{font:600 12px/1.45 var(--mono);color:#516163}
+.foot{border-top:2px dashed #c3bea8;position:relative;padding:13px 18px;gap:12px}
+.foot:before,.foot:after{content:'';position:absolute;top:-9px;width:16px;height:16px;background:#102936;border-radius:50%;left:-8px}
+.foot:after{left:auto;right:-8px}
+.foot button{display:flex;align-items:center;gap:6px;font-size:14px}
+.foot button:hover,#undo:not(:disabled):hover{text-decoration:underline}
+#seats{display:flex;gap:3px}
+#seats i{width:10px;height:14px;background:#d4d0b8;border-radius:3px 3px 1px 1px}
+#seats i.on{background:#187466}
+.below{display:flex;justify-content:space-between;gap:14px;font-size:13px;color:#bad0d4;margin:13px 2px}
+.stop,.hit{cursor:pointer;outline:none}
+.stop:hover .plate,.stop:focus-visible .plate{fill:#93432c;stroke:#fff;stroke-width:3}
+.stop:focus-visible .dot,.stop:hover .dot{stroke:#fffbeb;stroke-width:6}
+#town text{font-family:Arial,sans-serif;font-weight:750}
+#town .name{fill:#fff6da;font-size:17px}
+#town .tiny{font-size:14px;letter-spacing:.25px}
+#town .district{font:bold 12px var(--mono);letter-spacing:4px;fill:#536c57}
+#town .activeRoad{stroke:#f9ad1c}
+#town .hit:hover + .routeId circle{fill:#fff7ce}
+dialog{background:var(--paper);color:var(--ink);padding:0;border:0;border-radius:12px;max-height:88dvh;width:min(460px,92vw);box-shadow:0 20px 70px #0006}
+dialog::backdrop{background:#071d2ad9}
+.modalHead{background:var(--gold);padding:17px 22px;gap:10px}
+.modalHead h2{font-size:24px;letter-spacing:-.6px}
+.close{font-size:26px;line-height:1;width:32px;height:32px;border-radius:50%;background:#10293615}
+#body{padding:20px 22px;display:grid;gap:13px}
+#body p{font-size:15px;line-height:1.48}
+.choice{padding:13px}
+.choice b,.accent{color:#136653}
+.choice small{font-size:14px}
+.player{display:flex;align-items:center;gap:10px;border-bottom:1px dashed #c5bda2;padding:8px 0;line-height:1.2}
+.player b{flex:1;font-size:14px}
+.player i{font:700 12px var(--mono);background:#d4e4cc;color:#1c523e;padding:5px;width:30px;text-align:center;border-radius:4px}
+.player span{font-size:12px;color:#58696a;text-align:right}
+.player em{font-size:12px;font-style:normal;font-weight:400;margin-top:3px;display:block}
+.score{text-align:center;background:var(--ink);color:var(--paper);padding:19px 8px;border-radius:7px}
+.score b{font:bold 44px/1.3 var(--mono);color:var(--gold);display:block}
+.score p{font-size:14px!important;font-weight:700}
+@media(min-width:1500px){main{padding-top:2vh}}
+@media(max-width:1020px){.game{gap:12px;grid-template-columns:minmax(0,1fr) 315px}.legend{gap:12px}.line{padding:10px 12px;font-size:13px}.legend .roadkey{margin-left:0}#board,.stub{padding:13px}.below{flex-wrap:wrap}.status>div+div{padding-left:8px}.brand svg{width:75px}}
+@media(max-width:830px){
+main{width:min(96%,680px)}header{padding:15px 3px}.game{display:flex;flex-direction:column;gap:10px}.ticket,.atlas{width:100%}.below{display:none}.brand svg{width:62px}.brand{gap:8px}h1{font-size:32px}.small{font-size:10px}.ctrl{font-size:13px;padding:7px 10px}.controls{gap:5px}.legend{gap:14px;padding:11px 12px}.legend .roadkey{margin-left:auto}.ticket{display:grid;grid-template-columns:1fr}.stub{display:flex;align-items:center;gap:14px;padding:11px 15px}.stub>.spread{flex-direction:column;gap:6px;align-items:start}.status{flex:1;padding:0}.status>div{padding:0 8px}.status>div:first-child{padding-left:0}.status .ico{display:none}.metric{font-size:26px}#board{padding:12px 15px}.route{padding:8px 10px}.message{margin:4px 0 10px}#board h2{font-size:22px}
+}
+@media(max-width:540px){main{width:100%}header{padding:12px 10px;gap:4px}.brand svg{width:44px}.brand{gap:5px}h1{font-size:26px}.small{font-size:8px;letter-spacing:.7px}.ctrl{font-size:12px;min-height:34px;padding:6px 9px;gap:4px}.ctrl .ico{width:15px;height:15px}.ctrl .hide{display:none}.game{gap:0}.atlas,.ticket{border:0;border-radius:0}.line{padding:8px 10px;font-size:11px;gap:3px}.tag{font-size:10px;gap:5px;letter-spacing:.3px}.legend{padding:9px 10px;gap:10px;justify-content:space-between;font-size:9px;letter-spacing:0}.legend span{gap:4px}.legend .roadkey{margin:0}.legend i{width:10px;height:10px}.legend .here{width:13px}.stub{padding:9px 12px;gap:9px}.stub .label{font-size:10px;letter-spacing:.35px}.stub>.spread .label{font-size:9px}.metric{font-size:22px;letter-spacing:-1.6px}.status>div{padding:0 4px}.status>div+div{padding-left:7px}.route{min-height:49px}.route strong{font-size:14px}.foot{padding:15px}.foot button{font-size:13px}#seats i{width:9px}#town .name{font-size:21px}#town .tiny{font-size:18px}#town .district{display:none}}
+@media(max-width:360px){.brand svg{display:none}.legend .herekey{display:none}.ctrl{padding-inline:7px}.stub>.spread{display:none}.line{font-size:10px}.tag{font-size:9px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="coach" viewBox="0 0 112 57">
+<path d="M1 22h23M6 32h14M1 42h24" stroke="currentColor" stroke-width="3"/>
+<path d="M23 44V12Q23 3 35 3h57q9 0 12 10l5 22v10H23Z" fill="#ffbb34" stroke="#132f3d" stroke-width="3"/>
+<path d="M26 16h74l4 14H26Z" fill="#26465a"/><path d="M41 14v17m15-17v17m15-17v17m14-18v19" stroke="#ffc042" stroke-width="3"/>
+<path d="M27 8h64m-66 28h82" stroke="#fff1cd" stroke-width="4"/><path d="M23 40h84" stroke="#9e472c" stroke-width="3"/>
+<path d="M31 19h8l-7 8h-5zm30 0h7l-6 8h-4zm29 0h7l-7 8h-3z" fill="#83b6bf"/>
+<circle cx="41" cy="45" r="9" fill="#122d3a"/><circle cx="90" cy="45" r="9" fill="#122d3a"/><circle cx="41" cy="45" r="4" fill="#f3ebce"/><circle cx="90" cy="45" r="4" fill="#f3ebce"/><path d="M104 34h6v5h-6z" fill="white"/>
+</symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="pump" viewBox="0 0 24 24"><path d="M3 21h13M5 21V4h9v17M6 11h7m1 3h2q2 0 2 3t3 0V8l-4-4M19 6v4h2"/></symbol>
+<symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M16 4q6 4 0 8m2 3q4 1 4 6"/></symbol>
+<symbol id="undoIcon" viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M4 10h10q7 0 7 6t-7 5"/></symbol>
+<symbol id="runs" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16M8 3v6m8 0v6m-6 0v6"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.1"/></symbol>
+</defs></svg>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 112 57" aria-hidden="true" style="color:#ffbc37"><use href="#coach"/></svg><div><span class="small">Rookfield FC &nbsp; / &nbsp; Away travel</span><h1>The Last Bus</h1></div></div>
+<div class="controls"><button class="ctrl" id="change"><svg class="ico"><use href="#runs"/></svg>Runs</button><button class="ctrl" id="guide" aria-label="How to play"><svg class="ico"><use href="#help"/></svg><span class="hide">How to play</span></button></div>
+</header>
+<section class="game">
+<div>
+<div class="atlas">
+<div class="line"><span class="tag" id="runName"></span><span>Millbrook AFC &nbsp;·&nbsp; Lock End &nbsp;·&nbsp; 19:45</span></div>
+<svg id="town" viewBox="0 0 900 600" role="group" aria-label="Map of Rookfield. Choose an amber road to drive, or inspect a distant stop.">
+<defs>
+<pattern id="plots" patternUnits="userSpaceOnUse" width="70" height="48" patternTransform="rotate(-16)">
+<rect width="70" height="48" fill="#d4d2a0"/><path d="M0 0h70v48" stroke="#b3bf8a" fill="none" stroke-width="3"/><path d="M0 4h70M0 11h70M0 18h70M0 25h70M0 32h70M0 39h70" stroke="#c6c992" stroke-width="2"/>
+</pattern>
+<pattern id="grid" patternUnits="userSpaceOnUse" width="100" height="100"><path d="M0 100V0h100" stroke="#467558" opacity=".18" stroke-width="1.5" fill="none"/></pattern>
+<pattern id="bricks" width="12" height="7" patternUnits="userSpaceOnUse"><path d="M0 0h12M0 3.5h12M3 0v3.5m6 0V7" stroke="#743e32" stroke-width=".75" opacity=".4"/></pattern>
+<pattern id="stripes" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0h5v9H0Z" fill="#c64532"/><path d="M5 0h4v9H5Z" fill="#fff5da"/></pattern>
+<g id="tree"><ellipse cx="4" cy="4" rx="9" ry="3" fill="#496d53" opacity=".3"/><path d="M0 5v-15" stroke="#754f35" stroke-width="3"/><path d="M-8-7Q-12-13-6-16Q-6-24 2-23Q9-22 8-14Q14-5 4-3Q-3 0-8-7" fill="#39745b" stroke="#36654c" stroke-width="1.2"/><path d="M-8-9Q-11-15-5-16Q-5-24 3-21L6-18Q1-18 2-10Q-3-13-8-9" fill="#82a258"/></g>
+<g id="poplar"><path d="M0 3v-26" stroke="#795235" stroke-width="3"/><ellipse cy="-20" rx="6" ry="18" fill="#3c7854"/><ellipse cx="-2" cy="-23" rx="3" ry="13" fill="#8ea85b"/></g>
+<g id="house"><path d="M0 0h24l10-6H8z" fill="#74563a" opacity=".28"/><path d="M0 0v-15l8-7h17v16l-7 6z" fill="#a86249"/><path d="M0 0v-15h18V0z" fill="#d48a63"/><path d="M-2-14l5-8h23l-7 8Z" fill="#505964"/><path d="M-2-14h21" stroke="#f9d99d" stroke-width="2"/><path d="M12-19v-7h4v7" fill="#9e513b"/><path d="M3-11h4v4H3zm8 0h4v4h-4zM3-5h4v4H3zm8 0h4v5h-4z" fill="#394959"/><path d="M4-10h2v2H4z" fill="#ffcf73"/></g>
+<g id="stack"><path d="M-5 0l2-55h7L7 0" fill="#ae5942" stroke="#793f36" stroke-width="1.3"/><path d="M0-54L-1 0" stroke="#da8152" stroke-width="3"/><path d="M-5-53h11m-10 9H5m-9 5H5" stroke="#ecd29b" stroke-width="3"/><path d="M0-57q-2-7 8-7t13-7q13-9 28-2q-10-2-18 5t-16 7q-9-1-15 4" fill="#f7eacd" opacity=".76"/></g>
+<g id="factory"><use href="#stack" x="14" y="-17"/><use href="#stack" x="34" y="-9"/><path d="M0 0v-24l20-10v10l20-10v10l20-10v34z" fill="#ad5941" stroke="#694539" stroke-width="1.5"/><path d="M0 0v-23h60V0" fill="url(#bricks)"/><path d="M0-24l20-10m0 10 20-10m0 10 20-10" stroke="#394e55" stroke-width="3"/><path d="M7-17v10m9-10v10m11-10v10m9-10v10m10-10v10m8-10v10" stroke="#454b4d" stroke-width="5"/><path d="M7-16v6m9-6v6m11-6v6m19-6v6" stroke="#ffc969" stroke-width="3"/></g>
+<g id="boat"><path d="M0 0q-4 0-5-6v-29l5-7 5 7v29Q4 0 0 0" fill="#25485a" stroke="#f8eabd" stroke-width="1.5"/><path d="M-3-7v-24h6v24" fill="#cc6542"/><path d="M-3-14h6m-6-12h6" stroke="#fff0bc" stroke-width="3"/></g>
+</defs>
+<rect width="900" height="600" fill="url(#plots)"/>
+<path d="M-25 73L114 42 204 93 346 51 387 187 379 377 318 470 132 506 3 474Z" fill="#dfcca1"/>
+<path d="M500 147L664 74 860 174 935 372 773 449 568 387Z" fill="#e1cfaa"/>
+<path d="M-5 327L71 308 142 347 165 461 43 480-4 432ZM635 450L824 403 922 488V600H700ZM503 0H712L660 88 529 120Z" fill="#a3bc79"/>
+<g id="streets"></g>
+<path d="M423-38Q496 50 444 162T457 347Q510 417 449 527T409 634" fill="none" stroke="#76976c" stroke-width="58"/>
+<path d="M423-38Q496 50 444 162T457 347Q510 417 449 527T409 634" fill="none" stroke="#ecdaae" stroke-width="47"/>
+<path id="river" d="M423-38Q496 50 444 162T457 347Q510 417 449 527T409 634" fill="none" stroke="#5b9aa6" stroke-width="39"/>
+<use href="#river" style="stroke:#8fc5bf" opacity=".22" transform="translate(-4 0)"/>
+<path d="M454 46q7 32-2 57m-5-49q5 14 0 28m-18 106q-14 40-12 69m7-42-2 26m39 133q28 43 1 106m-2-80q12 32-2 57m-31 89-18 34" stroke="#bce0c9" stroke-width="2" fill="none"/>
+<use href="#boat" transform="translate(458 94) rotate(6)"/><use href="#boat" transform="translate(430 303) rotate(-17)"/><use href="#boat" transform="translate(424 566) rotate(29)"/>
+<path d="M-6 514Q141 583 326 550T645 534Q786 537 920 469" fill="none" stroke="#bca987" stroke-width="24"/>
+<g fill="none" stroke="#635c51"><path id="rails" d="M-6 514Q141 583 326 550T645 534Q786 537 920 469" stroke-width="17" stroke-dasharray="2 5"/><path d="M-6 514Q141 583 326 550T645 534Q786 537 920 469" stroke-width="10"/><path d="M-6 514Q141 583 326 550T645 534Q786 537 920 469" stroke-width="6" stroke="#c5b394"/></g>
+<g id="scenery"></g><rect width="900" height="600" fill="url(#grid)" pointer-events="none"/>
+<g id="roads"></g><g id="locations"></g><g id="bus" pointer-events="none"><ellipse rx="34" ry="9" fill="#122a36" opacity=".27"/><use href="#coach" x="-37" y="-34" width="74" height="38" color="#f0b52c"/></g>
+</svg>
+<div class="legend"><span class="herekey"><i class="here"></i>Bus</span><span><i></i>Ready</span><span><i class="shift"></i>On shift</span><span><i class="barrier"></i>Closed</span><span class="roadkey"><i class="road"></i>Drive here</span></div>
+</div>
+<div class="below"><span>Click a stop or press a route number to drive.</span><span>Inspect any other stop to plan ahead.</span></div>
+</div>
+<aside class="ticket">
+<div class="stub">
+<div class="spread"><span class="label">Driver’s ticket</span><span class="label" id="left"></span></div>
+<div class="status">
+<div><span class="label"><svg class="ico"><use href="#clock"/></svg>Time</span><b class="metric" id="time"></b></div>
+<div><span class="label"><svg class="ico"><use href="#pump"/></svg>Petrol</span><b class="metric" id="fuel"></b></div>
+<div><span class="label"><svg class="ico"><use href="#people"/></svg>Squad</span><b class="metric" id="count"></b></div>
+</div></div>
+<div id="board">
+<div class="spread"><div><span class="label" id="where">At the stop</span><h2 id="place"></h2></div><button id="undo"><svg class="ico"><use href="#undoIcon"/></svg>Undo</button></div>
+<p class="message" id="note" role="status" aria-live="polite"></p><div id="options" class="extras"></div>
+<div class="spread"><span class="label" id="next">Next stop</span><span class="label" id="eta">Arrive</span></div>
+<div id="routes"></div><div class="hint" id="forecast"></div>
+</div>
+<div class="foot"><button id="list"><svg class="ico"><use href="#people"/></svg>Squad sheet ↗</button><div id="seats" aria-hidden="true"></div></div>
+</aside>
+</section>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="modalHead spread"><h2 id="modalTitle"></h2><button class="close" id="close" aria-label="Close">×</button></div><div id="body"></div></dialog>
+<noscript>Turn on JavaScript to drive the team bus. No internet connection is needed.</noscript>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fill=(id,html)=>$(id).innerHTML=html;
+const write=(id,value)=>$(id).textContent=value;
+const icon=id=>'<svg class="ico" aria-hidden="true"><use href="#'+id+'"/></svg>';
+const ko=19*60+45;
+const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+const groups=[
+ [['DF','Leon Webb'],['DF','Eli Shaw'],['MF','Otis Cole'],['FW','Ellis Khan']],
+ [['MF','Luis Vega','Fruit stall']],
+ [['DF','Tariq Dean','Loom fitter'],['DF','Rory Page','Packing line']],
+ [['GK','Sid Mercer','Crane driver']],
+ [['MF','Kai Birch','Signal box']],
+ [['FW','Danny Moss','Dock hand']],
+ [],
+ [['MF','Nico Reed','Baker']],
+ []
+];
+const places=[
+ ['Rookery Lane',90,441],['Corn Market',121,230],['Cotton Mill',309,105],['Steelworks',333,311],['Rail Yard',330,496],['Lock Wharf',547,196],['Bypass Fuel',572,437],['The Bakery',762,339],['Lock End',795,112]
+];
+const name=i=>places[i][0];
+const scenarios=[
+ {title:'Tuesday shift',brief:'A full tank, a shut bridge and seven players still at work. Can you get all eleven there?',start:1110,litres:27,closed:['35'],end:[0,0,32,20,8,42,0,52],reason:'Bridge repairs'},
+ {title:'Running on fumes',brief:'Only 18 litres in the tank. The mill crossing is shut. Plan a visit to Bypass Fuel.',start:1110,litres:18,closed:['25','36'],end:[0,7,16,24,32,48,0,55],reason:'Flooded crossing'},
+ {title:'Overtime',brief:'The coach is fifteen minutes late and three roads are closed. Choose who to leave behind.',start:1125,litres:24,closed:['13','36','57'],end:[0,5,15,25,31,29,0,49],reason:'Roadworks'}
+];
+const edges=[
+ [0,1,8,3,'Q52 386 84 328 L121 230'],[0,3,11,5,'L176 391 Q207 366 238 368 L333 311'],[0,4,9,4,'Q165 479 225 465 L330 496'],
+ [1,2,9,4,'L155 165 Q162 154 196 152 L257 138 L309 105'],[1,3,8,3,'Q166 231 204 268 L270 276 L333 311'],
+ [2,3,8,3,'L279 186 Q270 212 302 240 L333 311'],[2,5,11,5,'L383 112 L479 163 Q504 191 547 196'],
+ [3,4,7,3,'Q318 367 343 413 L330 496'],[3,5,10,4,'L390 279 L459 247 L547 196'],[3,6,11,5,'L389 335 L495 385 L572 437'],
+ [4,6,8,3,'L396 480 L511 462 L572 437'],[5,6,9,3,'L534 273 Q521 316 559 363 L572 437'],
+ [5,7,9,4,'L610 236 L685 265 Q694 308 762 339'],[5,8,10,4,'L643 164 L698 122 L795 112'],
+ [6,7,8,3,'Q622 381 677 393 L762 339'],[7,8,10,4,'Q808 291 790 223 L795 112']
+].map(([a,b,m,l,d])=>({a,b,m,l,id:''+a+b,d:'M'+places[a][1]+' '+places[a][2]+' '+d}));
+let state,run,historyStack=[],moving=false,active=[],animation=null;
+const cfg=()=>scenarios[run];
+const shut=e=>cfg().closed.includes(e.id);
+const roadsFrom=i=>edges.filter(e=>e.a===i||e.b===i).map(e=>({...e,to:e.a===i?e.b:e.a}));
+const released=i=>cfg().start+cfg().end[i];
+const waiting=i=>!state.got.includes(i)&&groups[i].length>0;
+const crew=()=>state.got.flatMap(i=>groups[i]);
+const left=()=>ko-state.t;
+const resource=()=>state.at===6&&!state.filled;
+const point=i=>({x:places[i][1],y:places[i][2]});
+const use=(id,x,y,s=1,r=0)=>'<use href="#'+id+'" transform="translate('+x+' '+y+') rotate('+r+') scale('+s+')"/>';
+const path=(d,c,w,rest='')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" stroke-linejoin="round" stroke-linecap="round" '+rest+'/>';
+const label=(x,y,s,cls='district')=>'<text x="'+x+'" y="'+y+'" class="'+cls+'" text-anchor="middle">'+s+'</text>';
+const rect=(x,y,w,h,c,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
+const at=(x,y,content,r=0)=>'<g transform="translate('+x+' '+y+') rotate('+r+')">'+content+'</g>';
+function illustrate(){
+ let lanes='',scene='',seed=73;
+ const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ function terrace(x,y,n,angle,scale=1){
+  let row='';
+  for(let j=0;j<n;j++)row+=use('house',j*18*scale,0,scale);
+  scene+=at(x,y,row,angle);
+  const a=angle*Math.PI/180;
+  const d='M'+(x-12)+' '+(y+6)+'l'+(n*18*scale*Math.cos(a)+18)+' '+(n*18*scale*Math.sin(a));
+  lanes+=path(d,'#b7ac89',8)+path(d,'#f8e4ba',6);
+ }
+ for(let i=0;i<4;i++)terrace(-6,62+i*34,7,-10,.92);
+ for(let i=0;i<3;i++)terrace(148,39+i*34,6,8,.93);
+ for(let i=0;i<3;i++)terrace(158,193+30*i,5,-12,.83);
+ for(let i=0;i<3;i++)terrace(151,303+25*i,5,11,.83);
+ for(let i=0;i<2;i++)terrace(178,413+i*29,6,-6,.87);
+ for(let i=0;i<3;i++)terrace(570,53+i*29,5,-17,.94);
+ for(let i=0;i<3;i++)terrace(625,196+i*28,7,-9,.84);
+ for(let i=0;i<3;i++)terrace(822,242+i*32,6,10,.89);
+ for(let i=0;i<2;i++)terrace(562,307+31*i,5,13,.83);
+ for(let i=0;i<3;i++)terrace(709,433+i*28,8,-9,.85);
+ for(let i=0;i<2;i++)terrace(480,566+i*29,8,5,.9);
+ for(let i=0;i<2;i++)terrace(5,578+i*28,9,-7,.89);
+ const roads=['M-20 177L258 119 286-12','M-10 257L124 221 248 251 280 183 362 138 386 50 364-10','M20-12L58 172 34 266 26 416 5 459','M151-9L129 127 202 262 155 381 173 514','M258 591L260 403 371 358 379 224 347 134','M-5 320L115 291 202 349 261 359','M6 496L128 519 318 548','M497-9L551 130 658 158 693 237 911 207','M651-13L685 158 807 174 917 91','M884 13L851 190 817 330 749 408 710 601','M526 311L682 364 826 344 920 398','M550 410L701 455 850 477 902 430','M516 507L607 311 610 202 545 111','M684 404L694 302 776 261 903 294'];
+ for(const d of roads)lanes+=path(d,'#b1aa88',10)+path(d,'#fae6bd',7);
+ for(const [x,y,w,h,n] of [[4,238,49,194,30],[61,12,105,24,10],[323,13,85,32,11],[334,167,61,60,10],[119,369,75,27,6],[24,472,103,23,9],[505,22,32,98,9],[663,14,55,47,10],[882,78,26,118,9],[819,357,71,41,9],[641,530,234,64,32],[519,488,100,21,6],[371,391,62,47,9],[168,505,89,29,10]]){
+   for(let j=0;j<n;j++)scene+=use(rnd()>.8?'poplar':'tree',x+rnd()*w,y+rnd()*h,.58+rnd()*.65);
+ }
+ function pitch(x,y,w,h,r){
+  let p=rect(-5,-5,w+10,h+10,'#446952',3);
+  for(let k=0;k<8;k++)p+=rect(k*w/8,0,w/8+.15,h,k%2?'#7fa45f':'#8cae65');
+  p+='<g stroke="#f8efbe" fill="none" stroke-width="1.5"><rect x="3" y="3" width="'+(w-6)+'" height="'+(h-6)+'"/><circle cx="'+w/2+'" cy="'+h/2+'" r="'+h/7+'"/><path d="M'+w/2+' 3v'+(h-6)+'M3 '+h*.25+'h14v'+h*.5+'H3M'+(w-3)+' '+h*.25+'h-14v'+h*.5+'h14"/></g>';
+  return at(x,y,p,r);
+ }
+ scene+=pitch(17,362,82,49,-12)+pitch(740,38,108,62,-7);
+ scene+=at(740,38,rect(-8,-14,123,12,'#364c57')+rect(-8,-12,123,5,'#72878a')+rect(-14,1,9,59,'#bd6247')+rect(114,1,9,59,'#bd6247')+rect(-4,66,119,10,'#435f69'),-7);
+ for(const [x,y] of [[726,48],[864,34],[734,104],[870,89]])scene+=path('M'+x+' '+y+'v-25','#3a5054',2)+rect(x-6,y-29,13,7,'#354759')+rect(x-5,y-28,11,4,'#fff2b0');
+ scene+=use('factory',251,79,.95)+use('factory',315,83,1.05)+use('factory',327,280,1.1)+use('factory',264,308,.75)+use('factory',252,506,.73);
+ scene+=at(66,214,rect(-14,-33,28,33,'#b9694a')+rect(-10,-52,20,48,'#d3925d')+'<path d="M-14-51L0-77 14-51Z" fill="#405866"/><circle cy="-40" r="8" fill="#fbebbc" stroke="#484d4e" stroke-width="2"/>'+path('M0-45v5l5 2','#35444b',1.8)+rect(-4,-15,8,15,'#784637'));
+ for(let i=0;i<3;i++)scene+=at(87+i*21,214-i*4,rect(0,-12,17,14,'#90563e')+rect(-2,-17,21,8,'url(#stripes)'),-8);
+ scene+=at(513,174,rect(-8,-5,83,8,'#895b45')+path('M0 0v-52l40 6-73 7 33-13M0-40l13 39M-26-40v15','#344e59',3)+path('M-29-24h6','#344e59',4)+rect(29,-22,27,17,'#b85c40')+rect(57,-19,21,14,'#d3a840'));
+ scene+=at(688,331,rect(0,-27,46,29,'#c47b50')+'<path d="M-4-27L5-42H39L50-27Z" fill="#45535a"/>'+rect(31,-50,8,17,'#8e4835')+rect(6,-18,14,14,'#45616b')+rect(26,-18,12,20,'#724730')+rect(-3,-25,52,10,'url(#stripes)'));
+ scene+=at(600,474,rect(-7,-8,59,9,'#a89874')+rect(0,-34,5,28,'#bb5a37')+rect(38,-34,5,28,'#bb5a37')+rect(-7,-38,58,8,'#c05335')+rect(9,-21,10,16,'#f4e3bb')+rect(24,-21,10,16,'#f4e3bb')+rect(-7,-39,58,3,'#fff2cb'));
+ for(let j=0;j<4;j++)scene+=at(179+j*36,552-j*2,rect(0,-12,34,13,j===3?'#1f645e':'#995337',2)+rect(0,-13,34,4,'#3b5055',1)+rect(4,-8,24,3,'#ebc48b'),-4);
+ scene+=label(332,34,'NORTH MILL')+label(764,579,'SOUTH COMMON')+label(242,395,'WEST BANK');
+ scene+=at(39,44,'<circle r="19" fill="#f3e7ba" stroke="#42604f" stroke-width="1.6"/><path fill="#244758" d="M0-17L7 9 0 4-7 9Z"/><path fill="#b34b35" d="M0-17V4L-7 9Z"/>'+label(0,34,'N'));
+ scene+=at(457,416,'<text fill="#255767" font-size="12" font-style="italic" text-anchor="middle" letter-spacing="2">River Rook</text>',80);
+ fill('streets',lanes);fill('scenery',scene);
+}
+function service(i,short=false){
+ if(i===8)return short?'19:45 KO':'Away ground · ends the run';
+ if(i===6)return state.filled?'Pump empty':'+12 L · 5 min';
+ if(i===0)return 'Clubhouse';
+ if(!waiting(i))return 'On board';
+ const desc=groups[i].length+' '+groups[i][0][0];
+ return (short?desc:groups[i].map(p=>p[1].split(' ')[1]).join(' & ')+' · '+groups[i][0][0])+' · '+(state.t>=released(i)?'Ready':fmt(released(i)));
+}
+function positionBus(p,flip=false){
+ $('bus').setAttribute('transform','translate('+p.x+' '+(p.y+3)+') scale('+(flip?-1:1)+' 1)');
+}
+function renderMap(){
+ let base='',lines='',marks='',stops='';
+ const final=!!state.result;
+ for(const e of edges){
+   const index=active.findIndex(a=>a.id===e.id);
+   const live=index>=0&&!final;
+   const d=e.d;
+   if(['25','35','36','46'].includes(e.id)){
+    base+=path(d,'#6e6556',23)+path(d,'#b1a68b',19);
+   }
+   base+=path(d,'#756d57',14)+path(d,'#fff1c8',11);
+   lines+=path(d,shut(e)?'#b76b51':live?'#f9a718':'#bfae86',live?8:2.5,'id="seg'+e.id+'" '+(live?'':'stroke-dasharray="5 6"'));
+   if(live)lines+=path(d,'#ffe898',2,'stroke-dasharray="8 8"');
+ }
+ fill('roads',base+lines);
+ for(const e of edges){
+  const seg=$('seg'+e.id);
+  const p=seg.getPointAtLength(seg.getTotalLength()*.51);
+  const n=active.findIndex(a=>a.id===e.id);
+  if(shut(e))marks+=at(p.x,p.y,rect(-19,-8,38,16,'#833c2d',3)+rect(-17,-6,34,12,'url(#stripes)',2),-12);
+  else if(n>=0&&!final){
+    marks+='<g data-go="'+active[n].to+'" class="hit">'+path(e.d,'transparent',33)+at(p.x,p.y,'<circle r="16" stroke="#ffbf3c" stroke-width="3" fill="#123344"/><text y="6" text-anchor="middle" font-size="19" fill="#fff5d5">'+(n+1)+'</text>')+'</g>';
+  }
+ }
+ $('roads').insertAdjacentHTML('beforeend',marks);
+ const mobile=matchMedia('(max-width:540px)').matches;
+ places.forEach(([title,x,y],i)=>{
+  const current=state.at===i,can=active.some(e=>e.to===i)&&!final;
+  const ready=state.t>=released(i);
+  const c=i===8?'#994338':i===6?'#245c78':waiting(i)?ready?'#146758':'#b74a32':'#4b6269';
+  const w=Math.max(mobile?128:103,title.length*(mobile?11.2:8.7)+18);
+  const height=mobile?32:25,sub=mobile?26:21;
+  const text=service(i,true);
+  const subW=Math.max(85,text.length*(mobile?9.5:7.3)+15);
+  const top=17;
+  const line=can?'#efa013':current?'#f9c14b':'#f9e9c2';
+  let s='<circle class="dot" r="'+(can?17:13)+'" fill="'+c+'" stroke="'+line+'" stroke-width="4"/>';
+  if(!current)s+='<text text-anchor="middle" y="6" fill="white" font-size="17">'+(i===8?'⚑':i===6?'P':i===0?'R':waiting(i)?'+'+groups[i].length:'✓')+'</text>';
+  s+='<rect class="plate" x="'+(-w/2)+'" y="'+top+'" width="'+w+'" height="'+height+'" rx="5" fill="#132f3d" stroke="'+line+'" stroke-width="'+(can?3:1.6)+'"/>'+label(0,top+(mobile?23:18),title,'name');
+  if(i!==0){
+    s+=rect(-subW/2,top+height-1,subW,sub,c,4)+'<text class="tiny" y="'+(top+height+(mobile?18:14))+'" text-anchor="middle" fill="#fff8e4">'+text+'</text>';
+  }
+  stops+='<g class="stop" transform="translate('+x+' '+y+')" tabindex="0" role="button" aria-label="'+(can?'Drive to ':'Inspect ')+title+', '+service(i)+'" data-go="'+i+'"><title>'+title+' · '+service(i)+'</title>'+rect(-w/2,-22,w,top+height+sub+22,'transparent')+s+'</g>';
+ });
+ fill('locations',stops);
+ positionBus(point(state.at));
+}
+function fastest(start,fuel){
+ const todo=[{i:start,mins:0,used:0,refuel:state.filled,visited:[start],first:null}];
+ while(todo.length){
+  todo.sort((a,b)=>a.mins-b.mins||a.used-b.used);
+  const q=todo.shift();
+  if(q.i===8)return q;
+  if(q.i===6&&!q.refuel)todo.push({...q,refuel:true,mins:q.mins+5,used:q.used-12});
+  for(const e of roadsFrom(q.i)){
+   if(shut(e)||q.visited.includes(e.to)||q.used+e.l>fuel)continue;
+   todo.push({...q,i:e.to,mins:q.mins+e.m,used:q.used+e.l,visited:q.visited.concat(e.to),first:q.first??e.to});
+  }
+ }
+ return null;
+}
+function start(i){
+ if(moving)return;
+ $('modal').close();
+ run=i;historyStack=[];
+ state={at:0,fuel:cfg().litres,t:cfg().start,got:[0],filled:false,log:[0],result:null,
+ note:'Collect the seven players after work. Reach Lock End by 19:45 with at least seven on board.'};
+ render();
+}
+function render(){
+ const s=state;
+ active=s.result?[]:roadsFrom(s.at).filter(e=>!shut(e));
+ fill('runName','<b>0'+(run+1)+'</b>'+cfg().title);
+ write('time',fmt(s.t));write('left',Math.max(0,left())+' min left');
+ fill('fuel',s.fuel+'<small> L</small>');fill('count',crew().length+'<small> / 11</small>');
+ $('time').classList.toggle('danger',left()<=12);$('fuel').classList.toggle('danger',s.fuel<=5);
+ write('where',s.result?'End of the line':'Current stop');
+ write('place',name(s.at));write('note',s.note);
+ $('undo').disabled=!historyStack.length;
+ fill('seats',Array.from({length:11},(_,i)=>'<i class="'+(i<crew().length?'on':'')+'"></i>').join(''));
+ let options='',routes='';
+ if(!s.result&&waiting(s.at)&&s.t<released(s.at))options+='<button class="action primary" data-act="wait">'+icon('clock')+' Wait '+(released(s.at)-s.t)+' min for '+groups[s.at].map(p=>p[1].split(' ')[1]).join(' & ')+'</button>';
+ if(!s.result&&resource())options+='<button class="action primary" data-act="fuel">'+icon('pump')+' Fill up · +12 L in 5 min</button>';
+ if(s.result)options='<button class="action primary" data-act="result">View result</button><button class="action" data-act="restart">Drive again</button>';
+ fill('options',options);
+ $('options').hidden=!options;
+ $('options').style.display=options?'grid':'none';
+ write('next',s.result?'Journey':'Choose a road');write('eta',s.result?'':'Arrive / cost');
+ for(const [idx,e] of active.entries()){
+   const low=s.fuel<e.l,late=s.t+e.m>ko;
+   routes+='<button class="route '+(e.to===8?'goal':'')+'" data-go="'+e.to+'" '+(low?'disabled':'')+'><kbd>'+(idx+1)+'</kbd><span><strong>'+name(e.to)+'</strong><small>'+service(e.to)+'</small></span><span class="cost">'+(low?'Low fuel':late?'Too late':fmt(s.t+e.m))+'<small>'+e.m+'m · '+e.l+' L</small></span></button>';
+ }
+ if(!s.result)for(const e of roadsFrom(s.at).filter(shut))routes+='<div class="route blocked"><span>× &nbsp;'+name(e.to)+'</span><small>'+cfg().reason+'</small></div>';
+ fill('routes',routes);
+ const fast=fastest(s.at,s.fuel);
+ if(s.result)write('forecast',s.log.map(name).join(' → '));
+ else if(!fast||fast.mins>left())fill('forecast','<span class="warn">'+(!fast?'Too little petrol to reach Lock End.':'No route left in time.')+'</span> <button data-act="finish">End run ↗</button>');
+ else write('forecast','Fastest finish '+fmt(s.t+fast.mins)+' via '+(fast.first===8?'direct road':name(fast.first))+' · '+(left()-fast.mins)+' min spare');
+ renderMap();
+}
+function collect(){
+ const i=state.at;
+ if(!waiting(i))return false;
+ const names=groups[i].map(p=>p[1]).join(' and ');
+ if(released(i)>state.t){
+  state.note=names+' '+(groups[i].length===2?'are':'is')+' still working until '+fmt(released(i))+'. Wait or come back later.';
+  return false;
+ }
+ state.got.push(i);
+ state.note=names+' aboard. '+(crew().length===11?'All eleven here. Head for Lock End!':(crew().length<7?(7-crew().length)+' more needed to play.':'You have enough to play. Can you pick up more?'));
+ return true;
+}
+function save(){historyStack.push({...state,got:[...state.got],log:[...state.log]})}
+function settle(){
+ if(state.at===8||left()<=0||(state.fuel===0&&!resource())){finish();return}
+ render();
+}
+function finish(){
+ const s=state,n=crew().length,players=crew();
+ const num=role=>players.filter(p=>p[0]===role).length;
+ let headline,story,score;
+ if(s.at!==8||s.t>ko||n<7){
+  headline='Fixture forfeited';
+  story=s.at===8&&s.t<=ko?'Only '+n+' players made it to the ground. The referee needs seven to start.':s.at===8?'The gates were shut when the bus arrived. Kick-off was '+(-left())+' minutes ago.':!fastest(s.at,s.fuel)?'The petrol won’t stretch to Lock End. The league awards the points to Millbrook.':'The referee called time before the team could get there.';
+  score='3 – 0';
+ }else{
+  const attack=(num('FW')===2?1:0)+(num('MF')>=3?1:0)+(n===11&&left()>=5?1:0);
+  const concede=(num('GK')?0:2)+(num('DF')<4?1:0)+(n<9?1:0);
+  score=concede+' – '+attack;
+  headline=attack>concede?'Away win!':attack===concede?'A point on the road':'Beaten at Lock End';
+  story=(!num('GK')?'Webb had to go in goal. Two shots slipped past him. ':num('DF')===4?'Mercer and the back four held the line. ':'Mercer was exposed without the two mill lads. ')+(num('FW')===2?'Moss scored at the near post. ':'Khan was up front on his own. ')+(num('MF')>=3?'A midfield runner found the net. ':'There was little support from midfield. ')+(n<9?'Tired legs cost another goal. ':'')+(n===11&&left()>=5?'A full warm-up paid off with a third.':'');
+ }
+ s.result={headline,story,score};
+ s.note=headline+' · Millbrook '+score+' Rookfield';
+ render();result();
+}
+function openBox(title,content){
+ write('modalTitle',title);fill('body',content);if(!$('modal').open)$('modal').showModal();
+}
+function result(){
+ const r=state.result;
+ openBox(r.headline,'<div class="score"><span class="small">County League · '+(state.at===8&&left()>=0&&crew().length>=7?'Full time':'Forfeit')+'</span><b>'+r.score+'</b><p>Millbrook AFC &nbsp; v &nbsp; Rookfield FC</p></div><p>'+r.story+'</p><p class="hint">'+crew().length+' aboard · '+fmt(state.t)+' · '+state.fuel+' L remaining</p><button class="action primary" data-act="restart">Try this run again</button><button class="action" data-act="runs">Choose another run</button>');
+}
+function manifest(){
+ const rows=groups.flatMap((ps,i)=>ps.map(([r,n,j])=>'<div class="player"><i>'+r+'</i><b>'+n+'<em>'+(j?j+' · '+name(i):'Rookery Lane')+'</em></b><span>'+(state.got.includes(i)?'<strong class="accent">On board</strong>':state.t>=released(i)?'Ready':fmt(released(i)))+'</span></div>')).join('');
+ openBox('Squad sheet · '+crew().length+'/11','<p>Seven to start. Aim for one keeper, four defenders, four midfielders and two forwards.</p><div>'+rows+'</div>');
+}
+function guide(){
+ openBox('How to play','<p><b>Take Rookfield to Lock End by 19:45.</b> Four players are on the bus. At least seven must arrive to play. Time moves only when you drive, wait or fill up.</p><p>Tap an amber road or its stop, or press the matching number. Inspect other stops to see who works there. Each road costs minutes and litres in both directions.</p><p>Players board automatically after work. Arrive early and you can wait or leave. Bypass Fuel offers one 12 L refill for five minutes.</p><p><b>Lock End ends the run.</b> Pick up the keeper and both mill defenders to protect the goal. Two forwards and three midfielders can each earn a goal. Bring all eleven five minutes early for a warm-up bonus.</p><p class="hint">1–5 drive · W wait · F fuel · U undo · S squad · ? help · Esc close</p><button class="action primary" data-act="close">Back to the bus</button>');
+}
+function runs(){
+ openBox('Choose a run','<p>Choosing a run starts a fresh journey.</p>'+scenarios.map((a,i)=>'<button class="choice" data-run="'+i+'"><strong>0'+(i+1)+' &nbsp; '+a.title+'</strong><small><b>'+fmt(a.start)+' · '+a.litres+' L · '+a.closed.length+' closed</b></small><small>'+a.brief+'</small></button>').join(''));
+}
+function inspect(i){
+ const g=groups[i];
+ const info=i===0?'The team clubhouse. Four starters have already boarded.':i===6?(state.filled?'The one refill has been used.':'Add 12 litres in five minutes, once per run.'):i===8?'Millbrook AFC’s ground. Arrival ends your run. Bring at least seven players by 19:45.':g.map(p=>'<b>'+p[1]+' · '+p[0]+'</b><br>'+p[2]).join('<br>')+'<br><br>'+(waiting(i)?'Shift ends at '+fmt(released(i)):'Already on the bus.');
+ openBox(name(i),'<p>'+info+'</p><div><span class="label">Roads from here</span>'+roadsFrom(i).map(e=>'<div class="player"><b>'+name(e.to)+'</b><span>'+(shut(e)?'Closed · '+cfg().reason:e.m+' min · '+e.l+' L')+'</span></div>').join('')+'</div><button class="action" data-act="close">Back to map</button>');
+}
+function choose(i,confirm=false){
+ if(moving||document.hidden)return;
+ const e=active.find(r=>r.to===i);
+ if(!e){inspect(i);return}
+ if(e.l>state.fuel){openBox('Short of petrol','<p>This road needs '+e.l+' L. You have '+state.fuel+' L left. Try a shorter road or undo the last move.</p>');return}
+ if(!confirm){
+  const remain=fastest(i,state.fuel-e.l);
+  let warning='';
+  if(state.t+e.m>ko)warning='You’ll miss kick-off on this road.';
+  else if(i===8)warning=crew().length<7?'You have fewer than seven players. Arriving now forfeits the game.':'This ends the run with '+crew().length+' players at '+fmt(state.t+e.m)+'.';
+  else if(!remain||remain.mins+e.m>left())warning='From there you won’t have enough '+(!remain?'petrol':'time')+' to reach Lock End.';
+  if(warning){openBox('Drive to '+name(i)+'?','<p>'+warning+'</p><button class="action primary" data-drive="'+i+'">Drive to '+name(i)+'</button><button class="action" data-act="close">Stay here</button>');return}
+ }
+ save();moving=true;
+ write('where','On the road');write('note','Driving to '+name(i)+'…');
+ $('undo').disabled=true;
+ const seg=$('seg'+e.id),length=seg.getTotalLength(),reverse=state.at===e.b;
+ let elapsed=0,prev=null;
+ const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1:580;
+ function step(now){
+  if(document.hidden){prev=null;return}
+  if(prev!==null)elapsed+=Math.min(now-prev,60);
+  prev=now;
+  const f=Math.min(1,elapsed/duration),q=f*f*(3-2*f);
+  positionBus(seg.getPointAtLength(length*(reverse?1-q:q)),point(i).x<point(state.at).x);
+  if(f<1){animation.id=requestAnimationFrame(step);return}
+  animation=null;moving=false;
+  state.at=i;state.log.push(i);state.t+=e.m;state.fuel-=e.l;
+  state.note=i===6?(state.filled?'The pump is empty.':'One refill available. Five minutes buys 12 litres.'):i===0?'Back at the clubhouse. Everyone here has boarded.':'Already picked up here. Choose the next road.';
+  collect();settle();
+ }
+ animation={id:requestAnimationFrame(step),resume(){prev=null;this.id=requestAnimationFrame(step)}};
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!animation)return;
+ if(document.hidden)cancelAnimationFrame(animation.id);else animation.resume();
+});
+function act(a){
+ if(moving||document.hidden)return;
+ if($('modal').open)$('modal').close();
+ if(a==='restart')start(run);
+ if(a==='runs')runs();
+ if(a==='result'&&state.result)result();
+ if(a==='undo'&&historyStack.length){state=historyStack.pop();render();return}
+ if(state.result)return;
+ if(a==='finish')finish();
+ if(a==='wait'&&waiting(state.at)&&state.t<released(state.at)){
+  save();state.t=released(state.at);collect();settle();
+ }
+ if(a==='fuel'&&resource()){
+  save();state.t+=5;state.filled=true;state.fuel+=12;state.note='Twelve litres in the tank. That was the last of the club’s fuel allowance.';settle();
+ }
+}
+$('change').onclick=()=>{if(!moving)runs()};
+$('guide').onclick=()=>{if(!moving)guide()};
+$('list').onclick=()=>{if(!moving)manifest()};
+$('undo').onclick=()=>act('undo');
+$('close').onclick=()=>$('modal').close();
+document.addEventListener('click',ev=>{
+ const el=ev.target.closest('[data-go],[data-act],[data-run],[data-drive]');
+ if(!el||moving)return;
+ const d=el.dataset;
+ if(d.go!==undefined)choose(+d.go);
+ else if(d.run!==undefined)start(+d.run);
+ else if(d.drive!==undefined){$('modal').close();choose(+d.drive,true)}
+ else act(d.act);
+});
+document.addEventListener('keydown',ev=>{
+ if(moving||ev.repeat||ev.altKey||ev.ctrlKey||ev.metaKey||document.hidden||$('modal').open)return;
+ const key=ev.key.toLowerCase();
+ if((key==='enter'||key===' ')&&ev.target.matches('.stop')){ev.preventDefault();choose(+ev.target.dataset.go);return}
+ if(/^[1-5]$/.test(key)&&active[+key-1])choose(active[+key-1].to);
+ else if(key==='s')manifest();
+ else if(key==='?')guide();
+ else if(key==='u')act('undo');
+ else if(key==='w')act('wait');
+ else if(key==='f')act('fuel');
+});
+matchMedia('(max-width:540px)').addEventListener('change',()=>{if(!moving)renderMap()});
+illustrate();start(0);
+</script>
+</body>
+</html>

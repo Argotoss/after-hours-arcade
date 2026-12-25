@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#122a2c">
+<meta name="description" content="Chair the Council of Nine in a five-crisis political strategy game. Bargain for votes, settle favors and keep a divided port city afloat. Play offline.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Council of Nine · GODSIM</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23132d2e'/%3E%3Ccircle cx='20' cy='20' r='15' stroke='%23e4b760' fill='none'/%3E%3Cpath fill='%23e4b760' d='M20 6 23 17 34 20 23 23 20 34 17 23 6 20 17 17Z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#30261c;--gold:#e9c27e;--line:#b39867;--serif:"Iowan Old Style",Palatino,Georgia,serif;--green:#19554b;--red:#953f30;color:#f8ebcf;background:#102527;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body,h1,h2,h3,p{margin:0}
+button{color:inherit;font:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;transition:filter .15s,background-color .15s}
+button:hover:enabled{filter:brightness(1.13)}
+button:focus-visible{outline:3px solid #d67b23;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+button svg,.icon{vertical-align:middle}
+svg{display:block}
+header,.brand,nav,.stat,.row,.inline,.cta,.metric,.hint{display:flex;align-items:center}
+header{padding:0 clamp(12px,2.4vw,48px);min-height:80px;gap:14px;justify-content:space-between;background:linear-gradient(#233d3b,#112526);border-bottom:1px solid #d2ae6b;box-shadow:inset 0 -4px #102221,inset 0 -5px #836942,0 6px 25px #0e11165c;position:relative;z-index:2}
+.brand{gap:12px}
+.brand>svg{width:49px;color:var(--gold)}
+h1{font:normal clamp(23px,2.25vw,36px)/1.15 var(--serif);white-space:nowrap;letter-spacing:-.03em}
+.kicker,.stat small,nav,.hint,.tag,.micro{font:bold 11px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.13em;text-transform:uppercase}
+.kicker{color:#8e572b}
+header .kicker{color:var(--gold);letter-spacing:.25em;font-size:10px}
+#stats{display:flex;gap:clamp(16px,3vw,60px)}
+.stat{gap:9px}
+.stat svg{width:28px;color:var(--gold)}
+.stat small{display:block;letter-spacing:.09em;font-size:10px;color:#e3c991}
+.stat b{font:normal 24px/1.08 var(--serif)}
+.stat i{font:14px var(--serif);color:#c3b9a2}
+.stat.danger b,.stat.danger svg{color:#ff997e}
+nav{gap:6px;letter-spacing:.06em}
+nav button,.close{display:flex;align-items:center;justify-content:center;gap:7px;min-width:40px;min-height:40px;border:1px solid #967b4f80;border-radius:5px;color:#f4d398;padding:0 9px}
+nav button:hover{background:#34514d}
+.icon{display:inline-block;width:20px;height:20px;flex:none}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(365px,31vw,495px);min-height:calc(100vh - 80px);min-height:calc(100svh - 80px)}
+#hall{position:relative;display:grid;place-items:center;align-content:center;overflow:hidden;padding:15px 0 50px;isolation:isolate;background-color:#152f31;background-image:radial-gradient(ellipse at center,#50605728 15%,#101b25aa 100%),linear-gradient(45deg,#c8af6820 1px,transparent 1px),linear-gradient(-45deg,#c8af6820 1px,transparent 1px),linear-gradient(45deg,#18272940 25%,transparent 25%,transparent 75%,#18272940 75%),linear-gradient(-45deg,#18272940 25%,transparent 25%,transparent 75%,#18272940 75%);background-size:auto,54px 54px,54px 54px,54px 54px,54px 54px}
+#hall:after{content:"";position:absolute;inset:12px;border:1px solid #bca56a52;box-shadow:0 0 0 4px #101e2450,inset 0 0 0 4px #101e2450,inset 0 0 0 5px #d9b26525;pointer-events:none;z-index:-1}
+.banner{position:absolute;top:0;width:10%;max-width:106px;z-index:-1;filter:drop-shadow(3px 9px 5px #0006)}
+#board{position:relative;width:min(97%,max(515px,calc(100svh - 145px)),890px);aspect-ratio:1;container-type:inline-size}
+#wood{width:100%;height:100%;position:absolute;filter:drop-shadow(0 13px 15px #070e12ab)}
+.seat{width:20%;position:absolute;transform:translate(-50%,-50%);color:#ffefcf;display:flex;align-items:center;flex-direction:column;outline-offset:1px;border-radius:40%}
+.seat:focus-visible{outline-color:#ffeabc}
+.medal{width:78%;position:relative;transition:transform .18s}
+.seat:hover .medal,.seat:focus-visible .medal{transform:translateY(-3%) scale(1.07)}
+.portrait{width:100%;border-radius:50%;box-shadow:0 4px 9px #080f15b0}
+.seat .badge{position:absolute;right:-4%;bottom:3%;width:35%;aspect-ratio:1;border:2px solid #f1d391;border-radius:50%;background:#913f34;box-shadow:0 2px 4px #0007;display:grid;place-items:center}
+.seat .badge svg{width:72%;height:auto;stroke-width:3}
+.seat.yes .badge{background:#187256}
+.seat.deal .badge{background:#b97b26}
+.name{margin-top:-5%;position:relative;display:block;width:87%;font:bold clamp(11px,2.6cqw,20px)/1.25 var(--serif);background:linear-gradient(#394349,#18222a);border:1px solid #ac8b54;border-radius:3px;box-shadow:0 3px 6px #0007;padding:.13em 0;white-space:nowrap}
+.yes .name{background:linear-gradient(#24594c,#113830)}
+.deal .name{color:#ffe28c;border-color:#edbd5b}
+#tally{position:absolute;inset:30% 27%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;text-shadow:0 2px 4px #071719}
+#tally .kicker{color:#e4c990;font-size:clamp(9px,2cqw,15px)}
+#tally h2{font:normal 10.4cqw/1.1 var(--serif);letter-spacing:-.04em}
+#tally h2 i{font-style:normal;color:#85e0b2}
+#tally h2 b{font-weight:normal;color:#f4a38b}
+#tally h2 span{font-size:.65em;color:#d4be91;vertical-align:12%;margin:0 .23em}
+#tally p{font:clamp(11px,2.75cqw,22px)/1.25 var(--serif);margin-top:.45em}
+#dots{display:flex;gap:.9cqw;padding:.7cqw 0}
+#dots i{height:1.55cqw;width:1.55cqw;border-radius:50%;background:#d9755e;box-shadow:0 0 0 1px #0a2421}
+#dots .for{background:#88d8ab}
+.hint{position:absolute;bottom:23px;margin:auto;justify-content:center;gap:8px;font-size:11px;letter-spacing:.09em;color:#ecd6ac;text-align:center;left:8px;right:8px}
+.paper{background:radial-gradient(ellipse at 30% 26%,#fff8e4a6,transparent 80%),repeating-linear-gradient(5deg,transparent 0 3px,#94714605 3px 4px),linear-gradient(90deg,#e1cda5,#f4e7cb 8%,#f2e3c4 90%,#e0cba3);color:var(--ink)}
+aside{border-left:4px double #957542;box-shadow:-7px 0 18px #09151a66;z-index:1;display:flex;flex-direction:column;justify-content:center}
+#docket{padding:24px clamp(19px,2vw,34px);display:grid;align-content:center;gap:15px}
+.row{justify-content:space-between;gap:8px}
+.inline{gap:6px}
+.steps{display:flex;gap:6px}
+.steps i{width:10px;height:10px;transform:rotate(45deg);border:1px solid #997a48}
+.steps .passed{background:#286653}
+.steps .failed{background:#ad523b}
+.steps .current{background:#c78633;box-shadow:inset 0 0 0 2px #f4e3bf}
+.scene{width:100%;height:clamp(88px,15vh,168px);border:1px solid #94734a;outline:1px solid #c1a06b;outline-offset:3px;background:#d9bd85}
+h2,h3{font-family:var(--serif);line-height:1.1}
+h2{font-size:clamp(26px,2.3vw,38px);font-weight:normal;letter-spacing:-.035em}
+.story{font:17px/1.4 var(--serif);margin-top:7px;color:#59472e}
+.rule{display:flex;align-items:center;gap:10px;color:#825928}
+.rule:after,.rule:before{content:"";height:1px;flex:1;background:#b49862}
+.choices{display:grid;gap:9px}
+.choice,.offer{display:flex;gap:10px;align-items:center;text-align:left;width:100%;border-radius:5px;padding:12px;border:1px solid #b79b6a;background:#fff9e040;box-shadow:0 2px 2px #684b2910}
+.choice[aria-pressed=true]{border-color:#255d50;box-shadow:inset 0 0 0 1px #255d50;background:#dce1c3}
+.choice .radio{width:16px;height:16px;border:1px solid #917348;border-radius:50%;flex:none}
+.choice[aria-pressed=true] .radio{background:#1d5b4b;box-shadow:inset 0 0 0 3px #e6e9ce;border-color:#1d5b4b}
+.choice b,.offer b{font:bold 17px/1.25 var(--serif)}
+.choice .votes{margin-left:auto;white-space:nowrap;font-size:12px;font-weight:bold;color:#655333}
+.choice small,.offer small{display:block;margin-top:3px;font-size:13px}
+.metric{gap:10px;font-size:13px;font-weight:600;flex-wrap:wrap}
+.metric span{white-space:nowrap}
+.good{color:#175949}
+.bad{color:var(--red)}
+.metric .icon{width:16px;height:16px;vertical-align:-3px}
+small,.small{font-size:13px;line-height:1.45;color:#655236}
+.cta{width:100%;background:linear-gradient(#286455,#13483f);border:1px solid #0e332e;color:#fff4d6;box-shadow:inset 0 0 0 3px #174639,inset 0 0 0 4px #c9ad6b,0 3px 4px #45301f38;padding:15px 12px;gap:9px;justify-content:center;font:bold 18px var(--serif);border-radius:5px}
+.cta.warn{background:linear-gradient(#8d4a39,#663126);box-shadow:inset 0 0 0 3px #71342c,inset 0 0 0 4px #c9ad6b}
+.under{text-align:center;font-size:12px;color:#6b5639}
+.link{color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:5px}
+dialog{padding:0;border:1px solid #48341f;border-radius:9px;width:min(460px,94vw);max-height:92svh;box-shadow:0 15px 80px #040b10c9,inset 0 0 0 4px #e3c28b,inset 0 0 0 5px #8e693c}
+dialog::backdrop{background:#061218aa;backdrop-filter:blur(3px)}
+.close{position:absolute;right:11px;top:11px;color:#725532;z-index:2}
+#sheet{padding:30px 26px 26px;display:grid;gap:15px}
+#sheet h2{padding-right:33px;font-size:31px}
+#sheet p{font:17px/1.45 var(--serif)}
+#sheet .portrait{width:90px;flex:none}
+.who{display:flex;align-items:center;gap:16px}
+.who h2{margin:3px 0}
+.quote{font-style:italic!important;padding:10px 0;border-block:1px solid #b69a67}
+.offer{justify-content:space-between;background:#fffcf065;min-height:57px}
+.offer:enabled:hover,.choice:enabled:hover{border-color:#306452}
+.offer strong{font-size:13px;white-space:nowrap;color:#164b41}
+.record{border-top:1px solid #b49862;padding-top:12px}
+.record h3{margin:5px 0;font-size:19px}
+.record p{font-size:15px!important}
+.secondary{border:1px solid #967548;border-radius:4px;padding:12px;text-align:center;font-weight:600}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(min-width:861px) and (max-height:820px){
+header{min-height:68px}main{min-height:calc(100svh - 68px)}
+#docket{gap:11px;padding-block:16px}.scene{height:clamp(68px,12vh,99px)}.story{font-size:16px}.choice{padding:9px 11px}.cta{padding:13px}#board{width:min(97%,max(490px,calc(100svh - 125px)))}#hall{padding:10px 0 43px}
+}
+@media(max-width:1060px){nav span{display:none}.stat svg{width:21px}#stats{gap:18px}.stat{gap:5px}.brand{gap:7px}.brand>svg{width:37px}.hint{font-size:10px}}
+@media(max-width:860px){
+header{flex-wrap:wrap;gap:8px;padding:9px 14px 12px}nav{margin-left:auto}nav span{display:inline}#stats{order:3;flex:1 0 100%;justify-content:space-around;gap:4px;border-top:1px solid #ebd8a82b;padding-top:8px}.stat small{font-size:9px}.stat b{font-size:20px}.stat svg{width:23px}main{display:flex;flex-direction:column;min-height:0}#board{width:min(96%,540px)}#hall{padding:10px 0 41px}.hint{bottom:18px}aside{border:0;border-top:4px double #927047}#docket{padding:20px max(19px,calc((100vw - 600px)/2));gap:13px}.scene{height:96px}.story{font-size:16px}.choice{padding:10px 12px}h2{font-size:28px}
+}
+@media(max-width:510px){nav span{display:none}header{padding-inline:10px}.brand>svg{width:31px}h1{font-size:22px}nav{gap:4px}nav button{min-width:33px;min-height:36px;padding:0 6px}.stat svg{width:19px}.stat small{font-size:8px}.stat{gap:4px}#sheet{padding:25px 19px 22px}.scene{height:80px}.hint{font-size:9px}.name{width:95%}.seat .badge{border-width:1px}#hall:after{inset:6px}.choice b{font-size:16px}.choice .votes{font-size:11px}.metric{font-size:12px;gap:7px}#tally .kicker{letter-spacing:.07em}}
+@media(max-width:365px){.brand>svg,.stat svg{display:none}.name{font-size:10px}.hint{font-size:8px}#tally p{font-size:10px}.choice{gap:6px;padding:10px 8px}#sheet .portrait{width:67px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="brass" x2=".3" y2="1"><stop stop-color="#fff3ba"/><stop offset=".39" stop-color="#d3964d"/><stop offset=".65" stop-color="#f8d48a"/><stop offset="1" stop-color="#95602d"/></linearGradient>
+<linearGradient id="shade" x2=".9" y2=".38"><stop stop-color="#ffe4a9" stop-opacity=".35"/><stop offset=".48" stop-opacity="0"/><stop offset="1" stop-color="#200e19" stop-opacity=".45"/></linearGradient>
+<radialGradient id="felt"><stop stop-color="#316154"/><stop offset=".85" stop-color="#173f39"/><stop offset="1" stop-color="#0b2627"/></radialGradient>
+<clipPath id="bust"><circle cx="60" cy="60" r="55"/></clipPath>
+</defs></svg>
+<header>
+<div class="brand"><svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="30" cy="30" r="24"/><circle cx="30" cy="30" r="28" stroke-width="3" stroke-dasharray="2 7.774"/><path d="M10 30 30 10 50 30 30 50Z"/></g><path fill="url(#brass)" d="m30 4 5 21 21 5-21 5-5 21-5-21-21-5 21-5Z"/><circle cx="30" cy="30" r="4" fill="#18423e"/></svg><div><div class="kicker">Godsim</div><h1>Council of Nine</h1></div></div>
+<div id="stats"></div><nav aria-label="Game controls"></nav>
+</header>
+<main>
+<section id="hall" aria-label="Council chamber">
+<div id="board"><svg id="wood" viewBox="0 0 600 600" aria-hidden="true"></svg><div id="seats"></div><div id="tally"></div></div>
+<div class="hint">Select a delegate to negotiate</div>
+</section>
+<aside aria-label="Proposal"><div id="docket"></div></aside>
+</main>
+<dialog class="paper" aria-labelledby="heading"><button class="close" data-do="close" aria-label="Close dialog"></button><div id="sheet"></div></dialog>
+<div id="live" class="sr" role="status" aria-atomic="true"></div>
+<noscript>Enable JavaScript to play Council of Nine offline.</noscript>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), dialog=$('dialog');
+const icons={
+ gold:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7"/><path d="m12 8 3 4-3 4-3-4Z" fill="currentColor"/>',
+ sway:'<path d="M3 21 17 7M7 17Q4 6 21 3Q21 17 7 17ZM13 11l6-1"/>',
+ fire:'<path d="M12 22C3 22 1 13 7 7q0 5 3 5Q8 7 14 2q-1 5 4 9c5 6-1 11-6 11ZM12 22q-5-2 0-8 5 6 0 8Z"/>',
+ book:'<path d="M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15M5 9h4M5 13h4M15 9h4M15 13h4"/>',
+ help:'<circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2.2M12 17v.4"/>',
+ reset:'<path d="M4 10a8.5 8.5 0 1 1 .8 7M4 4v6h6"/>',
+ no:'<path d="M6 6 18 18M6 18 18 6"/>',yes:'<path d="m4 12 5 5L20 6"/>',
+ seal:'<circle cx="12" cy="10" r="7"/><path d="m8 16-2 6 6-3 6 3-2-6M9 10l2 2 4-4"/>',
+ vote:'<path d="M3 14h18v7H3zM6 14 3 10l10-8 6 8-5 4M9 9l2 1 1-3"/>'
+};
+const icon=k=>`<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[k]}</svg>`;
+const copies=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+$('aside').className='paper';
+$('nav').innerHTML=[['ledger','book','Ledger'],['help','help','How to play'],['reset','reset','Restart']].map(([a,i,t])=>`<button data-do="${a}" aria-label="${t}" title="${t}">${icon(i)}${a==='ledger'?'<span>Ledger</span>':''}</button>`).join('');
+$('.close').innerHTML=icon('no');
+$('#hall').insertAdjacentHTML('afterbegin',copies(2,i=>`<svg class="banner" style="${i?'right':'left'}:6%" viewBox="0 0 100 195" aria-hidden="true"><path fill="#812f2b" stroke="#ad8141" stroke-width="4" d="M3-5v186l47-31 47 31V-5"/><path fill="none" stroke="#e0b161" d="M10 0v168l40-27 40 27V0"/><path fill="#e2bb70" d="M50 32 57 70 84 78 57 85 50 122 43 85 16 78 43 70Z"/><circle cx="50" cy="78" r="21" fill="none" stroke="#e2bb70" stroke-width="2"/><path fill="url(#shade)" d="M3 0v181l47-31 47 31V0"/></svg>`));
+$('#wood').innerHTML=`<g transform="translate(300 300)">
+<circle cy="9" r="245" fill="#2c1a13"/><circle r="245" fill="#794429" stroke="url(#brass)" stroke-width="5"/>
+${copies(9,i=>`<g transform="rotate(${40*i})"><path d="M0 0-82-226Q0-256 82-226Z" fill="${['#784128','#884e2c','#6a3726'][i%3]}" stroke="#482616" stroke-width="2"/>${copies(10,j=>`<path d="M${-55+j*12}-221q-10 18 4 38" stroke="#ca8952" opacity=".27" fill="none"/>`)}</g>`)}
+<circle r="232" fill="none" stroke="#dbaf65" stroke-width="2"/><circle r="222" fill="none" stroke="#d7a24f" stroke-dasharray="2 7" stroke-width="5"/>
+<circle r="202" fill="url(#felt)" stroke="#402015" stroke-width="9"/><circle r="205" fill="none" stroke="url(#brass)" stroke-width="4"/>
+${copies(36,i=>`<g transform="rotate(${i*10})"><path d="M0 -196 15 -163 0 -140 -15 -163Z" fill="#e3ac58" fill-opacity=".06" stroke="#ddbf7c" opacity=".42"/><path d="M0-186 5-163 0-155-5-163Z" fill="#dcbb76" opacity=".5"/></g>`)}
+<circle r="143" fill="none" stroke="#c6a363" stroke-width="2"/><circle r="136" fill="none" stroke="#ae965d" stroke-dasharray="2 5" stroke-width="2"/>
+<path d="M0-124 16-42 85-85 42-16 124 0 42 16 85 85 16 42 0 124-16 42-85 85-42 16-124 0-42-16-85-85-16-42Z" fill="#dabc70" opacity=".07"/>
+</g>`;
+const people=[
+['Mara','Harbormaster','dredge the north channel','#965637','#392526','#2c6680','#cfa662'],
+['Toren','Commander','repair the watch barracks','#ca8158','#562e22','#934038','#aca491'],
+['Iria','Grain factor','rebuild the grain scales','#e5a674','#9b4c29','#437763','#bf7654'],
+['Voss','Guild elder','fund two apprenticeships','#70402c','#ded0ae','#864e78','#b8a660'],
+['Sela','High cantor','restore the bell tower','#be7546','#2a2029','#434471','#9baab3'],
+['Renn','Shipwright','replace the dry dock ropes','#e0a36d','#402621','#3d716e','#dda25d'],
+['Alba','City physician','stock the night infirmary','#7f4835','#271e22','#8e493b','#80a491'],
+['Finn','Salt merchant','reopen the coast road','#d69464','#a9562c','#a06c2f','#9da39a'],
+['Oren','Magistrate','copy the public rolls','#ae6643','#cbc1a7','#385269','#ca9654']
+];
+function portrait(i){
+ const [,,,skin,hair,coat,bg]=people[i];
+ const hats=[
+ '<path fill="#21455a" d="M24 41 13 13 41 22Q60 1 79 22L106 13 95 41Z"/><path fill="#e4b75e" d="M23 32Q60 23 97 32L94 40Q60 31 26 40Z"/>',
+ '<path fill="#9ba6a2" d="M26 61V38Q30 11 59 10 88 11 94 38V61L83 49 81 37H38L37 49Z"/><path fill="#daa651" d="m54 9 6-7 6 7-3 42-3 4-3-4Z"/><path d="M28 34H92" stroke="#f8d286" stroke-width="5"/>',
+ '<path fill="#d8b274" d="M20 39Q19 19 39 15 68-1 91 20L99 41Q65 22 20 39"/><path d="M24 33Q66 9 94 33M30 23Q63 9 82 20" fill="none" stroke="#8c512e" stroke-width="3"/>',
+ '<path fill="#702b46" d="M28 37Q8 25 27 16L79 8Q104 8 94 34Z"/><path fill="#c8954c" d="M26 31 94 25 92 37 28 41Z"/>',
+ '<path fill="#e6d5aa" d="M29 70 13 90 23 34 35 15 60 5 87 18 102 87 87 77 79 40 60 27 39 40Z"/><path fill="#b57d31" d="m60 12 8 12-8 13-8-13Z"/>',
+ '<path fill="#2e524b" d="M24 39Q17 16 40 13L86 9 95 34Z"/><path d="M23 36Q59 26 97 33" stroke="#ad6736" stroke-width="9"/>',
+ '<path fill="#9e3f2a" d="M23 45Q6 16 42 14 79-2 95 23L98 43Q57 17 23 45Z"/><path fill="none" stroke="#eeb762" stroke-width="4" d="M24 40Q63 7 97 39M41 14 77 33"/>',
+ '<path fill="#783224" d="M10 38 29 29 34 10 79 13 90 28 111 34Q70 46 10 38Z"/><path fill="#e3ad52" d="M31 22 87 24 90 30 29 29Z"/>',
+ '<path fill="#25373e" d="M28 39 24 8 60 15 96 8 92 39Z"/><path fill="#dbb570" d="M26 28H94V36H26Z"/>'
+ ];
+ const beard=[1,3,7,8].includes(i),long=[0,2,4,6].includes(i);
+ return `<svg class="portrait" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="59" fill="#261b18" stroke="url(#brass)" stroke-width="2"/><g clip-path="url(#bust)"><rect width="120" height="120" fill="${bg}"/>
+ ${copies(20,j=>`<path transform="rotate(${j*18} 60 60)" d="M60 60 55 0H65Z" fill="#ffe3a2" opacity=".23"/>`)}
+ <circle cx="60" cy="54" r="43" fill="none" stroke="#ffdfa1" opacity=".65"/>
+ <g stroke="#321d1c" stroke-width="1.6" stroke-linejoin="round">
+ <path fill="${hair}" d="M30 70Q12 17 59 14Q105 11 90 68L${long?'105 106H15':'79 76H40'}Z"/>
+ <path fill="${coat}" d="M0 119Q3 87 42 83L60 79 78 83Q117 87 120 119Z"/>
+ <path fill="${skin}" d="M46 66 44 87 60 106 76 87 73 66Z"/>
+ <path fill="#eed3a0" d="M27 89 43 78 60 101 77 78 93 89 70 110 60 103 50 110Z"/>
+ <path d="M22 93 47 120M98 93 73 120" stroke="#cea863" stroke-width="4"/>
+ <path fill="${skin}" d="M36 48Q24 40 29 59L36 65 40 75 54 85H66L80 75 84 65 91 57Q95 41 84 48L82 26 41 25Z"/>
+ <path fill="#552131" opacity=".23" stroke="none" d="M61 35 82 32 84 65 77 75 63 84 63 68 70 66 63 53Z"/>
+ <path fill="${hair}" d="M31 54Q19 11 62 17 103 18 85 55L79 39 70 32Q55 41 41 38Z"/>
+ ${hats[i]}
+ <path d="M39 ${i%2?46:49} 54 48M66 48 81 ${i%2?46:49}" stroke="${hair}" stroke-width="4"/>
+ <path fill="#fff1cd" d="M40 54Q46 48 54 54 48 58 40 54M66 54Q74 48 80 54 74 58 66 54"/>
+ <path d="M59 53 55 64 63 65" fill="none" stroke="#713c30"/>
+ <circle cx="48" cy="53" r="2.1"/><circle cx="73" cy="53" r="2.1"/>
+ ${beard?`<path fill="${hair}" d="M34 54 46 68 59 66 74 68 86 55 81 78 60 ${i===3?99:91} 39 78Z"/><path d="M48 75 60 71 72 75" stroke="#422621" fill="none" stroke-width="3"/>`:'<path d="M51 71Q61 75 69 70" fill="none" stroke="#6b2e2a" stroke-width="2.5"/><circle cx="31" cy="65" r="3" fill="#fed682"/><circle cx="89" cy="65" r="3" fill="#fed682"/>'}
+ ${i===6||i===8?'<g fill="none" stroke="#533823" stroke-width="2.2"><circle cx="47" cy="54" r="9"/><circle cx="73" cy="54" r="9"/><path d="M56 54H64"/></g>':''}
+ <path d="m60 96 7 8-7 9-7-9Z" fill="#e3b862"/>
+ </g><rect width="120" height="120" fill="url(#shade)"/></g><circle cx="60" cy="60" r="55" fill="none" stroke="url(#brass)" stroke-width="3"/></svg>`;
+}
+
+
+// Each motion carries its own constituency, treasury change and public reaction.
+const crises=[
+[
+ ['The empty granaries','Flour is selling by the spoonful. A foreign grain fleet waits at anchor, demanding silver before dusk.',['Buy the cargo',-4,-3,'246'],['Ration the city',1,1,'0385']],
+ ['The broken levee','The river has swallowed three streets. The merchants want the quay saved first. The families uphill have other ideas.',['Shelter the displaced',-3,-2,'146'],['Lease the flooded quay',3,2,'0578']],
+ ['A silent harbor','The stevedores have put down their hooks. A week of stalled cargo has left the markets bare.',['Raise dock wages',-3,-2,'035'],['License foreign crews',2,1,'1278']]
+],[
+ ['The toll chain','A captain has stretched an iron chain across the strait. Every ship must pay to reach our harbor.',['Buy free passage',-3,-2,'027'],['Take half the tolls',4,2,'135']],
+ ['The silver shortage','The mint has enough silver left for one payday. A lender offers a loan secured against the public wells.',['Call in old debts',2,1,'378'],['Mortgage the wells',5,3,'0172']],
+ ['The salt auction','A single buyer has cornered the salt flats. The council can break the monopoly or name its price.',['Open the flats',-2,-2,'2465'],['Sell a royal charter',4,2,'078']]
+],[
+ ['Red sails at dawn','A corsair fleet is sheltering in the outer islands. The watch has enough powder for a single volley.',['Hire an escort',-4,-3,'015'],['Arm the fishing fleet',1,2,'1378']],
+ ['The glass fever','Lanterns burn all night in the infirmary. Across the canal, the first spots have appeared on the glassworkers.',['Send out physicians',-3,-3,'46'],['Seal the canal',0,1,'0128']],
+ ['The long blackout','The lighthouse went dark in the storm. Salvagers have begun auctioning the wrecks on the beach.',['Relight the beacon',-3,-2,'057'],['Tax the wreckage',3,2,'138']]
+],[
+ ['The copper strike','Miners have marched on the citadel with their empty pay envelopes. The vaults still hold the disputed wages.',['Release back pay',-4,-3,'356'],['Issue paper bonds',2,2,'1278']],
+ ['The counterfeit seal','False deeds have surfaced in every ward. The magistrates propose a costly survey of the city.',['Redraw the rolls',-2,-2,'368'],['Charge a filing fee',3,2,'027']],
+ ['The refugee fleet','Six boats from the burned coast have reached the sea gate. Guilds need hands, but bread is scarce.',['Open the guest halls',-3,-3,'46'],['Require work contracts',2,1,'0235']]
+],[
+ ['The last bell','Every district has sent a petition to the tower. The crowd below will stay until it hears a new charter read aloud.',['Give wards a voice',-3,-3,'456'],['Renew guild rule',3,2,'237']],
+ ['The unclaimed crown','The old dynasty has ended. The harbor towns will join our republic if they can keep their ancient privileges.',['Forgive their taxes',-3,-2,'045'],['Sell council seats',4,3,'378']],
+ ['The winter armistice','An envoy brings two treaties to the final sitting. Peace now depends on who will pay to rebuild the frontier.',['Share the cost',-4,-3,'146'],['Demand tribute',3,2,'178']]
+]];
+const cities=['Valmera','Orsino','Caldris','Bellara','Miravel','Corven','Avelis','Sorrel'];
+const art=people.map((_,i)=>portrait(i));
+const romans=['I','II','III','IV','V'];
+let state, campaign, best=0;
+function newDraw(){
+ let picks=crises.map(group=>Math.floor(Math.random()*group.length));
+ if(campaign&&picks.every((v,i)=>v===campaign.picks[i])) picks[0]=(picks[0]+1)%3;
+ return {picks,city:cities[Math.floor(Math.random()*cities.length)],mood:crises.map(()=>Math.floor(Math.random()*9))};
+}
+function begin(draw){
+ campaign=draw;
+ state={round:0,gold:10,sway:4,fire:4,choice:0,valid:{},ally:-1,cold:-1,records:[],phase:'talk',reason:'',last:null};
+ closeSheet(); render(); window.scrollTo(0,0);
+}
+const current=()=>crises[state.round][campaign.picks[state.round]];
+const motion=(c=state.choice)=>current()[2+c];
+const passes=()=>state.records.filter(r=>r.passed).length;
+const sign=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0';
+const clamp=n=>Math.max(0,Math.min(10,n));
+function effects(g,f){
+ return `<span class="metric"><span class="${g<0?'bad':'good'}">${icon('gold')} ${sign(g)} gold</span><span class="${f>0?'bad':'good'}">${icon('fire')} ${sign(f)} unrest</span></span>`;
+}
+function cityscape(){
+ const r=state.round,seed=campaign.mood[r]+r*5, dark=state.fire>=7;
+ const roof=dark?'#723835':'#9e5639',stone=dark?'#985c45':'#b28a5d';
+ return `<svg class="scene" viewBox="0 0 400 126" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="${dark?'#8f5a48':'#83a9a0'}"/><stop offset=".76" stop-color="${dark?'#f8ae69':'#f9df9e'}"/></linearGradient></defs>
+ <rect width="400" height="126" fill="url(#sky)"/>
+ <circle cx="${262+seed%5*15}" cy="46" r="31" fill="#ffebae"/>
+ ${copies(7,i=>`<path d="M${(i*91+seed*3)%400-30} ${15+i*8}q20-4 30 0q15-9 37 0h18" stroke="#fff1c8" stroke-width="2" opacity=".65" fill="none"/>`)}
+ <path d="M0 50 43 29 90 60 160 43 218 74 298 48 330 61 378 34 400 43V100H0Z" fill="#607775" opacity=".68"/>
+ <path d="M0 51 115 79 170 63 237 88 340 62 400 51V106H0Z" fill="#3c5956" opacity=".62"/>
+ ${copies(25,i=>{
+  let x=i*17-6,h=19+((i*37+seed*7)%29),y=98-h;
+  return `<g transform="translate(${x} ${y})"><path d="M0 0h19v${h}H0Z" fill="${i%2?'#e4be85':stone}" stroke="#654532"/><path d="M0 0h8v${h}H0Z" fill="#543c34" opacity=".35"/><path d="M-2 0 10 -${7+i%4*3} 21 0Z" fill="${roof}" stroke="#654532"/><path d="M5 6v6m8-6v6M5 17v6m8-6v6" stroke="#453935" stroke-width="2"/></g>`;
+ })}
+ <g stroke="#463a31" stroke-width="1.25">
+ <path d="M42 96V57H69V41H130V57H157V96Z" fill="#eaca93"/>
+ ${[54,142,99].map((x,i)=>`<g transform="translate(${x} ${i===2?27:45})"><rect x="-11" width="22" height="${i===2?70:52}" fill="#f3d9a0"/><rect x="-11" width="7" height="${i===2?70:52}" fill="#a1734a" stroke="none"/><path d="M-15 0 0-19 15 0Z" fill="${roof}"/><path d="M0-19v-10l13 3-13 3" fill="#a33524"/><path d="M-3 15V8Q0 3 3 8V15Z" fill="#403a34"/><path d="M-12 21H12M-12 24H12"/></g>`).join('')}
+ <path fill="#d2a66f" d="M0 78H162L182 99H0Z"/>
+ ${copies(7,i=>`<path d="M${i*24} 99v-9q8-14 16 0v9Z" fill="#413632"/>`)}
+ </g>
+ <path d="M0 98H400V126H0Z" fill="#376561"/>
+ ${copies(53,i=>`<path d="M${(i*73+seed)%400} ${100+i*13%26}h${8+i%6*4}" stroke="#e9cd90" opacity=".55"/>`)}
+ <g transform="translate(${230+seed%4*18} 108)" stroke="#382f29" stroke-linejoin="round"><path d="M-43-6H42L27 4H-28Z" fill="#5b3526"/><path d="M0-6V-67L19-63 0-60" stroke-width="2" fill="#9b392b"/><path d="M-4-56Q-10-28-39-13H-4Z" fill="#f0d496"/><path d="M4-53Q33-34 34-12L4-15Z" fill="#f9e3b2"/><path d="M4-46 17-17M-9-33-19-14" stroke="#936339"/></g>
+ <path d="M0 100Q14 91 26 104L61 107 97 126H0ZM400 74 373 91 377 106 314 126H400Z" fill="#243f3d"/>
+ <path d="M177 29q4-3 8 2 4-6 9-5M196 37q4-4 8 0 2-4 7-4M218 21q4-3 7 0 3-5 8-5" fill="none" stroke="#373931" stroke-width="1.7"/>
+ </svg>`;
+}
+function base(i,c=state.choice){
+ return i!==state.cold&&(i===state.ally||motion(c)[3].includes(String(i)));
+}
+function supports(i,c=state.choice){
+ return base(i,c)||(c===state.choice&&!!state.valid[i]);
+}
+function tally(c=state.choice){return people.filter((_,i)=>supports(i,c)).length}
+function prices(i){
+ const p=(i*5+campaign.mood[state.round]+state.choice*3)%9;
+ return {sway:p<4?1:2,gold:p%3===0?2:p%3===1?3:4};
+}
+function favor(){return Object.keys(state.valid).find(k=>state.valid[k]==='favor')}
+function funds(){
+ let g=state.gold,s=state.sway;
+ for(const [k,type] of Object.entries(state.valid)){
+  if(type==='gold')g-=prices(+k).gold;
+  if(type==='sway')s-=prices(+k).sway;
+ }
+ return {gold:g,sway:s};
+}
+function projection(){
+ const count=tally(),passed=count>=5, bill=motion(),f=funds();
+ const gold=f.gold+(passed?bill[1]:-1),fire=clamp(state.fire+(passed?bill[2]:2)-(count>=7?1:0));
+ return {gold,fire,count,passed,sway:f.sway,bonus:count>=6?1:0};
+}
+function render(){
+ const s=state, talk=s.phase==='talk', f=talk?funds():s, count=tally();
+ $('#stats').innerHTML=[['gold','Treasury',f.gold,''],['sway','Influence',f.sway,''],['fire','Unrest',s.fire,' / 10'],['seal','Passed',passes(),' / 3']].map(([key,title,v,suffix])=>`<div class="stat ${(key==='fire'&&v>=7)||(key==='gold'&&v<2)?'danger':''}">${icon(key)}<div><small>${title}</small><b>${v}<i>${suffix}</i></b></div></div>`).join('');
+ $('#seats').innerHTML=people.map(([name,role],i)=>{
+  const a=i*2*Math.PI/9,yes=supports(i),deal=s.valid[i],note=deal?'Negotiated':s.ally===i?'Favor kept':s.cold===i?'Favor broken':'';
+  const label=`${name}, ${role} · ${yes?'Yes':'No'}${note?' · '+note:''}`;
+  return `<button class="seat ${yes?'yes':''} ${deal?'deal':''}" style="left:${50+40.2*Math.sin(a)}%;top:${50.5-40.8*Math.cos(a)}%" data-do="seat" data-i="${i}" aria-label="${label}" title="${i+1} · ${label}"><span class="medal">${art[i]}<span class="badge">${icon(deal?'seal':yes?'yes':'no')}</span></span><span class="name">${name}</span></button>`;
+ }).join('');
+ $('#tally').innerHTML=`<div class="kicker">For &nbsp; / &nbsp; Against</div><h2><i>${count}</i><span>–</span><b>${9-count}</b></h2><div id="dots">${copies(9,i=>`<i class="${i<count?'for':''}"></i>`)}</div><p>${talk?(count>=5?'Majority secured':(5-count)+' more needed'):(count>=5?'Motion carried':'Motion defeated')}</p>`;
+ const held=Object.keys(s.valid).length;
+ $('.hint').innerHTML=talk?`${icon('sway')} ${held?'Select a deal to revise it':'Select a delegate to negotiate'} · 5 votes to pass`:'Voting closed · '+campaign.city;
+ const p=projection(), fail=p.gold<0||p.fire>=10, due=favor();
+ $('#docket').innerHTML=`
+ <div class="row"><span class="kicker">${campaign.city} · Crisis ${s.round+1} of 5</span><span class="steps" aria-hidden="true">${copies(5,i=>`<i class="${s.records[i]?(s.records[i].passed?'passed':'failed'):i===s.round?'current':''}"></i>`)}</span></div>
+ ${cityscape()}
+ <div><h2>${current()[0]}</h2><p class="story">${current()[1]}</p></div>
+ <div class="rule kicker">${talk?'Choose a motion':'The division'}</div>
+ <div class="choices">${[0,1].map(c=>`<button class="choice" data-do="choose" data-i="${c}" aria-pressed="${c===s.choice}" ${talk?'':'disabled'}><span class="radio"></span><span><b>${motion(c)[0]}</b>${effects(motion(c)[1],motion(c)[2])}</span><span class="votes">${tally(c)} yes</span></button>`).join('')}</div>
+ ${talk?`<div class="small">${held?`<div class="row"><span>${held} deal${held===1?'':'s'} · switching clears offers</span><button class="link" data-do="clear">Undo all</button></div>`:''}
+ ${due!==undefined?`<b>Owed to ${people[due][0]} next sitting · 3 gold</b><br>`:''}
+ <div class="row"><b class="${fail?'bad':p.passed?'good':''}">${p.passed?'If passed':'If defeated'}</b><span>${p.gold} gold · ${p.fire}/10 unrest</span></div>
+ ${!p.passed?'Defeat costs 1 gold and adds 2 unrest.':p.count>=7?'Broad mandate · −1 unrest included.':p.count>=6&&s.round<4?'Six votes · +1 extra influence next sitting.':'Five votes carry the motion.'}</div>
+ <button class="cta ${!p.passed||fail?'warn':''}" data-do="vote">${icon('vote')} Call the vote · ${count}–${9-count}</button>`:`<button class="cta" data-do="result">${s.phase==='end'?'View final reckoning':'Read the result'}</button>`}
+ <div class="under">Pass 3 motions in 5 crises. Keep gold at 0 or above and unrest below 10.</div>`;
+}
+function show(html){
+ $('#sheet').innerHTML=html;
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;
+ $('.close').focus({preventScroll:true});
+}
+function closeSheet(){if(dialog.open)dialog.close()}
+function announce(t){$('#live').textContent=t}
+function label(title,sub){return `<div><div class="kicker">${sub}</div><h2 id="heading">${title}</h2></div>`}
+function action(a,t,cls='cta'){return `<button class="${cls}" data-do="${a}">${t}</button>`}
+function refresh(msg,focus){
+ closeSheet();render();
+ if(focus)$(focus)?.focus({preventScroll:true});
+ announce(msg+' '+tally()+' votes in favor.');
+}
+function canOffer(i,type){
+ if(state.phase!=='talk'||supports(i)||state.cold===i)return false;
+ if(type==='favor')return state.round<4&&favor()===undefined;
+ return ['gold','sway'].includes(type)&&funds()[type]>=prices(i)[type];
+}
+function inspect(i){
+ if(state.phase!=='talk')return result();
+ const s=state,[name,role,request]=people[i],f=funds(),cost=prices(i),deal=s.valid[i],yes=supports(i);
+ let text=`<div class="who">${art[i]}<div><div class="kicker">${role}</div><h2 id="heading">${name}</h2><b class="${yes?'good':'bad'}">${yes?'Voting yes':'Voting no'}</b></div></div>
+ <div class="small">${motion()[0]} · ${tally()} of 5 votes secured</div>`;
+ if(deal){
+  text+=`<p class="quote">“You have my vote. I’ll hold you to your word.”</p><p>${deal==='favor'?`You promised to ${request} for 3 gold next sitting.`:`You set aside ${cost[deal]} ${deal==='gold'?'gold':'influence'} for this vote.`}</p><small>You can withdraw an offer without penalty until the vote.</small><button class="cta" data-do="undo" data-i="${i}">Withdraw offer</button>`;
+ }else if(yes||s.cold===i){
+  text+=`<p class="quote">“${s.cold===i?'You pledged to '+request+'. I will hear no more offers today.':s.ally===i?'You kept your word. I stand with you on either motion today.':'My district supports this motion. You already have my vote.'}”</p>
+  <div class="small">On “${motion(1-s.choice)[0]}” · ${base(i,1-s.choice)?'Yes':'No'}</div>${action('close','Back to council')}`;
+ }else{
+  const offer=(type,title,detail,price)=>`<button class="offer" data-do="offer" data-i="${i}" data-type="${type}" ${canOffer(i,type)?'':'disabled'}><span><b>${title}</b><small>${detail}</small></span><strong>${price}</strong></button>`;
+  text+=`<p class="quote">“My district needs you to ${request}. What can you offer us?”</p>
+  <div class="row small"><b>Secure one yes vote</b><span>${f.gold} gold · ${f.sway} influence</span></div>
+  <div class="choices">
+  ${offer('sway','Make an appeal','Spend political influence.',cost.sway+' influence')}
+  ${offer('gold','Fund the district','Pay from the treasury.',cost.gold+' gold')}
+  ${offer('favor','Promise a favor',s.round===4?'No sitting remains.':favor()!==undefined?'Another favor is pledged.':'Pay 3 gold next sitting to keep this vote.','Free now')}</div>
+  <small>${s.round===4?'All offers are final when the council votes.':'Breaking a favor adds 2 unrest and locks this delegate against you for the next vote.'}</small>`;
+ }
+ text+=`<div class="row"><button class="link" data-do="seat" data-i="${(i+8)%9}">‹ ${people[(i+8)%9][0]}</button><button class="link" data-do="seat" data-i="${(i+1)%9}">${people[(i+1)%9][0]} ›</button></div>`;
+ show(text);
+}
+function confirmVote(){
+ if(state.phase!=='talk')return;
+ const p=projection(),due=favor(),fail=p.gold<0||p.fire>=10;
+ show(label(motion()[0],'Crisis '+romans[state.round]+' · Roll call')+
+ `<p class="${p.passed?'good':'bad'}"><b>${p.count} for, ${9-p.count} against. The motion will ${p.passed?'pass':'fail'}.</b></p>
+ <p>After the vote, the treasury will hold ${p.gold} gold and unrest will be ${p.fire}/10. All offers stand even if the motion fails.</p>
+ ${due===undefined?'':`<small>${people[due][0]} will ask for 3 gold at the next sitting.</small>`}
+ ${fail?'<b class="bad">This vote will end your government immediately.</b>':''}`+
+ action('cast',p.passed?'Pass the motion':'Accept defeat',p.passed&&!fail?'cta':'cta warn')+action('close','Keep negotiating','secondary'));
+}
+function cast(){
+ const s=state;if(s.phase!=='talk')return;
+ const p=projection(),due=favor();
+ const record={title:current()[0],bill:motion()[0],...p,spent:s.gold-funds().gold,used:s.sway-funds().sway,due:due===undefined?-1:+due,promise:due===undefined?'':'Pending',voters:people.filter((_,i)=>supports(i)).map(v=>v[0]).join(', ')};
+ s.records.push(record);s.last=record;s.phase='result';
+ s.gold=p.gold;s.fire=p.fire;s.sway=p.sway;
+ if(s.gold<0||s.fire>=10||s.round===4){
+  if(record.due>=0)record.promise='Council dissolved';
+  finish();
+ }else{render();result()}
+}
+function result(){
+ const s=state,r=s.last;if(!r)return;
+ if(s.phase==='end')return ending();
+ const next=crises[s.round+1][campaign.picks[s.round+1]][0];
+ let html=label(r.passed?'Motion carried':'Motion defeated',`Crisis ${romans[s.round]} · ${r.count} to ${9-r.count}`)+
+ `<p><b>${r.bill}.</b> ${r.passed?'The clerks enter the measure into law.':'The city loses 1 gold and unrest rises by 2.'}</p>
+ <div class="small">Treasury ${s.gold} · Unrest ${s.fire}/10 · ${passes()} motions passed<br>Next sitting grants ${1+r.bonus} influence${r.bonus?' for a strong majority':''}.</div>
+ <div class="rule kicker">Next · ${next}</div>`;
+ if(r.due>=0){
+  const [name,,request]=people[r.due];
+  html+=`<p>You promised ${name} you would ${request}. Settle the debt before the next vote.</p>
+  <button class="offer" data-do="honor" ${s.gold<3?'disabled':''}><span><b>Keep your word</b><small>${s.gold<3?'Insufficient gold.':name+' backs either proposal.'}</small></span><strong>3 gold</strong></button>
+  <button class="offer" data-do="break"><span><b>Break the promise</b><small>${s.fire>=8?'Unrest will bring down the council.':name+' refuses both proposals.'}</small></span><strong class="bad">+2 unrest</strong></button>`;
+ }else html+=action('next','Next crisis →');
+ show(html);
+}
+function next(a){
+ const s=state,r=s.last;
+ if(s.phase!=='result'||(r.due>=0? a==='next':a!=='next'))return;
+ if(a==='honor'&&s.gold<3)return;
+ if(a==='break'&&s.fire>=8){
+  show(label('Risk of revolt','The outstanding favor')+'<p>Breaking this promise will push unrest to 10 and end the game.</p>'+action('default','Break the promise','cta warn')+action('result','Go back','secondary'));return;
+ }
+ s.ally=-1;s.cold=-1;
+ if(a==='honor'){s.gold-=3;s.ally=r.due;r.promise='Kept · 3 gold'}
+ if(a==='break'||a==='default'){s.fire=clamp(s.fire+2);s.cold=r.due;r.promise='Broken · +2 unrest'}
+ if(s.fire>=10){finish();return}
+ s.sway+=1+r.bonus;s.round++;s.valid={};s.choice=0;s.phase='talk';s.last=null;
+ refresh('New crisis. '+current()[0]);window.scrollTo(0,0);
+}
+function finish(){
+ const s=state;s.phase='end';
+ s.reason=s.gold<0?'The vault is empty. The creditors take control of the city.':s.fire>=10?'The streets erupt. The city watch opens the chamber to the crowd.':passes()<3?'Fewer than three motions passed. The council withdraws its mandate.':'';
+ s.score=Math.max(0,passes()*100+Math.max(0,s.gold)*4+s.sway*3+(10-s.fire)*6+s.records.filter(r=>r.promise.startsWith('Kept')).length*15);
+ best=Math.max(best,s.score);render();ending();
+}
+function ending(){
+ const s=state;
+ show(label(s.reason?'Council dissolved':passes()===5?'A golden charter':'Mandate secured',campaign.city+' · Final reckoning')+
+ `<p>${s.reason||'The city endures all five crises. The Nine renew your seal of office.'}</p>
+ <p><b>${passes()} motions passed</b> in ${s.records.length} sittings<br>${s.gold} gold · ${s.fire}/10 unrest</p>
+ <div class="small">${s.score} points · Best this session ${best}<br>Each motion earns 100 points. Unspent resources, public calm and kept promises add to your score.</div>`+
+ action('fresh','Convene a new council')+action('retry','Replay these crises','secondary')+action('ledger','Read the ledger','link'));
+}
+function ledger(){
+ const s=state,due=favor();
+ show(label('Council ledger',campaign.city+' · '+passes()+' motions passed')+
+ (s.phase==='talk'?`<div class="record"><div class="kicker">On the floor</div><h3>${motion()[0]}</h3><div class="small">${Object.keys(s.valid).map(k=>people[k][0]+' · '+(s.valid[k]==='favor'?'3 gold due next sitting':s.valid[k]==='gold'?prices(+k).gold+' gold':prices(+k).sway+' influence')).join('<br>')||'No offers made.'}</div></div>`:'')+
+ s.records.slice().reverse().map((r,j)=>`<div class="record"><div class="kicker">${romans[s.records.length-1-j]} · ${r.title}</div><h3>${r.bill}</h3>
+ <b class="${r.passed?'good':'bad'}">${r.passed?'Passed':'Defeated'} · ${r.count}–${9-r.count}</b>
+ <div class="small">For · ${r.voters||'None'}<br>Offers · ${r.spent} gold and ${r.used} influence<br>After vote · ${r.gold} gold, ${r.fire}/10 unrest</div>
+ ${r.due<0?'':`<p>${people[r.due][0]} · ${people[r.due][2]}<br><b>${r.promise}</b></p>`}</div>`).join('')+
+ (s.phase==='talk'?action('close','Back to council'):action('result','Back to result')));
+}
+function help(){
+ show(label('How to play','Council of Nine')+
+ `<p>Pass at least <b>3 motions in 5 crises</b>. Finish every vote with at least 0 gold and less than 10 unrest.</p>
+ <p><b>Choose a motion.</b> Green checks show support. Select any red cross to negotiate. Changing motions clears your offers and refunds the cost.</p>
+ <p><b>Win five votes.</b> Spend gold or influence, or promise one favor per sitting. Gold seals mark negotiated votes. Call the vote when ready. Defeat costs 1 gold and adds 2 unrest.</p>
+ <p><b>Settle your debts.</b> Pay 3 gold next sitting to keep a promised vote. Break your word and the delegate refuses both motions while unrest rises by 2.</p>
+ <p><b>Build a majority.</b> Each new sitting grants 1 influence, plus 1 more for six or more votes. Seven or more also reduce unrest by 1.</p>
+ <small>Keys 1–9 select delegates clockwise from the top. A and B select motions. V calls the vote. L opens the ledger. Escape closes a window. Use Tab and Enter for all actions.</small>`+action('close','Return to the chamber'));
+}
+function act(a,i,type){
+ const s=state;
+ if(a==='close')return closeSheet();
+ if(a==='seat')return inspect(i);
+ if(a==='help')return help();
+ if(a==='ledger')return ledger();
+ if(a==='result')return result();
+ if(a==='reset')return show(label('Convene again?','Restart')+'<p>This ends the current run. Replay the same political landscape or draw five crises anew.</p>'+action('fresh','New council')+action('retry','Replay this council','secondary')+action('close','Cancel','link'));
+ if(a==='fresh'||a==='retry')return begin(a==='fresh'?newDraw():campaign);
+ if(['next','honor','break','default'].includes(a))return next(a);
+ if(s.phase!=='talk')return;
+ if(a==='choose'&&i!==s.choice){
+  s.valid={};s.choice=i;refresh(motion()[0]+'. Offers cleared.',`.choice[data-i="${i}"]`);
+ }
+ if(a==='clear'){s.valid={};refresh('All offers withdrawn.')}
+ if(a==='offer'&&canOffer(i,type)){s.valid[i]=type;refresh(people[i][0]+' votes yes.',`.seat[data-i="${i}"]`)}
+ if(a==='undo'){delete s.valid[i];refresh('Offer withdrawn.',`.seat[data-i="${i}"]`)}
+ if(a==='vote')confirmVote();
+ if(a==='cast')cast();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-do]');
+ if(b&&!b.disabled)act(b.dataset.do,Number(b.dataset.i),b.dataset.type);
+});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||dialog.open)return;
+ const key=e.key.toLowerCase();
+ if(key==='?')help();
+ if(key==='l')ledger();
+ if(state.phase!=='talk')return;
+ if(/^[1-9]$/.test(key))inspect(Number(key)-1);
+ if(key==='a'||key==='b')act('choose',key==='a'?0:1);
+ if(key==='v')confirmVote();
+});
+begin(newDraw());
+</script>
+</body>
+</html>
+

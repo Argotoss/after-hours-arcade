@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e4">
+<meta name="description" content="Record a walk, meet your earlier self and pass sunlight across six limestone courts in a quiet, turn-based puzzle.">
+<title>Walks in Counterpoint · Impossible Property</title>
+<style>
+:root{color-scheme:light;--paper:#f6f1e4;--ink:#203f3d;--teal:#086760;--brass:#93662a;--red:#a13228;--rule:#c9bfa5;--quiet:#576862;--serif:Georgia,'Times New Roman',serif;--sans:'Avenir Next','Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 32% 32%,#fffdf3aa,transparent 71%),var(--paper);color:var(--ink);font:15px/1.5 var(--sans);min-height:100svh}body:before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(5deg,transparent 0 2px,#7b633204 3px);z-index:5}
+button,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button{padding:0;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;font-size:14px;font-weight:550;line-height:1.25}button:disabled{opacity:.38;cursor:default}button:hover:enabled{color:var(--red)}button:focus-visible,select:focus-visible,summary:focus-visible,#plan:focus-visible{outline:3px solid #b66f20;outline-offset:4px}svg{display:block}button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.1;letter-spacing:-.035em}h1{font-size:clamp(30px,3.55vw,52px)}h1 i{font-weight:400;color:#365c55}h2{font-size:clamp(28px,2.4vw,36px)}h3{font-size:27px}.caps{text-transform:uppercase;letter-spacing:.18em;font:600 10.5px/1.4 var(--sans);letter-spacing:.17em}
+main{width:min(94%,1350px,calc(132svh + 275px));margin:auto;padding:clamp(14px,3vh,36px) 0 16px}
+header,.brand,nav,.tools,.meter,.scoreTitle,.score,.moves,.row{display:flex;align-items:center}
+header{justify-content:space-between;border-bottom:1px solid var(--rule);padding:0 0 clamp(14px,2.4vh,24px);gap:10px}.brand{gap:17px}.brand>.emblem{width:53px;height:61px}.brand .caps{color:var(--brass);margin:0 0 5px 2px;letter-spacing:.23em}nav{gap:24px}nav button{white-space:nowrap}nav button+button{border-left:1px solid var(--rule);padding-left:22px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(254px,23vw,314px);align-items:start;gap:clamp(22px,3vw,48px);margin-top:clamp(17px,3vh,34px)}
+.stage{min-width:0}.frame{position:relative;padding:5px;border:1px solid #a89d7a;background:#fcf8e9;box-shadow:0 7px 22px #38463412,0 1px 2px #38362324}
+#plan{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:#79afaa}#plan .target{cursor:pointer}#plan .target:hover{fill:#fff6c1;fill-opacity:.24}#plan .target:active{fill-opacity:.55}.sunlight{animation:shine 3.8s ease-in-out infinite alternate}.breathe{animation:breathe 3s ease-in-out infinite alternate}.paused *{animation-play-state:paused!important}@keyframes shine{from{opacity:.68}to{opacity:1}}@keyframes breathe{from{transform:translateY(-1px)}to{transform:translateY(1px)}}
+.score{gap:15px;padding:13px 0;border-bottom:1px solid var(--rule)}.scoreTitle{flex-direction:column;align-items:flex-start;gap:1px;flex-shrink:0}.scoreTitle span{color:var(--quiet);font-size:9px}.scoreTitle strong{font:normal 23px/1 var(--serif);font-variant-numeric:tabular-nums}.scoreTitle small{font-size:14px;color:var(--quiet)}.meter{min-width:0;flex:1;gap:3px;height:43px;overflow-x:auto;scrollbar-width:thin;padding:3px;scrollbar-color:#b9ab83 transparent}.beat{border:1px solid #d5cdb6;min-width:18px;flex:1;max-width:31px;height:32px;min-height:0;border-radius:2px;line-height:1;font-size:17px;font-family:var(--sans);font-weight:500;position:relative;color:var(--red);background:#fffcf2}.beat:empty{background:linear-gradient(transparent 48%,#cec4ad 49% 53%,transparent 54%);border-color:#e3ddca}.beat.played{color:var(--teal);background:#e2ebe2;border-color:#a8beb0}.beat.active{border-color:currentColor;box-shadow:0 0 0 1px currentColor}.beat.plate:after{content:"";width:6px;height:6px;position:absolute;bottom:1px;background:#ca9639;border-radius:50%}.beat:disabled{opacity:1}.beat.future{color:#94635a;background:#eee7d7}.moves{gap:14px;flex-shrink:0}.moves button{font-size:13px}
+aside{padding:5px 0}.row{justify-content:space-between;gap:8px}.stageLabel{position:relative;color:var(--brass);display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:28px}.stageLabel select{position:absolute;inset:0;opacity:0;width:100%;height:100%}.stageLabel:focus-within{outline:2px solid var(--brass);outline-offset:3px}.stageLabel:after{content:"";height:5px;width:5px;border:1.5px solid currentColor;border-left:0;border-top:0;transform:rotate(45deg);margin-top:-4px}
+.chapters{display:flex;gap:6px;margin:6px 0 11px}.chapters button{flex:1;height:16px;min-height:0;position:relative}.chapters button:before{content:"";height:3px;background:#d2c9b6;width:100%}.chapters button[aria-current]:before,.chapters button:hover:before{background:var(--red)}.chapters button.done:before{background:var(--teal)}
+#description{font:italic 17px/1.4 var(--serif);color:var(--quiet);margin-top:9px}.guide{border-top:1px solid var(--rule);margin-top:20px;padding:18px 0 15px}.phase{gap:10px;display:flex;align-items:center;color:var(--red);font-size:11px;letter-spacing:.13em}.phase.duet{color:var(--teal)}.scarf{width:29px;height:25px;flex-shrink:0}#guide{margin:10px 0 13px;font-size:15px;line-height:1.55}.goal{display:flex;align-items:center;gap:9px;margin:7px 0;line-height:1.3;font-size:13px;font-weight:530}.coin{flex-shrink:0;display:inline-grid;place-items:center;width:25px;height:25px;border:1px solid #ac8038;border-radius:50%;color:#735222;background:#f3e4bb;box-shadow:inset 0 0 0 2px #f8efd5,inset 0 0 0 3px #be9b58;font:600 14px/1 var(--serif)}.achieved{color:var(--teal)}.achieved .coin{background:var(--teal);border-color:var(--teal);color:white;box-shadow:none}.tools{justify-content:space-between;gap:8px;border-block:1px solid var(--rule);padding:4px 0}.tools button{font-size:13px}.tools button+button{color:var(--teal)}.keys{margin-top:15px;display:grid;grid-template-columns:1fr 132px;gap:8px;align-items:center}.keyhelp{font-size:12px;color:var(--quiet);line-height:1.55}.pad{display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,39px);gap:4px;justify-content:end}.pad button,.outlined{border:1px solid #bdb298;border-radius:5px;background:#fffcf09c;box-shadow:0 2px 0 #cec4ab;min-height:0}.pad button:active,.outlined:active{box-shadow:none;transform:translateY(2px)}.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}.pad svg{width:21px;height:21px}
+#note{font-size:13px;line-height:1.45;color:#833628;min-height:22px;margin-top:12px}.primary{background:var(--teal);color:white;padding:11px 20px;min-height:45px;border-radius:5px}.primary:hover:enabled{color:white;background:#194743}.outlined{padding:10px 15px;min-height:43px}
+dialog{background:var(--paper);color:var(--ink);padding:28px 30px 27px;width:min(92vw,460px);max-height:88svh;border:1px solid #b9a67c;box-shadow:0 18px 100px #122e2c4a;overscroll-behavior:contain}dialog::backdrop{background:#102e2db0;backdrop-filter:blur(3px)}dialog .caps{color:var(--brass)}dialog h2{margin:12px 0 15px}dialog p{margin:10px 0 16px}dialog .row:last-child{justify-content:flex-end;flex-wrap:wrap;margin-top:20px}dialog .close{min-height:32px;width:32px}dialog b{font-weight:650}dialog .symbol{font-family:var(--serif);background:#ebdfbe;padding:2px 5px}.steps{font-family:ui-monospace,monospace;font-size:19px;overflow-wrap:anywhere;letter-spacing:1px;line-height:1.5;color:var(--red)}.steps.teal{color:var(--teal)}summary{cursor:pointer;font-weight:600;min-height:36px}details[open] summary{margin-bottom:8px}.legend{display:grid;grid-template-columns:30px 1fr;gap:10px;margin:16px 0;align-items:center;font-size:14px}.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(min-width:881px) and (max-height:775px){main{width:min(95%,calc(118svh + 250px));padding:13px 0}header{padding-bottom:12px}h1{font-size:37px}.brand>.emblem{height:52px;width:45px}.layout{margin-top:16px;gap:26px;grid-template-columns:minmax(0,1fr) 264px}.guide{margin-top:14px;padding:12px 0}#guide{font-size:14px;margin:7px 0 9px}.keys{margin-top:12px}.score{padding:8px 0}.chapters{margin:0 0 8px}#description{font-size:16px}.goal{font-size:12px;margin:5px 0}#note{margin-top:7px}}
+@media(max-width:980px){.moves{gap:8px}.moves button{font-size:12px}.score{gap:8px}nav{gap:14px}nav button+button{padding-left:14px}.keys{grid-template-columns:1fr 124px}.pad{grid-template-columns:repeat(3,38px)}}
+@media(max-width:880px){main{width:min(95%,720px);padding:13px 0}header{padding-bottom:11px}.layout{grid-template-columns:1fr;gap:12px;margin-top:12px}aside{display:contents}.chapter{grid-row:1;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 17px}.chapter h2{font-size:24px;grid-row:1;grid-column:2;text-align:right}.chapter .chapters{display:none}#description{display:none}.stage{grid-row:2}.guide{grid-row:3;padding:0;border:0;margin:0}.tools{grid-row:4}.keys{grid-row:5;margin:0;grid-template-columns:1fr 155px}.pad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,42px)}#note{grid-row:6;margin:0}#guide{margin:5px 0 7px;font-size:14px}#goals{display:flex;gap:5px 15px;flex-wrap:wrap}.goal{margin:0}.score{padding:6px 0}.brand{gap:9px}.brand>.emblem{width:40px;height:48px}.brand .caps{font-size:9px}.keyhelp{max-width:290px;font-size:13px}.tools{justify-content:flex-start;gap:24px}}
+@media(max-width:580px){main{width:96%;padding:10px 0}.brand>.emblem{display:none}.brand .caps{font-size:8px;margin-bottom:3px}h1{font-size:clamp(22px,6.35vw,32px)}nav{gap:5px}nav button{font-size:0;gap:0;min-width:34px}nav button+button{padding-left:7px}nav button svg{width:21px;height:21px}.chapter h2{font-size:21px}.chapter .caps{font-size:9px;letter-spacing:.11em}.chapter{gap:5px}.frame{padding:3px}.layout{gap:9px;margin-top:7px}header,.chapter,.guide,.keys,.tools,#note{margin-inline:6px}.scoreTitle span{font-size:8px}.scoreTitle strong{font-size:20px}.scoreTitle small{font-size:12px}.moves button{flex-direction:column;gap:1px;font-size:10px;min-width:37px}.meter{gap:2px}.beat{min-width:17px;font-size:14px}.goal{font-size:12px}.coin{width:22px;height:22px;font-size:12px}.phase{font-size:10px}.scarf{width:25px;height:21px}.tools{justify-content:space-between;gap:8px;padding:0}.keyhelp{font-size:12px}.keys{gap:15px}.pad{grid-template-rows:repeat(2,40px)}dialog{padding:20px}.steps{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8.6 8.6 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M4 11h10q7 0 7 8"/></symbol>
+<symbol id="wait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6m4-6v6" stroke-width="2.4"/></symbol>
+<symbol id="hint" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M12 5 3 12l9 7zM21 5l-9 7 9 7z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M12 4v16M5 11l7-7 7 7"/></symbol>
+<symbol id="scarf" viewBox="0 0 32 26"><path d="M1 22c6-11 13-1 16-14L25 10C21 27 9 18 5 26l-1-4z" fill="currentColor"/><path d="M7 3c3 2 17 2 21-2q3 4 0 9c-7 2-14 3-21 0Q4 6 7 3Z" fill="currentColor" stroke="#f6f1e4" stroke-width="1"/><path d="M10 7q8 2 15-1" fill="none" stroke="#fff" opacity=".45"/></symbol>
+</defs></svg>
+<main>
+<header>
+<div class="brand">
+<svg class="emblem" viewBox="0 0 60 68" aria-hidden="true"><path fill="none" stroke="#937638" stroke-width="1.3" d="M30 2 56 17v34L30 66 4 51V17Z"/><path fill="#205450" d="M11 47V29a12 12 0 0 1 24 0v15l-8 5V29a4 4 0 0 0-8 0v23z"/><path fill="#aa3b2e" d="M49 22v18a12 12 0 0 1-24 0V25l8-5v20a4 4 0 0 0 8 0V17Z"/><path d="M10 47l20 12 20-12" fill="none" stroke="#92713d"/></svg>
+<div><div class="caps">Impossible Property</div><h1>Walks in <i>Counterpoint</i></h1></div>
+</div>
+<nav aria-label="Game controls"><button id="help" aria-label="How to play"><svg><use href="#book"/></svg>How to play</button><button id="restart" aria-label="Restart stage" title="Start this movement again (R)"><svg><use href="#reset"/></svg>Restart</button></nav>
+</header>
+<div class="layout">
+<section class="stage" aria-label="The courtyards">
+<div class="frame"><svg id="plan" viewBox="0 0 1000 646" role="img" aria-label="Two limestone terraces over water" tabindex="0" aria-describedby="directions"></svg></div>
+<div class="score">
+<div class="scoreTitle"><span class="caps">Beat</span><strong id="counter"></strong></div>
+<div class="meter" id="meter" aria-label="Recorded walk. Choose an earlier beat to rewind."></div>
+<div class="moves"><button id="undoBtn" title="Undo one turn (Z)"><svg><use href="#undo"/></svg>Undo</button><button id="waitBtn" title="Stay still for one turn (Space)"><svg><use href="#wait"/></svg>Wait</button></div>
+</div>
+</section>
+<aside aria-label="Movement and instructions">
+<div class="chapter">
+<div class="row"><label class="stageLabel caps"><span id="number"></span><select id="choose" aria-label="Choose movement"></select></label></div>
+<div class="chapters" id="chapters"></div>
+<h2 id="name"></h2><p id="description"></p>
+</div>
+<section class="guide">
+<div class="phase caps" id="phase"><svg class="scarf" aria-hidden="true"><use href="#scarf"/></svg><span id="phaseText"></span></div>
+<p id="guide"></p><div id="goals"></div>
+</section>
+<div class="tools"><button id="rewind"><svg><use href="#back"/></svg><span id="rewindLabel">Rewind walk</span></button><button id="clue"><svg><use href="#hint"/></svg>Hint</button></div>
+<div class="keys"><p class="keyhelp" id="directions">Tap a stone to walk there, or use the arrow keys or WASD. Space waits one beat. Z undoes.</p>
+<div class="pad" aria-label="Move one stone">
+<button data-step="U" aria-label="Move up"><svg><use href="#arrow"/></svg></button>
+<button data-step="L" aria-label="Move left"><svg style="transform:rotate(-90deg)"><use href="#arrow"/></svg></button>
+<button data-step="D" aria-label="Move down"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button>
+<button data-step="R" aria-label="Move right"><svg style="transform:rotate(90deg)"><use href="#arrow"/></svg></button>
+</div></div>
+<p id="note" role="status"></p><div id="voice" class="sr" aria-live="polite" aria-atomic="true"></div>
+</aside>
+</div>
+</main>
+<dialog id="dialog" aria-labelledby="modalHeading"><div id="modal"></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const stages=[
+ {name:'The paired courts',desc:'Two paths, one shared footfall.',
+ map:['.---..---.','.R-a----D.','.---..---.','..........','.---..---.','.T-A-g--X.','.---..---.'],
+ pairs:'a',hint:'Both first plates are two stones to the right. Once they sound together the gate stays open, even when you step away.',
+ red:'RRRRRRR',blue:'RRRRRRR'},
+ {name:'A little rest',desc:'Even a pause belongs to the music.',
+ map:['.----..--.','.R-a---D-.','.--....--.','..........','...-A-g-X.','...-...--.','.T--......'],
+ pairs:'a',hint:'The lower path takes five beats to reach I. The red scarf gets there in two. Wait three beats on the red plate before continuing to the door.',
+ red:'RR...RRRR',blue:'RRUURRRRR'},
+ {name:'Contrary motion',desc:'Walk against the current, then hold a note.',
+ map:['.--D......','.b--a---R.','.--...---.','..........','.--..--...','.T-A-g-BhX','.--..--...'],
+ pairs:'ab',hint:'Red walks left. Pause once on II so teal has time to cross the first gate. Teal can arrive early at I and wait for red.',
+ red:'LLLLLLL.URR',blue:'RR..RRRRRR'},
+ {name:'A borrowed sun',desc:'Catch a ray in the northern alcove.',
+ map:['..o...---.','.R--s---D.','.--...---.','..........','...-S-g-X.','.---..---.','.T--......'],
+ pairs:'s',hint:'Take red one stone right, then up into the ray. Come back down and go right to the sun seal. The shortest lower route meets it on beat five.',
+ red:'RUDRRRRRR',blue:'RRUURRRRR'},
+ {name:'The long reflection',desc:'The gate casts a shadow two beats long.',
+ map:['.-o--..--.','.R--a--s-.','.--....-D.','..........','.--....S-.','.T-A-g--hX','.--....--.'],
+ pairs:'as',hint:'Collect the light first. Red reaches I on beat five. Teal then needs five more steps to the sun seal. Give red two extra beats on that seal.',
+ red:'RUDRRRRR..RD',blue:'RR...RRRRUDRR'},
+ {name:'Da capo',desc:'At the far edge, turn back toward the source.',
+ map:['..-o...D-.','.R-b-s--a.','.--....--.','..........','---.......','T-A-gShBiX','---.......'],
+ pairs:'asb',hint:'Record red gathering the ray, visiting I at the far right, then retracing the path through the sun and II before going back to the door. Teal waits on I until beat nine.',
+ red:'RRUDRRRRRLLLLLRRRRU',blue:'RR.......RRRRRRR'}
+];
+const dirs={U:[0,-1],R:[1,0],D:[0,1],L:[-1,0],'.':[0,0]};
+const glyph={U:'↑',R:'→',D:'↓',L:'←','.':'·'},words={U:'up',D:'down',L:'left',R:'right','.':'wait'};
+const titles={a:'I',b:'II',s:'☼'},pairName={a:'Plate I',b:'Plate II',s:'Sun seal'};
+const red='#aa3328',teal='#08736c';
+const X=p=>104+(p%10)*88,Y=p=>111+Math.floor(p/10)*68;
+const at=(x,y,k)=>'<g transform="translate('+x+' '+y+')">'+k+'</g>';
+const here=(p,k)=>at(X(p),Y(p),k);
+const use=(id,x=0,y=0,more='')=>'<use href="#'+id+'" x="'+x+'" y="'+y+'" '+more+'/>';
+const path=(d,c,w=1,o=1)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" opacity="'+o+'" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+const ellipse=(x,y,rx,ry,c,o=1)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'" opacity="'+o+'"/>';
+const txt=(x,y,t,c,s)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+s+'" font-family="Georgia,serif" text-anchor="middle" font-weight="bold">'+t+'</text>';
+const arrowPath=(list)=>list.map((p,i)=>(i?'L':'M')+X(p)+' '+Y(p)).join(' ');
+const star=(r,n=8)=>Array.from({length:2*n},(_,i)=>{let a=i*Math.PI/n,t=i%2?r*.35:r;return (i?'L':'M')+(Math.cos(a)*t).toFixed(2)+' '+(Math.sin(a)*t).toFixed(2)}).join('')+'Z';
+let index=0,stage,cells,loc,walk=[],duet=[],phase='record',turns=[],completed=new Set(),base='',message='',won=false;
+const plan=$('plan'),dialog=$('dialog');
+const end=a=>a[a.length-1],duo=()=>phase==='duet';
+const redPos=()=>duo()?walk[Math.min(duet.length-1,walk.length-1)]:end(walk);
+const bluePos=()=>duo()?end(duet):loc.T;
+const pos=()=>duo()?bluePos():redPos();
+function next(p,k){const [dx,dy]=dirs[k],x=p%10+dx,y=Math.floor(p/10)+dy;return x<0||x>9||y<0||y>6?-1:y*10+x}
+const land=p=>p>=0&&p<70&&cells[p]!=='.';
+function etchedDoor(exit){
+ let wall='<path d="M-39 16V-29A39 37 0 0 1 39-29V16Z" fill="#806f55" stroke="#635d4b" stroke-width="1.6"/><path d="M-37 10V-32A37 36 0 0 1 37-32V10Z" fill="#f3e3bf" stroke="#927b51"/><path d="M-27 10V-31A27 25 0 0 1 27-31V10Z" fill="#354644" stroke="#ab8d5b" stroke-width="3"/>';
+ for(let a=0;a<8;a++){let angle=(a+1)*Math.PI/9;wall+=path('M'+(-27*Math.cos(angle))+' '+(-32-26*Math.sin(angle))+'L'+(-37*Math.cos(angle))+' '+(-32-36*Math.sin(angle)),'#9b7952',1)}
+ wall+='<path d="M-7-70H7L5-54H-5Z" fill="#ead49d" stroke="#987144"/><path d="M-38-31h13v6h-13zm63 0h13v6H25zM-40 4h16v7h-16zm64 0h16v7H24z" fill="#fdf1d0" stroke="#987c51"/><path d="M-29 9h58l10 12h-78Z" fill="#ead7ad" stroke="#a78b63"/><path d="M-36 17h72" stroke="#fff8d8" stroke-width="3"/>';
+ if(exit)wall+='<path d="M-21 8v-39a21 20 0 0 1 42 0V8Z" fill="url(#portico)"/><g transform="translate(0 -21)"><path d="'+star(18)+'" fill="#ffe59a"/>'+ellipse(0,0,7,7,'#fffada')+'</g><path d="M-20 1h40M-23 6h46" stroke="#fbeac2" stroke-width="3"/>';
+ else wall+='<path d="M-22 8v-39a22 21 0 0 1 44 0V8Z" fill="url(#cinnabar)" stroke="#652621" stroke-width="2"/><path d="M-16 0v-31a16 15 0 0 1 32 0V0ZM0-48V7M-19-13h38" fill="none" stroke="#ebaa70" stroke-width="1.2"/>'+ellipse(6,-16,3,3,'#ffeeb0')+ellipse(-6,-16,3,3,'#ffeeb0');
+ return wall;
+}
+function person(isRed){
+ const cloth=isRed?'#bd392d':'#087b73',shade=isRed?'#822323':'#165653';
+ return '<g stroke="#554938" stroke-width="1.2" stroke-linejoin="round">'+
+ '<path d="M-9-17-11-3q-3 6 5 5l5-3 1-15M3-14 5-1q8 6 12 0l-6-5-1-13" fill="#5c4c39"/><path d="M-12-34Q-15-26-17-13L-7-8 13-12Q12-28 9-35Z" fill="'+shade+'"/>'+
+ '<path d="M-9-36Q-11-21-15-13Q-5-6 14-13L9-35Z" fill="url(#coat)"/><path d="M2-32 4-13M-7-29l-4 12M9-30l3 11" fill="none" stroke="#af9768"/>'+
+ '<path d="M-10-37q-8 1-10 15l4 4q2-9 9-13M10-34l8 13-5 3-5-9" fill="#f5e4bd"/>'+
+ '<path d="M-9-36Q-19-42-26-34T-47-33L-43-26-48-24Q-36-17-25-27T-9-28Z" fill="'+cloth+'" stroke="'+shade+'"/>'+
+ '<path d="M-12-34Q-22-38-29-30T-44-29" fill="none" stroke="#ffe0ad" opacity=".7"/>'+
+ '<path d="M-11-47q0 12 9 14 14 1 15-12v-8l-18-4Z" fill="#ddaf81"/><path d="M-12-51q-2 11 8 13l1-8 9-6Z" fill="#534330"/>'+
+ '<path d="M-15-49q-8-4 2-7Q-12-67 1-66t12 9q13 4 1 7-15 4-29 1Z" fill="#f6e5bb"/><path d="M-13-56q12 4 26-1v4q-13 4-26 1Z" fill="'+shade+'" stroke="none"/>'+
+ '<path d="M-11-40q13 7 23 0l1 7q-14 7-26 0Z" fill="'+cloth+'" stroke="'+shade+'"/>'+
+ '<path d="M-11-36q11 6 22 0" fill="none" stroke="#fff2c6" opacity=".65"/>'+ellipse(8,-44,1.3,1.8,'#372e22')+ellipse(4,-22,1.4,1.4,'#a97b37')+'</g>';
+}
+function defs(){
+ return `<defs>
+ <linearGradient id="lagoon" x2=".28" y2="1"><stop stop-color="#478989"/><stop offset=".45" stop-color="#80b6aa"/><stop offset="1" stop-color="#427d7e"/></linearGradient>
+ <linearGradient id="face" x2="0" y2="1"><stop stop-color="#dfcba2"/><stop offset=".75" stop-color="#a59576"/><stop offset="1" stop-color="#786f58"/></linearGradient>
+ <linearGradient id="coat"><stop stop-color="#fff5d8"/><stop offset=".65" stop-color="#e9d8b3"/><stop offset="1" stop-color="#b39a6f"/></linearGradient>
+ <linearGradient id="cinnabar" x2="1" y2=".6"><stop stop-color="#e1583d"/><stop offset=".6" stop-color="#b63227"/><stop offset="1" stop-color="#78201d"/></linearGradient>
+ <linearGradient id="portico" x2="0" y2="1"><stop stop-color="#144c4c"/><stop offset="1" stop-color="#79a594"/></linearGradient>
+ <linearGradient id="metal" x2=".65" y2="1"><stop stop-color="#ffefae"/><stop offset=".52" stop-color="#c59b4e"/><stop offset=".75" stop-color="#ffdf87"/><stop offset="1" stop-color="#b6802d"/></linearGradient>
+ <linearGradient id="ray" x2=".8" y2="1"><stop stop-color="#fffce7" stop-opacity=".05"/><stop offset="1" stop-color="#ffef92" stop-opacity=".88"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#fffdea"/><stop offset=".35" stop-color="#ffdc68" stop-opacity=".82"/><stop offset="1" stop-color="#ffd558" stop-opacity="0"/></radialGradient>
+ <pattern id="water" width="154" height="84" patternUnits="userSpaceOnUse"><path d="M11 19q15-4 26 0t21 0M75 5l17 1m-6 34h35m-84 25q9 3 19 0m72 4h18" stroke="#e8f1d2" stroke-width="1.4" opacity=".24" fill="none"/><path d="M0 40h29m42 14h10m54-26h19M37 9l21 2" stroke="#326e6c" stroke-width="1.5" opacity=".23" fill="none"/></pattern>
+ <pattern id="fleck" patternUnits="userSpaceOnUse" width="39" height="28"><path d="M3 5h4m19 16h2M16 12h1m17-8h2" stroke="#896e49" opacity=".24" stroke-width="1.1"/><path d="M18 22h3M6 17h2" stroke="white" opacity=".8" stroke-width="1.4"/></pattern>
+ <g id="arcade"><path d="M-44 30H44V76H-44Z" fill="url(#face)" stroke="#8d7e61"/><path d="M-30 76v-9a30 24 0 0 1 60 0v9Z" fill="#436863" stroke="#877a60" stroke-width="2"/><path d="M-30 76v-9a30 24 0 0 1 60 0v9h-8v-7q-3-24-31-22-18 6-16 29Z" fill="#2c514f"/><path d="M-34 75v-9a34 28 0 0 1 68 0v9" fill="none" stroke="#f1ddb1" stroke-width="4"/><path d="M-44 38h88M-42 68v8m84-8v8" stroke="#6b6654" stroke-width="2"/><path d="M-44 34h88" stroke="#f5e6bf" stroke-width="5"/><path d="M-5 40h10L3 51h-6Z" fill="#f1ddb1" stroke="#a98c5d"/><path d="M-42 76h22m32 3h29m-36 3h14" stroke="#cae5d1" stroke-width="2.3" opacity=".56"/></g>
+ <g id="cypress"><path d="M-19 6h38V22Q0 29-19 22Z" fill="#bcaa7f" stroke="#72694f"/><ellipse rx="23" ry="12" cy="6" fill="#f0ddae" stroke="#84795c"/><ellipse rx="16" ry="8" cy="6" fill="#806947"/><path d="M0 6V-32" stroke="#644e34" stroke-width="6"/><path d="M0-6Q-25-6-15-39-11-73-2-89Q2-96 7-77 20-36 16-21 16-7 0-6" fill="#1e5044" stroke="#204a3b"/><path d="M-2-87Q-21-37-12-16L-4-23 0-12Q5-54-2-87" fill="#60835a"/><path d="M-5-72l-6 30 5-9-4 20m12-9 3 11" stroke="#b1ae65" stroke-width="3" opacity=".55" fill="none"/></g>
+ <g id="redDoor">${etchedDoor(false)}</g><g id="exitDoor">${etchedDoor(true)}</g>
+ <g id="earlier">${person(true)}</g><g id="later">${person(false)}</g>
+ <g id="gull"><path d="M-17 1q8-6 17 3Q4-6 17-5" fill="none" stroke="#244945" stroke-width="4" opacity=".28"/><path d="M-17-1q8-6 17 3Q4-8 17-7" fill="none" stroke="#fff9dc" stroke-width="3"/></g>
+ </defs>`;
+}
+function landscape(){
+ let seed=1057+index*193;
+ const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ let water='<rect width="1000" height="646" fill="url(#lagoon)"/><rect width="1000" height="646" fill="url(#water)"/>';
+ water+='<path d="M0 0H305L886 646H647Z" fill="#ffffcd" opacity=".055"/><path d="M472 0H602L1000 453V592Z" fill="#ffffcd" opacity=".055"/>';
+ for(let n=0;n<245;n++){
+  let x=Math.floor(rand()*1000),y=Math.floor(rand()*646),l=Math.floor(rand()*24+3);
+  water+=path('M'+x+' '+y+'q'+(l*.45).toFixed(1)+' -2 '+l+' 0',rand()>.42?'#e1edcb':'#1c6565',rand()>.8?2:1,rand()>.7?.39:.18);
+ }
+ let shadows='',walls='',floor='',green='',ornament='';
+ const stones=['#f4e8cc','#eee1c1','#f5eace','#f8edd3','#f1e4c6','#f3e7c9'];
+ for(let p=0;p<70;p++){
+  if(!land(p))continue;
+  const N=!land(next(p,'U')),S=!land(next(p,'D')),W=!land(next(p,'L')),E=!land(next(p,'R'));
+  shadows+=here(p,'<path d="M-44-31H44L79 4V108H-8L-44 73Z" fill="#215956"/>');
+  if(S)walls+=here(p,use('arcade'));
+  let slab='<rect x="-44" y="-34" width="88" height="68" fill="'+stones[Math.floor(rand()*stones.length)]+'" stroke="#bcae8c" stroke-width="1.1"/><rect x="-43" y="-33" width="86" height="66" fill="url(#fleck)"/>';
+  slab+=path('M-42 31V-32H42','#fffae9',1.8,.85);
+  slab+=path('M-37 25h5m-5-49h5m64 0h5m-5 49h5','#ad9363',1.4,.58);
+  if(N)slab+='<path d="M-44-34v-9h88v9Z" fill="#bba782" stroke="#847557"/><path d="M-44-43h88" stroke="#f8eaca" stroke-width="6"/><path d="M-44-34h88l8 9h-88Z" fill="#235655" opacity=".12"/>';
+  if(W)slab+=path('M-40-33v66','#e1ce9f',5)+path('M-37-33v66','#b69d6a',1);
+  if(E)slab+=path('M40-33v66','#dfca9e',5)+path('M36-33v66','#ab9467',1);
+  if(S)slab+=path('M-44 28h88','#ceb67f',1.5)+path('M-44 31h88','#fff5d5',2);
+  if(N&&S)slab+=path('M-42-22h84M-42 22h84','#af9560',1,.6);
+  if(W&&E)slab+=path('M-31-32v64M31-32v64','#af9560',1,.6);
+  if(cells[p]==='-')slab+=ellipse(0,0,2.4,1.9,'#b9a67c',.67);
+  floor+=here(p,slab);
+  if(N&&(W||E)){
+   for(const side of [W?-38:null,E?38:null])if(side!==null)ornament+=here(p,at(side,-35,'<path d="M-6-10H6V4H-6Z" fill="#d2bd8c" stroke="#98815b"/><rect x="-8" y="-14" width="16" height="6" fill="#fff0c8" stroke="#a99361"/>'+ellipse(0,-16,4.6,4.6,'url(#metal)')));
+  }
+ }
+ for(const p of [0,9,20,29,60,69]){
+  if(land(p)||land(next(p,'U'))||land(next(p,'D')))continue;
+  const side=p%10===0?-1:1;
+  green+=at(X(p)+side*16,Y(p)+14,
+    ellipse(18,30,40,18,'#174f4e',.42)+
+    '<path d="M-27-5h54v32h-54Z" fill="url(#face)" stroke="#676753"/><path d="M-30-10h60v21h-60Z" fill="#f3e6bc" stroke="#9c9269"/>'+
+    use('cypress',0,-2)+path('M-29 30h26m14 4h27','#d6e2bf',1.8,.64));
+ }
+ let border='<rect x="12" y="12" width="976" height="622" fill="none" stroke="#f1e9c5" opacity=".62"/>';
+ for(const [x,y,a] of [[12,12,0],[988,12,90],[988,634,180],[12,634,270]]){
+  border+=at(x,y,'<g transform="rotate('+a+')">'+path('M0 44V0H44M6 22V6H22','#f7edc9',2,.85)+ellipse(6,6,2.7,2.7,'#fff2c9')+'</g>');
+ }
+ const birds=use('gull',763,330)+use('gull',809,313,'transform="translate(162 63) scale(.8)"')+use('gull',843,341);
+ const compass=at(53,329,'<circle r="23" stroke="#f8efd2" fill="none" opacity=".74"/><path d="'+star(30,4)+'" fill="#f8efd2" opacity=".86"/><path d="M0-30V0L6 0Z" fill="#8f3828"/>'+txt(0,-36,'N','#f8efd2',12));
+ return defs()+water+'<g opacity=".47">'+shadows+'</g>'+walls+floor+ornament+green+birds+compass+border;
+}
+function plate(k,lit){
+ let symbol=k==='s'?'<path d="'+star(15,10)+'" fill="'+(lit?'#fffbd9':'#744e22')+'"/>'+ellipse(0,0,6,6,lit?'#ffcd54':'#f4d785'):txt(0,7,titles[k],lit?'#fff9d6':'#71491f',22);
+ return (lit?ellipse(0,0,44,33,'url(#halo)'):'')+ellipse(0,4,30,23,'#80633a')+ellipse(0,1,30,23,'#aa7e36')+ellipse(0,-1,28,21,'url(#metal)')+
+ '<ellipse rx="23" ry="17" fill="'+(lit?'#287e71':'#f7e3ab')+'" stroke="#956b2d" stroke-width="1.6"/>'+ellipse(-26,0,1.6,1.6,'#825925')+ellipse(26,0,1.6,1.6,'#825925')+symbol;
+}
+function gate(k,open){
+ let brass=path('M-36 16h72M-36 22h72','#b49250',2);
+ for(const x of [-32,32]){
+  brass+=at(x,0,'<path d="M-6-32h12v52h-12z" fill="url(#metal)" stroke="#77532d" stroke-width="1.5"/><path d="M-8-34H8V-28H-8ZM-8 14H8V21H-8Z" fill="#d3b06b" stroke="#845624"/>'+ellipse(0,-39,6,6,'url(#metal)'));
+ }
+ if(!open){
+  brass+='<path d="M-27-28h54v42h-54Z" fill="#644827" opacity=".32"/>';
+  for(let i=-24;i<=24;i+=8)brass+=path('M'+i+' 14v-42','#855f35',4)+path('M'+(i-1)+' 13v-41','#ebd38e',1.6);
+  brass+=path('M-32-26h64M-32 12h64','#815624',6)+path('M-32-27h64M-32 11h64','#e9c672',3)+ellipse(0,-7,15,15,'#855a21')+ellipse(0,-7,13,13,'#f6df9b')+txt(0,-1,titles[k],'#68401d',17);
+ }else brass+=path('M-7 0l6 6 12-15',teal,3.8);
+ return brass;
+}
+function recordState(limit=walk.length-1){
+ let n=0,light=false;
+ for(let t=0;t<=Math.min(limit,walk.length-1);t++){
+  const c=cells[walk[t]];
+  if(c==='o')light=true;
+  if(c===stage.pairs[n]&&(c!=='s'||light))n++;
+ }
+ return {n,light};
+}
+function syncState(){
+ let n=0,light=false,transfer=-1,times=[];
+ if(duo())for(let t=0;t<duet.length;t++){
+  const r=cells[walk[Math.min(t,walk.length-1)]],b=cells[duet[t]],k=stage.pairs[n];
+  if(r==='o')light=true;
+  if(k&&r===k&&b===k.toUpperCase()&&(k!=='s'||light)){
+   if(k==='s')transfer=t;
+   times.push(t);n++;
+  }
+ }
+ return {n,light,transfer,times};
+}
+function isOpen(p,n){
+ const c=cells[p];
+ if(!land(p))return false;
+ if('ghi'.includes(c))return n>'ghi'.indexOf(c);
+ if(c==='X')return n===stage.pairs.length;
+ return true;
+}
+function drawBoard(state){
+ const turn=duo()?duet.length-1:walk.length-1,rc=recordState(turn),now=duo()?state:rc;
+ let feature='',links='',routes='',walkers='',hit='';
+ const hasSun=stage.pairs.includes('s');
+ for(const k of stage.pairs){
+  const a=loc[k],b=loc[k.toUpperCase()],active=duo()&&state.n>stage.pairs.indexOf(k);
+  const x1=X(a),y1=Y(a),x2=X(b),y2=Y(b);
+  let link='M'+x1+' '+(y1+16)+'C'+x1+' 327 '+x2+' 316 '+x2+' '+(y2-16);
+  links+='<path d="'+link+'" fill="none" stroke="'+(active?'#fff7b2':'#825d28')+'" stroke-width="'+(active?3:2)+'" stroke-dasharray="3 7" opacity="'+(active?.92:.6)+'"/>';
+  if(k==='s'&&(state.transfer===turn||(!duo()&&redPos()===a&&rc.light))){
+   const beam='M'+x1+' '+y1+'L'+x2+' '+y2;
+   links+='<g class="sunlight">'+path(beam,'#ffd64b',23,.3)+path(beam,'#ffec70',9,.85)+path(beam,'#fffde6',4)+'</g>';
+  }
+  feature+=here(a,plate(k,active||redPos()===a))+here(b,plate(k,active||bluePos()===b));
+ }
+ for(let p=0;p<70;p++){
+  if(!land(p))continue;
+  let c=cells[p];
+  if('ghi'.includes(c))feature+=here(p,gate(stage.pairs['ghi'.indexOf(c)],isOpen(p,state.n)));
+  if(c==='D'||c==='X'){
+   const exit=c==='X';
+   feature+=here(p,'<path d="M-40 9H40L73 41H-8Z" fill="#264943" opacity=".19"/>'+use(exit?'exitDoor':'redDoor'));
+   if(exit&&state.n===stage.pairs.length)feature+=here(p,ellipse(0,-21,53,53,'url(#halo)',.73));
+  }
+  if(c==='R'||c==='T'){
+   const col=c==='R'?red:teal;
+   feature+=here(p,'<ellipse cy="2" rx="26" ry="17" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-dasharray="3 4" opacity=".67"/>'+ellipse(0,1,5,4,col,.6));
+  }
+  if(c==='o'){
+   feature+=here(p,'<path d="M-106-138H-54L20 6H-15Z" fill="url(#ray)"/>'+ellipse(0,0,39,34,'url(#halo)')+'<g class="sunlight"><path d="'+star(22,12)+'" fill="#ce8725" stroke="#fff9cd" stroke-width="1.8"/>'+ellipse(0,0,9,9,'#fffadc')+'</g>');
+  }
+  hit+=here(p,'<rect data-cell="'+p+'" class="target" x="-44" y="-34" width="88" height="68" fill="transparent"/>');
+ }
+ if(walk.length>1){
+  routes+=path(arrowPath(walk),red,3,.34);
+  if(duo())routes+='<path d="'+arrowPath(walk.slice(Math.min(turn,walk.length-1)))+'" fill="none" stroke="#b9372b" stroke-width="3.1" stroke-dasharray="4 7" stroke-linecap="round"/>';
+ }
+ if(duo()&&duet.length>1)routes+=path(arrowPath(duet),teal,4,.58);
+ for(const k of ['L','D','R','U']){
+  const p=next(pos(),k);
+  if(!isOpen(p,state.n)||cells[p]!=='-')continue;
+  routes+=here(p,'<g transform="rotate('+({L:-90,U:0,R:90,D:180}[k])+')">'+path('M-6 3l6-6 6 6',duo()?teal:red,2.8,.68)+'</g>');
+ }
+ for(let j=0;j<2;j++){
+  const earlier=j===0,active=earlier?!duo():duo(),p=earlier?redPos():bluePos(),log=earlier?walk:duet;
+  const i=earlier?Math.min(turn,walk.length-1):duet.length-1;
+  let sign=earlier&&index===2?-1:1;
+  for(let t=i;t>0;t--)if(Math.abs(log[t]-log[t-1])===1){sign=log[t]-log[t-1];break}
+  const lit=hasSun&&(earlier?now.light&&state.transfer<0:state.transfer>=0);
+  let figure=ellipse(8,5,25,9,'#31524b',.26)+'<path d="M-11 0 29 32 49 27 9-4Z" fill="#254e4b" opacity=".14"/>';
+  if(active)figure+='<ellipse cy="2" rx="29" ry="19" fill="none" stroke="'+(earlier?red:teal)+'" stroke-width="3"/>';
+  figure+='<g transform="translate(0 '+('absABS'.includes(cells[p])?-6:1)+') scale('+sign+' 1)"><g class="'+(active?'breathe':'')+'">'+use(earlier?'earlier':'later')+'</g></g>';
+  if(lit)figure+=at(sign*22,-24,'<g class="sunlight">'+ellipse(0,0,32,32,'url(#halo)')+'<path d="'+star(13)+'" fill="#fffef0" stroke="#f2bc3c"/></g>');
+  if(active)figure+=at(0,-80,'<path d="M-7-4H7L0 4Z" fill="'+(earlier?red:teal)+'" stroke="#fff3cd" stroke-width="1.5"/>');
+  if('absABS'.includes(cells[p]))figure+=at(0,15,ellipse(0,0,12,10,'#fff1c1')+txt(0,5,titles[cells[p].toLowerCase()],'#825322',14));
+  walkers+=here(p,figure);
+ }
+ // The tops of the arches extend above their stones.
+ for(const p of [loc.D,loc.X])hit+=here(p,'<path data-cell="'+p+'" class="target" d="M-32 6V-32a32 32 0 0 1 64 0V6Z" fill="transparent"/>');
+ plan.innerHTML=base+links+routes+feature+walkers+hit;
+}
+function coords(p){return String.fromCharCode(65+p%10)+(1+Math.floor(p/10))}
+function description(p){
+ const c=cells[p];
+ if(!land(p))return 'water';
+ if('absABS'.includes(c))return pairName[c.toLowerCase()];
+ if('ghi'.includes(c))return 'gate '+titles[stage.pairs['ghi'.indexOf(c)]];
+ return ({o:'sunlight',D:'red door',X:'exit',R:'red start',T:'teal start'})[c]||'stone';
+}
+function commands(route){
+ return route.slice(1).map((p,i)=>({0:'.',1:'R','-1':'L',10:'D','-10':'U'})[p-route[i]]);
+}
+function drawMeter(){
+ const keys=commands(walk),turn=duo()?duet.length-1:walk.length-1;
+ const total=Math.max(16,keys.length,turn);
+ $('counter').innerHTML=String(turn).padStart(2,'0')+'<small> / '+(duo()?keys.length:32)+'</small>';
+ let html='';
+ for(let i=1;i<=total;i++){
+  const k=keys[i-1],onPlate=k&&'abso'.includes(cells[walk[i]]);
+  const label='Beat '+i+(k?', red '+words[k]:'')+(i<turn?', rewind here':'');
+  if(!k&&i>turn){html+='<span class="beat" aria-hidden="true"></span>';continue}
+  html+='<button class="beat '+(duo()?(i<=turn?'played ':'future '):'')+(i===turn?'active ':'')+(onPlate?'plate':'')+'" title="'+label+'" aria-label="'+label+'" data-beat="'+i+'" '+(i>=turn?'disabled':'')+'>'+(k?glyph[k]:'–')+'</button>';
+ }
+ $('meter').innerHTML=html;
+ let current=$('meter').querySelector('.active');
+ if(current){
+  const area=$('meter'),box=current.getBoundingClientRect(),outer=area.getBoundingClientRect();
+  if(box.right>outer.right-14)area.scrollLeft+=box.right-outer.right+24;
+  if(box.left<outer.left)area.scrollLeft-=outer.left-box.left+12;
+ }else $('meter').scrollLeft=0;
+}
+function render(){
+ const state=syncState(),rec=recordState(),n=duo()?state.n:rec.n,goal=stage.pairs[n];
+ const solar=stage.pairs.includes('s'),turn=duo()?duet.length-1:walk.length-1;
+ drawBoard(state);drawMeter();
+ $('number').textContent='Movement '+String(index+1).padStart(2,'0')+' / 06';
+ $('name').textContent=stage.name;$('description').textContent=stage.desc;$('choose').value=String(index);
+ $('chapters').innerHTML=stages.map((s,i)=>'<button data-index="'+i+'" aria-label="Movement '+(i+1)+', '+s.name+(completed.has(i)?', complete':'')+'" title="'+(i+1)+' · '+s.name+'" '+(i===index?'aria-current="step"':'')+' class="'+(completed.has(i)?'done':'')+'"></button>').join('');
+ $('phase').classList.toggle('duet',duo());
+ $('phaseText').textContent=won?'Together at last':duo()?'2 / 2   ·   Walk together':'1 / 2   ·   Record a walk';
+ let guide='';
+ if(won)guide='The courtyard is open. The two walks have become one.';
+ else if(!duo()){
+  if(solar&&!rec.light)guide='Guide the red scarf into the golden ray first. Then visit the marked stones in order.';
+  else if(goal)guide=index===0?'Walk the red scarf across plate I and into the red door. Teal will wait below.':'Take red to '+pairName[goal].toLowerCase()+' next. Use Wait to hold a position for an extra beat.';
+  else guide='Step through the red door to replay this walk. Add a wait now if teal needs more time.';
+ }else if(goal){
+  const t=walk.findIndex((p,i)=>i>turn&&cells[p]===goal&&(goal!=='s'||recordState(i).light));
+  if(t===-1)guide='Red has passed '+pairName[goal].toLowerCase()+'. Rewind the duet to try again, or restart to record a different walk.';
+  else {
+   let last=t;
+   while(last+1<walk.length&&walk[last+1]===walk[t])last++;
+   guide='Meet red on '+pairName[goal].toLowerCase()+' on '+(last===t?'beat '+t:'beats '+t+'–'+last)+'. '+(goal==='s'?'The sunlight will pass to teal.':'Wait if you arrive early.');
+  }
+ }else guide='All gates are open. Walk teal through the arch with the golden star.';
+ $('guide').textContent=guide;
+ let rows=[];
+ if(solar&&!duo())rows.push(['✦','Collect the sunlight',rec.light]);
+ for(const [i,k] of [...stage.pairs].entries()){
+  let label=duo()?(k==='s'?'Pass the sunlight':'Pair '+titles[k]+' · '+(n>i?'gate open':'open the gate')):(k==='s'?'Carry light to the sun seal':'Visit plate '+titles[k]);
+  if(duo()&&n>i)label+=' · '+state.times[i];
+  rows.push([titles[k],label,n>i]);
+ }
+ rows.push([duo()?'✧':'∩',duo()?'Reach the star arch':'Enter the red door',won]);
+ $('goals').innerHTML=rows.map(([symbol,label,yes])=>'<div class="goal '+(yes?'achieved':'')+'"><span class="coin" aria-hidden="true">'+(yes?'✓':symbol)+'</span>'+(yes?'<span class="sr">Complete. </span>':'')+label+'</div>').join('');
+ $('rewindLabel').textContent=duo()?'Rewind duet':'Rewind walk';
+ $('rewind').disabled=turn===0;$('undoBtn').disabled=!turns.length;$('waitBtn').disabled=won;
+ $('note').textContent=message;
+ const position='Red at '+coords(redPos())+', '+description(redPos())+'. Teal at '+coords(bluePos())+', '+description(bluePos())+'.';
+ const options=['U','R','D','L'].map(k=>words[k]+' '+description(next(pos(),k))).join(', ');
+ $('voice').textContent=(duo()?'Duet. ':'Recording. ')+'Beat '+turn+'. '+position+' '+options+'. '+guide;
+ plan.setAttribute('aria-label',stage.name+'. '+position+' '+Object.entries(loc).filter(([c])=>c!=='R'&&c!=='T').map(([c,p])=>description(p)+' at '+coords(p)).join('. '));
+}
+function load(i){
+ index=i;stage=stages[i];cells=stage.map.join('');loc={};
+ for(let p=0;p<70;p++)if(cells[p]!=='.'&&cells[p]!=='-')loc[cells[p]]=p;
+ walk=[loc.R];duet=[loc.T];phase='record';turns=[];message='';won=false;base=landscape();render();
+}
+function snapshot(){
+ turns.push([walk.length,duet.length,phase]);
+}
+function undo(quiet=false){
+ if(!turns.length)return;
+ const [r,t,old]=turns.pop();
+ walk.length=r;duet.length=t;phase=old;won=false;message='';
+ if(!quiet)render();
+}
+function rewind(beat=0){
+ while(turns.length&&(duo()?duet.length:walk.length)-1>beat)undo(true);
+ message='';render();
+}
+function advance(k){
+ if(won)return false;
+ const p=next(pos(),k),state=syncState();
+ if(!land(p)){message='Water at that edge. Choose a neighboring stone.';return false}
+ if(!isOpen(p,state.n)){message='Meet on '+pairName[stage.pairs[state.n]].toLowerCase()+' together to open the way.';return false}
+ if(!duo()){
+  if(walk.length>=33){message='The score holds 32 beats. Undo a few steps or rewind your walk.';return false}
+  if(cells[p]==='D'){
+   const rec=recordState();
+   if(rec.n<stage.pairs.length){
+    message=stage.pairs.includes('s')&&!rec.light?'Catch the golden ray before entering the door.':'Visit '+pairName[stage.pairs[rec.n]].toLowerCase()+' before entering the door.';
+    return false;
+   }
+   snapshot();walk.push(p);phase='duet';
+   message='Through the red door. Each teal step now replays one red step.';
+   return false;
+  }
+  snapshot();walk.push(p);
+  if(cells[p]==='o')message='Sunlight gathered. Bring it to the sun seal.';
+ }else{
+  snapshot();duet.push(p);
+  const after=syncState();
+  if(after.n>state.n)message=after.transfer===duet.length-1?'Sunlight passed to teal. The gate is open.':'The plates sound together. Gate '+titles[stage.pairs[state.n]]+' stays open.';
+  if(cells[p]==='X'){
+   won=true;completed.add(index);return false;
+  }
+ }
+ return true;
+}
+function play(keys){
+ if(dialog.open||document.hidden||won)return;
+ message='';
+ for(const k of keys)if(!advance(k))break;
+ render();
+ if(won)show('complete');
+}
+function routeTo(target){
+ const origin=pos(),q=[[origin,'']],seen=new Set([origin]),n=syncState().n;
+ if(target===origin)return '.';
+ while(q.length){
+  const [p,path]=q.shift();
+  for(const k of ['R','L','U','D']){
+   const to=next(p,k);
+   if(!land(to)||seen.has(to))continue;
+   if(to===target)return path+k;
+   if(!isOpen(to,n)||cells[to]==='D'||cells[to]==='X')continue;
+   seen.add(to);q.push([to,path+k]);
+  }
+ }
+ return '';
+}
+function clickStone(ev){
+ const tile=ev.target.closest('[data-cell]');if(!tile||won)return;
+ const p=Number(tile.dataset.cell),keys=routeTo(p);
+ if(!keys){
+  message=duo()?'Choose a stone on the lower walk. Closed gates need both scarves on matching marks.':'Choose a stone on the upper walk. Teal moves after red enters the door.';
+  $('note').textContent=message;return;
+ }
+ play(keys);
+}
+function displaySteps(k){return [...k].map(c=>c==='.'?'•':glyph[c]).join(' ')}
+function show(kind){
+ let eyebrow='',heading='',content='',actions='';
+ if(kind==='help'){
+  eyebrow='A guide to the courts';heading='How to play';
+  content='<p><b>1. Record the red scarf.</b> Visit the upper marks in the listed order. Walk into the red door to begin a duet.</p><p><b>2. Lead the teal scarf.</b> Each step or wait advances red by one recorded beat. Stand on matching marks on the same beat to open a gate for good.</p><div class="legend"><span class="coin">I</span><span>Match the numerals on both terraces.</span><span class="coin">☼</span><span>Collect the ray with red, then meet on both sun seals to pass it to teal.</span><span class="coin">✧</span><span>Take teal to the star arch to finish.</span></div><p>Tap a stone to follow a shortest open path. Tap your walker’s stone to wait. Use arrows or WASD for one step, Space to wait, Z to undo and R to restart.</p><p>Gold dots in the score mark red’s visits. Select an earlier beat to rewind. Undo on beat zero of the duet takes you back through the door.</p>';
+ }else if(kind==='hint'){
+  eyebrow='Movement '+(index+1)+' / 06';heading=stage.name;
+  content='<p>'+stage.hint+'</p><details><summary>Show one complete solution</summary><p>From the start, each arrow takes one step. Each dot means Wait once.</p><b>Red · '+stage.red.length+' beats</b><p class="steps" aria-label="'+[...stage.red].map(k=>words[k]).join(', ')+'">'+displaySteps(stage.red)+'</p><b>Teal · '+stage.blue.length+' beats</b><p class="steps teal" aria-label="'+[...stage.blue].map(k=>words[k]).join(', ')+'">'+displaySteps(stage.blue)+'</p></details>';
+ }else{
+  const final=index===stages.length-1,all=completed.size===stages.length;
+  eyebrow='Movement '+(index+1)+' complete';heading=all?'The last note lingers.':'In perfect time.';
+  content='<p>'+stage.name+' · '+(walk.length-1)+' red beats and '+(duet.length-1)+' teal beats.</p><p>'+(all?'All six courts are open. Your two walks carry a single thread of sunlight across the water.':final?'The last arch opens. Return to an earlier court to complete the set.':'The two scarves part at the arch. Another court waits across the water.')+'</p>';
+  actions='<button class="outlined" data-do="again">Play again</button><button class="primary" data-do="next">'+(all?'Return to the first court':final?'Next unplayed court':'Next movement')+' →</button>';
+ }
+ $('modal').innerHTML='<div class="row"><span class="caps">'+eyebrow+'</span><button class="close" aria-label="Close dialog" data-do="close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button></div><h2 id="modalHeading">'+heading+'</h2>'+content+'<div class="row">'+(actions||'<button class="primary" data-do="close">Back to the court</button>')+'</div>';
+ if(!dialog.open)dialog.showModal();
+ $('modal').querySelector('.primary').focus({preventScroll:true});
+ dialog.scrollTop=0;
+}
+$('modal').addEventListener('click',ev=>{
+ const btn=ev.target.closest('[data-do]');if(!btn)return;
+ const action=btn.dataset.do;dialog.close();
+ if(action==='again')load(index);
+ else if(action==='next')load(completed.size===stages.length?0:index===stages.length-1?stages.findIndex((s,i)=>!completed.has(i)):index+1);
+ else if(won){$('note').innerHTML='<button id="continue" class="primary">Continue →</button>';$('continue').onclick=()=>show('complete')}
+});
+dialog.addEventListener('cancel',ev=>{ev.preventDefault();$('modal').querySelector('[data-do="close"]').click()});
+$('choose').innerHTML=stages.map((s,i)=>'<option value="'+i+'">'+(i+1)+' · '+s.name+'</option>').join('');
+$('choose').onchange=ev=>{load(Number(ev.target.value));plan.focus({preventScroll:true})};
+$('chapters').onclick=ev=>{const b=ev.target.closest('button');if(b)load(Number(b.dataset.index))};
+$('meter').onclick=ev=>{const b=ev.target.closest('[data-beat]');if(b&&!b.disabled)rewind(Number(b.dataset.beat))};
+$('restart').onclick=()=>load(index);$('rewind').onclick=()=>rewind();$('undoBtn').onclick=()=>undo();
+$('help').onclick=()=>show('help');$('clue').onclick=()=>show('hint');$('waitBtn').onclick=()=>play('.');
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>play(b.dataset.step));
+plan.addEventListener('click',clickStone);
+document.addEventListener('keydown',ev=>{
+ if(dialog.open||document.hidden||ev.metaKey||ev.altKey||ev.ctrlKey||ev.target.tagName==='SELECT')return;
+ const k=ev.key.toLowerCase(),move={arrowup:'U',arrowdown:'D',arrowleft:'L',arrowright:'R',a:'L',w:'U',s:'D',d:'R',' ':'.'}[k];
+ if(k===' '&&ev.target.tagName==='BUTTON'&&ev.target.matches(':focus-visible'))return;
+ if(!move&&!['z','r','?','h'].includes(k))return;
+ ev.preventDefault();if(ev.repeat)return;
+ if(move)play(move);
+ else if(k==='z')undo();
+ else if(k==='r')load(index);
+ else show(k==='h'?'hint':'help');
+});
+document.addEventListener('visibilitychange',()=>document.body.classList.toggle('paused',document.hidden));
+load(0);
+</script>
+</body>
+</html>

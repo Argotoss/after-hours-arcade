@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal Sweep · Flight 213</title>
+<meta name="description" content="Tune an offline oscilloscope to recover the last transmission of missing Flight 213 in this wave-matching game.">
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:6vh 5vw;max-width:920px;background:radial-gradient(ellipse at top,#163139,#071014 75%);min-height:100vh;color:#c5d9db;font:15px/1.6 monospace}
+header,label,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{letter-spacing:1px;font-size:12px}
+h1{font:800 clamp(38px,8vw,76px)/1 system-ui;letter-spacing:-.055em;color:white;margin:24px 0 12px}
+b,output{color:#65ffcc}
+strong{color:#ffc474}
+svg{display:block;width:100%;margin:12px 0;background:#051313;border:1px solid #335558;border-radius:14px;box-shadow:inset 0 0 44px #000}
+path{fill:none;stroke-width:3;filter:drop-shadow(0 0 4px currentColor)}
+label{padding:10px 0;border-bottom:1px solid #274048}
+input{flex:1;min-width:0;accent-color:#65ffcc;cursor:pointer}
+output{width:5ch;text-align:right}
+button{color:white;background:#19353b;border:1px solid #486366;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
+button:hover{background:#285159}
+footer{margin-top:22px}
+</style>
+<header><b>✈ &nbsp; SAR / 213</b> MIRROR SEA · 03:17Z</header>
+<h1>Signal Sweep</h1>
+<p>Flight 213 vanished from radar. Match your trace to the beacon to decode its final call.</p>
+<header><strong>┄ BEACON</strong><b>━ RECEIVER</b><span id="score"></span></header>
+<svg viewBox="0 0 720 280" aria-label="Beacon and receiver waveforms">
+<pattern id="grid" width="30" height="28" patternUnits="userSpaceOnUse"><rect width="30" height="28" fill="none" stroke="#193638"/></pattern>
+<rect width="720" height="280" fill="url(#grid)"/>
+<path stroke="#ffc474" color="#ffc474" stroke-dasharray="7 6"/>
+<path stroke="#65ffcc" color="#65ffcc"/>
+</svg>
+<form>
+<label>Amplitude<input type="range" min="2" max="10" value="4"><output></output></label>
+<label>Period<input type="range" min="4" max="14" value="6"><output></output></label>
+<label>Phase<input type="range" max="330" step="30" value="0"><output></output></label>
+<footer>Tab to select · ← → to tune<button type="reset">Reset [R]</button></footer>
+</form>
+<p role="status" id="call"></p>
+<script>
+const form=document.querySelector('form'),pick=n=>Math.floor(Math.random()*n)
+let target
+function reset(){
+ form.reset()
+ target=[6+pick(5),8+pick(7),30+30*pick(11)]
+ draw()
+}
+function draw(){
+ const values=Array.from(document.querySelectorAll('input'),(el,i)=>{
+ el.nextElementSibling.value=el.value+[' V',' ms','°'][i]
+ return +el.value
+ })
+ document.querySelectorAll('path').forEach((line,i)=>{
+ const [a,t,p]=i?values:target
+ let d='M'
+ for(let x=0;x<=720;x+=2)d+=x+' '+(140-12*a*Math.sin(2*Math.PI*(x/(30*t)+p/360)))+' '
+ line.setAttribute('d',d)
+ })
+ const [a,t,p]=values.map((v,i)=>Math.abs(v-target[i]))
+ const error=a*4+t*4+Math.min(p,360-p)/6
+ document.querySelector('#score').textContent=Math.max(0,100-error)+'% LOCK'
+ document.querySelector('#call').textContent=error?'':'✓ SIGNAL LOCKED · “213 to rescue. We ditched near the weather buoy. All aboard the rafts. Look for the red flare.”'
+}
+form.oninput=draw
+form.querySelector('button').onclick=e=>{e.preventDefault();reset()}
+document.onkeydown=e=>{if(e.key.toLowerCase()==='r'&&!e.metaKey&&!e.ctrlKey)reset()}
+reset()
+</script>
+</html>

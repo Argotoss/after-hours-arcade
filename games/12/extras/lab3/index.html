@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#192f3b">
+<meta name="description" content="Pin a paper score, crank a clockwork canary and solve five musical puzzles or compose your own looping music box melody.">
+<title>Tin Canary · Bad Patent Office</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 23Q12 23 14 11A7 7 0 1 1 27 15L31 17L26 19Q20 33 4 23' stroke='%23192f3b' stroke-width='2' fill='%23ffc449'/%3E%3Ccircle cx='22' cy='12' r='2'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#192f3b;--paper:#fff9e8;--gold:#ffc449;--teal:#207970;--red:#cd452f;--mono:"American Typewriter","Courier New",monospace;--serif:"Iowan Old Style",Georgia,serif;--line:2px solid var(--ink);font:600 16px "Avenir Next","Trebuchet MS",Arial,sans-serif;color:var(--ink);background:#efe4ca}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#fff8e4,transparent 85%)}
+button,input{font:inherit;color:inherit;accent-color:var(--teal)}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.15;background:none;border:0;padding:0;touch-action:manipulation;font-weight:750;-webkit-tap-highlight-color:transparent;user-select:none}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #0673bc;outline-offset:3px;z-index:5}
+button:active:not(:disabled){translate:0 2px}
+[hidden]{display:none!important}
+svg{display:block}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{width:min(94%,1170px);margin:auto}
+header{background:var(--ink);color:var(--paper);border-bottom:3px solid #0e222c}
+.bar,.intro,.flex,.modes,.info,.transport,footer,.sides,.utilities{display:flex;align-items:center;gap:12px}
+.bar,.intro,.info,.transport,footer,.sides{justify-content:space-between}
+.bar{min-height:62px}
+.brand{font:900 clamp(21px,2.4vw,31px)/1 var(--serif);letter-spacing:-.05em;gap:10px}
+.brand svg{width:51px;transform:rotate(-8deg)}
+header button{min-height:42px}
+header button:hover,header button[aria-pressed=true]{color:var(--gold)}
+#help{width:38px;border-left:1px solid #ffffff47;padding-left:13px}
+#help .ic{width:24px;height:24px}
+.intro{padding:clamp(15px,2.5vh,28px) 0}
+.intro .flex{gap:17px}
+.tag{background:var(--gold);border:var(--line);border-radius:6px;box-shadow:0 2px var(--ink);transform:rotate(-5deg);font:900 12px/1 var(--mono);letter-spacing:.1em;display:grid;place-items:center;padding:6px 10px 3px}
+.tag b{font:900 28px/1.1 var(--serif);letter-spacing:0}
+h1,h2{font:900 clamp(34px,3.8vw,48px)/1 var(--serif);letter-spacing:-.05em}
+.intro p{font-size:clamp(14px,1.3vw,17px);margin-top:5px;font-weight:550}
+.modes{border:var(--line);border-radius:12px;box-shadow:0 2px var(--ink);background:var(--paper);gap:0;overflow:hidden;flex:none}
+.modes button{min-height:42px;padding:0 16px;font-size:15px}
+.modes button+button{border-left:var(--line)}
+.modes [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.modes [aria-pressed=true] svg{color:var(--gold)}
+.workshop{display:grid;grid-template-columns:37% minmax(0,1fr);gap:clamp(15px,2vw,28px)}
+.cabinet,.desk{border:2.5px solid var(--ink);border-radius:19px;box-shadow:0 4px var(--ink),0 8px 0 #192f3b17;overflow:hidden}
+.cabinet{position:relative;background:radial-gradient(ellipse at 50% 34%,#fdf7da,#b1ddd0 69%,#84bdb3);display:flex;flex-direction:column;justify-content:center;isolation:isolate}
+.cabinet:before{content:"";position:absolute;inset:9px;border:1.5px solid #30615e77;border-radius:12px;pointer-events:none;z-index:-1}
+.machine{width:100%;margin:auto;min-height:0;max-height:535px;overflow:visible}
+#crank{cursor:grab;touch-action:none;transform-origin:317px 366px}
+#crank:active{cursor:grabbing}
+#crank:hover .grip,#crank:focus-visible .grip{fill:#fff0a7}
+#bird,#wing,#tail,#beak,#bigGear,#smallGear,#crank,#reader,#eye{transition:transform .19s cubic-bezier(.2,.8,.3,1)}
+#bird{transform-origin:189px 279px}
+#tail{transform-origin:118px 204px}
+#wing{transform-origin:174px 184px}
+#beak{transform-origin:257px 111px}
+#eye{transform-origin:235px 96px}
+#bigGear{transform-origin:163px 188px}
+#smallGear{transform-origin:201px 208px}
+.sing #bird{transform:translateY(-5px) rotate(-3deg)}
+.sing #wing{transform:rotate(14deg)}
+.sing #tail{transform:rotate(12deg)}
+.sing #beak{transform:rotate(19deg)}
+.sing #eye{transform:scaleY(.28)}
+.chirp{opacity:0;transform-origin:300px 90px}
+.sing .chirp{animation:chirp .6s ease-out}
+@keyframes chirp{0%{opacity:0;transform:translate(-12px,12px) scale(.5)}24%,75%{opacity:1}100%{opacity:0;transform:translate(9px,-15px)}}
+.readout{display:flex;gap:9px;justify-content:center;align-items:center;background:var(--ink);color:var(--paper);font:700 14px/1.2 var(--mono);letter-spacing:.025em;min-height:46px;padding:8px 10px;text-align:center}
+.lamp{background:#668883;width:10px;height:10px;display:inline-block;border:1px solid #fef8d5;border-radius:50%;flex:none}
+.sing .lamp{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.desk{background:var(--paper);padding:clamp(15px,2vw,25px);display:flex;flex-direction:column;gap:15px}
+h2{font-size:clamp(24px,2.25vw,30px)}
+.kicker{font:800 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:#346560;margin-bottom:5px}
+.key{border:var(--line);border-radius:9px;min-height:39px;background:#fffbed;padding:7px 12px;box-shadow:0 2px var(--ink);font-size:15px;white-space:nowrap}
+.key:not(:disabled):hover{background:#fce6ac}
+.key:active:not(:disabled){box-shadow:none}
+.square{width:39px;padding:0}
+.gold{background:var(--gold)}
+.green{background:var(--teal);color:white}
+.green:not(:disabled):hover{background:#155b54}
+#stamps{display:flex;gap:5px;margin-right:3px}
+#stamps i{width:11px;height:11px;border:1.5px solid var(--ink);border-radius:50%;background:#f2e7cb}
+#stamps .done{background:#419789;box-shadow:inset 0 0 0 1px var(--paper)}
+#stamps .here{outline:1.5px solid var(--ink);outline-offset:2px}
+.score{--label:58px;--gutter:11px;position:relative;border:var(--line);border-radius:12px;overflow:hidden;background:#e8d8ae}
+.target,.rail,.row{display:grid;grid-template-columns:var(--label) repeat(8,minmax(0,1fr));align-items:stretch}
+.target,.rail{padding-inline:var(--gutter)}
+.target{min-height:49px;align-items:center;background:#d3eae0;border-bottom:var(--line)}
+#cue{color:#14574f;font-size:13px;gap:3px;min-height:42px;justify-content:flex-start}
+#cue svg{width:15px}
+.token{text-align:center;font:800 16px/1.1 var(--mono);border-left:1px solid #3868633d;position:relative;padding:6px 0}
+.token.match{color:#176355}
+.token.match:after{content:"";width:13px;height:3px;background:#218371;position:absolute;bottom:0;left:calc(50% - 6.5px);border-radius:3px}
+.token.live{background:var(--gold);border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.roll{position:relative;padding:5px var(--gutter);background:linear-gradient(90deg,#c2945a,#f2d89d 2%,#fff4d5 7%,#fff7df 92%,#eac58b 98%,#b8854a)}
+.roll:before,.roll:after{content:"";position:absolute;top:0;bottom:0;width:6px;background:radial-gradient(ellipse closest-side,#876641 60%,transparent 100%) 0 0/6px 13px repeat-y;opacity:.73;pointer-events:none}
+.roll:before{left:3px}.roll:after{right:3px}
+.row{height:clamp(36px,5.2vh,47px);border-bottom:1px solid #a48d6155}
+.row:last-child{border-bottom:0}
+.pitch{font:900 16px var(--mono);gap:5px}
+.pitch i{height:13px;width:5px;border-radius:2px;background:var(--color)}
+.pitch:hover{color:var(--teal)}
+.cell{position:relative;border-left:1px dashed #b19d7780;display:grid;place-items:center;outline-offset:-3px!important}
+.cell:nth-child(6){border-left:2px solid #a6834c91}
+.cell:nth-child(even){background:#ba8d4320}
+.cell.live{background:#ffcb537d;box-shadow:inset 2px 0 #c28b2e88,inset -2px 0 #c28b2e88}
+.cell:before{content:"";width:8px;height:8px;border-radius:50%;background:#92764f;box-shadow:inset 0 2px 2px #60411f,0 1px 0 white}
+.cell[aria-pressed=true]:before{width:clamp(23px,3vw,30px);height:clamp(23px,3vw,30px);box-sizing:border-box;border:2px solid var(--ink);background:radial-gradient(circle at 34% 26%,#fff9c9 0 9%,#ffe490 12%,#ffc449 42%,#c47a21 79%);box-shadow:0 2px var(--ink),0 4px 3px #57340050,inset 0 0 0 2px #ffe598}
+.cell[aria-pressed=true]:after{content:"";width:12px;height:3px;border-radius:4px;background:#69491b;position:absolute;rotate:-38deg;box-shadow:0 1px #fff3ae}
+.cell[aria-pressed=true].live:before{outline:3px solid var(--teal);outline-offset:1px}
+.cell.hit:before{box-shadow:0 2px var(--ink),0 4px 3px #57340050,inset 0 0 0 2px #ffe598,0 0 0 3px #83bca8}
+.cell.miss:before{outline:2px dashed var(--red);outline-offset:2px}
+.cell.cued:before{width:20px;height:20px;background:#70b9a7;border:2px solid var(--ink);box-shadow:inset 0 0 0 3px #c5f8df}
+@media(hover:hover){.cell:hover{background:#ffe5a1}.cell[aria-pressed=false]:hover:before{width:18px;height:18px;background:#efba47;border:1px solid var(--ink)}}
+.rail{background:#f0dfb8;border-top:1.5px solid var(--ink);min-height:29px;font:800 13px var(--mono);text-align:center;align-items:center}
+.rail b{font-size:11px;letter-spacing:.05em}
+.rail button{height:100%;font:inherit}
+.rail .live{background:var(--ink);color:var(--gold)}
+.sides{font-size:14px;min-height:33px;gap:8px}
+.sides .flex,.utilities{gap:8px}
+#feedback{font-size:14px}
+#feedback.good{color:#116358}
+.text{min-height:34px;font-size:14px;gap:5px}
+.text:not(:disabled):hover{color:var(--teal);text-decoration:underline}
+.text .ic{width:17px;height:17px}
+.transport{border-top:1px solid #cdbf9e;padding-top:14px;margin-top:auto;flex-wrap:wrap}
+.transport .flex{gap:9px}
+.transport .key{min-height:44px}
+#play{min-width:100px;font-size:17px}
+#loop[aria-pressed=true]{background:#b4e1d5;box-shadow:inset 0 2px #538176}
+.speed{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;font-size:12px;min-width:110px;width:30%}
+.speed output{font:800 13px var(--mono)}
+.speed input{grid-column:1/-1;width:100%;margin:0;cursor:pointer}
+#freebar{background:#d3eae0;min-height:49px;padding:5px 13px;border-bottom:var(--line)}
+#freebar button{font-size:13px;border-radius:5px;padding:7px}
+#freebar button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+footer{padding:18px 2px;font-size:13px;color:#415b5c}
+footer .ic{width:16px}
+footer .text{font-size:13px}
+dialog{background:var(--paper);color:inherit;border:3px solid var(--ink);border-radius:18px;box-shadow:0 5px var(--ink);width:min(92%,460px);padding:25px}
+dialog::backdrop{background:#142c39a6}
+dialog p{font-weight:500;line-height:1.5;margin:13px 0}
+dialog .flex{justify-content:flex-end;margin-top:20px}
+@media(max-width:940px){.workshop{grid-template-columns:34% minmax(0,1fr);gap:15px}.desk{padding:14px;gap:11px}.score{--label:48px}.transport .key{padding-inline:9px}.modes button{padding-inline:10px}.intro p{max-width:330px}.intro .flex{gap:12px}#stamps{display:none}.readout{font-size:12px}.transport .flex{gap:7px}.speed{min-width:90px}.key{font-size:14px}}
+@media(max-width:760px){.wrap{width:min(94%,600px)}.workshop{grid-template-columns:1fr}.intro{flex-wrap:wrap;gap:13px;padding:14px 0}.intro p{max-width:none}.modes{width:100%}.modes button{flex:1;min-height:36px}.cabinet{height:225px;display:grid;grid-template-columns:65% 35%;align-items:center}.machine{height:220px;width:100%;margin:0}.readout{justify-self:start;flex-direction:column;width:calc(100% - 18px);border-radius:10px;min-height:70px;font-size:13px}.bar{min-height:53px}.brand{gap:6px}.brand svg{width:39px}.row{height:40px}.desk{padding:14px}.intro h1{font-size:32px}.tag{padding:5px 7px 2px}.tag b{font-size:23px}#stamps{display:flex}.machine #crank{stroke-width:4}.speed{width:33%}}
+@media(max-width:490px){.bar .flex:last-child{gap:5px}#sound{font-size:12px;gap:3px}#help{border:0;width:28px;padding:0}.intro .flex{gap:10px}.intro p{font-size:13px;line-height:1.25}.cabinet{height:181px;grid-template-columns:62% 38%}.machine{height:179px}.desk{padding:11px;gap:10px}.score{--label:38px;--gutter:8px}.info .flex{gap:7px}#stamps{display:none}.cell[aria-pressed=true]:before{width:23px;height:23px}.pitch{font-size:13px;gap:2px}.pitch i{width:3px}.token{font-size:14px}#cue{font-size:12px;gap:0}#cue svg{width:11px}.row{height:36px}.key.square{width:34px;min-height:35px}.rail b{font-size:10px}.sides{flex-wrap:wrap}.text,#feedback{font-size:13px}.transport{gap:10px;padding-top:10px}.transport .flex{flex:1}.transport .key{min-height:42px}#play{min-width:80px}.speed{width:28%;min-width:85px;gap:2px}.speed output{font-size:12px}.speed span{font-size:11px}footer{gap:8px;font-size:12px}.transport .key{padding-inline:7px}.transport .ic{width:17px}.kicker{font-size:11px}.modes button{font-size:14px}#freebar{padding:4px 5px;gap:3px}#freebar .flex{gap:2px}#freebar button{padding-inline:5px}}
+@media(max-width:370px){.brand{font-size:18px}.brand svg{width:32px}.transport .flex{justify-content:space-between}.speed{width:100%;display:flex;gap:8px}.speed output{white-space:nowrap}.speed input{flex:1;min-width:0}.modes button{font-size:13px}.tag{display:none}.cell[aria-pressed=true]:before{width:21px;height:21px}.desk{padding:8px}.score{--label:35px}.sides{gap:3px}h2{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}.sing #bird,.sing #wing,.sing #tail,.sing #eye{transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .5-1 2.2m0 3v.2"/></symbol>
+<symbol id="i-go" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+<symbol id="i-step" viewBox="0 0 24 24"><path d="M4 5v14l11-7zM20 5v14"/></symbol>
+<symbol id="i-loop" viewBox="0 0 24 24"><path d="M4 11V9q0-4 4-4h12m-4-4 4 4-4 4m4 4v2q0 4-4 4H4m4 4-4-4 4-4"/></symbol>
+<symbol id="i-song" viewBox="0 0 24 24"><path d="M8 17V6l12-3v12M8 10l12-3"/><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="m3 21 5-1L21 7l-4-4L4 16zM14 6l4 4M4 16l4 4"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 9h10a6 6 0 1 1 0 12h-2M9 4 4 9l5 5"/></symbol>
+<symbol id="i-clear" viewBox="0 0 24 24"><path d="m5 7 1 14h12l1-14M3 7h18M9 7V3h6v4m-6 4v6m4-6v6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></symbol>
+</defs></svg>
+<header><div class="wrap bar">
+<div class="brand flex"><svg viewBox="0 0 56 40" aria-hidden="true"><g fill="#ffc449" stroke="#fff9e8" stroke-width="2.3" stroke-linejoin="round"><path d="M19 17h33v7h-5v8h-6v-8h-6v5h-6v-5H19c-10 14-24-2-14-10C-2 2 17-3 19 10z"/><path fill="#192f3b" d="M14 13Q5 13 8 7T14 13M14 20Q5 19 7 25T14 20"/><path d="M23 13h5v15h-5z"/></g></svg>Bad Patent Office</div>
+<div class="flex"><button id="sound" aria-pressed="false"></button><button id="help" aria-label="How to play" title="How to play"><svg class="ic"><use href="#i-help"/></svg></button></div>
+</div></header>
+<main class="wrap">
+<div class="intro"><div class="flex"><div class="tag">LAB<b>03</b></div><div><h1>Tin Canary</h1><p id="subtitle">Match the cue with brass pins, then crank the bird.</p></div></div>
+<div class="modes" role="group" aria-label="Workshop mode"><button id="challenge" aria-pressed="true"><svg class="ic"><use href="#i-song"/></svg>Match a tune</button><button id="compose" aria-pressed="false"><svg class="ic"><use href="#i-pencil"/></svg>Free compose</button></div></div>
+<div class="workshop">
+<section class="cabinet" aria-label="Clockwork canary">
+<svg class="machine" viewBox="0 0 400 450" xmlns="http://www.w3.org/2000/svg" aria-labelledby="birdTitle">
+<title id="birdTitle">A brass songbird with a moving score and hand crank</title>
+<defs>
+<linearGradient id="brass" x2=".28" y2="1"><stop stop-color="#fff3a1"/><stop offset=".36" stop-color="#ffce55"/><stop offset=".76" stop-color="#eb982f"/><stop offset="1" stop-color="#c66424"/></linearGradient>
+<linearGradient id="blue" x1="0" x2=".4" y2="1"><stop stop-color="#91d3c7"/><stop offset=".45" stop-color="#48a199"/><stop offset="1" stop-color="#236568"/></linearGradient>
+<linearGradient id="wood" x2=".08" y2="1"><stop stop-color="#dc8152"/><stop offset=".5" stop-color="#b95337"/><stop offset="1" stop-color="#88352b"/></linearGradient>
+<pattern id="engrave" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M1 0v6" stroke="#192f3b" opacity=".23" stroke-width="1.5"/></pattern>
+<clipPath id="window"><rect x="77" y="335" width="160" height="52" rx="6"/></clipPath>
+<g id="screw" stroke="#192f3b" stroke-width="2"><circle r="5.6" fill="#ffda75"/><path d="m-2.7 2.7 5.4-5.4"/></g>
+<g id="gear" fill="#fac24b" stroke="#192f3b" stroke-width="2.5" stroke-linejoin="round"><path d="M-5-26H5l1 6 5 2 5-4 7 8-5 5 2 5 6 1V6l-7 1-2 5 4 5-7 6-5-4-5 2-1 6h-9l-1-7-5-2-5 4-7-7 5-5-2-5-6-1v-9l7-1 2-5-4-5 7-7 5 5 5-2z"/><circle r="14" fill="#275f61"/><path d="M-13 0h26M0-13v26" stroke="#ffce5c" stroke-width="5"/><circle r="6"/><path d="m-2 2 4-4"/></g>
+<path id="spark" d="M0-12Q1 0 9 0Q0 1 0 12Q-1 1-9 0Q-1-1 0-12Z" fill="#fff9d6" stroke="#306166" stroke-width="1.7"/>
+</defs>
+<g stroke="#192f3b" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.3">
+<g fill="none" stroke="#659c90" stroke-width="1.2"><circle cx="192" cy="172" r="142" stroke-dasharray="2 7"/><circle cx="192" cy="172" r="133"/><path d="M39 172h21m263 0h22M192 19v20M83 63l12 12m195 0 13-13M83 281l12-12m195 0 13 12"/></g>
+<use href="#spark" x="76" y="107"/><use href="#spark" x="316" y="219"/><use href="#spark" transform="translate(49 138) scale(.53)"/><use href="#spark" transform="translate(337 193) scale(.55)"/>
+<ellipse cx="201" cy="420" rx="167" ry="12" stroke="none" fill="#254e4a" opacity=".2"/>
+<path d="M65 397h39v21q-20 8-39 0zm212 0h39v21q-20 8-39 0z" fill="#864538"/>
+<path d="M50 309h282v92H50z" fill="url(#wood)"/>
+<path d="M58 320h267v72H58z" stroke="#71352b" stroke-width="1.7" fill="none"/>
+<path d="M58 326q62-8 125-1t131 0M64 391q117-7 219-1" stroke="#f4a16d" stroke-width="2" opacity=".6" fill="none"/>
+<rect x="40" y="395" width="301" height="15" rx="6" fill="url(#brass)"/>
+<path d="M48 401h285" stroke="#fff3af" stroke-width="2"/>
+<path d="M70 279h242l21 24H49z" fill="#fdaf63"/>
+<rect x="39" y="298" width="304" height="16" rx="6" fill="url(#brass)"/>
+<path d="M47 303h285" stroke="#fff2a1" stroke-width="2"/>
+<path d="M91 287h182M70 292h104" stroke="#a35030" stroke-width="1.4"/>
+<rect x="67" y="325" width="180" height="69" rx="10" fill="#244855"/>
+<rect x="77" y="332" width="160" height="55" rx="6" fill="#fff3cd"/>
+<g clip-path="url(#window)" stroke="none"><g id="reader"></g><rect x="146" y="332" width="20" height="57" fill="#f35f3a" opacity=".2"/><path d="M156 331v56" stroke="#c14127" stroke-width="2"/></g>
+<path d="M148 329h16l-8 9z" fill="#f66143" stroke-width="2"/>
+<use href="#screw" x="53" y="306"/><use href="#screw" x="329" y="306"/><use href="#screw" x="54" y="403"/><use href="#screw" x="327" y="403"/>
+<path d="M151 221l3 22 17 9-7 26m41-52 2 18 14 10-6 24" fill="none" stroke-width="12"/>
+<path d="M151 221l3 22 17 9-7 26m41-52 2 18 14 10-6 24" fill="none" stroke="#db8e35" stroke-width="6"/>
+<path d="M146 282q-1-12 17-11t24 11zm51 0q1-12 18-11t23 11z" fill="url(#brass)"/>
+<use href="#screw" x="171" y="252"/><use href="#screw" x="221" y="254"/>
+<g id="bird">
+<g id="tail"><path d="M137 188Q79 191 29 159q-8 23 26 42l-19 4q6 20 41 22l-12 9q28 14 74-20z" fill="url(#blue)"/>
+<path d="M114 206q-42 2-79-34m78 43q-32 13-65-5m65 13-39 11" fill="none" stroke="#123f49" stroke-width="2"/>
+<path d="m47 170-9 13m26-3-7 17m7 11 2 14" stroke="#f9d264" stroke-width="6"/></g>
+<path d="M197 73Q175 62 147 65q3-13 31-14-14-13-9-24 19 0 39 29l-2-18q17 7 11 33" fill="#ef6240"/>
+<path d="M176 34q12 11 19 23m-37 1 20-1" fill="none" stroke="#ffad6e" stroke-width="3"/>
+<path d="M189 75q32-32 63-3 18 17 10 51-4 21 1 44c13 71-60 105-119 68q-37-22-47-58 49-9 67-51 8-32 25-51z" fill="url(#brass)"/>
+<path d="M244 133q-34 25-48 54-16 38-51 42 46 32 91 2 32-19 22-69l-2-32z" fill="#ffebaa" stroke="none"/>
+<path d="M112 192q69 96 138 21-40 66-107 21z" fill="url(#engrave)" stroke="none"/>
+<path d="M180 94q12-25 38-28" stroke="#fff5c3" stroke-width="6" fill="none"/>
+<path d="M166 123q37 28 93 9l1 12q-51 20-99-9z" fill="url(#blue)" stroke-width="2.7"/>
+<circle cx="238" cy="143" r="3" fill="#ffe591" stroke-width="1.5"/>
+<circle cx="216" cy="145" r="3" fill="#ffe591" stroke-width="1.5"/>
+<circle cx="231" cy="96" r="20" fill="#edac42" stroke-width="2"/>
+<circle cx="233" cy="96" r="15" fill="#fff5cf" stroke-width="2.6"/>
+<g id="eye"><circle cx="236" cy="96" r="9" fill="#192f3b" stroke="none"/><circle cx="239" cy="92" r="3.5" fill="#fff" stroke="none"/></g>
+<path d="M222 70q12-5 19 1" fill="none"/>
+<ellipse cx="213" cy="118" rx="11" ry="6" fill="#e97548" stroke="none"/>
+<path id="beak" d="m256 109 33 1-28 15z" fill="#e77830"/>
+<path d="M257 111l6-15 30 13z" fill="#feac41"/>
+<g id="wing">
+<path d="M205 167q-19-33-52-14-27 21-71 12 7 21 23 25l-11 5q7 14 27 15l-6 7q39 12 67-8 22-17 23-42z" fill="url(#blue)"/>
+<path d="M98 174q32 8 57-10m-47 27q24 5 46-8m-31 25q23 0 43-12" fill="none" stroke="#bce5c8" stroke-width="3"/>
+<path d="M121 167q0 14 10 20m-7 7q3 10 11 14" fill="none" stroke="#f8cb61" stroke-width="5"/>
+<circle cx="164" cy="188" r="34" fill="#1e4652" stroke="#142c36"/>
+<circle cx="164" cy="188" r="30" fill="none" stroke="#82b3a5" stroke-width="1.3" stroke-dasharray="2 5"/>
+<g id="bigGear"><use href="#gear" x="163" y="188"/></g>
+</g>
+<g id="smallGear"><use href="#gear" transform="translate(201 208) scale(.62)"/></g>
+<path d="M223 173q15-9 27-9m-29 17q17-9 29-8m-24 16q14-6 23-5" fill="none" stroke-width="2.5"/>
+<use href="#screw" x="181" y="112"/><use href="#screw" x="224" y="224"/>
+</g>
+<g class="chirp" fill="#207970" stroke-width="2.5"><path d="M312 88V56l27-7v30h-5V60l-17 5v23z"/><ellipse cx="309" cy="89" rx="8" ry="6" transform="rotate(-20 309 89)"/><ellipse cx="331" cy="80" rx="8" ry="6" transform="rotate(-20 331 80)"/><path d="M317 115l18 6m-20-15 18-4" fill="none"/></g>
+<circle cx="317" cy="366" r="29" fill="#81402c"/>
+<circle cx="317" cy="366" r="24" fill="url(#brass)"/>
+<circle cx="317" cy="366" r="17" fill="#327067"/>
+<g id="crank" tabindex="0" role="button" aria-label="Crank one beat. Click or drag clockwise." aria-keyshortcuts="Enter Space">
+<circle cx="317" cy="366" r="62" fill="transparent" stroke="none"/>
+<path d="M311 358l42-31 11 12-41 35q-7 6-14-1t2-15z" fill="url(#brass)"/>
+<use href="#screw" x="317" y="366"/>
+<circle cx="360" cy="332" r="15" fill="#9c392b"/>
+<circle class="grip" cx="363" cy="329" r="14" fill="#f36142"/>
+<path d="M356 325q2-6 9-5" fill="none" stroke="#ffbc8f" stroke-width="3"/>
+</g>
+</g>
+</svg>
+<div class="readout"><i class="lamp"></i><span id="display" role="status" aria-atomic="true">Ready to crank</span></div>
+</section>
+<section class="desk" aria-label="Music box score">
+<div class="info"><div><div id="kicker" class="kicker"></div><h2 id="song"></h2></div>
+<div class="flex" id="nav"><div id="stamps" aria-hidden="true"></div><button id="prev" class="key square" aria-label="Previous tune"><svg class="ic"><use href="#i-prev"/></svg></button><button id="next" class="key square" aria-label="Next tune"><svg class="ic"><use href="#i-next"/></svg></button></div>
+<button class="key" id="sample" hidden>Load example</button></div>
+<div class="score">
+<div class="target" id="target"><button id="cue" aria-label="Play the cue melody"></button></div>
+<div id="freebar" class="sides" hidden><div class="flex" role="group" aria-label="Score page"><button id="page0">Beats 1–8</button><button id="page1">9–16</button></div><button id="copy">Copy 1–8 to 9–16</button></div>
+<div class="roll" id="roll" role="group" aria-label="Pin board. Arrow keys move between holes. Space toggles a pin."></div>
+<div class="rail" id="rail"><b>BEAT</b></div>
+</div>
+<div class="sides"><span id="feedback" role="status"></span><div class="utilities">
+<button id="hint" class="text">Hide cue</button>
+<button id="undo" class="text" title="Undo the last edit"><svg class="ic"><use href="#i-undo"/></svg>Undo</button>
+<button id="clear" class="text"><svg class="ic"><use href="#i-clear"/></svg>Clear</button>
+</div></div>
+<div class="transport"><div class="flex"><button class="key gold" id="play"></button><button class="key" id="step" title="Advance one beat"><svg class="ic"><use href="#i-step"/></svg>Crank</button><button id="loop" class="key square" title="Loop playback" aria-label="Loop playback" aria-pressed="false"><svg class="ic"><use href="#i-loop"/></svg></button></div>
+<label class="speed"><span>Tempo</span><output id="bpm"></output><input type="range" min="60" max="180" step="5" value="105" id="tempo" aria-label="Tempo in beats per minute"></label></div>
+</section>
+</div>
+<footer><span class="flex" id="saved"></span><button class="text" id="reset"><svg class="ic"><use href="#i-reset"/></svg>Reset workshop</button></footer>
+</main>
+<dialog id="instructions"><h2>Wind up a tune</h2><p><b>Match a tune.</b> Press Cue to see and hear the pattern. Tap a hole to place a pin, or tap a pin to remove it. Only one pitch fits each beat. A dash means leave it empty.</p><p>Match all eight beats to earn a stamp. Hide the cue for a memory challenge. The arrows switch tunes.</p><p><b>Free compose.</b> Stack pins for chords. Your two pages play as one 16-beat strip. Tap a note name to audition it or a beat number to start there.</p><p><b>Crank</b> advances a beat. You can also drag the red handle clockwise. Arrow keys move between holes. Space places a pin. Sound is optional.</p><form method="dialog" class="flex"><button class="key gold">Got it</button></form></dialog>
+<dialog id="wipe"><h2>Reset the workshop?</h2><p>This clears your stamps, edited tunes and free composition on this device. The starter pins will return.</p><form method="dialog" class="flex"><button class="key" value="cancel">Keep my work</button><button class="key gold" value="yes">Reset everything</button></form></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), icon=name=>'<svg class="ic" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
+const names=['C4','D4','E4','G4','A4','C5'], colors=['#b44631','#c47622','#98802c','#247669','#24658a','#805783'];
+const frequencies=[261.626,293.665,329.628,391.995,440,523.251];
+const tunes=[
+ ['The Morning Post',[1,4,8,4,2,4,2,1]],
+ ['A Hat in Flight',[4,8,16,32,16,8,2,4]],
+ ['Two for Tea',[8,4,0,2,4,0,8,1]],
+ ['The Night Porter',[16,4,8,0,32,16,2,8]],
+ ['Last Train to June',[32,0,8,16,4,2,0,1]]
+];
+const example=[5,8,16,8,2,4,8,0,17,8,4,32,16,8,2,5];
+const key='badPatentOffice.tinCanary.v1';
+function initial(){return {free:false,index:0,pages:0,tempo:105,loop:false,sound:false,hide:false,won:tunes.map(()=>false),boards:tunes.map((t,i)=>t[1].map((n,j)=>i===0&&[0,2,5].includes(j)?n:0)),draft:Array(16).fill(0)}}
+let s=initial(),stored=true;
+try{
+ const data=JSON.parse(localStorage.getItem(key));
+ const valid=(a,n,max)=>Array.isArray(a)&&a.length===n&&a.every(k=>Number.isInteger(k)&&k>=0&&k<=max);
+ if(data&&valid(data.draft,16,63)&&Array.isArray(data.boards)&&data.boards.length===tunes.length&&data.boards.every(a=>valid(a,8,32)&&a.every(n=>(n&(n-1))===0))&&Array.isArray(data.won)&&data.won.length===tunes.length){
+  s.boards=data.boards;s.draft=data.draft;s.won=data.won.map(Boolean);
+  for(const k of ['free','loop','sound','hide'])s[k]=data[k]===true;
+  if(Number.isInteger(data.index)&&tunes[data.index])s.index=data.index;
+  s.pages=data.pages===1?1:0;
+  if(Number.isInteger(data.tempo)&&data.tempo>=60&&data.tempo<=180)s.tempo=data.tempo;
+ }
+}catch(e){stored=false}
+let ctx=null,master=null,timer=null,chirp=null,playing='',beat=-1,angle=0,undoStack=[],activeCell=0;
+const board=()=>s.free?s.draft:s.boards[s.index],goal=()=>tunes[s.index][1],offset=()=>s.free?s.pages*8:0;
+const notation=mask=>names.filter((n,i)=>mask&(1<<i)).join(' + ')||'–';
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(s));stored=true}catch(e){stored=false}
+ $('saved').innerHTML=stored?icon('check')+'Saved on this device':'Storage unavailable · session only';
+}
+function audio(){
+ if(!s.sound)return;
+ try{
+  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.45;master.connect(ctx.destination)}
+  if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+  master.gain.setTargetAtTime(.45,ctx.currentTime,.01);
+ }catch(e){s.sound=false;controls();save();$('display').textContent='Visual playback only'}
+}
+function ring(mask){
+ if(!s.sound||!ctx||!master)return;
+ const time=ctx.currentTime,count=names.filter((_,i)=>mask&(1<<i)).length||1;
+ frequencies.forEach((f,i)=>{
+  if(!(mask&(1<<i)))return;
+  [[1,.28,1.18],[2.007,.085,.5],[3.985,.03,.24]].forEach(([ratio,vol,duration])=>{
+   const note=ctx.createOscillator(),gain=ctx.createGain(),start=time+i*.003;
+   note.frequency.value=f*ratio;note.type='sine';
+   gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(vol/Math.sqrt(count),start+.008);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+   note.connect(gain);gain.connect(master);note.start(start);note.stop(start+duration+.01);
+  });
+ });
+}
+const holes=[],tokens=[],numbers=[];
+for(let c=0;c<8;c++){
+ const t=document.createElement('span');t.className='token';tokens.push(t);$('target').append(t);
+ const n=document.createElement('button');numbers.push(n);$('rail').append(n);n.onclick=()=>manual(offset()+c);
+}
+for(let r=5;r>=0;r--){
+ const row=document.createElement('div');row.className='row';
+ const label=document.createElement('button');label.className='pitch';label.setAttribute('aria-label','Audition '+names[r]);label.innerHTML='<i style="--color:'+colors[r]+'"></i>'+names[r];
+ label.onclick=()=>{stop();audio();sing(1<<r,names[r])};row.append(label);
+ for(let c=0;c<8;c++){
+  const b=document.createElement('button'),idx=holes.length;
+  b.className='cell';b.tabIndex=idx===0?0:-1;
+  b.onfocus=()=>{holes[activeCell].tabIndex=-1;activeCell=idx;b.tabIndex=0};
+  b.onclick=()=>edit(c,r);
+  b.onkeydown=e=>{
+   const move={ArrowRight:c<7?1:0,ArrowLeft:c>0?-1:0,ArrowDown:r>0?8:0,ArrowUp:r<5?-8:0,Home:-c,End:7-c}[e.key];
+   if(move!==undefined){e.preventDefault();holes[idx+move].focus()}
+  };
+  row.append(b);holes.push(b);
+ }
+ $('roll').append(row);
+}
+function controls(){
+ $('sound').innerHTML=icon(s.sound?'sound':'mute')+(s.sound?'Sound on':'Sound off');
+ $('sound').setAttribute('aria-pressed',s.sound);
+ $('play').innerHTML=icon(playing==='score'?'stop':'go')+(playing==='score'?'Stop':'Play');
+ $('cue').innerHTML=icon(playing==='cue'?'stop':'go')+'Cue';
+ $('cue').setAttribute('aria-label',playing==='cue'?'Stop cue':'Play the cue melody');
+ $('loop').setAttribute('aria-pressed',s.loop);
+ $('tempo').value=s.tempo;$('bpm').textContent=s.tempo+' bpm';
+ $('undo').disabled=!undoStack.length;$('clear').disabled=!board().some(Boolean);
+}
+function strip(){
+ const a=playing==='cue'?goal():board(),start=beat<0?offset():beat;
+ let out='';
+ for(let j=-5;j<=5;j++){
+  const mask=a[(start+j+a.length)%a.length],x=156+j*20;
+  out+='<path d="M'+(x-10)+' 333v54" stroke="#baa173" stroke-width=".8" stroke-dasharray="2 3"/>';
+  for(let r=0;r<6;r++)out+='<circle cx="'+x+'" cy="'+(381-r*8)+'" r="'+(mask&(1<<r)?3.3:1.1)+'" fill="'+(mask&(1<<r)?'#193945':'#c5ad7f')+'"/>';
+ }
+ $('reader').innerHTML=out;
+ if(beat>=0&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&$('reader').animate)$('reader').animate([{transform:'translateX(20px)'},{transform:'translateX(0)'}],{duration:170,easing:'ease-out'});
+}
+function highlight(){
+ const a=board(),off=offset();
+ for(let c=0;c<8;c++){
+  const j=off+c,live=beat===j,show=!s.hide||playing==='cue'&&live;
+  numbers[c].textContent=j+1;numbers[c].classList.toggle('live',live);numbers[c].setAttribute('aria-label','Crank beat '+(j+1));
+  tokens[c].textContent=show?notation(goal()[c]):'?';
+  tokens[c].className='token'+(live?' live':'')+(!s.hide&&a[c]===goal()[c]?' match':'');
+  for(let r=0;r<6;r++){
+   const b=holes[(5-r)*8+c],on=!!(a[j]&(1<<r)),hint=!s.free&&!s.hide&&on;
+   b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',names[r]+', beat '+(j+1)+(hint?(a[j]===goal()[c]?', correct':', change this pin'):''));
+   b.className='cell'+(live?' live':'')+(hint?(a[j]===goal()[c]?' hit':' miss'):'')+(live&&playing==='cue'&&goal()[c]===(1<<r)?' cued':'');
+  }
+ }
+ for(let p=0;p<2;p++)$('page'+p).setAttribute('aria-pressed',s.pages===p);
+ strip();
+}
+function pinSummary(){
+ const count=s.draft.reduce((n,m)=>n+m.toString(2).split('1').length-1,0);
+ return count+(count===1?' pin':' pins')+' · '+(s.pages?'Beats 9–16':'Beats 1–8');
+}
+function render(){
+ const free=s.free,a=board(),correct=a.filter((n,i)=>n===goal()[i]).length;
+ $('challenge').setAttribute('aria-pressed',!free);$('compose').setAttribute('aria-pressed',free);
+ $('subtitle').textContent=free?'Stack pins for chords. Both pages play as one strip.':'Match the cue with brass pins, then crank the bird.';
+ $('nav').hidden=$('target').hidden=$('hint').hidden=free;
+ $('sample').hidden=$('freebar').hidden=!free;
+ $('kicker').textContent=free?'Composer · 16 beats':'Tune 0'+(s.index+1)+' / 05  ·  '+s.won.filter(Boolean).length+' stamped';
+ $('song').textContent=free?'My paper score':tunes[s.index][0];
+ $('stamps').innerHTML=s.won.map((v,i)=>'<i class="'+(v?'done ':'')+(s.index===i?'here':'')+'"></i>').join('');
+ $('hint').textContent=s.hide?'Show cue':'Hide cue';
+ $('feedback').className=correct===8&&!free?'good':'';
+ $('feedback').textContent=free?pinSummary():correct===8?(s.won.every(Boolean)?'✓ All five tunes stamped!':'✓ Tune stamped! Try the next →'):correct+' / 8 beats match';
+ controls();highlight();
+}
+function sing(mask,caption){
+ const box=document.querySelector('.cabinet');
+ clearTimeout(chirp);box.classList.remove('sing');
+ if(mask){
+  void box.offsetWidth;box.classList.add('sing');ring(mask);
+  chirp=setTimeout(()=>box.classList.remove('sing'),Math.min(380,36000/s.tempo));
+ }
+ $('display').textContent=caption;
+}
+function turn(){
+ angle+=45;
+ $('crank').style.transform='rotate('+angle+'deg)';
+ $('bigGear').style.transform='rotate('+(angle*.8)+'deg)';
+ $('smallGear').style.transform='rotate('+(-angle*1.3)+'deg)';
+}
+function perform(n){
+ beat=n;
+ if(s.free)s.pages=Math.floor(beat/8);
+ const cue=playing==='cue',m=(cue?goal():board())[beat];
+ turn();highlight();sing(m,(cue?'Cue ':'Beat ')+(beat+1)+' · '+(m?notation(m):'Rest'));
+ if(s.free)$('feedback').textContent=pinSummary();
+}
+function stop(reset=true){
+ clearTimeout(timer);playing='';
+ if(reset){beat=-1;$('display').textContent='Ready to crank';clearTimeout(chirp);document.querySelector('.cabinet').classList.remove('sing')}
+ controls();highlight();
+}
+function play(kind){
+ if(playing===kind){stop();return}
+ stop();audio();playing=kind;controls();
+ let next=0;
+ function tick(){
+  if(next>=board().length){
+   if(kind==='cue'||!s.loop){stop();return}
+   next=0;
+  }
+  perform(next++);timer=setTimeout(tick,60000/s.tempo);
+ }
+ tick();
+}
+function manual(n){
+ if(playing)stop();
+ audio();perform(n===undefined?(beat<0?offset():(beat+1)%board().length):n);
+}
+function remember(){
+ undoStack.push({pins:board().slice(),page:s.pages});if(undoStack.length>80)undoStack.shift();
+}
+function apply(){
+ const matched=!s.free&&board().every((n,i)=>n===goal()[i]);
+ if(matched)s.won[s.index]=true;
+ render();save();
+}
+function edit(c,r){
+ const j=offset()+c,bit=1<<r,a=board();
+ if(playing)stop();
+ remember();a[j]=s.free?a[j]^bit:a[j]===bit?0:bit;
+ beat=-1;audio();apply();sing(a[j],'Beat '+(j+1)+' · '+(a[j]?notation(a[j]):'Rest'));
+}
+function undo(){
+ if(!undoStack.length)return;
+ stop();const prior=undoStack.pop();s.pages=prior.page;
+ board().splice(0,board().length,...prior.pins);apply();
+}
+function change(free,index){
+ stop();undoStack=[];s.free=free;s.index=index;render();save();
+}
+$('challenge').onclick=()=>{if(s.free)change(false,s.index)};
+$('compose').onclick=()=>{if(!s.free)change(true,s.index)};
+$('prev').onclick=()=>change(false,(s.index+tunes.length-1)%tunes.length);
+$('next').onclick=()=>change(false,(s.index+1)%tunes.length);
+$('hint').onclick=()=>{s.hide=!s.hide;render();save()};
+$('sound').onclick=()=>{
+ s.sound=!s.sound;
+ if(s.sound){audio();if(!playing)ring(4)}
+ else if(master)master.gain.setTargetAtTime(0,ctx.currentTime,.012);
+ controls();save();
+};
+$('play').onclick=()=>play('score');$('cue').onclick=()=>play('cue');
+$('step').onclick=()=>manual();
+$('loop').onclick=()=>{s.loop=!s.loop;controls();save()};
+$('tempo').oninput=e=>{s.tempo=Number(e.target.value);$('bpm').textContent=s.tempo+' bpm';save()};
+$('undo').onclick=undo;
+$('clear').onclick=()=>{stop();remember();board().fill(0);apply()};
+$('sample').onclick=()=>{stop();remember();s.draft=example.slice();s.pages=0;apply()};
+$('copy').onclick=()=>{stop();remember();s.draft.splice(8,8,...s.draft.slice(0,8));s.pages=1;apply()};
+for(let p=0;p<2;p++)$('page'+p).onclick=()=>{stop();s.pages=p;render();save()};
+$('help').onclick=()=>{stop();$('instructions').showModal()};
+$('reset').onclick=()=>{stop();$('wipe').returnValue='';$('wipe').showModal()};
+$('wipe').onclose=()=>{
+ if($('wipe').returnValue!=='yes')return;
+ s=initial();undoStack=[];beat=-1;angle=0;
+ for(const id of ['crank','bigGear','smallGear'])$(id).style.transform='';
+ if(master)master.gain.setTargetAtTime(0,ctx.currentTime,.01);
+ render();save();
+};
+const crank=$('crank');
+let drag=null;
+function direction(e){
+ const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(crank.ownerSVGElement.getScreenCTM().inverse());
+ return Math.atan2(point.y-366,point.x-317);
+}
+crank.onpointerdown=e=>{
+ if(e.button!==0||drag)return;
+ e.preventDefault();crank.setPointerCapture(e.pointerId);
+ drag={id:e.pointerId,last:direction(e),distance:0,steps:0};
+};
+crank.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const now=direction(e),delta=now-drag.last;drag.last=now;
+ drag.distance=Math.max(0,drag.distance+Math.atan2(Math.sin(delta),Math.cos(delta)));
+ while(drag.distance>=Math.PI/4){drag.distance-=Math.PI/4;drag.steps++;manual()}
+};
+crank.onpointerup=e=>{if(drag&&drag.id===e.pointerId){if(!drag.steps)manual();drag=null}};
+crank.onlostpointercapture=crank.onpointercancel=()=>{drag=null};
+crank.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();manual()}};
+crank.onclick=e=>{if(e.detail===0)manual()};
+document.addEventListener('keydown',e=>{
+ if(document.querySelector('dialog[open]'))return;
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey){e.preventDefault();undo()}
+ if(e.key==='Escape')stop();
+ if(e.key==='?')$('help').click();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
+render();save();
+</script>
+</body>
+</html>

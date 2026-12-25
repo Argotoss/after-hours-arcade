@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cake Take • Wedding Arcade</title><meta name="description" content="Tap or press Space to stack frosted wedding cake tiers before the cameras roll. Beat your best score in this retro arcade game.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#492338;display:grid;place-items:center;height:100dvh;color:#66233b;font:bold 14px monospace}main{width:min(100vw,57dvh,480px);position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,#ffdcba 0 24px,#ffe6c9 24px 48px);text-align:center;touch-action:manipulation;cursor:pointer;user-select:none}canvas{display:block;width:100%}header,footer{position:absolute;width:100%;left:0}header{top:4%;letter-spacing:2px}h1{font:italic 900 clamp(40px,8dvh,72px)/1 Georgia;margin:5px 0 12px;color:#c63550;text-shadow:2px 3px #fff8df,4px 5px #702539}footer{bottom:4%}button{background:#9e294b;font:inherit;color:white;border:2px solid #562039;border-radius:30px;padding:12px 20px;box-shadow:0 4px #562039;cursor:pointer}
+</style>
+<main><canvas width="400" height="700"></canvas><header>♥ WEDDING ARCADE ♥<h1>Cake Take</h1><div id="score"></div></header><footer><button>DROP · TAP OR SPACE</button></footer></main>
+<script>
+const c=document.querySelector('canvas').getContext('2d'),b=document.querySelector('button'),s=document.querySelector('#score')
+let tiers,x,w,v,n,end,best=0,last=0
+try{best=+localStorage.cakeTake||0}catch{}
+function start(){tiers=[[70,260]];x=0;w=260;v=120;n=0;end=false;b.textContent='DROP · TAP OR SPACE';score()}
+function score(){s.textContent='SCORE '+n+'   /   BEST '+best}
+function drop(){
+if(end)return start()
+let [a,d]=tiers.at(-1),l=Math.max(a,x),r=Math.min(a+d,x+w)
+if(Math.abs(x-a)<6){l=a;r=a+d}
+if(r<=l){end=true;b.textContent='CUT!  ♥  PLAY AGAIN';return}
+w=r-l;tiers.push([l,w]);if(tiers.length>9)tiers.shift()
+best=Math.max(++n,best);try{localStorage.cakeTake=best}catch{}
+score();x=n%2?400-w:0;v=(n%2?-1:1)*Math.min(380,120+n*13)
+}
+function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=color;c.fill()}
+function layer(x,y,w,i){
+const ink='#792e40',cream='#fff9dc'
+box(x-2,y-2,w+4,38,ink);box(x,y,w,34,i%2?'#f68e9e':'#f6b575')
+box(x,y+21,w,5,cream);box(x,y+29,w,5,'#dc6072')
+box(x,y,w,9,cream)
+for(let j=7;j<w-5;j+=14)dot(x+j,y+8,7,cream)
+for(let j=15;j<w-10;j+=30){dot(x+j,y,6,ink);dot(x+j,y-1,5,'#ed3951');dot(x+j-2,y-3,1.5,cream)}
+}
+function draw(t){
+let dt=Math.min(.04,(t-last)/1000);last=t
+if(!end){x+=v*dt;if(x<0||x+w>400){v=-v;x=Math.max(0,Math.min(x,400-w))}}
+c.clearRect(0,0,400,700)
+dot(200,383,182,'#eda993');dot(200,383,176,'#fff2d6')
+for(let i=0;i<24;i++){let a=i*2.4;dot(200+158*Math.sin(a),383+158*Math.cos(a),3,'#f3c593')}
+box(0,610,400,90,'#ec8e90')
+for(let i=0;i<=400;i+=32)dot(i,610,16,'#fff2d6')
+box(174,563,52,40,'#569d94');box(130,596,140,12,'#386967')
+box(41,550,318,17,'#386967');box(44,550,312,10,'#89d4be')
+tiers.forEach(([a,d],i)=>layer(a,514-i*36,d,n-tiers.length+i+1))
+if(!end)layer(x,514-tiers.length*36-30,w,n+1)
+else{box(0,205,400,104,'#69243e');c.textAlign='center';c.fillStyle='#fff4dc';c.font='italic bold 34px Georgia';c.fillText('Cameras rolling!',200,251);c.font='bold 16px monospace';c.fillText(n+' TIERS  ♥  BEST '+best,200,284)}
+requestAnimationFrame(draw)}
+document.querySelector('main').onclick=drop
+onkeydown=e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)drop()}}
+start();requestAnimationFrame(draw)
+</script></html>

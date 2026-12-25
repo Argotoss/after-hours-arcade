@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Midnight Vault · Moonlight Hotel</title>
+<meta name="description" content="Crack the Moonlight Hotel's midnight vault. Read three clues, turn the brass dials and unlock a new combination every round.">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#c59c5010 0 1px,transparent 1px 24px),repeating-linear-gradient(-45deg,#c59c5010 0 1px,transparent 1px 24px),#071c1e;color:#ffe9b8;font:17px/1.5 Georgia,serif;padding:22px 12px}main{width:min(100%,520px);padding:clamp(16px,5vw,36px);text-align:center;background:radial-gradient(ellipse at top,#205051,#0a292b 75%);border:4px double #cda86b;outline:1px solid #987340;outline-offset:5px;box-shadow:0 25px 65px #0008}a,button{color:#ecc888;font:600 11px/1.4 system-ui;letter-spacing:1.6px;text-transform:uppercase;text-decoration:none}a:hover{text-decoration:underline}h1{font-size:clamp(28px,6vw,42px);font-weight:400;line-height:1.1;margin:8px 0 20px}header{color:#efc575;letter-spacing:7px;margin-top:18px}section{border-block:1px solid #cfa96970;padding:12px 0;font-size:clamp(15px,3.8vw,18px)}#dials{display:flex;gap:5%;justify-content:center;margin:15px 0 4px}.dial{width:28%;display:grid;justify-items:center;gap:7px}button{background:none;border:1px solid #cba66680;cursor:pointer;min-height:42px;padding:10px 14px;touch-action:manipulation}button:hover{background:#ffde9a19}button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px}.dial button{font:24px Georgia;width:64%;padding:0;border:0;border-radius:20px}.dial span{font:12px system-ui;letter-spacing:2px;color:#edcc92}output{position:relative;width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#f9df9e 0%,#bd8b46 55%,transparent 56%),repeating-conic-gradient(#4e351f 0 1deg,transparent 1deg 9deg),conic-gradient(#e8bd71,#896136,#ffebac,#8b5a28,#e8bd71);border:3px solid #e4be7a;box-shadow:0 5px 0 #69482b,0 8px 14px #0009,inset 0 0 0 2px #664927;font-size:clamp(34px,10vw,58px);color:#322317;text-shadow:0 1px #fff8}output:before{content:"";position:absolute;top:3%;border:6px solid transparent;border-top:11px solid #672918}p{margin:6px 0 15px;min-height:3em;display:grid;align-content:center;color:#fff4d8}footer{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#check{background:linear-gradient(115deg,#c49550,#ffe5a7,#c99a55);color:#172a27;flex:1}#check:hover{filter:brightness(1.12)}.won output{box-shadow:0 0 22px #ffc76599}.won p{color:#ffe093}button:disabled{opacity:.5;cursor:default}
+</style>
+</head>
+<body>
+<main>
+<a href="../../index.html">‹ Moonlight Hotel</a>
+<header aria-hidden="true">─ ◇ ◆ ◇ ─</header>
+<h1>The Midnight Vault</h1>
+<section id="clues" aria-label="Combination clues"></section>
+<div id="dials"></div>
+<p role="status" id="status"></p>
+<footer><button id="reset">Reset</button><button id="check">Unlock</button><button id="new">New code</button></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), names=['Left','Middle','Right'];
+let code=[],digits=[],attempts=0,won=false;
+names.forEach((name,i)=>{
+ const el=document.createElement('div');
+ el.className='dial';
+ el.innerHTML='<span>'+name.toUpperCase()+'</span><button aria-label="Increase '+name+'">+</button><output aria-label="'+name+' digit"></output><button aria-label="Decrease '+name+'">−</button>';
+ el.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{
+  digits[i]=(digits[i]+(j?9:1))%10;
+  draw('Total · '+digits.reduce((a,b)=>a+b,0));
+ });
+ $('dials').append(el);
+});
+function draw(message){
+ document.querySelectorAll('output').forEach((el,i)=>el.value=digits[i]);
+ document.querySelectorAll('.dial button,#check').forEach(b=>b.disabled=won);
+ document.querySelector('main').classList.toggle('won',won);
+ $('status').textContent=message;
+}
+function reset(){
+ digits=[0,0,0];won=false;attempts=0;
+ draw('Turn each dial from 0 to 9, then try the lock.');
+}
+function fresh(){
+ const pool=Array.from({length:10},(_,i)=>i);
+ let next;
+ do {const bag=pool.slice();next=names.map(()=>bag.splice(Math.floor(Math.random()*bag.length),1)[0])}while(next.join('')===code.join(''));
+ code=next;
+ const [a,b,c]=code;
+ const hint=(x,y)=>Math.abs(x-y)+(x>y?' higher':' lower');
+ $('clues').innerHTML='The three digits add up to <b>'+(a+b+c)+'</b>.<br>Left is '+hint(a,b)+' than middle.<br>Right is '+hint(c,b)+' than middle.';
+ reset();
+}
+$('check').onclick=()=>{
+ attempts++;
+ won=digits.every((d,i)=>d===code[i]);
+ if(won){draw('✦ Vault open! You found the moonstone in '+attempts+(attempts===1?' try.':' tries.'));return}
+ const delta=digits.reduce((s,d,i)=>s+d-code[i],0);
+ draw(delta?'Still locked. Your total is '+Math.abs(delta)+' too '+(delta>0?'high.':'low.'):'The total is right. Check the differences between dials.');
+};
+$('reset').onclick=reset;$('new').onclick=fresh;fresh();
+</script>
+</body>
+</html>

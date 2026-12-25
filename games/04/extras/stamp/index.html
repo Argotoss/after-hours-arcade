@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Port of Orsena • Stamp Duty, 1961</title>
+<meta name=description content="Work the 1961 Orsena customs desk. Inspect ten cargo permits against three rules and stamp each shipment in this offline puzzle.">
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:500px;padding:24px 16px;color:#ffeeca;background:repeating-linear-gradient(95deg,#0001 0 1px,transparent 1px 5px),#183c39;font:16px/1.5 'Courier New',monospace}
+header,div,footer{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header,small{font:bold 12px Arial;letter-spacing:2px}
+h1{font: bold clamp(35px,10vw,50px) Georgia;letter-spacing:-2px;margin:12px 0}
+aside,article{box-shadow:2px 6px 14px #0005;padding:16px 20px;color:#282d28}
+aside{background:#e8bc69;transform:rotate(-1deg);font-size:15px}
+article{background:repeating-linear-gradient(#5431 0 1px,transparent 1px 4px),#f6ebcf;margin:20px 0;transform:rotate(.7deg);position:relative}
+h2{font:bold 23px Georgia;margin:10px 0;border-block:4px double;padding:6px 0}
+div{border-bottom:1px dashed #887e67;padding:7px 0}
+button,strong{flex:1;background:#f8eaca;color:#10634e;border:4px double;font:bold 18px monospace;letter-spacing:1px;padding:13px 4px;cursor:pointer;box-shadow:0 4px #0005}
+button:active{transform:translateY(3px)}
+#deny{color:#ae392b}
+strong{position:absolute;right:10%;top:33%;transform:rotate(-13deg);opacity:.92;font-size:26px;padding:3px 12px;box-shadow:none}
+p{text-align:center;margin:14px 0}
+</style>
+<header>⚓ ORSENA • 1961 <span id=score></span></header>
+<h1>Customs House</h1>
+<aside><small>ORDER 07 / APPROVE ONLY IF</small><br>01 &nbsp;Origin is Vela or Daro<br>02 &nbsp;Load is 500 kg or less<br>03 &nbsp;Seal matches permit no.</aside>
+<article id=form></article>
+<footer id=actions></footer>
+<p role=status id=note></p>
+<script>
+const el=id=>document.getElementById(id),pick=a=>a[Math.floor(Math.random()*a.length)]
+let n=0,s=0,errors
+function draw(){
+let id=1000+Math.floor(Math.random()*8999),port=pick(['Vela','Daro','Vela','Kora']),kg=pick([175,250,450,490,500,510,650]),seal=id+pick([0,0,0,1])
+errors=[]
+if(port=='Kora')errors.push('wrong port')
+if(kg>500)errors.push('overweight')
+if(seal!=id)errors.push('seal mismatch')
+el('score').textContent='SCORE '+s+' / '+n
+el('form').innerHTML='<small>MANIFEST '+(n+1)+' OF 10</small><h2>Cargo permit № '+id+'</h2>'+Object.entries({Cargo:pick(['Olive oil','Linen','Coffee','Copper','Citrus']),Origin:port,Load:kg+' kg',Seal:seal}).map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')
+el('actions').innerHTML='<button onclick="stamp(true)">APPROVE</button><button id=deny onclick="stamp(false)">REJECT</button>'
+el('note').textContent='Check all three rules.'
+}
+function stamp(yes){
+let ok=yes==!errors.length
+s+=+ok;n++
+el('score').textContent='SCORE '+s+' / '+n
+el('form').innerHTML+='<strong '+(yes?'':'id=deny')+'>'+(yes?'APPROVED':'REJECTED')+'</strong>'
+el('note').textContent=(ok?'Correct':'Incorrect')+' — '+(errors.join(', ')||'all rules met')+'.'
+el('actions').innerHTML=n==10?'<button onclick="s=n=0;draw()">Shift over · '+s+'/10 · Replay</button>':'<button onclick="draw()">Next permit →</button>'
+}
+draw()
+</script>
+</html>

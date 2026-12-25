@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07131e">
+  <meta name="description" content="A three-room museum heist. Turn the sculptures, walk their shadows and steal the diamonds.">
+  <title>Shadow Catalogue · The Ninth Thief</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 10a8.3 8.3 0 1 1 1.6 7M4 4v6h6"/></symbol>
+    <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M8.5 5v14m7-14v14" stroke-width="3"/></symbol>
+    <symbol id="bookIcon" viewBox="0 0 24 24"><path d="M12 7c-3-2-6-2-10-2v13c4 0 7 0 10 2 3-2 6-2 10-2V5c-4 0-7 0-10 2v13"/></symbol>
+    <symbol id="eyeIcon" viewBox="0 0 28 24"><path d="M1 12q13-15 26 0-13 15-26 0Z"/><circle cx="14" cy="12" r="4"/><path d="m6 5-2-2m10 0V.5M22 5l2-2"/></symbol>
+    <symbol id="gemIcon" viewBox="0 0 24 24"><path d="M6 4h12l4 6-10 11L2 10Z"/><path d="M2 10h20M12 4l-4 6 4 11 4-11Z"/></symbol>
+    <symbol id="leftIcon" viewBox="0 0 24 24"><path d="M4 13a8 8 0 1 1 10 7.7M4 6v7h7"/></symbol>
+    <symbol id="slipIcon" viewBox="0 0 28 24"><path d="m7 5 7 7-7 7-6-7Zm14 0 6 7-6 7-7-7ZM5 12h18"/></symbol>
+    <symbol id="pointerIcon" viewBox="0 0 22 24"><path d="M3 3l15 10-7 1-3 7Z"/></symbol>
+    <symbol id="nextIcon" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="closeIcon" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+  </svg>
+  <main>
+    <header>
+      <div class="brand">
+        <img src="icon.svg" alt="" width="68" height="62">
+        <div><div class="eyebrow">The Ninth Thief</div>
+          <h1>Shadow Catalogue</h1>
+        </div>
+      </div>
+      <nav aria-label="Game controls">
+        <button id="restart" class="icon" aria-label="Restart gallery" title="Restart gallery (R)"><svg><use href="#resetIcon"/></svg></button>
+        <button id="pause" class="icon" aria-label="Pause game" title="Pause (P)"><svg><use href="#pauseIcon"/></svg></button>
+        <button id="guide" title="How to play (?)" aria-label="How to play"><svg><use href="#bookIcon"/></svg><span>How to play</span></button>
+      </nav>
+    </header>
+    <section class="frame" aria-label="Museum heist">
+      <div id="view">
+        <canvas id="gallery" tabindex="0" width="1120" height="600" aria-describedby="instruction controls" aria-label="Museum floor. Arrow keys or WASD to move. Hold Q or E to turn the shadow. Press question mark for help.">A canvas-enabled browser is required.</canvas>
+        <span class="corner nw"></span><span class="corner ne"></span><span class="corner sw"></span><span class="corner se"></span>
+      </div>
+      <div class="readout">
+        <div class="location">
+          <div class="seal"><span id="roman">I</span></div>
+          <div><div class="overline" id="number">Gallery 01 / 03</div>
+            <h2 id="room">The Orrery</h2></div>
+        </div>
+        <div class="job">
+          <div class="objective"><span id="gems" aria-hidden="true"></span><strong id="objective">Steal both diamonds</strong></div>
+          <div id="instruction">Walk the long shadow to the first diamond.</div>
+        </div>
+        <div class="exposure" id="exposure" role="meter" aria-label="Exposure" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+          <div><svg><use href="#eyeIcon"/></svg><span>Exposure</span><strong id="status">Hidden</strong></div>
+          <div class="meter"><div id="fill"></div></div>
+        </div>
+      </div>
+    </section>
+    <footer id="controls">
+      <div class="walk"><span class="keyboard"><kbd>WASD</kbd> <small>or</small> <svg><use href="#pointerIcon"/></svg>Click to move</span><span class="touch">Tap to walk</span></div>
+      <div class="turns">
+        <button id="ccw" title="Hold to turn counterclockwise (Q)" aria-label="Turn shadow counterclockwise"><svg><use href="#leftIcon"/></svg><kbd>Q</kbd></button>
+        <span>Turn shadow</span>
+        <button id="cw" title="Hold to turn clockwise (E)" aria-label="Turn shadow clockwise"><kbd>E</kbd><svg class="mirror"><use href="#leftIcon"/></svg></button>
+      </div>
+      <button id="slip" title="When two shadows meet, slip between their sculptures (Space)" aria-label="Shadow slip"><svg><use href="#slipIcon"/></svg>Slip<kbd>Space</kbd></button>
+    </footer>
+    <p id="live" class="sr" role="status" aria-live="polite"></p>
+  </main>
+  <dialog id="panel" aria-labelledby="modalTitle">
+    <button id="close" class="icon" aria-label="Close dialog"><svg><use href="#closeIcon"/></svg></button>
+    <div class="eyebrow" id="category">Field notes</div>
+    <h2 id="modalTitle">How to play</h2>
+    <div id="contents"></div>
+    <div id="actions"></div>
+  </dialog>
+  <template id="guideText">
+    <div class="steps">
+      <div>
+        <svg viewBox="0 0 64 58" aria-hidden="true"><path d="m9 37 40-30 9 23-45 18" fill="#060f1d" stroke="#77dfcd"/><circle cx="15" cy="42" r="11"/><path d="M14 41 45 21m-10 0h10l-3 9"/><use href="#gemIcon" x="42" y="6" width="20" height="20"/></svg>
+        <p><b>Walk the shadows</b>Tap or click a destination, or move with WASD or the arrow keys. Steal each diamond and reach the door. Plinths are safe checkpoints.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 64 58" aria-hidden="true"><path d="m28 39 5-35 22 10-19 29" fill="#060f1d" stroke="#77dfcd"/><circle cx="32" cy="39" r="11"/><path d="M9 34a24 24 0 0 1 18-21m-7-4 7 4-4 8M55 25a24 24 0 0 1-8 22m1-8-1 8 9 1"/></svg>
+        <p><b>Turn the sculpture</b>Hold Q or E, use the turn buttons, or drag from the glowing plinth toward your destination. Your shadow holds for a few seconds. A shadow opens a gap in a gold fence.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 64 58" aria-hidden="true"><circle cx="12" cy="29" r="9"/><circle cx="52" cy="29" r="9"/><path d="m12 29 20-12 20 12-20 12Z" fill="#060f1d" stroke="#77dfcd"/><path d="m32 18 2 8 8 3-8 3-2 8-2-8-8-3 8-3Z" fill="#77dfcd" stroke="none"/></svg>
+        <p><b>Find a shortcut</b>When two shadows meet halfway, tap Slip or press Space at your plinth to glide to the other one, even across a fence.</p>
+      </div>
+    </div>
+    <p class="note">Light fills the exposure meter. Get spotted and you return to your last plinth with your diamonds. Press P to pause or R to restart the gallery.</p>
+  </template>
+  <script src="game.js"></script>
+  <script src="art.js"></script>
+  <script src="play.js"></script>
+</body>
+</html>

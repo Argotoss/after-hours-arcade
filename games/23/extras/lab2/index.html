@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10393a">
+<title>The Auction · Sealed Lots</title>
+<meta name="description" content="Play a six-round sealed-bid auction in 1976 Port Alder. Bluff two collectors, bid on illustrated lots and build sets before your cash runs out.">
+<style>
+:root{color-scheme:dark;--desk:#10393a;--ink:#193f3e;--gold:#e4b974;--paper:#f9edcf;--rust:#ac4229;--rule:#e4c99055;--serif:Georgia,'Times New Roman',serif;--mono:'Courier New',monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--paper);background:radial-gradient(ellipse at 45% 26%,#205554 0%,#123d3e 48%,#092e30 100%) fixed;font:15px/1.4 'Avenir Next','Trebuchet MS',Arial,sans-serif;min-height:100vh}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:8;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.74' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h170v170H0z'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+button,input,a{font:inherit;color:inherit;touch-action:manipulation}
+button,a{cursor:pointer;transition:background .15s,transform .15s,color .15s}
+button{border:none;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:650}
+button:disabled{opacity:.35;cursor:default}
+button:not(:disabled):active{transform:translateY(2px)}
+a{text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #efa753;outline-offset:3px}
+svg{display:block;flex-shrink:0}.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif)}
+.wrap{max-width:1160px;width:92%;margin:auto;padding:0 0 26px}
+.top,.top nav,.brand,.hero,.stats,.row,.actions,.tools,.ledgerTitle,.name,.endline{display:flex;align-items:center}
+.top,.hero,.row,.actions,.ledgerTitle,.endline{justify-content:space-between}
+.top{border-bottom:1px solid var(--rule);min-height:56px;position:relative;font-size:13px;font-weight:600}
+.top nav{gap:25px}.top .icon,.tools .icon{color:var(--gold)}
+.top button,.top a,.tools button{min-height:38px}
+.top button:hover,.top a:hover,.tools button:hover,.ledgerTitle button:hover{color:var(--gold)}
+.brand{position:absolute;left:50%;transform:translateX(-50%);gap:10px;color:#edcc92;font-size:11px;letter-spacing:2.1px;text-transform:uppercase;white-space:nowrap;font-weight:bold}
+.brand .icon{width:23px;height:23px}
+.hero{padding:21px 0 24px;gap:18px}
+h1{font-size:clamp(48px,5.3vw,74px);line-height:1;letter-spacing:-.05em;font-weight:normal;text-shadow:0 3px 1px #08272870}
+.hero p{margin:9px 0 0;color:#d2dfd3;font-size:14px}
+.stats{border:1px solid var(--rule);padding:15px 0;border-radius:4px;background:#082a2c61;box-shadow:inset 0 1px 5px #061e202b}
+.stat{padding:0 clamp(16px,2.4vw,36px);text-align:center;min-width:108px;white-space:nowrap}.stat+.stat{border-left:1px solid var(--rule)}
+.label,.stamp,.family,.lotNo,.flag,.eyebrow{font-weight:750;font-size:11px;letter-spacing:1.5px;line-height:1.25;text-transform:uppercase}
+.label{color:var(--gold);display:block}.stat b{font:normal 32px/1.1 var(--serif);font-variant-numeric:tabular-nums;display:block;margin-top:5px}.stat b small{font-size:18px;color:#ccdbcf}
+.cards,.players{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,26px)}
+.card,dialog,.receipt{color:var(--ink);background-color:var(--paper);background-image:linear-gradient(112deg,#fff9e355,transparent 55%,#c9a15a24),url("data:image/svg+xml,%3Csvg width='125' height='125' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23957446' opacity='.14' filter='url(%23f)' d='M0 0h125v125H0z'/%3E%3C/svg%3E")}
+.card{position:relative;padding:15px 19px 16px;box-shadow:0 1px 0 #c5aa7d,0 3px 0 #e7d4a9,0 4px 0 #9c8562,0 12px 20px -7px #031b1bc4;border-radius:4px;isolation:isolate;min-width:0}
+.card:before,.receipt:before{content:'';position:absolute;inset:6px;border:1px solid #8e764944;border-radius:2px;pointer-events:none;z-index:-1}
+.lotNo{font-family:var(--mono);letter-spacing:1px;font-size:13px;display:flex;align-items:center;gap:7px}.lotNo:before{content:'';display:block;width:6px;height:6px;border:1px solid #967856;border-radius:100%;background:#c1ab79;box-shadow:inset 1px 1px 2px #50391a8a}
+.flag{letter-spacing:1px;font-size:10px;border:1px solid #886d435c;padding:6px 9px;border-radius:3px;gap:5px;min-height:31px}
+.flag .icon{width:15px;height:15px}.flag[aria-pressed=true]{color:#fff3d4;background:var(--rust);border-color:#7c2d1d}.flag[aria-pressed=true] .icon{fill:#fff3d4}
+.flag:hover,.step:hover:not(:disabled){background-color:#d6b87c57}
+.plate{position:relative;margin:0 -4px 4px}
+.plate>svg{width:100%;height:clamp(147px,14vw,186px);overflow:visible}
+.stamp{display:flex;align-items:center;justify-content:center;flex-direction:column;position:absolute;right:2px;top:10%;width:54px;height:54px;border:2px solid currentColor;border-radius:50%;color:var(--rust);transform:rotate(11deg);background:#f9edcfeb;outline:1px dashed currentColor;outline-offset:2px;box-shadow:inset 0 0 0 2px #f7eaca,inset 0 0 0 3px currentColor;letter-spacing:1px;font-size:9px;line-height:1}.stamp strong{font:700 23px/.95 var(--serif)}
+.caption{text-align:center}.family{display:inline-flex;align-items:center;gap:5px;letter-spacing:1.7px;font-size:10px;color:var(--family)}.family .icon{width:16px;height:16px;stroke-width:2}
+.caption h2{font-size:clamp(22px,2.25vw,30px);letter-spacing:-.045em;line-height:1.1;font-weight:normal;margin:3px 0 5px}.caption p{font-size:13px;line-height:1.4;color:#59625a}
+.slip{border-top:1px dashed #94774da1;margin-top:15px;padding:12px 4px 0;position:relative}
+.bid{display:flex;align-items:center;justify-content:space-between}
+.step{font:normal 23px/1 var(--serif);width:38px;height:38px;border:1px solid #32524daa;border-radius:50%}
+.amount{display:flex;align-items:center;flex-direction:column;gap:1px}
+.amount span{font-size:10px;font-weight:700;letter-spacing:1.35px;text-transform:uppercase;color:#697365}
+.amount label{font:700 28px/1 var(--serif);cursor:text;display:flex;align-items:baseline}
+.amount input{color:var(--ink);border:none;margin:0;background:transparent;appearance:textfield;-moz-appearance:textfield;font:inherit;width:1ch;min-width:1ch;padding:0}.amount input::-webkit-inner-spin-button,.amount input::-webkit-outer-spin-button{appearance:none;margin:0}
+input[type=range]{display:block;width:100%;height:25px;cursor:pointer;margin:4px 0 0;appearance:none;background:transparent;--pc:0%}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,#25605c var(--pc),#cbbd99 var(--pc));height:4px;border-radius:4px}
+input[type=range]::-moz-range-track{background:linear-gradient(90deg,#25605c var(--pc),#cbbd99 var(--pc));height:4px;border-radius:4px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border:2px solid #72552d;box-shadow:inset 0 0 0 2px #f1d9a1,0 1px 2px #78572085;border-radius:50%;background:#c6964d;margin-top:-7px}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border:2px solid #72552d;border-radius:50%;background:#c6964d}
+.actions{gap:18px;padding:23px 0 18px}.tools{gap:18px;font-size:13px}
+.cta{min-height:52px;padding:0 28px;background:linear-gradient(#f3d097,#e5b675);color:#163736;font-size:16px;border:1px solid #f6d69d;box-shadow:0 3px #a47742,0 6px 12px #041e1e65,inset 0 0 0 3px #edc990,inset 0 0 0 4px #a57c4755;border-radius:4px;white-space:nowrap;gap:12px;letter-spacing:.1px}
+.cta:hover{filter:brightness(1.075)}.cta .icon{width:23px;height:23px}.cta:active{box-shadow:0 1px #a47742}
+.note{display:flex;align-items:center;gap:12px;flex:1;min-width:0}.note p{font-size:13px;color:#d6e2d4;line-height:1.45}.note strong{display:block;color:#ffefcf;font-size:14px}.note>.icon{width:26px;height:26px;color:var(--gold);stroke-width:1.4}
+.ledgerTitle{border-top:1px solid var(--rule);padding:13px 0 10px;gap:14px;font-size:12px;color:#cedbcd}.ledgerTitle button{color:var(--gold);font-size:12px}.ledgerTitle h2{font-size:21px;color:var(--paper);font-weight:normal}
+.player{display:flex;gap:12px;align-items:center;padding:11px 13px;border-radius:3px;background:#082c2e9c;border:1px solid #d5dac42b;min-width:0}
+.player.me{border-color:#e4b97490;background:#27504c}
+.portrait{width:56px;height:56px;flex-shrink:0}.details{flex:1;min-width:0}.name{gap:7px;justify-content:space-between}.name h3{font-size:18px;white-space:nowrap;font-weight:normal}.name b{font-size:14px;color:#f6cb86;white-space:nowrap}
+.inventory{display:flex;align-items:center;gap:8px;margin:3px 0 0;font:700 13px var(--mono);color:#e4ddc6}.inventory span{display:inline-flex;gap:4px;align-items:center}.inventory .icon{width:15px;height:15px;color:#dcb87d}.inventory strong{margin-right:auto}.endline{font-size:12px;color:#aec6ba;margin-top:16px;gap:14px}.endline button{min-height:36px;text-decoration:underline;text-underline-offset:3px}.endline button:hover{color:var(--paper)}
+.sold{font:bold 12px var(--mono);text-transform:uppercase;letter-spacing:1px;border:2px solid currentColor;color:var(--rust);padding:5px 9px;transform:rotate(-4deg);animation:press .28s ease-out both}
+.sold.won{color:#17695c}
+.offers{display:flex;gap:4px;justify-content:space-between;text-align:center;margin:0 -3px}.offer{border:1px solid transparent;flex:1;padding:6px 0;border-radius:2px;font-size:12px}.offer b{display:block;font:normal 25px var(--serif);margin-top:3px}.offer.win{color:var(--paper);background:var(--ink)}.offer small{font-size:11px;min-height:15px;display:block}
+@keyframes press{0%{opacity:0;transform:rotate(-13deg) scale(1.55)}100%{opacity:1;transform:rotate(-4deg)}}
+dialog{max-width:min(92vw,535px);width:100%;border:0;border-radius:5px;box-shadow:0 24px 80px #001718aa;padding:28px;max-height:88dvh}
+dialog::backdrop{background:#041b1ec7;backdrop-filter:blur(3px)}dialog .row{margin-bottom:20px;gap:12px;border-bottom:1px solid #806c473d;padding-bottom:13px}
+dialog h2,.receipt h2{font-weight:normal;font-size:32px;line-height:1.1;letter-spacing:-.04em}
+dialog h3{font-size:18px;margin:15px 0 4px}dialog p{margin:0 0 12px;font-size:15px}dialog p:last-child{margin-bottom:0}
+.close{border:1px solid #91784a77;border-radius:50%;width:36px;height:36px;font:24px/1 var(--serif);flex-shrink:0}.close:hover{background:#dbc18e59}
+dialog .cta,.receipt .cta{margin-top:10px;box-shadow:0 3px #a47742,0 5px 7px #041e1e28}
+dialog .cancel{padding:15px 20px}
+.log{border-bottom:1px dashed #997d54a1;padding:12px 0}.log:last-child{border:0}.log p{font-size:14px;margin:2px 0}.log h3{margin:0 0 7px}
+.receipt{position:relative;isolation:isolate;text-align:center;padding:36px clamp(18px,5vw,60px);max-width:800px;margin:10px auto 28px;box-shadow:0 12px 30px #041f20a8;border-radius:3px}.receipt .eyebrow{color:var(--rust)}.receipt h2{font-size:clamp(32px,5vw,54px);margin:10px 0}.receipt p{font-size:14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;margin:20px 0}th,td{text-align:right;border-bottom:1px solid #765ee344;padding:10px 3px}th:first-child,td:first-child{text-align:left}th{font-size:12px}td:last-child{font-weight:bold}.leader{background:#b49e652b}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:881px) and (max-height:810px){.hero{padding:14px 0 17px}h1{font-size:54px}.top{min-height:46px}.stats{padding:10px 0}.plate>svg{height:142px}.slip{margin-top:10px;padding-top:8px}.actions{padding:17px 0 13px}.card{padding:12px 16px 10px}.ledgerTitle{padding:8px 0}.player{padding:7px 12px}.caption h2{font-size:26px}.endline{margin-top:8px}}
+@media(max-width:950px){.wrap{width:95%}.hero p{max-width:380px}.stat{min-width:93px;padding:0 15px}.brand{letter-spacing:1.35px}.card{padding:12px 14px 10px}.caption p{font-size:12px}.player{padding:10px 8px;gap:8px}.portrait{width:42px;height:42px}.inventory{gap:6px}.stamp{width:43px;height:43px;font-size:8px;top:4%}.stamp strong{font-size:19px}.tools{gap:11px}.actions{gap:13px}.cta{padding:0 20px}.note>.icon{display:none}.ledgerTitle{font-size:11px}.name h3{font-size:16px}}
+@media(max-width:760px){.wrap{width:94%;padding-bottom:max(12px,env(safe-area-inset-bottom))}.top{min-height:45px}.brand{display:none}.top nav{gap:18px}.hero{padding:13px 0;gap:10px;flex-wrap:wrap}.hero h1{font-size:43px}.hero p{margin-top:5px;font-size:13px;max-width:none}.stats{width:100%;padding:8px 0}.stat{flex:1;min-width:0;padding:0 6px}.stat b{font-size:23px;margin-top:2px}.stat b small{font-size:15px}.label,.eyebrow{font-size:10px;letter-spacing:1.2px}.cards,.players{grid-template-columns:1fr;gap:14px}.card{display:grid;grid-template-columns:40% 1fr;grid-template-rows:auto 1fr;align-items:center;column-gap:13px;padding:11px 14px 9px}.card>.row{grid-column:1;grid-row:1;align-self:start;z-index:1}.plate{grid-column:1;grid-row:2;margin:0 -5px}.plate>svg{height:108px}.stamp{height:35px;width:35px;font-size:7px;right:0;top:2%;outline-offset:1px;box-shadow:none}.stamp strong{font-size:16px}.caption{grid-column:2;grid-row:1;align-self:start;text-align:left}.caption h2{font-size:22px;margin:0 0 3px}.caption p{font-size:12px}.family{font-size:9px;gap:4px}.family .icon{width:13px;height:13px}.slip{grid-column:2;grid-row:2;padding:8px 0 0;margin-top:6px;width:100%;align-self:center}.step{width:34px;height:34px}.amount label{font-size:24px}.amount span{font-size:9px}.lotNo{font-size:11px;letter-spacing:.2px;gap:3px}.lotNo:before{display:none}.flag{font-size:9px;letter-spacing:.4px;padding:6px;gap:3px}.sold{font-size:10px;padding:4px;letter-spacing:0}.offer{padding:4px 0;font-size:11px}.offer b{font-size:20px}.actions{position:sticky;bottom:0;z-index:4;background:#103637;border:1px solid #d4ae6a55;box-shadow:0 -3px 16px #042c2c50;display:grid;grid-template-columns:1fr auto;margin:15px -1% 0;padding:9px 12px max(11px,env(safe-area-inset-bottom));gap:6px 12px;border-radius:4px}.note{grid-column:1/-1}.note p{font-size:12px}.note strong{font-size:12px;display:inline;margin-right:5px}.tools{gap:15px}.cta{font-size:14px;min-height:44px;padding:0 16px;gap:8px}.cta .icon{width:19px;height:19px}.ledgerTitle{margin-top:17px;flex-wrap:wrap;gap:6px}.ledgerTitle>span{order:3;flex-basis:100%;font-size:12px}.players{gap:7px}.player{padding:7px 12px}.details{display:flex;justify-content:space-between;align-items:center;gap:10px}.name{flex-direction:column;gap:0;align-items:start}.inventory{gap:11px}.inventory strong{margin-right:8px}.endline{font-size:11px}.endline button{white-space:nowrap}.receipt{margin-bottom:10px}.receipt table{font-size:13px}.receipt th{font-size:11px}dialog{padding:21px}dialog h2{font-size:28px}}
+@media(max-width:410px){.card{padding:10px 12px;column-gap:10px;grid-template-columns:39% 1fr}.caption h2{font-size:20px}.caption p{font-size:11px}.lotNo{font-size:10px}.flag span{display:none}.flag{min-width:34px}.plate>svg{height:96px}.sold{font-size:9px}.step{width:32px;height:32px}.actions{padding-left:8px;padding-right:8px}.tools{gap:10px}.tools button{font-size:12px;gap:3px}.actions .cta{padding:0 12px}.inventory{gap:6px}.inventory strong{margin-right:3px}.endline{align-items:flex-start}.top nav{gap:12px}}
+@media(max-width:350px){.tools .icon,.inventory strong+.sr{display:none}.inventory{font-size:12px;gap:4px}.name h3{font-size:14px}.player{padding:6px}.card>.row{flex-wrap:wrap;gap:3px}.caption h2{font-size:18px}.stamp{right:-2px;top:-4px}.actions{gap:5px}.cta{font-size:13px}.hero h1{font-size:39px}}
+@media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+<linearGradient id="brass" x2="1" y2=".22"><stop stop-color="#976632"/><stop offset=".25" stop-color="#efbd67"/><stop offset=".47" stop-color="#ffe2a1"/><stop offset=".73" stop-color="#cf8b40"/><stop offset="1" stop-color="#975129"/></linearGradient>
+<linearGradient id="paint" x2=".8" y2="1"><stop stop-color="#548981"/><stop offset=".6" stop-color="#265754"/><stop offset="1" stop-color="#133334"/></linearGradient>
+<linearGradient id="wood" x2=".3" y2="1"><stop stop-color="#db8e50"/><stop offset=".53" stop-color="#a44a2e"/><stop offset="1" stop-color="#693426"/></linearGradient>
+<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M1 0v5" stroke="#173b39" stroke-width="1" opacity=".6"/></pattern>
+<pattern id="grain" width="8" height="6" patternUnits="userSpaceOnUse"><path d="M0 2h8M3 5h4" stroke="#723523" stroke-width=".8" opacity=".55"/></pattern>
+<pattern id="rib" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M1 0v6" stroke="#e9c78e" opacity=".7" stroke-width="1.5"/></pattern>
+<g id="lantern">
+<path d="M36 58Q-2 2 59 3Q117 6 84 57" fill="none" stroke-width="3"/><path d="M30 50Q17 65 25 95L37 112H82L94 95Q104 55 84 48Z" fill="url(#brass)"/>
+<path d="M40 43H78Q96 84 75 98H42Q22 73 40 43" fill="#fac36b"/><path d="M44 51Q36 74 42 84" stroke="#fff4c4" stroke-width="6" fill="none"/>
+<path d="M59 96C36 86 60 74 58 61C77 78 76 91 59 96" stroke="#a74929" fill="#dd6429"/><path d="M60 92Q54 88 61 78Q69 88 60 92" fill="#fff5c3" stroke="none"/>
+<path d="M36 47L80 96M82 47L37 96M30 44L25 88M88 46L93 88" fill="none" stroke-width="2.5"/><path d="M25 47L38 33H80L93 47Z M43 32V19H75V32ZM38 19L44 14H74L80 19Z" fill="url(#paint)"/>
+<path d="M48 22h23v8H48Z" fill="url(#rib)" stroke="none"/><path d="M28 43H89M41 34H78" stroke="#f0be6d" stroke-width="2"/>
+<path d="M34 93H84L94 109H24Z" fill="url(#paint)"/><rect x="22" y="107" width="74" height="8" rx="3" fill="url(#brass)"/><path d="M31 101H87M31 39H87" stroke="#efcf8e" stroke-width="1.3"/><circle cx="60" cy="101" r="5" fill="#ba532d"/>
+</g>
+<g id="scope" transform="rotate(-32 60 61)">
+<path d="M3 53H104V74H3Z" fill="url(#brass)"/><path d="M23 51H109V76H23Z" fill="url(#brass)"/><path d="M49 48H108V79H49Z" fill="url(#paint)"/><path d="M54 49H98V78H54Z" fill="url(#hatch)" stroke="none"/>
+<path d="M88 45H109V82H88Z M45 47H52V80H45Z M18 51H24V76H18Z M0 50H8V77H0Z" fill="url(#brass)"/><ellipse cx="109" cy="63.5" rx="10" ry="19" fill="#d7a259"/><ellipse cx="110" cy="64" rx="7" ry="15" fill="#133b3e"/><path d="M109 53Q105 57 107 65M27 56H42M56 53H83" stroke="#fce5a9" fill="none" stroke-width="2"/>
+</g>
+<g id="compass">
+<circle cx="60" cy="15" r="12" fill="none" stroke-width="5"/><path d="M53 19H67V31H53Z" fill="url(#brass)"/><circle cx="60" cy="69" r="47" fill="url(#brass)"/><circle cx="60" cy="67" r="41" fill="#fff1c8"/><circle cx="60" cy="67" r="36" fill="none" stroke-dasharray="1.3 4.35" stroke-width="5"/>
+<path d="M60 32V102M25 67H95M35 42L85 92M35 92L85 42" stroke-width="1"/><path d="M60 39L65 61L88 67L65 73L60 95L55 73L32 67L55 61Z" fill="#387470"/>
+<path d="M44 96L55 62L76 38L65 71Z" fill="#153f41"/><path d="M55 62L76 38L65 71Z" fill="#d15c36"/><circle cx="60" cy="67" r="5" fill="url(#brass)"/>
+</g>
+<g id="camera">
+<path d="M8 53Q-3 17 26 18L101 33Q116 45 110 107" fill="none" stroke-width="5"/><path d="M14 39L30 26H104L114 36V95L99 108H14Z" fill="url(#paint)"/><path d="M14 41H98V107H14Z" fill="#203d3d"/><path d="M17 53H96V96H17Z" fill="url(#hatch)" stroke="none"/>
+<path d="M13 38H98V53H13Z M14 97H98V107H14Z M19 30H35V38H19Z M79 29H93V38H79Z" fill="url(#brass)"/><path d="M98 38L114 31V45L98 53Z M98 97L114 86V95L98 107Z" fill="#ab743a"/>
+<path d="M39 38L46 21H74L80 38" fill="#e1c497"/><path d="M46 21L59 15H84L93 29H77L74 21Z" fill="#b1824c"/><path d="M52 27H68V34H52Z" fill="#1c4241"/>
+<circle cx="61" cy="74" r="27" fill="#bb985a"/><circle cx="57" cy="76" r="26" fill="#254f4f"/><circle cx="55" cy="77" r="22" fill="none" stroke="#e3c797" stroke-dasharray="1 3"/><circle cx="55" cy="77" r="17" fill="#122d34" stroke="#dabd83"/><circle cx="50" cy="72" r="7" fill="#54928b"/><circle cx="47" cy="70" r="3" stroke="none" fill="#fff2c7"/><path d="M20 43H33V49H20Z" fill="#90432c"/><circle cx="87" cy="61" r="4" fill="#d16339"/>
+</g>
+<g id="reel">
+<path d="M53 100Q131 85 109 111Q103 119 92 116" fill="none" stroke-width="9"/><path d="M53 100Q131 85 109 111Q103 119 92 116" fill="none" stroke="#efd3a1" stroke-width="3" stroke-dasharray="3 4"/>
+<circle cx="62" cy="64" r="50" fill="#1b3337"/><circle cx="55" cy="60" r="50" fill="url(#brass)"/><circle cx="55" cy="60" r="45" fill="none" stroke="#854e2d"/><g fill="#203b3d"><circle cx="55" cy="32" r="11"/><circle cx="82" cy="51" r="11"/><circle cx="72" cy="82" r="11"/><circle cx="38" cy="82" r="11"/><circle cx="28" cy="51" r="11"/></g><circle cx="55" cy="60" r="12" fill="#a16b3a"/><circle cx="55" cy="60" r="6" fill="#f3d199"/>
+</g>
+<g id="slate" transform="rotate(-8 60 60)">
+<rect x="7" y="41" width="105" height="69" rx="3" fill="#214543"/><path d="M7 56H112V41H7Z M7 39L9 24L112 10L114 25Z" fill="#153538"/>
+<path d="M16 42L27 55M40 42L51 55M64 42L75 55M88 42L99 55M17 24L30 36M41 20L54 32M65 17L78 29M89 14L102 25" stroke="#f8e6bf" stroke-width="10"/>
+<path d="M15 72H104M15 92H104M44 73V103M78 73V103M16 65H57M24 79L20 86H31M62 78L57 87M85 80L92 87L99 78" stroke="#f4dcaf" fill="none" stroke-width="1.7"/><circle cx="12" cy="40" r="5" fill="url(#brass)"/>
+</g>
+<g id="clock">
+<path d="M13 102L18 91Q26 89 24 48C24 -1 96 -1 96 48Q94 89 102 91L107 102Z" fill="url(#wood)"/><path d="M23 93Q34 75 30 47C30 5 90 5 90 47Q86 75 97 93Z" fill="url(#grain)" stroke="#efb766"/>
+<path d="M12 98H108V108H12Z M20 108H35V115H20Z M85 108H100V115H85Z" fill="url(#brass)"/><circle cx="60" cy="49" r="32" fill="url(#brass)"/><circle cx="60" cy="49" r="27" fill="#ffeac1"/><circle cx="60" cy="49" r="22" fill="none" stroke-width="5" stroke-dasharray="1.8 9.72"/><path d="M47 40L60 49L72 33" fill="none" stroke-width="3.5"/><circle cx="60" cy="49" r="3" fill="#cb5636"/><path d="M38 85Q60 74 82 85Q60 96 38 85" fill="url(#brass)"/><circle cx="60" cy="85" r="3" fill="#973f28"/>
+</g>
+<g id="keys" fill="url(#brass)">
+<g transform="rotate(32 58 64)"><path d="M44 33V112H52V106H69V98H61V91H69V83H52V33Z"/><circle cx="48" cy="28" r="19"/><circle cx="48" cy="28" r="10" fill="#274b49"/><path d="M39 47H57V55H39Z"/></g>
+<g transform="rotate(-34 69 60)"><path d="M64 42V111H73V106H88V98H82V94H88V86H73V42Z"/><path fill-rule="evenodd" d="M69 51C60 64 37 39 53 32C34 13 61 6 69 18C77 6 104 13 85 32C101 39 78 64 69 51ZM69 23A10 10 0 1 0 69 43A10 10 0 1 0 69 23Z"/><path d="M59 57H79V64H59Z"/></g>
+</g>
+<g id="chest">
+<path d="M6 48Q9 21 29 20H97Q113 20 115 36V91L95 108H6Z" fill="url(#wood)"/><path d="M6 48H95L115 36V91L95 108H6Z" fill="url(#grain)"/><path d="M95 48L115 36V91L95 108Z" fill="#66382a"/><path d="M6 48H95L115 36M6 62H95L115 49M6 100H95L115 84" fill="none" stroke="#e3a057" stroke-width="3"/>
+<path d="M14 108V47Q16 27 33 20H43Q27 29 25 48V108Z M74 108V47Q74 25 93 20H103Q86 28 85 48V108Z M42 54H60V78H42Z" fill="url(#brass)"/><path d="M48 73L51 64L54 73" fill="#1e3e3d"/><circle cx="51" cy="64" r="3"/><path d="M19 54v4m0 29v4m60-37v4m0 29v4" stroke-width="4"/>
+</g>
+</defs>
+</svg>
+<div class="wrap">
+<header class="top">
+<a href="../../index.html"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>The Auction</a>
+<div class="brand">Port Alder <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M12 8v14M7 10h10M3 14q0 6 9 8 9-2 9-8M1 17l2-3 3 2M23 17l-2-3-3 2"/></svg> Est. 1976</div>
+<nav><button data-do="log">Sale log</button><button data-do="rules">How to play</button></nav>
+</header>
+<main id="game"></main>
+<noscript>Enable JavaScript to play this offline auction.</noscript>
+</div>
+<dialog id="sheet" aria-labelledby="modalTitle"></dialog>
+<div class="sr" id="status" role="status" aria-live="polite"></div>
+<script>
+(() => {
+'use strict';
+const game=document.getElementById('game'), sheet=document.getElementById('sheet'), status=document.getElementById('status');
+const glyphs={
+anchor:'<circle cx="12" cy="5" r="3"/><path d="M12 8v14M7 10h10M3 14q0 6 9 8 9-2 9-8M1 17l2-3 3 2M23 17l-2-3-3 2"/>',
+film:'<rect x="3" y="3" width="18" height="18" rx="1"/><path d="M7 3v18M17 3v18M3 8h4m-4 4h18M3 16h4M17 8h4m-4 8h4"/>',
+key:'<circle cx="8" cy="8" r="5"/><path d="M11.5 11.5L21 21M16 16l3-3m0 6 3-3"/>',
+flag:'<path d="M4 22V3m0 2q4-3 8-1t8 0v10q-4 2-8 0t-8 1"/>',
+mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M3 6l9 7 9-7M3 19l7-7m4 0 7 7"/>',
+hint:'<path d="M9 17c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9H9Zm0 3h6m-5 3h4M9 8q0-2 3-3"/>',
+clear:'<path d="M3 4v7h7M3 11a9 9 0 1 1 2 7"/>',
+next:'<path d="M3 12h17M14 5l7 7-7 7"/>',
+book:'<path d="M5 3h14v18H5q-2 0-2-2V5q0-2 2-2ZM3 18q0-2 2-2h14M7 3v13M10 8h6M10 11h4"/>',
+help:'<circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2q-2 1-2 4M12 18v.1"/>',
+close:'<path d="M6 6l12 12M6 18 18 6"/>'
+};
+const ico=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" class="icon">${glyphs[k]}</svg>`;
+document.querySelector('[data-do="log"]').insertAdjacentHTML('afterbegin',ico('book'));
+document.querySelector('[data-do="rules"]').insertAdjacentHTML('afterbegin',ico('help'));
+const groups=[
+ {name:'Nautical',icon:'anchor',ink:'#146562',sun:'#d5965d',items:['lantern','scope','compass'],titles:['Night Watch','True North','Landfall'],desc:['Oil lantern & brass spyglass','Oil lantern & pocket compass','Brass spyglass & compass']},
+ {name:'Cinema',icon:'film',ink:'#a1442e',sun:'#d4764a',items:['camera','reel','slate'],titles:['The Matinée','First Take','Final Cut'],desc:['Rangefinder & film reel','Rangefinder & clapperboard','Clapperboard & film reel']},
+ {name:'Antiques',icon:'key',ink:'#815b26',sun:'#dbae57',items:['clock','keys','chest'],titles:['Closing Time','The Heirloom','Under Lock'],desc:['Mantel clock & two keys','Mantel clock & oak chest','Oak chest & two keys']}
+];
+const full=['You','Gus Pike','Vera Bell'], names=['You','Gus','Vera'], rounds=6, startingCash=120;
+const $=q=>document.querySelector(q), sum=a=>a.reduce((u,v)=>u+v,0), cash=n=>'$'+n, pad=n=>String(n).padStart(2,'0');
+const shuffled=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi));
+function picture(lot){
+ const g=groups[lot.g], pair=[[0,1],[0,2],[2,1]][lot.v];
+ const [one,two]=pair.map(i=>g.items[i]);
+ const stripe=Array.from({length:7},(_,i)=>`<path d="M${21+i*4} ${95+i*5}h${241-i*8}" opacity="${.48-i*.045}"/>`).join('');
+ const seascape=`<path d="M12 108l26-16 13 3 16-11 13 8 26-11 16 17 20 6 43-12 21 3 24-12 10 3 10-5 23 23Z" fill="${g.ink}" opacity=".28"/>
+ <g fill="none" stroke="${g.ink}" stroke-width="1.5" stroke-linecap="round">${stripe}<path d="M20 114h43m-25 7h15m-4 7h52m124-16h44m-58 6h32m-4 8h17"/>
+ <path d="M32 40q7-3 13 3 4-8 12-8m-7-10q4-2 9 2 4-5 10-5m137 12q5-2 9 2 3-6 10-6" stroke-width="2"/></g>`;
+ const detail=lot.g===0?`<g fill="${g.ink}" opacity=".78"><path d="M29 96l4-29h6l4 29Zm1-29h13l-6-6Zm-2 30h18v3H28Z"/><path d="M31 77h10v4H31Z" fill="#f2d89e"/></g>`:lot.g===1?`<path d="M23 89l47-33M25 82l29-21M222 79l25-16m-21 22 32-19" fill="none" stroke="${g.ink}" opacity=".55" stroke-dasharray="3 3" stroke-width="5"/>`:`<path d="M24 96q28-3 40-35M31 94q-9-9-7-17 10 2 12 14m6-4q-7-12-2-19 9 7 6 16m6-6q-3-13 3-17 7 5 1 13" fill="${g.ink}" stroke="${g.ink}" opacity=".65"/>`;
+ const front=two==='scope'?'translate(117 52) scale(1.05)':two==='keys'?'translate(127 42) scale(.93)':two==='chest'||two==='slate'?'translate(129 49) scale(.88)':'translate(133 52) scale(.85)';
+ return `<svg viewBox="0 0 300 160" aria-hidden="true"><circle cx="142" cy="77" r="66" fill="${g.sun}" opacity=".7"/><path d="M13 106H275L254 149H40Z" fill="#f2e4bf"/>${seascape}${detail}
+ <ellipse cx="145" cy="137" rx="101" ry="9" fill="#4d462b" opacity=".19"/><ellipse cx="144" cy="138" rx="97" ry="7" fill="url(#hatch)"/>
+ <g stroke="#183735" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><use href="#${one}" transform="translate(${one==='scope'?27:42} ${one==='scope'?2:5}) scale(${one==='scope'?1.42:1.13})"/><use href="#${two}" transform="${front}"/></g></svg>`;
+}
+function portrait(i){
+ const drawing=i===0?`<g transform="translate(9 9) scale(1.91)" fill="none" stroke="#f6db9d" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${glyphs.anchor}</g>`:i===1?`<path fill="#285451" d="M9 51q1-12 17-13h12q15 0 18 13Q34 73 9 51"/><path d="M22 39l7 16 4-8 4 8 7-17" fill="#ecc88f"/><path d="M19 23q-6-1-3 8l5 4q6 15 15 13 9-2 10-18l-3-13-24 2Z" fill="#df995e"/><path d="M18 28q5 3 6 7 7-6 14-1l6-3 2-5q3 19-9 23-19 1-19-21Z" fill="#f6deae"/><path d="M28 38q6 3 11 0M26 26l4 1m7-1 4-1M34 27l2 5h-3M23 37l4 6m14-4-4 6" fill="none"/><path d="M13 20Q11 8 29 8q16-2 19 10l-2 5-29 1Z" fill="#294a47"/><path d="M15 20q26-5 36 2-5 4-17 1l-17 2Z" fill="#102c31"/><path d="M16 17q14-5 28-2" stroke="#f9d496" fill="none"/>`:`<path d="M15 40Q7 19 19 12q14-12 26 1 11 8 4 29l-10 3H23Z" fill="#75382a"/><path d="M9 50q6-10 18-11h11q13 2 17 12-22 20-46-1" fill="#9e412c"/><path d="M26 35v9l6 8 7-9-1-10Z" fill="#da945c"/><path d="M18 24q1 16 14 18 12-1 14-20-10-1-14-10-2 9-14 12" fill="#f2bd85"/><path d="M19 24q8-2 12 2-1 9-9 6Zm26 0q-8-2-12 2 1 9 9 6ZM31 26h3" fill="#386760"/><path d="M29 36q4 2 7-1m-4-7-1 4h3" fill="none"/><circle cx="18" cy="34" r="3" fill="#f7d88e"/><circle cx="46" cy="34" r="3" fill="#f7d88e"/><path d="M18 46l12 10m16-10L34 56" stroke="#eec17c" fill="none"/>`;
+ return `<svg class="portrait" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="${i?'#ddba79':'#163b38'}" stroke="#d6b47a" stroke-width="1.5"/><circle cx="32" cy="32" r="28" fill="none" stroke="${i?'#70452e':'#d7ad64'}" stroke-dasharray="1 3"/><g stroke="#183837" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7">${drawing}</g></svg>`;
+}
+let people,deck,round,phase,bids,flag,history,base,results;
+const current=()=>deck[round], zeroes=()=>[0,0,0];
+function bonus(counts){return {pairs:sum(counts.map(x=>Math.floor(x/2)))*6,sets:Math.min(...counts)*5}}
+function score(p){let b=bonus(p.counts);return p.points+b.pairs+b.sets}
+function gain(p,l){const c=p.counts.slice();c[l.g]++;return score({points:p.points+l.pts,counts:c})-score(p)}
+const order=()=>[round%3,(round+1)%3,(round+2)%3];
+function start(){
+ people=names.map(()=>({cash:startingCash,counts:zeroes(),points:0}));
+ const variants=groups.map(()=>[...shuffled([0,1,2]),...shuffled([0,1,2])]);
+ const values=groups.map(()=>shuffled([6,7,8,8,9,10]));
+ deck=Array.from({length:rounds},(_,r)=>(r?shuffled([0,1,2]):[0,1,2]).map((g,j)=>({g,v:r?variants[g][r]:0,pts:values[g][r],no:r*3+j+1})));
+ for(const l of deck[0]){const v=variants[l.g][0];if(v)deck.slice(1,3).flat().find(x=>x.g===l.g&&x.v===0).v=v}
+ round=0;history=[];begin();
+}
+// Generate each rival's private plan before any amounts can be entered.
+function plan(i){
+ const p=people[i], left=rounds-round;
+ if(!p.cash)return zeroes();
+ const ranked=current().map((l,j)=>({j,value:gain(p,l)+(i===1&&l.g===0?3:i===2&&l.g===2?3:0)+Math.random()*4})).sort((a,b)=>b.value-a.value);
+ const offers=zeroes();
+ const pace=p.cash/left;
+ const moods=i===1?[1.02,.52,.21]:[.89,.71,.37];
+ let unspent=p.cash;
+ ranked.forEach(({j,value},rank)=>{
+   const variance=.88+Math.random()*.22;
+   let amount=pace*moods[rank]*clamp(.65+value/32,.85,1.22)*variance;
+   if(left===1)amount=p.cash*(i===1?[.69,.23,.08]:[.52,.34,.14])[rank];
+   offers[j]=clamp(Math.round(amount),0,unspent);unspent-=offers[j];
+ });
+ if(left===1)offers[ranked[0].j]+=unspent;
+ return offers;
+}
+function begin(){
+ phase='bid';flag=-1;bids=zeroes();results=[];base=[zeroes(),plan(1),plan(2)];render();
+}
+function adjusted(i){
+ const a=base[i].slice();
+ if(flag===-1)return a;
+ const others=[0,1,2].filter(j=>j!==flag).sort((j,k)=>a[k]-a[j]);
+ if(i===1){
+   const cut=Math.min(a[flag],4);a[flag]-=cut;
+   a[others[0]]+=Math.ceil(cut/2);
+ } else {
+   const add=Math.min(4,people[i].cash-a[flag]);
+   let need=Math.max(0,sum(a)+add-people[i].cash);
+   for(const j of others){const take=Math.min(need,a[j]);a[j]-=take;need-=take}
+   a[flag]+=add;
+ }
+ return a;
+}
+function reveal(){
+ if(phase!=='bid'||sum(bids)>people[0].cash)return;
+ const offers=[bids.slice(),adjusted(1),adjusted(2)];
+ const before=people.map(score);
+ results=current().map((lot,j)=>{
+   const amounts=offers.map(a=>a[j]), price=Math.max(...amounts);
+   const winner=price?order().find(i=>amounts[i]===price):-1;
+   let earned=0;
+   if(winner>=0){
+     const p=people[winner];earned=gain(p,lot);p.points+=lot.pts;p.counts[lot.g]++;p.cash-=price;
+   }
+   return {lot,amounts,winner,price,earned,tied:price>0&&amounts.filter(v=>v===price).length>1};
+ });
+ history.push({results,flag,delta:people.map((p,i)=>score(p)-before[i])});
+ phase='reveal';render();toTop();
+ announce(results.map(x=>title(x.lot)+' — '+(x.winner<0?'unsold':names[x.winner]+' for '+cash(x.price))).join('. '));
+}
+function title(l){return groups[l.g].titles[l.v]}
+function toTop(){window.scrollTo(0,0);$('#game h1').focus({preventScroll:true})}
+function announce(t){status.textContent=t}
+function header(){
+ const me=people[0], ending=phase==='end';
+ return `<div class="hero"><div><h1 tabindex="-1">Sealed Lots</h1><p>${ending?'Port Alder · Final accounts, 1976':phase==='bid'?'Collect sets for the most points. Pay only for lots you win.':'All envelopes opened. Winning bids are highlighted.'}</p></div>
+ <div class="stats"><div class="stat"><span class="label">Round</span><b>${round+1} <small>/ ${rounds}</small></b></div><div class="stat"><span class="label">Your purse</span><b>${cash(me.cash)}</b></div><div class="stat"><span class="label">${phase==='bid'?'In bids':'Your points'}</span><b id="total">${phase==='bid'?cash(sum(bids)):score(me)}</b></div></div></div>`;
+}
+function card(l,j){
+ const g=groups[l.g], r=results[j], show=phase==='reveal', name=title(l);
+ const tag=show?`<span class="sold ${r.winner===0?'won':''}">${r.winner===-1?'Unsold':r.winner===0?'You won':names[r.winner]+' won'}</span>`:`<button class="flag" data-do="flag" data-j="${j}" aria-label="Flag interest in ${name}" aria-pressed="false" title="Gus bids less here. Vera bids more.">${ico('flag')}<span>Flag</span></button>`;
+ const slip=show?`<div class="offers">${r.amounts.map((n,k)=>`<div class="offer ${r.winner===k?'win':''}">${names[k]}<b>${n?cash(n):'—'}</b><small>${r.winner===k?'+'+r.earned+' pts':r.tied&&n===r.price?'Lost tie':''}</small></div>`).join('')}</div>`:
+ `<div class="bid"><button data-do="less" class="step" data-j="${j}" aria-label="Decrease offer for ${name}">−</button>
+ <div class="amount"><span>Your bid</span><label>$<input id="bid${j}" type="number" inputmode="numeric" min="0" max="${people[0].cash}" step="1" value="0" data-j="${j}" aria-label="Bid in dollars for ${name}"></label></div>
+ <button data-do="more" class="step" data-j="${j}" aria-label="Increase offer for ${name}">+</button></div>
+ <input type="range" min="0" max="${people[0].cash}" step="1" value="0" id="range${j}" data-j="${j}" aria-label="Adjust bid for ${name}">`;
+ return `<article class="card" style="--family:${g.ink}"><div class="row"><span class="lotNo">LOT ${pad(l.no)}</span>${tag}</div><div class="plate">${picture(l)}<span class="stamp"><strong>${l.pts}</strong>pts</span></div>
+ <div class="caption"><div class="family">${ico(g.icon)}${g.name}</div><h2>${name}</h2><p>${g.desc[l.v]}</p></div><div class="slip">${slip}</div></article>`;
+}
+function ledger(){
+ return `<section aria-label="Collections"><div class="ledgerTitle"><h2>Collections</h2><span>+6 per matching pair &nbsp;·&nbsp; +5 per set of all three kinds</span><button data-do="score">Score guide ${ico('help')}</button></div><div class="players">${people.map((p,i)=>`<div class="player ${i?'':'me'}">${portrait(i)}<div class="details"><div class="name"><h3>${full[i]}</h3><b>${score(p)} pts</b></div><div class="inventory"><strong>${cash(p.cash)}</strong>${p.counts.map((n,j)=>`<span title="${groups[j].name}" aria-label="${groups[j].name}, ${n}">${ico(groups[j].icon)}${n}</span>`).join('')}</div></div></div>`).join('')}</div></section>`;
+}
+function render(){
+ const bidding=phase==='bid', final=round===rounds-1;
+ game.innerHTML=header()+(phase==='end'?ending():`<section class="cards" aria-label="Auction lots">${current().map(card).join('')}</section>
+ <div class="actions"><div class="note">${ico(bidding?'flag':'mail')}<p id="note"></p></div>
+ <div class="tools">${bidding?`<button id="clear" data-do="clear">${ico('clear')}Clear</button><button data-do="hint">${ico('hint')}Hint</button>`:`<button data-do="log">${ico('book')}Details</button>`}</div>
+ <button class="cta" id="submit" data-do="${bidding?'seal':'advance'}">${bidding?ico('mail')+'Seal & reveal':(final?'Final scores':'Next round')+ico('next')}</button></div>`)+ledger()+
+ `<div class="endline"><span>${phase==='end'?'Port Alder Auction House · 1976':'Tie priority · '+order().map(i=>names[i]).join(' → ')+' &nbsp; · &nbsp; Port Alder, 1976'}</span><button data-do="restart">New auction</button></div>`;
+ if(bidding)sync();
+ if(phase==='reveal'){
+  const won=results.filter(x=>x.winner===0), paid=sum(won.map(x=>x.price));
+  $('#note').innerHTML=`<strong>${won.length?'You won '+won.length+' of 3 for '+cash(paid)+'.':'No purchases this round.'}</strong>${names.map((n,i)=>n+' +'+history[round].delta[i]).join(' · ')} points.${results.some(r=>r.tied)?' Tie priority applied.':''}`;
+ }
+}
+function sync(active){
+ const left=people[0].cash-sum(bids);
+ $('#total').textContent=cash(sum(bids));
+ bids.forEach((v,j)=>{
+   const field=$('#bid'+j),slider=$('#range'+j),max=left+v;
+   field.max=slider.max=max;slider.value=v;
+   if(field!==active||field.value!=='')field.value=v;
+   field.style.width=String(v).length+'ch';
+   slider.style.setProperty('--pc',(max?v*100/max:0)+'%');
+   slider.disabled=max===0;field.disabled=max===0;
+   $('button[data-do="less"][data-j="'+j+'"]').disabled=!v;
+   $('button[data-do="more"][data-j="'+j+'"]').disabled=!left;
+   const f=$('.flag[data-j="'+j+'"]');
+   f.setAttribute('aria-pressed',String(j===flag));f.querySelector('span').textContent=j===flag?'Flagged':'Flag';
+ });
+ $('#clear').disabled=!sum(bids)&&flag<0;
+ $('#submit').innerHTML=ico('mail')+(sum(bids)?'Seal '+cash(sum(bids))+' & reveal':people[0].cash?'Seal & reveal':'Pass & reveal');
+ $('#note').innerHTML=flag<0?`<strong>${sum(bids)?cash(left)+' uncommitted.':'Flag one lot to bluff.'}</strong>${sum(bids)?'You can win all three. Losing offers are free.':'Gus backs off a flag. Vera bids more. Your offers stay secret.'}`:
+ `<strong>Lot ${pad(current()[flag].no)} flagged · ${cash(left)} free.</strong>Gus cuts up to $4 here. Vera adds up to $4.`;
+}
+function setAmount(j,n,active){
+ bids[j]=clamp(Math.floor(Number(n)||0),0,people[0].cash-sum(bids)+bids[j]);sync(active);
+}
+function ending(){
+ const ranked=[0,1,2].sort((a,b)=>score(people[b])-score(people[a])||people[b].cash-people[a].cash);
+ const top=people[ranked[0]], winners=ranked.filter(i=>score(people[i])===score(top)&&people[i].cash===top.cash);
+ const headline=winners.length>1?'Shared victory':ranked[0]===0?'You won the auction':full[ranked[0]]+' wins';
+ return `<section class="receipt"><span class="eyebrow">Sale closed · 18 lots offered</span><h2>${headline}</h2><p>${winners.map(i=>full[i]).join(' & ')} · ${score(top)} points · ${cash(top.cash)} left</p>
+ <table><thead><tr><th>Buyer</th><th>Lots</th><th>Pairs</th><th>Sets</th><th>Cash</th><th>Pts</th></tr></thead><tbody>${ranked.map(i=>{const p=people[i],b=bonus(p.counts);return `<tr class="${winners.includes(i)?'leader':''}"><td>${names[i]}</td><td>${p.points}</td><td>+${b.pairs}</td><td>+${b.sets}</td><td>${cash(p.cash)}</td><td>${score(p)}</td></tr>`}).join('')}</tbody></table>
+ <p>${people.filter(p=>score(p)===score(top)).length>1?'Cash breaks a points tie. Equal cash shares the win.':'Lot points and both collection bonuses count.'}</p><button class="cta" data-do="again">${ico('clear')}Play again</button></section>`;
+}
+function modal(title,body){
+ sheet.innerHTML=`<div class="row"><h2 id="modalTitle">${title}</h2><button class="close" aria-label="Close" data-do="close">${ico('close')}</button></div>${body}`;
+ if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
+}
+const scoring=`<h3>Matching pairs · +6</h3><p>Two lots of one kind earn six extra points. Four earn twelve. Each bundle counts as one lot.</p>
+<h3>Mixed sets · +5</h3><p>One Nautical, one Cinema and one Antiques lot earn five extra points. Collect two of each for ten. The same lots also count toward pairs.</p>
+<h3>Final standings</h3><p>The highest total after six rounds wins. Cash breaks a tie. Equal scores and cash share victory.</p>`;
+function hint(){
+ const p=people[0], left=rounds-round, pace=Math.round(p.cash/left);
+ const best=current().map((l,j)=>({l,j,val:gain(p,l)})).sort((a,b)=>b.val-a.val||b.l.pts-a.l.pts)[0];
+ const risky=people.slice(1).map((q,i)=>({n:names[i+1],v:gain(q,best.l),p:q})).sort((a,b)=>b.v-a.v)[0];
+ modal('The clerk’s pencil',`<p>${p.cash?left===1?'Last round. Cash only matters in a tie. Spend where you can win.':'You have '+cash(p.cash)+' for '+left+' rounds. Aim to spend about '+cash(pace)+' per round.':'Your purse is empty. You can still flag a lot to influence the standings.'}</p>
+ <h3>${title(best.l)} · +${best.val} points</h3><p>${best.val>best.l.pts?'That includes '+(best.val-best.l.pts)+' in new collection bonuses.':'This is your strongest single lot before combining bids.'} ${risky.n} would gain ${risky.v} points and has ${cash(risky.p.cash)}.</p>
+ <h3>Try a bluff</h3><p>Gus prefers Nautical lots and concentrates his cash. Vera likes Antiques and spreads her bids. ${best.l.g===0?'Flag this lot to discourage Gus, but watch Vera.':'A flag elsewhere can draw Vera away from your target when her purse runs low.'}</p>
+ <p>${current().map(l=>title(l)+' +'+gain(p,l)).join(' · ')}. These are individual gains. Combining lots can finish another mixed set.</p>`);
+}
+function log(){
+ modal('Sale log',history.length?history.slice().reverse().map((h,i)=>`<div class="log"><h3>Round ${history.length-i}</h3><p>Offers in order · You / Gus / Vera</p>${h.results.map((r,j)=>`<p><b>${title(r.lot)}${h.flag===j?' ⚑':''}</b> · ${r.amounts.map(cash).join(' / ')}<br>${r.winner<0?'Unsold':names[r.winner]+' · '+cash(r.price)+' · +'+r.earned+' pts'+(r.tied?' · tie priority':'')}</p>`).join('')}</div>`).join('')+'<p>Bonuses are credited in lot order. ⚑ marks your public flag.</p>':'<p>The first three envelopes are still sealed. Offers and winning prices will appear here after each round.</p>');
+}
+document.addEventListener('input',e=>{
+ const t=e.target;if(phase==='bid'&&t.matches('input[data-j]'))setAmount(+t.dataset.j,t.value,t);
+});
+document.addEventListener('focusin',e=>{if(e.target.matches('input[type="number"]'))e.target.select()});
+document.addEventListener('focusout',e=>{if(e.target.matches('input[type="number"]'))e.target.value=bids[+e.target.dataset.j]});
+sheet.addEventListener('click',e=>{if(e.target===sheet){const r=sheet.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close()}});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-do]');if(!b||b.disabled)return;
+ const j=Number(b.dataset.j),action=b.dataset.do;
+ switch(action){
+ case 'rules':modal('How to play',`<p>Port Alder, 1976. Everyone starts with $120 for six rounds. Win lots to collect the points printed on their stamps.</p>
+ <h3>1 · Make three secret offers</h3><p>Use the sliders, + and − buttons, or type an amount. A $0 offer skips a lot. Your combined offers must fit your purse.</p>
+ <h3>2 · Flag a lot if you like</h3><p>The rivals see your flag, even on a $0 lot. Gus favors Nautical goods. He cuts his flagged offer by up to $4 and moves about half the cut to his strongest other bid. Vera favors Antiques. She adds up to $4 to a flagged lot, drawing from other offers if needed.</p>
+ <h3>3 · Seal and reveal</h3><p>Rivals plan independently before you bid. Highest offer wins and pays exactly that offer. Everyone else keeps their cash. With no offers the lot goes unsold. Tie priority rotates each round, shown below Collections.</p>${scoring}<p>Each game stays on this page. Reloading starts a fresh auction.</p>`);break;
+ case 'log':log();break;
+ case 'score':modal('Score guide',people.map((p,i)=>{const a=bonus(p.counts);return `<p><b>${full[i]} · ${score(p)} points</b><br>${p.points} in lots + ${a.pairs} in pairs + ${a.sets} in mixed sets</p>`}).join('')+scoring);break;
+ case 'hint':hint();break;
+ case 'close':sheet.close();break;
+ case 'flag':flag=flag===j?-1:j;sync();announce($('#note').textContent);break;
+ case 'clear':bids=zeroes();flag=-1;sync();announce('Bids and flag cleared.');break;
+ case 'more':case 'less':setAmount(j,bids[j]+(action==='more'?1:-1));announce(title(current()[j])+' '+cash(bids[j]));break;
+ case 'seal':if(!sum(bids)&&people[0].cash)modal('Pass this round?',`<p>You have no bids in the envelopes. You’ll keep all ${cash(people[0].cash)} and let the other buyers compete.${flag>=0?' Your flag will still count.':''}</p><button class="cta" data-do="pass">Pass & reveal</button><button class="cancel" data-do="close">Keep bidding</button>`);else reveal();break;
+ case 'pass':sheet.close();reveal();break;
+ case 'advance':if(phase!=='reveal')break;if(round===rounds-1){phase='end';render()}else{round++;begin()}toTop();break;
+ case 'restart':if(phase==='end'){start();toTop()}else modal('Start a new auction?',`<p>This closes the current sale and clears its log. All three collectors start again with $120.</p><button class="cta" data-do="again">New auction</button><button class="cancel" data-do="close">Cancel</button>`);break;
+ case 'again':if(sheet.open)sheet.close();start();toTop();break;
+ }
+});
+start();
+})();
+</script>
+</body>
+</html>
+

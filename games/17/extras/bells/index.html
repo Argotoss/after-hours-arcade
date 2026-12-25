@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bell Tower · Night Flight</title>
+<meta name="description" content="Echo five sequences of tower bells to identify a hidden airfield beacon in this offline aviation memory game.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#234056,transparent 70%),#091421;color:#fff4d9;text-align:center;font:16px system-ui}
+main{width:min(92%,590px);padding:28px 0}
+header,footer,small{font: bold 12px monospace;letter-spacing:2px;color:#91bfcb}
+header{display:flex;align-items:center;gap:14px}
+header:before,header:after{content:"";flex:1;height:1px;background:#486374}
+h1{font:normal clamp(48px,10vw,76px) Georgia;letter-spacing:-3px;margin:16px 0 0}
+p{margin:6px auto 24px;color:#c1d3dc}
+section{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px auto 26px}
+button{color:#10202e;background:#ffcd79;font:bold 15px monospace;cursor:pointer;border:none;border-radius:12px;padding:14px 26px;touch-action:manipulation}
+section button{padding:14px 5px;color:var(--c);background:#102334;border:1px solid #395162;box-shadow:0 5px #050e18}
+button:hover{filter:brightness(1.2)}
+button:focus-visible{outline:3px solid white;outline-offset:3px}
+svg{display:block;width:90%;margin:auto;fill:currentColor}
+.on{background:var(--c);color:#082034;box-shadow:0 0 30px var(--c);transform:translateY(4px)}
+.on svg{transform:rotate(14deg)}
+b{display:block;font: bold 21px monospace;margin:12px 0 20px}
+footer{margin-top:24px;font-size:10px}
+@media(max-width:480px){section{grid-template-columns:1fr 1fr;max-width:290px}svg{width:80px}}
+</style>
+<main>
+<header>✈ &nbsp; NIGHT FLIGHT &nbsp; / &nbsp; 02:15 Z</header>
+<h1>Bell Tower</h1>
+<p>Lost in fog. Echo five calls to identify the beacon.</p>
+<small id="meter">ROUND 1 / 5</small>
+<section></section>
+<b role="status" id="msg">Watch the bells, then repeat.</b>
+<button id="start">Start flight →</button>
+<footer>1 – 4 &nbsp; RING BELLS &nbsp; · &nbsp; R &nbsp; RESTART</footer>
+</main>
+<script>
+const meter=document.getElementById('meter'),msg=document.getElementById('msg'),start=document.getElementById('start')
+const panel=document.querySelector('section'),bells=['#ffbb67','#66ded0','#ff9286','#a8afff'].map((color,i)=>{
+let key=document.createElement('button')
+key.style.setProperty('--c',color)
+key.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">
+<circle cx="50" cy="18" r="8" fill="none" stroke="currentColor" stroke-width="5"/>
+<circle cx="50" cy="78" r="10"/>
+<path d="M16 73Q25 65 25 48C25 9 75 9 75 48Q75 65 84 73Z"/>
+<path d="M36 50Q36 34 47 32" stroke="#fff" opacity=".55" fill="none" stroke-width="6" stroke-linecap="round"/>
+<rect x="14" y="71" width="72" height="8" rx="4"/>
+</svg>0${i+1}`
+key.onclick=()=>hit(i)
+panel.append(key)
+return key
+})
+let sound,notes,pos,round,ready,timer
+function ring(i){
+let el=bells[i]
+el.classList.add('on')
+clearTimeout(el.off)
+el.off=setTimeout(()=>el.classList.remove('on'),300)
+if(sound){
+let o=sound.createOscillator(),g=sound.createGain(),t=sound.currentTime
+o.frequency.value=[392,494,587,784][i]
+g.gain.value=.18
+g.gain.exponentialRampToValueAtTime(.001,t+.75)
+o.connect(g).connect(sound.destination)
+o.start()
+o.stop(t+.8)
+}}
+function play(){
+meter.textContent='ROUND '+round+' / 5'
+msg.textContent='Listen · '+notes.length+' bells'
+pos=0
+function next(){
+if(pos<notes.length){
+ring(notes[pos++])
+timer=setTimeout(next,620-round*32)
+}else{
+ready=true
+pos=0
+msg.textContent='Your turn'
+}}
+next()
+}
+function add(){notes.push(Math.floor(Math.random()*4))}
+function hit(i){
+if(!ready)return
+ring(i)
+if(i!==notes[pos++]){
+ready=false
+msg.textContent='Signal lost · Watch again'
+timer=setTimeout(play,1250)
+}else if(pos===notes.length){
+ready=false
+if(round===5){
+msg.textContent='Beacon found · Gull Point ✈'
+start.textContent='Fly again →'
+return
+}
+msg.textContent='Signal clear ✓'
+round++
+add()
+timer=setTimeout(play,1100)
+}else msg.textContent='Echo · '+pos+' / '+notes.length
+}
+start.onclick=()=>{
+clearTimeout(timer)
+bells.forEach(el=>el.classList.remove('on'))
+if(window.AudioContext){
+sound??=new AudioContext()
+sound.resume()
+}
+ready=false
+round=1
+notes=[]
+add();add();add()
+start.textContent='Restart'
+msg.textContent='Incoming signal…'
+meter.textContent='ROUND 1 / 5'
+timer=setTimeout(play,650)
+}
+let replayOnReturn=false
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){
+  replayOnReturn=!!notes&&start.textContent==='Restart'
+  clearTimeout(timer)
+  ready=false
+  bells.forEach(el=>{clearTimeout(el.off);el.classList.remove('on')})
+  if(sound)sound.suspend().catch(()=>{})
+ }else if(replayOnReturn){
+  replayOnReturn=false
+  if(sound)sound.resume().catch(()=>{})
+  msg.textContent='Repeating the current call…'
+  timer=setTimeout(play,650)
+ }
+})
+onkeydown=e=>{
+if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return
+if(e.key.toLowerCase()==='r')start.click()
+if(/^[1-4]$/.test(e.key))hit(+e.key-1)
+}
+</script>
+</html>

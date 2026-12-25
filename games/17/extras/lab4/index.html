@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skywriter · Marigold Keys | BLACK BOX Lab 04</title>
+<meta name="description" content="Paint an island postal route in Skywriter, then fly a tiny plane through the Marigold Keys. An offline BLACK BOX map editor and battery puzzle.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#193f49;--paper:#fffaf0;--orange:#ff8755;--line:#cfcdbb}
+body{margin:0;color:var(--ink);background-color:#f3ecdb;background-image:radial-gradient(#8b71481b .8px,transparent 1px);background-size:5px 5px;font:15px system-ui,sans-serif}
+main{width:min(1190px,94%,max(1000px,145vh));margin:auto;padding:22px 0}
+header,.row,.brand,.actions,.bar,.meter{display:flex;align-items:center;gap:12px}
+header,.row,.bar,.meter{justify-content:space-between}
+header{margin-bottom:20px}
+h1,h2,h3,p{margin:0}
+h1{font:bold italic 44px Georgia,serif;letter-spacing:-2.6px}
+h2{font:bold 23px Georgia,serif;letter-spacing:-.7px}
+h3{font-size:16px}
+small,.mono,kbd{font:bold 11px ui-monospace,monospace;letter-spacing:1px}
+.brand small{border-left:1px solid #aeb1a2;padding-left:15px;line-height:1.55}
+button{color:inherit;background:var(--paper);font:inherit;font-weight:700;cursor:pointer;border:1.5px solid var(--ink);border-radius:10px;padding:10px 14px;box-shadow:0 2px var(--ink);touch-action:manipulation}
+button:hover:not(:disabled){filter:brightness(.96);transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,#map:focus-visible{outline:3px solid #db581f;outline-offset:3px}
+#help{border:0;background:none;box-shadow:none;font-size:14px}
+#mode{background:var(--orange);padding:13px 22px;min-width:146px;border-width:2px;box-shadow:0 3px var(--ink)}
+kbd{border:1px solid #17394250;letter-spacing:0;border-radius:4px;padding:2px 5px}
+.layout{display:grid;grid-template-columns: minmax(0,1fr) 302px;gap:22px;align-items:start}
+.frame,aside,dialog{background:var(--paper);border:2px solid var(--ink);border-radius:17px;box-shadow:0 4px var(--ink);overflow:hidden}
+.bar{background:var(--ink);color:var(--paper);padding:13px 18px}
+.bar h2{display:flex;align-items:center;gap:10px}
+#status{font-size:13px;font-weight:750;color:#c0f1c0}
+#status.bad{color:#ffb794}
+#map{display:block;width:100%;user-select:none;touch-action:none;cursor:crosshair;background:#8dd3d5}
+#plane{pointer-events:none}
+#map:focus-visible{outline-offset:-4px}
+#flight .row strong{font-size:14px}
+#stamps{flex-wrap:wrap}
+#stamps span{min-width:29px;text-align:center;padding:3px 5px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#foot{margin:16px 3px;font-size:13px;color:#405f62;line-height:1.7}
+aside{padding:18px}
+#tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:17px 0 13px}
+.tile{position:relative;display:flex;align-items:center;gap:5px;padding:8px 4px;font-size:13px;background:#faf5e8;border:1px solid #b1b8aa;box-shadow:0 2px #c5c6b8}
+.tile svg{width:46px;height:46px}
+.tile small{position:absolute;right:6px;top:4px;font-size:9px;opacity:.65}
+.tile[aria-pressed=true]{background:#ffdfb6;border:2px solid var(--ink);padding:7px 3px;box-shadow:0 2px var(--ink)}
+#tip,#message,dialog p{line-height:1.52;font-size:14px}
+#tip{min-height:64px}
+hr{border:0;border-top:1px dashed #bcbcae;margin:14px 0}
+.meter button{padding:3px 10px;font-size:18px}
+.meter strong{font: bold 20px monospace}
+.line{display:flex;align-items:center;gap:10px}
+#fuel{height:11px;background:#e3ddca;border-radius:5px;overflow:hidden;margin:13px 0 8px}
+#fuel i{display:block;height:100%;background:repeating-linear-gradient(90deg,#388873 0 9px,transparent 9px 11px)}
+#tools{display:flex;gap:10px;margin-top:18px}
+#tools button{flex:1;padding:9px 3px;font-size:14px}
+#pad{display:grid;grid-template-columns:repeat(3,56px);gap:8px;justify-content:center;margin:25px auto}
+#pad button{font-size:23px;background:#f6e8c9}
+#pad button:first-child{grid-column:2}
+#pad button:nth-child(2){grid-column:1}
+#stamps{display:flex;gap:5px;margin:15px 0}
+#stamps span{font-size:21px;padding:4px 7px;border:2px dashed #b9b29d;border-radius:6px}
+#stamps .done{background:#ffcb60;border:2px solid}
+#message{padding:12px;background:#f4ecd8;border-radius:10px;min-height:67px}
+#message.win{background:#c9eac2}
+dialog{max-width:min(440px,93vw);padding:24px;color:inherit}
+dialog p{margin:15px 0}
+dialog::backdrop{background:#0b314b77}
+[hidden]{display:none!important}
+@media(max-width:940px){.layout{grid-template-columns:1fr 252px;gap:13px}aside{padding:12px}.tile{font-size:12px}.tile svg{width:36px;height:39px}.tile small{display:none}#tiles{gap:7px}.bar h2{font-size:19px}}
+@media(max-width:760px){main{padding:12px 0}header{margin-bottom:12px}.layout{grid-template-columns:1fr}.brand small,#mode kbd,.bar h2 svg{display:none}.brand,.actions{gap:5px}.brand svg{width:36px;height:38px}h1{font-size:31px}.bar{padding:9px 10px}.bar h2{font-size:17px}#status{font-size:11px}#mode{padding:9px;min-width:86px;font-size:13px}#help{font-size:12px;padding:6px}#foot{display:none}#tiles{grid-template-columns:repeat(4,1fr);margin:10px 0}.tile{flex-direction:column;gap:0;padding:4px 0}.tile[aria-pressed=true]{padding:3px 0}#tip{min-height:0}hr{margin:10px 0}#pad{margin:12px auto;grid-template-columns:repeat(3,48px)}#pad button{padding:5px}#stamps{margin:6px 0}#message{min-height:0}.frame,aside{border-radius:12px}}
+@media(max-width:400px){.brand svg{display:none}#status{max-width:125px;text-align:right}}
+</style>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<linearGradient id="ocean" x2=".28" y2="1"><stop stop-color="#98d9df"/><stop offset="1" stop-color="#64bec9"/></linearGradient>
+<pattern id="water" width="136" height="104" patternUnits="userSpaceOnUse"><path d="M7 25q7 6 14 0t14 0m49 48q5 4 10 0t10 0M58 6h12m-48 83h8" fill="none" stroke="#e0fbef" stroke-width="2.6" opacity=".57" stroke-linecap="round"/><path d="M66 39h9m38-16h5M4 62h16" stroke="#227f98" stroke-width="2" opacity=".32" stroke-linecap="round"/></pattern>
+<pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#186379" stroke-width="2" opacity=".45"/><path d="M0 5V0H5M95 0H100V5M0 95V100H5M95 100H100V95" fill="none" stroke="#186379" stroke-width="2" opacity=".56"/></pattern>
+<g id="isle">
+<path id="coast" d="M-39-5Q-39-23-23-24Q-17-40 3-34Q20-37 23-22Q40-19 38-4Q49 13 29 21Q24 35 6 32Q-9 40-19 28Q-43 31-37 14Q-48 7-39-5Z" fill="#f8d995" stroke="#d6f5d6" stroke-width="5"/>
+<use href="#coast" fill="none" style="opacity:.13" transform="scale(1.18)"/>
+<path d="M-33-5Q-30-20-19-19Q-13-33 2-27Q16-30 20-16Q33-13 30-4Q40 10 21 14Q16 27 3 22Q-9 29-19 18Q-35 22-29 8Q-40 4-33-5" fill="#72ae69" stroke="#4f9462" stroke-width="2"/>
+<path d="M-28-7Q-20-22-12-16Q1-35 17-11Q31-8 22 6Q10 1-3 10Q-36 17-28-7" fill="#9cc965"/>
+<path d="M-33 27l-5 3m63 1l4-3m4-52l4 4" stroke="#f6ffef" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g id="gulls" fill="none" stroke="#226b7d" stroke-linecap="round" stroke-width="3" opacity=".67">
+<path d="M-25 0q7-4 13 3q4-8 12-7M2-16q6-3 10 2q4-7 11-6M6 17q5-4 10 2q3-6 10-5"/>
+</g>
+<g id="shoal" fill="#ecf7d8" stroke="#c1efde" stroke-width="4" stroke-linejoin="round">
+<path d="M-21 7q-9-9 5-15l10 4q6 8-4 12Z"/><path d="M7-10q4-8 11 0l-2 6-7-1Z"/>
+<circle cx="23" cy="12" r="3"/>
+<path d="M-20 1l4-6 8 4-2 4Z" fill="#9ba98b" stroke="none"/>
+</g>
+<g id="tree" stroke="#25594b" stroke-width="2.6" stroke-linejoin="round"><path d="M0 10V-4" stroke-width="4"/><path d="M-11 0Q-13-12 0-22Q14-10 11 0Q0 8-11 0" fill="#398964"/><path d="M-6-5l4-8" stroke="#afd16e" stroke-linecap="round"/></g>
+<g id="I"><use href="#isle"/><use href="#tree" x="-14" y="6"/><use href="#tree" x="7" y="-6"/><use href="#tree" transform="translate(15 12) scale(.8)"/></g>
+<g id="M"><use href="#isle"/><g stroke="#274e55" stroke-width="3" stroke-linejoin="round"><path d="M-35 14L-15-24 8 14Z" fill="#719197"/><path d="M-16 17L9-35 35 17Z" fill="#567380"/><path d="M9-34L7 16H-15Z" fill="#91aaab" stroke="none"/><path d="M-3-10L9-35 22-9 12-14 8-8 4-14Z" fill="#fffbed" stroke-width="2"/></g></g>
+<g id="P"><use href="#isle"/><use href="#tree" transform="translate(-23 6) scale(.65)"/><g stroke="#253f44" stroke-width="3.5" stroke-linejoin="round"><path d="M-6 21L-3-6H5L8 21Z" fill="#bd7745"/><rect x="-22" y="-31" width="44" height="33" rx="6" fill="#ffbe3c"/><path d="M-20-27L0-11 20-27" fill="#fff1bc"/><path d="M-12 22H14" stroke-linecap="round"/></g></g>
+<g id="X" stroke-linecap="round" stroke-linejoin="round"><ellipse cy="23" rx="36" ry="9" fill="#237e97" opacity=".29"/><path d="M-24 15C-48 12-41-16-26-14C-24-36 9-40 15-21Q34-25 34-7C50 3 37 19 24 15Z" fill="#536780" stroke="#273d55" stroke-width="4"/><path d="M-31-5Q-27-10-19-9Q-16-28 1-24" fill="none" stroke="#9fa9bb" stroke-width="5"/><path d="M-24 23l-5 9m15-9l-5 10m45-10l-5 10" stroke="#276e91" stroke-width="4"/><path d="M1 0L-10 20H0L-5 39 18 12H7L16 0Z" fill="#ffdc60" stroke="#263f53" stroke-width="3"/></g>
+<g id="T"><circle r="35" fill="#dcf6ed" fill-opacity=".72" stroke="#f2ffff" stroke-width="3" stroke-dasharray="6 5"/><path d="M-15 19V5Q-15-6-3-6H18M7-18L20-6 7 6" fill="none" stroke="#166684" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/></g>
+<g id="craft" stroke="#193d48" stroke-width="3" stroke-linejoin="round"><path d="M-31-6L-36-17H-28L-17-7H-8L-19-37H-7L11-8H25Q43 0 25 8H11L-7 37H-19L-8 7H-17L-28 17H-36L-31 6Z" fill="#fffbee"/><path d="M20-7V7M-10-25H-4M-10 25H-4" stroke="#eb6942" stroke-width="6"/><path d="M11-4V4" stroke-width="5"/></g>
+<g id="S"><circle r="41" fill="#224c56" stroke="#fff9de" stroke-width="4"/><use href="#craft" transform="rotate(-25) scale(.85)"/></g>
+<g id="G"><use href="#isle"/><ellipse cy="17" rx="19" ry="6" fill="#427b50"/><path d="M-12 17V-36" stroke="#193f49" stroke-width="5" stroke-linecap="round"/><path d="M-11-33Q0-40 10-32T33-32L30-5Q20 3 9-4T-11-5Z" fill="#fc704b" stroke="#193f49" stroke-width="3"/><path d="M0-29L12-18 0-10Z" fill="#ffefd7"/></g>
+<g id="E" stroke="#214650" stroke-width="3.5" stroke-linejoin="round"><path d="M-32 6L2-29Q7-34 12-29L31-10Q35-6 31-1L6 24H-14Z" fill="#ef997b"/><path d="M-32 6L-14-12 10 11-2 24H-14Z" fill="#ffedd2"/><path d="M-19 25H37"/></g>
+</defs></svg>
+<main>
+<header><div class="brand"><svg width="58" height="58" viewBox="-50 -50 100 100"><circle r="47" fill="#ff8755" stroke="#193f49" stroke-width="3"/><use href="#craft" transform="rotate(-32)"/></svg><h1>Skywriter</h1><small>BLACK BOX<br>LAB 04</small></div>
+<div class="actions"><button id="help">? &nbsp; Help</button><button id="mode">▶ &nbsp; Play &nbsp; <kbd>Space</kbd></button></div></header>
+<div class="layout"><section><div class="frame"><div class="bar"><h2><svg width="25" height="25" viewBox="-20 -20 40 40"><circle r="14" fill="none" stroke="#bce6d5" stroke-width="2"/><path d="M-7 17L-4-2 7-17 4 2Z" fill="#ff996d"/><path d="M-7 17L-4-2 4 2Z" fill="white"/></svg>Marigold Keys</h2><span id="status" role="status"></span></div>
+<svg id="map" viewBox="0 0 1000 700" role="application" aria-label="Island map. Move with arrows. Enter paints a tile in edit mode." tabindex="0">
+<rect width="1000" height="700" fill="url(#ocean)"/>
+<g fill="none" stroke="#cdf8e2" opacity=".35" stroke-width="3"><path id="reef" d="M-70 345C120 340 66 137 247 129S469 38 411-50M570 760C500 479 802 620 840 421S1012 268 1080 290"/><use href="#reef" x="-14" y="-12"/><use href="#reef" x="15" y="12"/></g>
+<rect width="1000" height="700" fill="url(#water)"/><rect width="1000" height="700" fill="url(#grid)"/>
+<g id="land"></g><g id="trail"></g><g id="cursor"></g><g id="plane"></g>
+</svg></div><div id="foot"></div></section>
+<aside>
+<div id="editor"><div class="row"><h2>Tile palette</h2><small>01 — 08</small></div><div id="tiles"></div><p id="tip"></p><hr></div>
+<div id="flight" hidden><div class="row"><h2>Air mail</h2><strong id="count"></strong></div><div id="stamps"></div><hr></div>
+<div class="meter"><h3>Battery</h3><div class="line"><button id="minus" aria-label="Less battery">−</button><strong id="charge"></strong><button id="plus" aria-label="More battery">+</button></div></div>
+<div id="fuel"><i></i></div><small id="range"></small>
+<div id="controls" hidden><div id="pad"><button data-d="3">↑</button><button data-d="2">←</button><button data-d="1">↓</button><button data-d="0">→</button></div><p id="message" role="status"></p></div>
+<div id="tools"><button id="undo">↶ Undo</button><button id="reset">⟳ Reset</button></div>
+</aside></div>
+</main>
+<dialog id="guide"><div class="row"><h2>First delivery</h2><button id="close" aria-label="Close">✕</button></div>
+<p><b>Paint your route.</b> Pick a tile with 1–8 and click or drag on the chart. Right-click to erase. Paint a turn again to rotate it. Groves are open, rocky peaks are blocked. Start and goal move when placed.</p>
+<p><b>Play with Space.</b> Use arrows, WASD, the pad or tap a neighboring square. Each square costs one charge. Turns push you one extra square in the arrow direction, also for one charge.</p>
+<p>Visit every gold post, then reach the flag. Fly over groves and water. Storms and peaks block the way. The green route check includes all turns and posts.</p>
+<p><b>Keyboard editing</b> uses arrows and Enter on the chart. Z undoes a stroke or move. Escape returns to the editor. Reset restores the starter chart and can be undone.</p></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), map=$('map'),dirs=[1,10,-1,-10];
+const kit=[
+['P','Post','Collect every gold post before reaching the flag. Place up to six.'],
+['X','Storm','Storm clouds block a square. Drag to paint a storm front.'],
+['T','Turn','Push the plane one square. Paint again or press R to rotate.'],
+['I','Grove','Paint a wooded island. Your plane can fly over it.'],
+['M','Peak','A rocky island blocks the way, just like a storm.'],
+['S','Start','Place your plane’s starting point. The old one moves here.'],
+['G','Goal','Set the finish flag. Arrive after collecting all posts.'],
+['E','Erase','Drag to clear tiles to open sea. Start and goal stay put.']];
+const original=['..I....MI.','.P..0..P..','..XM..X..I','I...P..X..','..X...1..G','.S..M.P.X.','I..IM....I'].join('').split('');
+let a=original.slice(),limit=26,tool=0,rot=0,historyStack=[],playing=false,pos,mask,fuel,path,steps,face,end,posts,best,drag=null,focus=51;
+const arrow=t=>'0123'.includes(t),xy=i=>[i%10*100+50,Math.floor(i/10)*100+50],at=i=>'translate('+xy(i).join(' ')+')';
+function icon(t,i){return '<use href="#'+(arrow(t)?'T':t)+'" transform="'+at(i)+' rotate('+(arrow(t)?90*t:0)+')"/>'}
+function next(i,d){let j=i+dirs[d];return j<0||j>=70||Math.abs(i%10-j%10)>1||'XM'.includes(a[j])?-1:j}
+function bit(i){let j=posts.indexOf(i);return j<0?0:1<<j}
+function won(i,m){return a[i]==='G'&&m===(1<<posts.length)-1}
+function solve(){
+let q=[[a.indexOf('S'),0,0]],seen=new Set();
+for(let k=0;k<q.length;k++){
+let [i,m,n]=q[k],key=m*70+i;if(seen.has(key))continue;seen.add(key);
+if(won(i,m))return n;
+for(let d of arrow(a[i])?[+a[i]]:[0,1,2,3]){let j=next(i,d);if(j>=0)q.push([j,m|bit(j),n+1])}
+}return Infinity}
+function draw(){
+posts=a.map((t,i)=>t==='P'?i:-1).filter(i=>i>=0);
+let s='';
+a.forEach((t,i)=>{if(t==='.'){
+if([10,25,48,62].includes(i))s+='<use href="#gulls" transform="'+at(i)+' rotate('+(i%3*12-18)+')"/>';
+if([6,20,36,53,67].includes(i))s+='<use href="#shoal" transform="'+at(i)+' rotate('+(i*19)+')"/>';
+return}
+if(t==='S'&&playing)s+='<circle transform="'+at(i)+'" r="32" fill="#305760" opacity=".45" stroke="white" stroke-width="4" stroke-dasharray="7 6"/>';
+else s+=icon(t,i);
+if(playing&&(bit(i)&mask))s+='<g transform="'+at(i)+'"><circle cx="23" cy="-23" r="17" fill="#24584c" stroke="white" stroke-width="3"/><path d="M14-23l7 7 12-14" stroke="white" fill="none" stroke-width="4"/></g>';
+});
+$('land').innerHTML=s;
+if(!playing){best=solve();$('status').className=best>limit?'bad':'';$('status').textContent=best===Infinity?'No open route':best>limit?'Needs '+(best-limit)+' more charge':'✓ Solvable · '+best+' moves';}
+else{
+$('status').className=end==='lost'?'bad':'';
+$('status').textContent=end==='win'?'✓ Mail delivered!':end==='lost'?'Try again':(limit-fuel)+' moves · '+fuel+' left';
+$('trail').innerHTML='<polyline points="'+path.map(i=>xy(i).join(',')).join(' ')+'" fill="none" stroke="#fffef2" stroke-width="7" stroke-linecap="round" stroke-dasharray="4 15"/>';
+$('plane').style.transform='translate('+xy(pos).join('px,')+'px)';
+$('plane').innerHTML='<circle r="42" fill="#184659" opacity=".76"/><use href="#craft" transform="rotate('+face*90+')"/>';
+$('stamps').innerHTML=posts.map((i,k)=>'<span class="'+(mask&bit(i)?'done':'')+'">'+(mask&bit(i)?'✓':'✉')+'</span>').join('');
+$('count').textContent=posts.filter(i=>mask&bit(i)).length+' / '+posts.length+' posts';
+$('message').className=end==='win'?'win':'';
+document.querySelectorAll('[data-d]').forEach(b=>b.disabled=!!end||next(pos,+b.dataset.d)<0);
+}
+$('charge').textContent=playing?fuel:limit;
+$('fuel').firstChild.style.width=(playing?fuel/limit:limit/60)*100+'%';
+$('range').textContent=playing?'OF '+limit+' CHARGES':'1 CHARGE PER SQUARE';
+$('minus').disabled=limit<=1;$('plus').disabled=limit>=60;
+$('undo').disabled=playing?!steps.length:!historyStack.length;
+}
+function choose(n){
+tool=n;[...$('tiles').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+$('tip').textContent=kit[n][2];
+$('tiles').children[2].querySelector('use').setAttribute('transform','rotate('+rot*90+')');
+}
+kit.forEach(([t,label,desc],i)=>{let b=document.createElement('button');b.className='tile';b.title=desc;b.innerHTML='<small>'+(i+1)+'</small><svg viewBox="-50 -50 100 100"><use href="#'+t+'"/></svg>'+label;b.onclick=()=>{if(i===2&&tool===2)rot=(rot+1)%4;choose(i)};$('tiles').append(b)});
+function snapshot(){return [a.slice(),limit]}
+function record(prev){if(prev[1]!==limit||prev[0].join('')!==a.join('')){historyStack.push(prev);if(historyStack.length>100)historyStack.shift()}}
+function paint(i,erase=false){
+let t=erase?'.':kit[tool][0],old=a[i];if(t==='E')t='.';
+if('SG'.includes(old))return;
+if(t==='P'&&old!=='P'&&posts.length>=6){$('tip').textContent='Six posts already placed. Erase one to move it.';return}
+if('SG'.includes(t))a[a.indexOf(t)]='.';
+if(t==='T')t=String(arrow(old)?(+old+1)%4:rot);
+a[i]=t;draw()
+}
+function hover(i){focus=i;$('cursor').innerHTML='<rect x="-47" y="-47" width="94" height="94" rx="10" transform="'+at(i)+'" fill="white" fill-opacity=".18" stroke="#194d5c" stroke-width="4"/>'}
+function locate(e){let r=map.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*10/r.width),y=Math.floor((e.clientY-r.top)*7/r.height);return x<0||x>=10||y<0||y>=7?-1:y*10+x}
+function finish(){if(drag){record(drag.prev);drag=null;draw()}}
+map.oncontextmenu=e=>e.preventDefault();
+map.onpointerdown=e=>{
+let i=locate(e);if(i<0||drag)return;
+if(playing){let d=dirs.indexOf(i-pos);if(d>=0)move(d);else $('message').textContent='Tap a square beside the plane.';return}
+map.setPointerCapture(e.pointerId);drag={prev:snapshot(),seen:new Set([i]),erase:e.button===2};hover(i);paint(i,drag.erase)
+};
+map.onpointermove=e=>{if(playing)return;let i=locate(e);if(i<0)return;hover(i);if(drag&&!drag.seen.has(i)){drag.seen.add(i);paint(i,drag.erase)}};
+map.onlostpointercapture=map.onpointercancel=map.onpointerup=finish;
+map.onpointerleave=()=>{$('cursor').innerHTML=''};
+map.onfocus=()=>{if(!playing)hover(focus)};
+let flightMotion;
+function flyFrom(first){
+if(!first||!$('plane').animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+let points=path.slice(first-1);
+flightMotion?.cancel();
+flightMotion=$('plane').animate(points.map(i=>({transform:'translate('+xy(i).join('px,')+'px)'})),{duration:Math.min(750,(points.length-1)*155),easing:'ease-in-out'});
+}
+function mode(p){
+flightMotion?.cancel();
+finish();playing=p;
+for(let id of ['editor','minus','plus'])$(id).hidden=p;
+$('flight').hidden=$('controls').hidden=!p;
+$('mode').innerHTML=p?'✎ &nbsp; Edit map':'▶ &nbsp; Play &nbsp; <kbd>Space</kbd>';
+$('reset').textContent=p?'⟳ Retry':'⟳ Reset';
+$('cursor').innerHTML=$('plane').innerHTML=$('trail').innerHTML='';
+$('foot').innerHTML=p?'Move with <kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> or WASD &nbsp; · &nbsp; Tap a neighboring square &nbsp; · &nbsp; Esc to edit':'Click or drag to paint &nbsp; · &nbsp; Right-click to erase &nbsp; · &nbsp; <kbd>Z</kbd> Undo &nbsp; · &nbsp; <kbd>R</kbd> Rotate turn';
+if(p){pos=a.indexOf('S');mask=0;fuel=limit;end='';steps=[];path=[pos];face=0;$('message').textContent=posts.length?'Pick up every gold post, then reach the red flag.':'Reach the red flag before the battery runs out.'}
+draw()
+}
+function move(d){
+if(!playing||end)return;
+if(next(pos,d)<0){$('message').textContent='Blocked. Choose another direction.';return}
+steps.push([pos,mask,fuel,path.length,face]);let old=mask;
+do{
+let j=next(pos,d);if(j<0){end='lost';$('message').textContent='This turn is blocked. Undo to try a different path.';break}
+pos=j;face=d;path.push(j);mask|=bit(j);fuel--;
+if(won(pos,mask)){end='win';$('message').textContent='Delivered in '+(limit-fuel)+' moves! '+(limit-fuel===best?'You found a shortest route.':'Shortest route is '+best+' moves.');break}
+if(!fuel){end='lost';$('message').textContent='Battery empty. Undo a move or retry the route.';break}
+if(!arrow(a[pos]))break;d=+a[pos]
+}while(true);
+if(!end)$('message').textContent=a[pos]==='G'?'There’s still mail to collect.':mask!==old?'Post collected! '+(mask===(1<<posts.length)-1?'Head for the flag.':'Keep going.'):mask===(1<<posts.length)-1?'All clear. Head for the flag.':'Follow the gold posts to the flag.';
+draw();flyFrom(steps[steps.length-1][3])
+}
+function undo(){flightMotion?.cancel();finish();if(playing){if(!steps.length)return;let len;[pos,mask,fuel,len,face]=steps.pop();path.length=len;end='';$('message').textContent='Move undone.'}else{if(!historyStack.length)return;[a,limit]=historyStack.pop()}draw()}
+$('undo').onclick=undo;$('reset').onclick=()=>{if(playing)return mode(true);finish();let prev=snapshot();a=original.slice();limit=26;rot=0;record(prev);choose(0);draw()};
+$('mode').onclick=()=>mode(!playing);
+$('minus').onclick=$('plus').onclick=e=>{let prev=snapshot();limit+=e.currentTarget.id==='plus'?1:-1;record(prev);draw()};
+document.querySelectorAll('[data-d]').forEach(b=>{b.setAttribute('aria-label','Move '+['right','down','left','up'][b.dataset.d]);b.onclick=()=>move(+b.dataset.d)});
+$('help').onclick=()=>$('guide').showModal();$('close').onclick=()=>$('guide').close();
+document.addEventListener('keydown',e=>{
+if($('guide').open||e.altKey)return;
+let k=e.key.toLowerCase(),d=['arrowright','arrowdown','arrowleft','arrowup'].indexOf(k);if(d<0)d=['d','s','a','w'].indexOf(k);
+if((e.ctrlKey||e.metaKey)&&k!=='z')return;
+if(k===' '){e.preventDefault();if(!e.repeat)mode(!playing);return}
+if(k==='z'){e.preventDefault();undo();return}
+if(k==='escape'&&playing){mode(false);return}
+if(d>=0){e.preventDefault();if(playing)move(d);else{map.focus({preventScroll:true});let j=focus+dirs[d];if(j>=0&&j<70&&Math.abs(focus%10-j%10)<=1)hover(j)}return}
+if(playing)return;
+if(/^[1-8]$/.test(k))choose(+k-1);
+if(k==='r'){
+if(document.activeElement===map&&arrow(a[focus])){
+let prev=snapshot();rot=(+a[focus]+1)%4;a[focus]=String(rot);record(prev);draw()
+}else rot=(rot+1)%4;
+choose(2)
+}
+if((k==='enter'||k==='delete'||k==='backspace')&&document.activeElement===map){e.preventDefault();let prev=snapshot();paint(focus,k!=='enter');record(prev);draw()}
+});
+choose(0);mode(false);
+</script>
+</html>

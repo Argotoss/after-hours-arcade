@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transit Detective · A starlight puzzle</title>
+<meta name="description" content="Solve four offline astronomy puzzles. Fit planets to dips in a star’s light curve, watch their shadows pass and uncover an impossible object.">
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;--ink:#f3f6fe;--sub:#a3b2ca;--mint:#68e6cb;--line:#26344a;--gold:#ffbf78;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+body{margin:0;background:radial-gradient(ellipse at 42% 0,#111d34,transparent 65%),#080f1c;color:var(--ink);font:15px/1.45 system-ui,-apple-system,sans-serif;min-height:100vh}
+button,input{font:inherit;cursor:pointer}button{border:1px solid var(--line);border-radius:10px;background:#172439;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:39px;padding:8px 13px;font-weight:600;font-size:14px}
+button:hover{background:#223550;border-color:#536882}button:active{transform:translateY(1px)}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}svg{display:block;flex-shrink:0}button svg{width:18px;height:18px}
+main{width:min(1160px,94%);margin:auto;padding:26px 0 32px}.row,header,nav,.spread{display:flex;align-items:center;gap:10px}header,.spread{justify-content:space-between}h1,h2,h3,p{margin:0}h1{font-size:clamp(21px,3vw,30px);letter-spacing:-1.25px;font-weight:730}header .row:first-child{gap:13px}.logo{width:46px;height:46px}.quiet{background:transparent;border-color:transparent;color:var(--sub)}
+nav{margin:24px 0 18px;gap:8px}nav button{flex:1;background:#0e1829;justify-content:flex-start;padding:12px 16px;color:var(--sub);gap:12px}nav b{font:12px var(--mono);border:1px solid #36465e;border-radius:50%;width:29px;height:29px;display:grid;place-items:center}nav .done b{color:var(--mint)}nav [aria-current=true],.chosen{color:var(--mint);background:#102e33;border-color:#347e77}nav [aria-current=true] b{color:#082122;background:var(--mint);border-color:transparent;font-weight:bold}
+.layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(345px,1fr);gap:18px;align-items:start}
+.card,dialog{background:#101b2d;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 12px 38px #0002}
+.sky{position:relative;background:#050b18;isolation:isolate;overflow:hidden;height:clamp(275px,34vh,373px)}#space{width:100%;height:100%;position:absolute;inset:0;z-index:-1}
+.label{font:600 11px/1.4 var(--mono);letter-spacing:1.55px;color:var(--sub);text-transform:uppercase}.sky .spread{position:absolute;left:22px;right:22px;top:20px}.starname{color:#e4ebf9;display:flex;gap:8px;align-items:center}.starname:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px #ffa957}
+#day{font:14px var(--mono);color:#ffe0b0;background:#111b2ac9;border-radius:8px;padding:7px 10px}.transport{position:absolute;bottom:15px;left:18px;right:18px;display:flex;gap:8px;align-items:center}.transport button{background:#101a2be6;border-color:#ffffff30;min-width:40px;padding:9px;border-radius:50%}.transport #play{background:var(--ink);color:#0b1528}.transport #speed{margin-left:auto;border-radius:10px;font:13px var(--mono);padding-inline:13px}
+.plot{padding:20px 21px 14px;border-top:1px solid var(--line)}h3{font-size:17px;letter-spacing:-.4px}.legend{font-size:12px;color:#c1cde0;gap:16px}.legend span{display:flex;align-items:center;gap:7px}.legend i{width:20px;height:3px;background:var(--mint);border-radius:4px}.legend span:first-child i{background:radial-gradient(circle,#fff 1.4px,transparent 1.6px) left center/6px 4px;height:4px}
+#chart{width:100%;height:207px;touch-action:none;cursor:crosshair;margin-top:8px;overflow:visible}.caption{text-align:center;color:var(--sub);font-size:12px;margin:1px 0 3px}
+aside{padding:24px}.accent{color:var(--mint)}h2{font-size:28px;letter-spacing:-1px;margin:6px 0 5px;line-height:1.2}p{color:var(--sub);font-size:14px;line-height:1.55}.meter{margin:18px 0 20px;font-size:13px;font-weight:600}.track{margin-top:8px;background:#25344b;height:6px;border-radius:8px;overflow:hidden}.track div{height:100%;background:var(--mint);border-radius:8px}#percent{font:600 16px var(--mono);color:var(--mint)}.param{margin:17px 0}.param label{font-weight:550;font-size:14px}.param span{font-size:14px;color:var(--sub)}.param output{font:14px var(--mono);color:#d8e6ff}.param .row{margin-top:6px;gap:12px}.param button{font:20px/1 var(--mono);padding:0;min-height:33px;width:35px;flex-shrink:0;border-radius:9px;color:#ccd9f1;touch-action:manipulation}
+input{width:100%;min-width:0;margin:0;height:32px;accent-color:var(--mint);appearance:none;background:transparent}input::-webkit-slider-runnable-track{height:5px;border-radius:9px;background:linear-gradient(to right,var(--mint) var(--fill),#334259 var(--fill))}input::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;background:var(--mint);border:2px solid #dcfff6;margin-top:-6px;box-shadow:0 0 0 4px #68e6cb12}input::-moz-range-track{height:5px;background:#35445d}input::-moz-range-progress{height:5px;background:var(--mint)}
+.primary{background:var(--mint);border-color:transparent;color:#092926;flex:1;min-height:46px}.primary:hover{background:#9df6e3}.actions{margin-top:22px}.actions button{min-height:46px}.choice{margin:12px 0;gap:6px}.choice button{flex:1;font-size:13px;padding:8px 4px}#note:not(:empty){border-radius:10px;background:#1a293f;color:#dce7fa;font-size:13px;padding:13px;margin-top:15px;border-left:3px solid var(--gold)}.reveal{margin:22px 0 15px;border-radius:14px;background:radial-gradient(ellipse,#244559,#0a1424);width:100%;height:160px}dialog{color:inherit;width:min(440px,92vw);padding:26px}dialog::backdrop{background:#020812c9}dialog p{margin:16px 0}dialog button{width:100%}strong{color:#edf4ff}[hidden]{display:none!important}
+@media(max-width:850px){.layout{grid-template-columns:1fr}main{max-width:680px}nav button{padding:9px 5px;gap:5px;font-size:12px;justify-content:center}.sky{height:280px}#chart{height:180px}aside{padding:21px}}
+@media(max-width:580px){main{width:95%;padding-top:14px}.logo{width:32px;height:32px}header .row:first-child{gap:6px}header .row{gap:3px}header button{padding:9px}header button span{display:none}nav{gap:5px;margin:16px 0 10px}nav button{flex-direction:column;font-size:11px;letter-spacing:-.25px}nav b{height:23px;width:23px;font-size:11px}.layout{gap:10px}.sky{height:216px}.sky .spread{left:13px;right:13px;top:12px}.transport{left:12px;right:12px;bottom:10px}.plot{padding:14px 12px 10px}.legend{gap:9px;font-size:11px}.legend i{width:15px}h3{font-size:15px}#chart{height:147px}.caption{font-size:11px}.card{border-radius:15px}#day{font-size:12px}.param button{width:40px;min-height:37px}.param{margin:12px 0}aside{padding:18px}h2{font-size:24px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="row"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="13" fill="#ffbe73"/><ellipse cx="24" cy="24" rx="24" ry="8" transform="rotate(-37 24 24)" stroke="#68e6cb" fill="none" stroke-width="2"/><circle cx="33" cy="26" r="5" fill="#0b1626" stroke="#68e6cb" stroke-width="1.5"/><path d="M12 3v8M8 7h8" stroke="#fff" stroke-width="1.7"/></svg><h1>Transit Detective</h1></div>
+<div class="row"><button id="help" class="quiet" aria-label="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 10a3 3 0 1 1 5 2l-2 2v1m0 1v2"/></svg><span>How to play</span></button><button id="reset" aria-label="Restart case"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg><span>Restart</span></button></div>
+</header>
+<nav id="cases" aria-label="Cases"></nav>
+<div class="layout">
+<section class="card" aria-label="Telescope and light curve">
+<div class="sky">
+<svg id="space" viewBox="0 0 720 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<radialGradient id="haze"><stop stop-color="#fc7923" stop-opacity=".85"/><stop offset=".44" stop-color="#f26329" stop-opacity=".33"/><stop offset=".7" stop-color="#b7442d" stop-opacity=".1"/><stop offset="1" stop-color="#c24027" stop-opacity="0"/></radialGradient>
+<radialGradient id="sun" cx=".46" cy=".46" r=".55"><stop stop-color="#fff5be"/><stop offset=".45" stop-color="#ffd577"/><stop offset=".78" stop-color="#ffac46"/><stop offset=".93" stop-color="#fb7228"/><stop offset="1" stop-color="#ec441c"/></radialGradient>
+<radialGradient id="night"><stop stop-color="#23355d"/><stop offset="1" stop-color="#050b17"/></radialGradient>
+<clipPath id="disc"><circle r="99"/></clipPath>
+</defs>
+<rect x="-700" y="-400" width="2120" height="1100" fill="#050b17"/><ellipse cx="100" cy="50" rx="520" ry="240" fill="url(#night)" opacity=".55"/>
+<g id="stars"></g><g transform="translate(360 150)">
+<circle r="255" fill="url(#haze)"/><circle r="132" fill="url(#haze)"/>
+<g id="flare"></g><circle r="100" fill="url(#sun)" stroke="#ffac5a" stroke-width="1.6"/><g id="grain" clip-path="url(#disc)"></g>
+<g id="orbits"></g><g id="bodies"></g>
+</g></svg>
+<div class="spread"><span class="starname label" id="star"></span><output id="day" aria-live="off"></output></div>
+<div class="transport"><button id="play" aria-label="Play transit"></button><button id="nextDip" aria-label="Jump to next modeled transit" title="Next transit"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l11-7zM17 5h2v14h-2z"/></svg></button><button id="speed" title="Change playback speed" aria-label="Playback speed 1 times. Change speed">1×</button></div>
+</div>
+<div class="plot">
+<div class="spread"><h3>Light curve</h3><div class="row legend"><span><i></i>Observed</span><span><i></i>Model</span></div></div>
+<div id="observations" hidden></div><svg id="chart" aria-describedby="observations" role="slider" aria-label="Inspect day on the light curve" aria-valuemin="0" aria-valuemax="12" tabindex="0"></svg>
+<div class="caption">Drag along the curve to inspect a moment in time.</div>
+</div>
+</section>
+<aside class="card" id="controls" aria-label="Case and model controls"></aside>
+</div>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle"><h2 id="guideTitle">How to play</h2><p>A planet crossing a star hides some light. Each dip in the white observations records one of those crossings.</p><p><strong>Radius</strong> changes the depth. <strong>First transit</strong> moves the dips left or right. <strong>Orbital period</strong> sets the time between crossings.</p><p>Match the mint line to the white dots, then check your fit. The telescope shows your model. Press play or drag the graph to watch it in motion.</p><p>Use Tab to select a control and the arrow keys to adjust it. Restart resets the current case.</p><form method="dialog"><button class="primary">Got it</button></form></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const puzzles=[
+['First light','084','One planet crosses this star. Its period is known. Match the depth and timing of both dips.',[[18,2.75,6]],[[10,2,6]],['Move the first transit to the center of the first white dip.','The first crossing is on day 2.75. A deeper dip needs a larger planet.'],'You found a planet with a radius 18% of its star’s. It returns every six days.'],
+['Clockwork','152','Three crossings, one planet. Find the interval between consecutive dips.',[[14,1.5,4.5]],[[22,2.25,6]],['Count from the center of one white dip to the next.','The first two crossings are on days 1.50 and 6.00. Subtract to find the period.'],'One orbit takes 4.5 days. The third crossing on day 10.50 confirms the rhythm.'],
+['Twin signals','319','Two planets share the sky. Fit the deep dips with A and the shallow dips with B.',[[22,1.25,5],[12,2.75,5.5]],[[16,1.75,5.5],[10,3,4]],['Work on A first. Its three deep dips are five days apart.','B crosses on days 2.75 and 8.25. Its radius is just over half of A’s.'],'Two worlds, two clocks. The larger planet crosses every five days and the smaller every 5.5 days.'],
+['Anomaly','901','These dips have strange shoulders. Can a single round planet explain the signal?',[[16,1.75,4,1]],[[16,1.75,4.5,0]],['The light fades in steps. Try a different silhouette.','Use the split shadow. Its three sections enter the starlight one after another.'],'A rigid array with two solar wings and a central hub! In this fictional system you’ve uncovered an artificial structure orbiting the star every four days.']
+];
+let seed=817;
+function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function make(n,f){return Array.from({length:n},(_,i)=>f(i)).join('')}
+$('stars').innerHTML=make(420,()=>'<circle cx="'+(rnd()*1200-240)+'" cy="'+rnd()*300+'" r="'+(.22+rnd()**4*1.05)+'" fill="'+(rnd()<.7?'#dcebff':'#8eb9ff')+'" opacity="'+(.25+rnd()*.7)+'"/>');
+$('flare').innerHTML=make(190,()=>{let h=101+rnd()**4*22;return '<path d="M-7 -97 Q-6 -'+h+' 1 -'+h+' T7 -97" transform="rotate('+rnd()*360+')" fill="none" stroke="#ff8239" opacity="'+(.14+rnd()*.35)+'" stroke-width="'+(.4+rnd()*1.7)+'"/>'});
+$('grain').innerHTML=make(1650,()=>{let x=rnd()*200-100,y=rnd()*200-100;return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+(.4+rnd()**3*5)+'" ry="'+(.3+rnd()*1.4)+'" fill="'+(rnd()<.5?'#fffbd1':'#ed5f18')+'" opacity="'+(.04+rnd()*.21)+'" transform="rotate('+rnd()*180+' '+x+' '+y+')"/>'});
+let index=0,world=0,states=[],solved=[],hints=0,playing=false,time=2,speed=1,frame=0,last=0,geom,model,target;
+const specs=[['Radius',8,26,2],['First transit',.5,3,.25],['Orbital period',3.5,7.5,.5]];
+const fmt=(j,v)=>j===0?v+'% of star':v.toFixed(j===1?2:1)+' days';
+const pos=(a,t)=>(t-a[1]-Math.round((t-a[1])/a[2])*a[2])/(.44*Math.cbrt(a[2]/6));
+const lane=i=>model.length===1?0:i===0?-.26:.28;
+function flux(arr,t){
+let total=0;
+arr.forEach((a,i)=>{
+let r=a[0]/100,x=pos(a,t),y=lane(i);
+if(Math.abs(x)>2)return;
+function part(cx,w,h){let edge=Math.sqrt(1-y*y),lo=Math.max(-edge,cx-w),hi=Math.min(edge,cx+w);
+if(hi>lo)total+=(hi-lo)*2*h/Math.PI*(.73+.27*Math.sqrt(Math.max(0,1-y*y-((hi+lo)/2)**2)))}
+if(a[3]){part(x,.45*r,.7*r);for(let s of [-1,1]){part(x+s*.59,.7*r,r);part(x+s*(.295-.125*r),.295-.575*r,.012)}}
+else{let d=Math.hypot(x,y),z=Math.min(1,Math.max(-1,(d-1)/r));total+=r*r*(Math.acos(z)-z*Math.sqrt(1-z*z))/Math.PI*(.73+.27*Math.sqrt(Math.max(0,1-d*d)))}
+});return total*100}
+function ship(r,color){return '<g fill="'+color+'" stroke="#748da5" stroke-width=".65"><rect x="-59" y="-1.2" width="118" height="2.4"/>'+[-59,59].map(x=>'<g transform="translate('+x+' 0)"><rect x="'+(-.7*r)+'" y="'+(-r)+'" width="'+1.4*r+'" height="'+2*r+'"/><path d="M0 -'+r+'V'+r+'M-'+.7*r+' 0h'+1.4*r+'"/></g>').join('')+'<rect x="'+(-.45*r)+'" y="'+(-.7*r)+'" width="'+.9*r+'" height="'+1.4*r+'" rx="2"/></g>'}
+function bodies(){
+$('orbits').innerHTML=model.map((a,i)=>'<path d="M-600 '+lane(i)*100+'h1200" stroke="#e0e0fc" opacity=".29" stroke-dasharray="4 7"/>').join('');
+$('bodies').innerHTML=model.map((a,i)=>'<g id="body'+i+'">'+(a[3]?ship(a[0],'#070e1c'):'<circle r="'+a[0]+'" fill="#060c18" stroke="'+(i?'#cab0ff':'#7cdccc')+'" stroke-width="1.2"/>')+'</g>').join('')}
+function seek(t){time=Math.max(0,Math.min(12,t));$('day').textContent='Day '+time.toFixed(2);
+model.forEach((a,i)=>{let x=pos(a,time)*100;$('body'+i).setAttribute('transform','translate('+x+' '+100*lane(i)+')')});
+if(geom){$('chart').setAttribute('aria-valuetext','Day '+time.toFixed(2)+', observed brightness '+(100-flux(target,time)).toFixed(2)+' percent, modeled brightness '+(100-flux(model,time)).toFixed(2)+' percent');$('cursor').setAttribute('transform','translate('+geom.x(time)+' 0)');$('pin').setAttribute('cy',geom.y(flux(model,time)));$('chart').setAttribute('aria-valuenow',time.toFixed(2))}}
+function graph(){
+let el=$('chart'),w=el.clientWidth,h=el.clientHeight,left=42,right=w-12,top=20,base=h-27;
+let data=Array.from({length:721},(_,i)=>[flux(target,i/60),flux(model,i/60)]),max=Math.max(4,Math.ceil(Math.max(...data.flat())/2)*2),x=t=>left+(right-left)*t/12,y=v=>top+v*(base-top)/max;geom={x,y};
+let diff=0,mass=0;data.forEach(([a,b])=>{diff+=Math.abs(a-b);mass+=a+b});
+let match=diff<.00001,score=match?100:Math.min(99,Math.round(100*(1-diff/mass)));
+if($('percent')){$('percent').textContent=score+'%';$('bar').style.width=score+'%'}
+el.innerHTML='<g font-family="monospace" font-size="11" fill="#9baec7">'+make(3,i=>'<path d="M'+left+' '+y(i*max/2)+'H'+right+'" stroke="#2b3b53"/><text x="0" y="'+(y(i*max/2)+4)+'">'+(100-i*max/2)+'%</text>')+make(7,i=>'<path d="M'+x(i*2)+' '+top+'V'+base+'" stroke="#26364c"/><text text-anchor="middle" x="'+x(i*2)+'" y="'+(h-7)+'">'+(i===0?'Day 0':2*i)+'</text>')+'</g><path fill="none" stroke="#68e6cb" stroke-width="2.6" stroke-linejoin="round" d="'+data.map((d,i)=>(i?'L':'M')+x(i/60)+' '+y(d[1])).join('')+'"/><g fill="#f3f6ff">'+make(181,i=>'<circle cx="'+x(i/15)+'" cy="'+(y(data[i*4][0])+Math.sin(i*53)*.85)+'" r="1.55"/>')+'</g><g id="cursor"><path d="M0 5V'+base+'" stroke="#ffc37b" stroke-width="1.5"/><path d="M-5 3h10L0 10Z" fill="#ffc37b"/><circle id="pin" r="5" fill="#ffbf78" stroke="#101b2d" stroke-width="2"/></g>';
+seek(time);return match}
+function stop(){playing=false;cancelAnimationFrame(frame);$('play').setAttribute('aria-label','Play transit');$('play').innerHTML='<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z" fill="currentColor"/></svg>'}
+function tick(now){if(!playing)return;if(document.hidden){stop();return}if(now-last>=40){let dt=Math.min(.15,(now-last)/1000);last=now;seek((time+dt*speed*.65)%12)}frame=requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(playing)return stop();playing=true;last=performance.now();$('play').setAttribute('aria-label','Pause transit');$('play').innerHTML='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>';frame=requestAnimationFrame(tick)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+$('speed').onclick=()=>{speed=speed===2 ? .5 : speed*2;$('speed').textContent=speed+'×';$('speed').setAttribute('aria-label','Playback speed '+speed+' times. Change speed')};
+$('nextDip').onclick=()=>{stop();let ts=[];for(let a of model)for(let t=a[1];t<=12;t+=a[2])ts.push(t);ts.sort((a,b)=>a-b);seek(ts.find(t=>t>time+.025)??ts[0])};
+function scrub(e){stop();seek(12*(e.clientX-$('chart').getBoundingClientRect().left-geom.x(0))/(geom.x(12)-geom.x(0)))}
+$('chart').onpointerdown=e=>{$('chart').setPointerCapture(e.pointerId);scrub(e)};
+$('chart').onpointermove=e=>{if($('chart').hasPointerCapture(e.pointerId))scrub(e)};
+$('chart').onkeydown=e=>{let v={ArrowRight:time+.05,ArrowLeft:time-.05,ArrowUp:time+.05,ArrowDown:time-.05,Home:0,End:12}[e.key];if(v!==undefined){e.preventDefault();stop();seek(v)}};
+function nav(){$('cases').innerHTML=puzzles.map((p,i)=>'<button aria-current="'+(index===i)+'" class="'+(solved[i]?'done':'')+'"><b>'+(solved[i]?'✓':'0'+(i+1))+'</b>'+p[0]+'</button>').join('');Array.from($('cases').children).forEach((b,i)=>b.onclick=()=>{load(i);$('cases').children[i].focus({preventScroll:true})})}
+function load(i,reset=false){stop();index=i;world=hints=0;let p=puzzles[i];if(reset||!states[i]){states[i]=p[4].map(a=>a.slice());solved[i]=false}model=states[i];target=p[3];
+let observations=[];
+for(let a of target)for(let t=a[1];t<=12;t+=a[2])observations.push(t);
+$('observations').textContent='White observations. '+observations.sort((a,b)=>a-b).map(t=>'Day '+t.toFixed(2)+', brightness '+(100-flux(target,t)).toFixed(2)+' percent.').join(' ')+(index===3?' Each dip has stepped shoulders.':'')+' Use the arrow keys to inspect both curves.';
+time=model[0][1];$('star').textContent='TDS '+p[1];nav();bodies();if(solved[i])win();else panel();graph()}
+function panel(){
+let p=puzzles[index],a=model[world];
+$('controls').innerHTML='<div class="label accent">Case 0'+(index+1)+' / 04</div><h2>'+p[0]+'</h2><p>'+p[2]+'</p><div class="meter"><div class="spread">Curve match<output id="percent"></output></div><div class="track"><div id="bar"></div></div></div>'+
+(index===2||index===3?'<div class="row choice">'+(index===2?['Planet A','Planet B']:['Single disk','Split shadow']).map((s,i)=>'<button aria-pressed="'+(i===(index===2?world:a[3]))+'" class="'+(i===(index===2?world:a[3])?'chosen':'')+'">'+s+'</button>').join('')+'</div>':'')+
+specs.map(([name,min,max,step],j)=>'<div class="param"><div class="spread">'+(index===0&&j===2?'<span>Orbital period · fixed</span>':'<label for="r'+j+'">'+name+'</label>')+'<output id="v'+j+'">'+fmt(j,a[j])+'</output></div>'+(index===0&&j===2?'':'<div class="row"><button aria-label="Decrease '+name+'">−</button><input id="r'+j+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+a[j]+'"><button aria-label="Increase '+name+'">+</button></div>')+'</div>').join('')+'<div class="row actions"><button id="hint">Hint</button><button class="primary" id="check">Check fit <span aria-hidden="true">→</span></button></div><div id="note" role="status"></div>';
+document.querySelectorAll('.choice button').forEach((b,i)=>b.onclick=()=>{stop();if(index===2)world=i;else a[3]=i;time=model[world][1];bodies();panel();graph();document.querySelectorAll('.choice button')[i].focus()});
+specs.forEach(([name,min,max,step],j)=>{let r=$('r'+j);if(!r)return;
+function paint(){r.style.setProperty('--fill',100*(a[j]-min)/(max-min)+'%');r.setAttribute('aria-valuetext',fmt(j,a[j]));$('v'+j).textContent=fmt(j,a[j])}
+paint();r.oninput=()=>{stop();a[j]=+r.value;paint();$('note').textContent='';time=a[1]+(j===2?a[2]:0);bodies();graph()};
+r.previousElementSibling.onclick=()=>{r.stepDown();r.oninput()};r.nextElementSibling.onclick=()=>{r.stepUp();r.oninput()}});
+$('hint').onclick=()=>{$('note').textContent=hints<2?p[5][hints++]:target.map((b,i)=>(index===2?(i?'B · ':'A · '):'')+b[0]+'% radius, day '+b[1]+', every '+b[2]+' days'+(b[3]?', split shadow':'')+'.').join(' ')};
+$('check').onclick=()=>{if(graph()){stop();solved[index]=true;time=model[0][1];seek(time);nav();win();$('advance').focus();return}
+let k=model.findIndex((b,i)=>b.some((v,j)=>v!==target[i][j])),b=model[k],goal=target[k];
+$('note').textContent=(index===2?'Planet '+(k?'B':'A')+' · ':'')+(b[3]!==goal[3]?'The shape of the dip is different. Try the other silhouette.':b[1]!==goal[1]?'Move the first transit '+(b[1]>goal[1]?'earlier.':'later.'):b[2]!==goal[2]?'The dips repeat too '+(b[2]>goal[2]?'slowly. Shorten the period.':'quickly. Lengthen the period.'):'The modeled dips are too '+(b[0]>goal[0]?'deep. Reduce the radius.':'shallow. Increase the radius.'))}}
+function win(){let p=puzzles[index],next=puzzles.findIndex((_,i)=>!solved[i]);
+$('controls').innerHTML='<div class="label accent">✓ 100% match · Case 0'+(index+1)+'</div><h2>'+(index===3?'Artificial object!':'Orbit solved')+'</h2><svg class="reveal" viewBox="-145 -80 290 160" aria-hidden="true">'+(index===3?'<g transform="rotate(-17) scale(1.45)">'+ship(24,'#467dab')+'</g>':'<circle r="32" fill="#ffbc65"/><g transform="rotate(-20)"><ellipse rx="101" ry="41" fill="none" stroke="#68e6cb"/><circle cx="101" r="11" fill="#68e6cb"/><circle cx="-101" r="5" fill="#d2fff5"/></g>')+'</svg><p>'+p[6]+'</p><div class="row actions"><button id="advance" class="primary">'+(next<0?'All four solved · Play again':'Next case →')+'</button></div>';
+$('advance').onclick=()=>{if(next<0){states=[];solved=[];load(0)}else load(next);$('cases').children[index].focus({preventScroll:true});$('cases').scrollIntoView({block:'nearest'})}}
+$('help').onclick=()=>{stop();$('guide').showModal()};$('reset').onclick=()=>load(index,true);
+load(0);new ResizeObserver(()=>graph()).observe($('chart'));
+</script>
+</body>
+</html>

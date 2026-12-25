@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09151c">
+<title>THE LAST LIFT — A Midnight Museum Heist</title>
+<meta name="description" content="Dispatch two antique lifts, dodge museum patrols and steal priceless exhibits in three turn-based midnight heists. Play offline.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#09151c;--paper:#f6e8cd;--gold:#e4bd76;--fade:#91a6a6;--rule:#354446;--mint:#77e1c4;--red:#ff917e;--blue:#b8adff}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 32% 38%,#142e34 0%,transparent 65%),#08141b;color:var(--paper);font:15px/1.45 "Avenir Next","Trebuchet MS",system-ui,sans-serif}
+button{color:inherit;font:inherit;cursor:pointer;background:none;border:none;padding:0;touch-action:manipulation;transition:background .16s,color .16s,border-color .16s,box-shadow .16s}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid #fff4bf;outline-offset:3px}
+svg{display:block}
+button svg{width:20px;height:20px;flex-shrink:0}
+button:not(:disabled):active{transform:translateY(1px)}
+.shell{width:min(1280px,94%);margin:auto}
+header,.brand,nav,.line,.stats,.stat,.titlebar,.actions,.tools,.lead,.hint,.crew,.stop,.tag,.switch,.keyrow,.mark{display:flex;align-items:center}
+header{height:82px;border-bottom:1px solid var(--rule);justify-content:space-between}
+.brand{font:normal clamp(20px,2.1vw,31px)/1 Georgia,serif;letter-spacing:.13em;gap:15px;white-space:nowrap}
+.brand svg{height:46px;width:57px}
+nav{gap:9px}
+nav button,.tool{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--rule);border-radius:7px;padding:10px 14px;font-size:13px;font-weight:600;color:#d4dfd9}
+nav .square{width:41px;height:41px;padding:0}
+nav button:hover,.tool:not(:disabled):hover,.switch:hover{background:#21363c;border-color:#789292}
+.titlebar,.line{justify-content:space-between;gap:16px}
+.titlebar{margin:25px 0 21px}
+.eyebrow,.tag,.small,.columnHeads,.sub,.keyrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:650}
+.eyebrow{color:var(--gold);display:flex;align-items:center;gap:10px}
+.eyebrow:before{content:"";width:21px;height:1px;background:var(--gold)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+h1{font-size:clamp(28px,3vw,42px);line-height:1.16;margin-top:5px}
+h2{font-size:26px}
+.stats{gap:26px}
+.stat{gap:12px}
+.stat+.stat{padding-left:26px;border-left:1px solid var(--rule)}
+.stat svg{width:28px;height:28px;color:var(--gold)}
+.stat strong{display:block;font:normal 27px/1.1 Georgia,serif;font-variant-numeric:tabular-nums}
+.stat strong span{color:var(--fade);font-size:19px}
+.small,.sub{color:var(--fade);font-size:10px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:23px;align-items:start}
+.scene{border:1px solid #806c4b;border-radius:12px;background:#0a1a23;overflow:hidden;position:relative;box-shadow:0 15px 40px #0003}
+.scene>svg{width:100%;height:auto}
+.floor{cursor:pointer}
+.floor .hit{fill:#fff;fill-opacity:0;stroke-width:2;stroke:transparent}
+.floor:hover .hit,.floor:focus-visible .hit{fill-opacity:.055;stroke:var(--gold)}
+.floor:focus-visible{outline:none}
+.liftCar{transition:transform .47s cubic-bezier(.36,.02,.22,1)}
+.spark{animation:twinkle 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes twinkle{50%{opacity:.2;transform:scale(.6)}}
+@keyframes glow{50%{opacity:.4}}
+.blink{animation:glow 2.6s ease infinite}
+.hint{gap:12px;min-height:62px;padding:13px 18px;font-size:14px;color:#dfe9df;border-top:1px solid #66573e;background:linear-gradient(90deg,#1d3338,#102329)}
+.hint svg{height:23px;width:23px;flex-shrink:0;color:var(--gold)}
+.hint.warn{color:#ffb5a2}.hint.good{color:var(--mint)}
+.boardfoot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px 15px;margin-top:12px;color:var(--fade);font-size:12px}
+.boardfoot span,.legend{display:flex;align-items:center;gap:7px}
+.boardfoot svg,.legend svg{width:17px;height:17px}
+.panel{padding:21px;border:1px solid #405253;background:linear-gradient(140deg,#172e34,#0d2028 90%);border-radius:12px;box-shadow:0 16px 38px #0002}
+.tag{color:var(--gold);gap:7px;font-size:10px;letter-spacing:.12em}
+.tag i{width:6px;height:6px;background:var(--mint);border-radius:50%;box-shadow:0 0 8px #80fbd9}
+.crew{gap:10px;margin:15px 0 22px}
+.switch{flex:1;min-width:0;border:1px solid #45565a;border-radius:8px;background:#112329;padding:10px 9px;gap:8px;text-align:left;position:relative}
+.switch[aria-pressed=true]{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,#102329);box-shadow:inset 0 0 0 1px var(--tone)}
+.switch svg{width:41px;height:48px}
+.switch b{display:block;font-size:15px;color:var(--tone);font-weight:650}
+.switch small{display:block;color:#cad5cf;font-size:12px;margin:1px 0 5px}
+.pips{display:flex;gap:6px;padding:1px 2px}
+.pips i{width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--tone);border-radius:1px}
+.pips i.filled{background:var(--tone)}
+.columnHeads{display:grid;grid-template-columns:1fr 32px 32px 32px;align-items:center;color:var(--fade);letter-spacing:.1em;margin-bottom:8px;padding:0 9px 0 1px}
+.columnHeads span:not(:first-child){text-align:center;letter-spacing:.03em;font-size:10px}
+.columnHeads span:nth-child(2){color:var(--gold)}
+.stops{display:grid;gap:6px}
+.stop{width:100%;background:#10232b;border:1px solid #354b50;border-radius:7px;min-height:50px;gap:11px;text-align:left;padding:7px 8px 7px 10px}
+.stop:not(:disabled):hover{background:#20393c;border-color:var(--gold)}
+.stop .num{display:grid;place-items:center;flex-shrink:0;width:31px;height:31px;border:1px solid #957c50;box-shadow:inset 0 0 0 3px #16262a;border-radius:50%;color:#eec986;font:18px Georgia,serif;background:linear-gradient(145deg,#493e2b,#1d2b2c)}
+.stop .name{font-size:14px;font-weight:550;flex:1}
+.stop.atExit{border-color:#4b766a;color:var(--mint)}
+.stop.empty .name{color:var(--fade)}
+.patrol{display:flex;align-items:center}
+.patrol span{width:32px;height:29px;display:grid;place-items:center;color:var(--red)}
+.patrol svg{width:19px;height:19px}
+.patrol span:first-child{border-radius:5px;background:#6be0b60d}
+.patrol span.danger:first-child{background:#ff917e1a}
+.clear:before{content:"";width:7px;height:7px;background:var(--mint);border-radius:50%}
+.patrol span:not(:first-child){opacity:.58}
+.legend{color:var(--fade);font-size:12px;justify-content:flex-end;margin:10px 2px 17px;gap:6px}
+.legend svg{color:var(--red)}
+.legend i{margin-right:2px}
+.actions,.tools{gap:9px}
+.actions{border-top:1px solid var(--rule);padding-top:16px}
+.actions button{flex:1}
+.actions .wait{background:#e8c486;color:#162327;border-color:#f1d395}
+.actions .wait:hover{background:#f9daa1}
+.blackout{display:flex;justify-content:center;gap:9px;align-items:center;border:1px solid #81714c;border-radius:7px;color:var(--gold);padding:11px;width:100%;margin-top:10px;font-size:14px;font-weight:600}
+.blackout:not(:disabled):hover,.blackout[aria-pressed=true]{background:#eac48422;border-color:#eac484}
+.blackout small{font-weight:400;color:#cebf9e;font-size:11px}
+.keyrow{justify-content:center;gap:17px;font-size:10px;color:#8aa2a4;letter-spacing:.08em;padding:19px 0 26px}
+kbd{font:inherit;border:1px solid #3a5155;border-radius:4px;padding:3px 5px;letter-spacing:0;color:#cedad2}
+dialog{background:linear-gradient(155deg,#1c363c,#0b1c25);border:1px solid #968057;border-radius:13px;color:var(--paper);width:min(440px,92vw);padding:30px;box-shadow:0 30px 100px #0009}
+dialog::backdrop{background:#030b10bb;backdrop-filter:blur(4px)}
+dialog h2{font-size:32px;line-height:1.12;margin:12px 0 18px}
+dialog p{margin:12px 0;color:#ccdad4;font-size:15px}
+dialog strong{color:var(--gold)}
+dialog button.primary{background:var(--gold);color:#182425;border-radius:7px;padding:12px;width:100%;margin-top:16px;font-weight:bold}
+dialog .close{position:absolute;top:17px;right:17px;font-size:25px;color:var(--fade)}
+dialog .score{font:42px Georgia,serif;color:var(--mint)}
+dialog .secondary{width:100%;padding:12px;margin-top:8px;color:#cbd8d4}
+@media(min-width:1450px){.shell{width:min(1350px,92%)}main{grid-template-columns:minmax(0,1fr) 382px}}
+@media(max-width:1050px){.shell{width:95%}main{grid-template-columns:minmax(0,1fr) 317px;gap:14px}.panel{padding:15px}.switch{padding:8px 6px;gap:6px}.switch svg{width:33px}.stop{gap:8px}.stop .name{font-size:13px}.stats{gap:17px}.stat+.stat{padding-left:17px}.stat svg{display:none}.keyrow{gap:10px}.boardfoot{justify-content:flex-start}}
+@media(max-width:820px){.shell{width:min(96%,690px)}header{height:62px}.brand{gap:9px}.brand svg{width:40px;height:37px}.titlebar{margin:16px 0}.stats{gap:13px}.stat+.stat{padding-left:13px}.stat strong{font-size:22px}.stat strong span{font-size:16px}main{grid-template-columns:1fr;gap:12px}.panel{padding:14px}.panel h2,.panel .tag,.boardfoot,.keyrow{display:none}.crew{margin:0 0 13px}.switch svg{width:38px;height:40px}.switch>div{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:center}.switch small{margin:0}.pips{margin-top:4px}.switch{justify-content:center}.hint{min-height:46px;padding:10px 12px;font-size:13px}.stop{min-height:44px}.actions{padding-top:11px}.legend{margin-bottom:10px}body{padding-bottom:20px}nav button{padding:8px}nav .square{width:36px;height:36px}}
+@media(max-width:520px){header{height:54px}.brand{font-size:17px;letter-spacing:.09em}.brand svg{width:33px}.shell{width:96%}nav{gap:5px}nav button span,.parStat{display:none}nav button,nav .square{width:32px;height:32px;padding:6px}.titlebar{gap:5px;margin:13px 3px}h1{font-size:24px}.eyebrow{font-size:9px}.stats{gap:9px}.stat+.stat{padding-left:9px}.small{font-size:9px}.stat strong{font-size:21px}.hint{gap:7px}.hint svg{width:19px}.panel{padding:10px}.switch>div{gap:0 6px}.switch{gap:7px}.switch b{font-size:14px}.switch svg{width:32px}.crew{gap:7px}.columnHeads{margin-bottom:6px}.scene,.panel{border-radius:8px}.stop .name{font-size:14px}.panel .line{display:none}.stops{gap:4px}.stop{min-height:43px;padding:5px 8px}.num{font-size:16px}.actions .tool{padding:10px}.blackout{margin-top:8px}.legend{font-size:11px}.switch small{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+<div class="brand"><svg viewBox="0 0 62 50" fill="none" stroke="#e5be7a" stroke-width="1.8" aria-hidden="true"><path d="M31 2 49 17 31 46 13 17Z M13 17H49 M31 2 23 17 31 46 39 17Z M2 13H14 M0 19H9 M5 25H13 M10 31H16 M48 13H60 M53 19H62 M49 25H57 M46 31H52"/><path d="M31 7 27 15H35Z" fill="#e5be7a"/></svg>THE LAST LIFT</div>
+<nav><button id="help" aria-label="How to play"></button><button class="square" id="sound" aria-label="Enable sound"></button><button class="square" id="restart" title="Restart heist (R)" aria-label="Restart heist"></button></nav>
+</header>
+<div class="titlebar">
+<div><div class="eyebrow" id="chapter"></div><h1 id="mission"></h1></div>
+<div class="stats">
+<div class="stat"><div id="gemIcon"></div><div><div class="small">Loot</div><strong id="loot"></strong></div></div>
+<div class="stat"><div id="clockIcon"></div><div><div class="small">Turn</div><strong id="turn"></strong></div></div>
+<div class="stat parStat"><div><div class="small">Par</div><strong id="par"></strong></div></div>
+</div></div>
+<main>
+<section>
+<div class="scene">
+<svg id="museum" viewBox="0 0 880 560" xmlns="http://www.w3.org/2000/svg" aria-label="Museum cutaway. Select a gallery to send the active lift."></svg>
+<div class="hint" id="hint" role="status" aria-live="polite"></div>
+</div>
+<div class="boardfoot"><span id="objective"></span><span id="passage"></span></div>
+</section>
+<aside class="panel" aria-label="Lift controls">
+<div class="line"><h2>Lift controls</h2><div class="tag"><i></i>On duty</div></div>
+<div class="crew" id="crew"></div>
+<div class="columnHeads"><span>Choose a stop</span><span>Now</span><span>+1</span><span>+2</span></div>
+<div class="stops" id="stops"></div>
+<div class="legend" id="legend"></div>
+<div class="actions"><button id="wait" class="tool wait"></button><button id="undo" class="tool"></button></div>
+<button class="blackout" id="blackout" aria-pressed="false"></button>
+</aside>
+</main>
+<footer class="keyrow"><span><kbd>A</kbd> <kbd>B</kbd> Lift</span><span><kbd id="floorKeys">0–3</kbd> Stop</span><span><kbd>Space</kbd> Wait</span><span><kbd>U</kbd> Undo</span><span><kbd>X</kbd> Blackout</span><span><kbd>?</kbd> Guide</span></footer>
+</div>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const icons={
+help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14M12 17v.1"/>',
+sound:'<path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/>',
+mute:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6M22 9l-6 6"/>',
+restart:'<path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/>',
+gem:'<path d="m2 9 5-6h10l5 6-10 12zM2 9h20M12 3 8 9l4 12 4-12z"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+eye:'<path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+undo:'<path d="M4 10h10a6 6 0 0 1 0 12h-2M9 5l-5 5 5 5"/>',
+bolt:'<path d="M14 2 4 14h7l-1 8 10-13h-7z"/>',
+key:'<circle cx="8" cy="8" r="5"/><path d="m12 12 9 9m-4-4 3-3m-6 0 2-2"/>',
+check:'<path d="m5 12 4 4L19 6"/>',
+door:'<path d="M4 21h16M6 21V4h12v17M10 12h.2M12 4v17"/>',
+star:'<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>'
+};
+function icon(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[k]+'</svg>'}
+const names=['Star of Cairo','Jade Amphora','Sun Crown','Orion Clock','Ruby Heart','Night Mask','Lotus Pearl','Fire Opal','Moon Chalice'];
+const levels=[
+{title:'The Gilded Wing',art:[1,2,0],routes:[[2,3,1,2,1,3]],par:5,pair:[1,3],locks:{}},
+{title:'The Velvet Vault',art:[3,5,4,6],routes:[[1,2,3,4,3,2],[4,3,2,1,2,3]],par:7,pair:[2,4],locks:{1:1,3:0}},
+{title:'The Midnight Crown',art:[7,8,3,5,2],routes:[[2,3,4,5,4,3,2,1],[5,4,3,2,1,2,3,4]],par:9,pair:[1,4],locks:{2:0,3:1,5:0}}
+];
+const tones=['#77e1c4','#b8adff'],letter=i=>'AB'[i],pad=n=>String(n).padStart(2,'0');
+let level=0,state,hist=[],armed=false,soundOn=false,ac,results=[],dialogKind='',note='',mood='';
+const L=()=>levels[level],N=()=>L().art.length,guarded=(f,t=state.turn)=>L().routes.some(r=>r[t%r.length]===f);
+const carried=()=>state.cars.reduce((sum,c)=>sum+c.loot.length,0);
+const done=()=>state.taken.length===N()&&state.cars.every(c=>c.floor===0);
+function portrait(i){
+const c=tones[i];
+return '<svg viewBox="0 0 54 62" aria-hidden="true"><path fill="#09161d" stroke="'+c+'" d="M3 60Q3 45 18 42L19 35H35L36 42Q51 45 51 60Z"/><path fill="'+(i?'#895c46':'#d99f71')+'" d="M12 21H42V30Q38 44 27 45Q16 44 12 30Z"/><path fill="#09141e" d="M9 24Q7 2 27 2Q47 2 45 24L39 26H15Z"/><path fill="'+c+'" d="M8 16Q27 11 46 16L45 22Q27 18 9 22Z"/><path fill="#08151f" d="M10 23Q27 20 44 23L41 32Q34 36 27 31Q20 36 13 32Z"/><path fill="#fff1ce" d="M15 26l9 1q-4 5-9-1m24 0-9 1q4 5 9-1"/><path fill="'+c+'" d="M14 40 27 45 40 40 38 47 27 52 16 47Z"/><path fill="none" stroke="#a97a58" d="M24 37q3 2 6 0"/></svg>'
+}
+function defs(){
+return `<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#081322"/><stop offset="1" stop-color="#294f64"/></linearGradient>
+<linearGradient id="brass"><stop stop-color="#725030"/><stop offset=".22" stop-color="#d7a458"/><stop offset=".5" stop-color="#ffdf91"/><stop offset=".8" stop-color="#ae793a"/><stop offset="1" stop-color="#684224"/></linearGradient>
+<linearGradient id="pillar"><stop stop-color="#44312b"/><stop offset=".22" stop-color="#966849"/><stop offset=".5" stop-color="#b7895b"/><stop offset=".8" stop-color="#684732"/><stop offset="1" stop-color="#372923"/></linearGradient>
+<linearGradient id="cone" x2="0" y2="1"><stop stop-color="#ffe4a0" stop-opacity=".29"/><stop offset="1" stop-color="#ffe4a0" stop-opacity=".015"/></linearGradient>
+<linearGradient id="shaft"><stop stop-color="#081017"/><stop offset=".5" stop-color="#1b2b30"/><stop offset="1" stop-color="#081017"/></linearGradient>
+<radialGradient id="shine"><stop stop-color="#ffdb8d" stop-opacity=".55"/><stop offset="1" stop-color="#ffdb8d" stop-opacity="0"/></radialGradient>
+<pattern id="damask" width="30" height="32" patternUnits="userSpaceOnUse"><path d="M15 1 28 16 15 31 2 16ZM15 7Q5 16 15 25Q25 16 15 7" fill="none" stroke="#ffe0a2" stroke-width=".8" opacity=".14"/><circle cx="15" cy="16" r="2" fill="#f3bd75" opacity=".14"/></pattern>
+<pattern id="gate" width="18" height="36" patternUnits="userSpaceOnUse"><path d="M0 0 18 36M18 0 0 36" stroke="#bf9559" stroke-width="1.2" opacity=".45"/></pattern>
+<pattern id="tiles" width="42" height="12" patternUnits="userSpaceOnUse"><path d="M0 0h21l7 6H7ZM28 6h21l7 6H35Z" fill="#ffda91" opacity=".23"/></pattern>
+<g id="window"><path d="M-25 0V-56a25 25 0 0 1 50 0V0Z" fill="url(#sky)" stroke="#c09967" stroke-width="3"/><path d="M-20 0V-56a20 20 0 0 1 40 0V0ZM0 0V-78M-24-54H24M-24-29H24M-16-72 0-54 16-72" fill="none" stroke="#95704e" stroke-width="2"/><path d="M-19-4v-14h6v-8h8v15h9v-9h8v-6h7v22Z" fill="#152332"/><path d="M-12-19h2m17 6h3m-23 4h3" stroke="#fcd383" stroke-width="3"/><path d="M-30 0H30" stroke="url(#brass)" stroke-width="6"/><path d="M-16-46h2m24 9h2m-5-28h2" stroke="#e6e9db" stroke-width="2"/></g>
+<g id="lamp"><ellipse rx="39" ry="47" fill="url(#shine)"/><path d="M0 19V-1M-7 6H7L3 10H-3Z" stroke="#ce9650" fill="#b18245" stroke-width="2"/><path d="M-8-10 0-17 8-10 4 5H-4Z" fill="#ffdea0" stroke="#efb65c" stroke-width="1.5"/><path d="M0-12V1" stroke="#fff9dc" stroke-width="4"/></g>
+<g id="column"><path fill="url(#pillar)" d="M-10 8H10V99H-10Z"/><path d="M-5 15V91M0 15V91M5 15V91" stroke="#4d3429" opacity=".5" stroke-width="2"/><path d="M-16 0H16V6L11 12H-11L-16 6ZM-15 104V98L-10 93H10L15 98V104Z" fill="url(#brass)" stroke="#533927"/><path d="M-13 6H13M-12 98H12" stroke="#fff1b1" opacity=".6"/></g>
+<g id="guard"><ellipse cx="0" cy="1" rx="26" ry="4" fill="#050c13" opacity=".6"/><path d="M-8-25 -9-4H-15V0H-3L0-17 6 0H17V-4H11L9-25" fill="#091322"/><path d="M-13-24 -10-44Q0-49 10-43L15-25Z" fill="#2c3d56" stroke="#091421" stroke-width="2"/><path d="M-9-31H13M0-43V-30" stroke="#d8ae6d" stroke-width="2"/><path d="M-6-56H8V-44Q3-39-5-45Z" fill="#bd8665"/><path d="M-10-51 -12-58Q-2-64 12-58L10-53H17V-50Z" fill="#142335" stroke="#637288"/><path d="M-9-53H11" stroke="#edb969" stroke-width="1.5"/><path d="M5-39 14-32 25-35" stroke="#172439" stroke-width="8" fill="none"/><path d="M21-36H33" stroke="#cba668" stroke-width="5"/><path d="M32-38 126-63V-3L32-34Z" fill="#ffaf82" opacity=".2"/><circle cx="33" cy="-36" r="3.5" fill="#ffefb0"/></g>
+<g id="sparkle"><path d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z" fill="#fff0b0"/></g>
+<g id="plant"><path d="M0-11Q-29-24-19-32Q-9-28 0-11Q-7-43 1-46Q10-40 0-11Q10-36 21-33Q25-20 0-11" fill="#558876" stroke="#0f392e" stroke-width="1"/><path d="M-12-16H12L8 0H-8Z" fill="url(#brass)"/></g>
+</defs>`
+}
+function artifact(k){
+let shapes=[
+'<path d="M-23-6-13-18H13L23-6 0 18Z" fill="#59d3ff" stroke="#bcefff" stroke-width="2"/><path d="M-23-6H23L0 18Z" fill="#2162b0"/><path d="M-10-6 0-18 10-6 0 18Z" fill="#80eeff"/><path d="M0-18 10-6H-10Z" fill="#efffff"/>',
+'<path d="M-5-10Q-27-19-18-1L-10 6M5-10Q27-19 18-1L10 6" fill="none" stroke="#eac478" stroke-width="3"/><path d="M-9-23H9L6-12C27 3 6 10 5 16L9 20H-9L-5 16C-6 10-27 3-6-12Z" fill="#31aa8b" stroke="#a4ebbc" stroke-width="1.5"/><path d="M-9-21H9M-13-2H13M-10 5H10M-8 18H8" stroke="#ffda85" stroke-width="3"/><path d="M-6-9Q-12-5-9 1" stroke="white" fill="none"/>',
+'<path d="M-23-15-10-4 0-20 10-4 23-15 17 12H-17Z" fill="url(#brass)" stroke="#ffe3a2" stroke-width="2"/><path d="M-18 8H18" stroke="#fff2b6" stroke-width="3"/><path d="M0-9 5-2 0 5-5-2Z" fill="#ec455f"/><circle cx="-22" cy="-15" r="3" fill="#ffda7c"/><circle cx="22" cy="-15" r="3" fill="#ffda7c"/>',
+'<circle r="19" fill="#123453" stroke="#f3c26a" stroke-width="4"/><ellipse rx="26" ry="7" transform="rotate(-24)" fill="none" stroke="#ffe3a0" stroke-width="2"/><path d="M0-13V0L10 5" stroke="white" fill="none" stroke-width="2"/><circle r="3" fill="#ffd867"/>',
+'<path d="M0 18-20-4Q-24-22-8-19L0-13 8-19Q24-22 20-4Z" fill="#d92851" stroke="#ff9b96" stroke-width="2"/><path d="M0 18-8-5 0-13 8-5Z" fill="#ff6374"/><path d="M-16-8-12-14" stroke="#ffd2c9" stroke-width="3"/>',
+'<path d="M-23-14Q0-6 23-14L17 4 0 18-17 4Z" fill="url(#brass)" stroke="#ffe3af" stroke-width="2"/><path d="M-18-5-4-2Q-8 7-18-5M18-5 4-2Q8 7 18-5" fill="#201833"/><path d="M0-12 4-6 0 2-4-6Z" fill="#8f55c2"/>',
+'<path d="M0 16Q-20 16-24-4L-10 1-13-11 0-3 13-11 10 1 24-4Q20 16 0 16" fill="#e08baf" stroke="#fed798" stroke-width="2"/><circle cy="-7" r="11" fill="#fcecec"/><circle cx="3" cy="-10" r="5" fill="white"/>',
+'<path d="M0-23 17-11 14 12 0 21-14 12-17-11Z" fill="#e05b28" stroke="#ffbd64" stroke-width="2"/><path d="M0-23 8-5 0 21-8-5Z" fill="#ffd24e"/><path d="M-17-11 8-5 0 21" fill="#ff9165" opacity=".7"/>',
+'<path d="M-18-21H18Q18-1 3 3V14L13 19H-13L-3 14V3Q-18-1-18-21" fill="url(#brass)" stroke="#ffe0a2" stroke-width="2"/><path d="M-16-15H16" stroke="#754691" stroke-width="4"/><circle cy="-10" r="4" fill="#ab89ff"/>'
+];
+return shapes[k]
+}
+const use=(id,x,y,s=1)=>`<use href="#${id}" transform="translate(${x} ${y}) scale(${s})"/>`;
+const label=(x,y,t,size=15,color='#f2d89d')=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${color}" font-family="Georgia,serif" font-size="${size}">${t}</text>`;
+const fy=f=>78+(N()-f)*116;
+function build(){
+let h=fy(0)+125;
+$('museum').setAttribute('viewBox','0 0 880 '+h);
+let a=defs()+`<rect width="880" height="${h}" fill="url(#sky)"/>`;
+for(let i=0;i<88;i++)a+=`<circle cx="${i*137%880}" cy="${(i*i*11)%80}" r="${i%3*.45+.4}" fill="#f3e8cc" opacity=".65"/>`;
+a+=`<circle cx="727" cy="33" r="22" fill="#ffefc2"/><circle cx="736" cy="28" r="21" fill="#0c1a29"/>
+<path d="M0 64H26V40H40V28H54V52H155V41H200V60H682V51H810V39H841V24H852V44H873V53H880V90H0Z" fill="#09121c"/>
+<path d="M16 77V60H241L440 6 639 60H864V77Z" fill="#392f2a" stroke="#ad8050" stroke-width="2"/>
+<path d="M255 60 440 15 625 60Z" fill="#13252a" stroke="#c79b5a" stroke-width="2"/>
+<path d="M27 67H853M44 73H836M321 56H405M475 56H559" stroke="#c9a464" stroke-width="2"/>
+<path d="M440 23 461 41 440 60 419 41Z" fill="#2f635e" stroke="#e6bf78" stroke-width="2"/>${use('sparkle',440,41,1.5)}
+${label(86,55,'L I F T   A',16,tones[0])}${label(794,55,'L I F T   B',16,tones[1])}`;
+for(let f=N();f>=0;f--){
+let y=fy(f),wall=['#245054','#194863','#632c43','#27544d','#443454','#63442d'][f];
+a+=`<g transform="translate(0 ${y})"><rect x="18" width="844" height="116" fill="#151d22"/><rect x="144" width="592" height="104" fill="${wall}"/><rect x="144" width="592" height="104" fill="url(#damask)"/>
+<path d="M147 5H733V96H147Z" fill="none" stroke="#b9955d" stroke-width="2" opacity=".7"/>
+<path d="M145 83H735V105H145Z" fill="#352925"/><path d="M145 83H735M145 88H735" stroke="#99714b" stroke-width="2"/>
+<rect x="144" y="101" width="592" height="11" fill="#846748"/><rect x="144" y="101" width="592" height="11" fill="url(#tiles)"/>
+<path d="M16 113H864" stroke="#c29862" stroke-width="3"/>`;
+for(let x of [86,794]){
+a+=`<rect x="${x-55}" width="110" height="111" fill="url(#shaft)" stroke="#715338" stroke-width="3"/><path d="M${x-33} 0v111m66 0V0M${x-4} 0v111m8 0V0" stroke="#506063" stroke-width="2"/><rect x="${x-50}" y="3" width="100" height="105" fill="url(#gate)" opacity=".55"/>`;
+}
+for(let x of [25,149,731,855])a+=use('column',x,0);
+for(let x of [242,638])a+=use('window',x,91);
+for(let x of [188,692])a+=use('lamp',x,44,.85);
+for(let x of [311,569]){
+a+=`<rect x="${x-21}" y="19" width="42" height="51" fill="#382726" stroke="#cb9958" stroke-width="4"/><rect x="${x-16}" y="24" width="32" height="41" fill="#16293a"/><circle cx="${x+5}" cy="34" r="6" fill="#e1b573"/><path d="M${x-16} 59l12-18 20 18v6h-32Z" fill="#49827b"/><path d="M${x-16} 61l24-12 8 9v7h-32Z" fill="#24434b"/>`;
+}
+a+=`<path d="M374 0H506L536 101H344Z" fill="url(#cone)"/><path d="M378 0H502L494 7H386Z" fill="url(#brass)"/>
+<rect x="166" y="72" width="43" height="30" rx="4" fill="#112129" stroke="#c69e61"/>${label(187,94,f||'G',23)}`;
+if(f){
+a+=`<ellipse cx="440" cy="100" rx="70" ry="5" fill="#10151c" opacity=".5"/><path d="M406 75H474L468 83V97H476V102H404V97H412V83Z" fill="url(#pillar)" stroke="#f0c582"/><path d="M409 75V46a31 31 0 0 1 62 0V75Z" fill="#a5faff" fill-opacity=".08" stroke="#d4f7ea" stroke-opacity=".6" stroke-width="2"/><path d="M415 61V45Q415 31 429 24" fill="none" stroke="#fafff7" opacity=".6" stroke-width="3"/><path d="M405 75H475" stroke="#ffda88" stroke-width="4"/>`;
+}else{
+a+=`<path d="M389 101V21H491V101Z" fill="#101e29" stroke="#d0a469" stroke-width="5"/><path d="M397 99V31H483V99M440 30V100" fill="none" stroke="#8f704b" stroke-width="3"/><path d="M433 65v12m14-12v12" stroke="#efc673" stroke-width="3"/><rect x="404" y="9" width="72" height="22" rx="3" fill="#1d5b50" stroke="#b5dfb9"/>${label(440,25,'E X I T',15,'#cbf3d9')}<path d="M393 97H487L512 111H368Z" fill="#9d3948"/>${use('plant',352,101,1.4)}${use('plant',528,101,1.4)}`;
+}
+a+=`<g id="detail${f}"></g></g>`;
+}
+for(let i=0;i<2;i++){
+let x=i?794:86;
+a+=`<g id="car${i}" class="liftCar" style="transform:translate(${x}px,${fy(0)}px)"><rect x="-50" y="3" width="100" height="105" rx="7" stroke="url(#brass)" stroke-width="5" fill="#291a19"/><path d="M-42 99V31Q0-8 42 31V99Z" fill="${i?'#443058':'#18514e'}" stroke="#e8b866" stroke-width="2"/><path d="M-35 92V35Q0 3 35 35V92Z" fill="#0a1822" stroke="#a67747"/><g transform="translate(-26,30) scale(.96)">${portrait(i).replace('<svg ','<svg width="54" height="62" ')}</g><rect x="-43" y="72" width="86" height="27" fill="url(#gate)"/><path d="M-43 72H43M-43 98H43" stroke="url(#brass)" stroke-width="4"/><rect id="rim${i}" x="-51" y="2" width="102" height="107" rx="6" fill="none" stroke="${tones[i]}" stroke-width="3"/><circle cy="17" r="13" fill="#142328" stroke="#d7a663" stroke-width="2"/>${label(0,23,letter(i),18,tones[i])}</g>`;
+}
+for(let f=0;f<=N();f++)a+=`<g class="floor" data-floor="${f}" role="button" tabindex="0" aria-label="Go to ${f?'floor '+f:'the lobby'}"><rect class="hit" x="17" y="${fy(f)}" width="846" height="113" rx="4"/></g>`;
+$('museum').innerHTML=a;
+}
+function redraw(){
+$('chapter').textContent='Heist '+pad(level+1)+' / 03';
+$('mission').textContent=L().title;
+$('turn').textContent=pad(state.turn+1);
+$('loot').innerHTML=state.taken.length+' <span>/ '+N()+'</span>';
+$('par').textContent=pad(L().par);
+$('floorKeys').textContent='0–'+N();
+$('objective').innerHTML=icon('door')+'Collect every exhibit and return both lifts to G.';
+$('passage').innerHTML=icon('key')+'Secret passage · '+L().pair.join(' ↔ ');
+$('crew').innerHTML=state.cars.map((c,i)=>`<button class="switch" data-car="${i}" style="--tone:${tones[i]}" aria-pressed="${state.active===i}" aria-label="Lift ${letter(i)}, floor ${c.floor||'G'}, ${c.loot.length} of 2 slots used">${portrait(i)}<div><b>Lift ${letter(i)}</b><small>${c.floor?'Fl. '+c.floor:'Lobby'}</small><div class="pips"><i class="${c.loot.length?'filled':''}"></i><i class="${c.loot.length===2?'filled':''}"></i></div></div></button>`).join('');
+for(let i=0;i<2;i++){
+$('car'+i).style.transform='translate('+(i?794:86)+'px,'+fy(state.cars[i].floor)+'px)';
+$('rim'+i).style.opacity=state.active===i?1:0;
+}
+let rows='';
+for(let f=N();f>=0;f--){
+let taken=state.taken.includes(f),k=L().art[f-1],lock=L().locks[f],danger=f&&guarded(f),pair=L().pair.includes(f);
+let a='';
+if(f&&!taken){
+a+=`<g transform="translate(440 49)"><circle r="50" fill="url(#shine)"/>${artifact(k)}<g class="spark">${use('sparkle',22,-19,.72)}${use('sparkle',-23,9,.5)}</g></g>`;
+if(lock!==undefined)a+=`<circle cx="488" cy="71" r="13" stroke="${tones[lock]}" fill="#13232c"/>${label(488,77,letter(lock),18,tones[lock])}`;
+if(pair)a+=`<g transform="translate(373 52)" stroke="#ffe0a2" stroke-width="3" fill="none"><circle r="6"/><path d="M0 6V22h7m-7-6h5"/></g>`;
+}
+if(danger)a+=`<g transform="translate(602 101) scale(-1 1)"><use href="#guard"/></g><g transform="translate(602 22)" stroke="#ff9985" stroke-width="2" fill="#441f29"><path d="M-15 0Q0-17 15 0Q0 17-15 0Z"/><circle r="4" fill="#ff9985"/></g>`;
+if(f&&!danger&&!taken)a+='<circle cx="699" cy="86" r="7" fill="#77e1c4" stroke="#143e38" stroke-width="3"/>';
+if(taken)a+=label(440,55,'✓',30,'#8bd9b9');
+$('detail'+f).innerHTML=a;
+let status=f?[0,1,2].map(j=>guarded(f,state.turn+j)&&!(armed&&!j)?'<span class="danger" title="Guard on patrol">'+icon('eye')+'</span>':'<span class="clear" title="Clear"></span>').join(''):'';
+rows+=`<button class="stop ${taken?'empty':''} ${!f?'atExit':''}" data-floor="${f}" ${taken?'disabled':''}><span class="num">${f||'G'}</span><span class="name">${f?names[k]:'Lobby · '+(state.taken.length===N()?'Escape':'Unload')}${!taken&&lock!==undefined?' <b style="color:'+tones[lock]+'">· '+letter(lock)+'</b>':''}</span>${taken?icon('check'):f?'<span class="patrol">'+status+'</span>':icon('door')}</button>`;
+}
+$('stops').innerHTML=rows;
+$('undo').disabled=!hist.length;
+$('blackout').disabled=state.used;
+$('blackout').setAttribute('aria-pressed',String(armed));
+$('blackout').innerHTML=icon('bolt')+(state.used?'Blackout used':armed?'Cancel blackout':'Blackout')+(!state.used?'<small>'+(armed?'Next stop is safe':'1 use · skip guards')+'</small>':'');
+say(note,mood);
+}
+function say(t,m=''){note=t;mood=m;$('hint').className='hint '+m;$('hint').innerHTML=icon(m==='good'?'check':m==='warn'?'eye':'star')+'<span>'+t+'</span>'}
+function chime(notes){
+if(!soundOn)return;
+try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();notes.forEach((v,i)=>{let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.095;o.frequency.value=v;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.start(t);o.stop(t+.41)})}catch{}
+}
+function choose(i){state.active=i;let c=state.cars[i];say('Lift '+letter(i)+' selected. '+(c.loot.length===2?'Bag full. Return to G to unload.':'Pick a clear floor or return to G.'));redraw()}
+function save(){hist.push(JSON.stringify(state))}
+function stop(f){
+if(f<0||f>N()||done())return;
+let i=state.active,c=state.cars[i],lock=L().locks[f];
+if(!f&&!c.floor){let other=state.cars[1-i];if(other.floor){choose(1-i);return stop(0)}return say('Both lifts are in the lobby. Choose a gallery.')}
+if(f){
+if(state.taken.includes(f))return say('Already collected. Choose another gallery.');
+if(lock!==undefined&&lock!==i)return say('That exhibit needs Lift '+letter(lock)+'. Select it first.','warn');
+if(c.loot.length>=2)return say('Bag full. Send Lift '+letter(i)+' to G or switch lifts.','warn');
+if(guarded(f)&&!armed)return say('Guard on floor '+f+'. Choose a clear floor, wait, or use Blackout.','warn');
+}
+save();c.floor=f;
+if(f){
+let grab=n=>{state.taken.push(n);c.loot.push(n)};
+grab(f);
+let msg='Lift '+letter(i)+' took the '+names[L().art[f-1]]+'.';
+let other=L().pair.find(n=>n!==f);
+if(L().pair.includes(f)&&!state.taken.includes(other)&&c.loot.length<2&&(armed||!guarded(other))&&(L().locks[other]===undefined||L().locks[other]===i)){
+grab(other);msg='Secret passage! Lift '+letter(i)+' collected both exhibits on '+L().pair.join(' and ')+'.';
+}
+if(armed)state.used=true;
+armed=false;
+if(c.loot.length===2)msg+=' Bag full.';
+if(state.taken.length===N())msg+=' Return both lifts to G.';
+say(msg,'good');chime([523,659,784]);
+}else{
+let n=c.loot.length;c.loot=[];armed=false;
+if(state.cars[1-i].floor)state.active=1-i;
+say('Lift '+letter(i)+' banked '+n+' exhibit'+(n===1?'':'s')+'. '+(state.taken.length===N()?'Bring the last lift home.':'Lift '+letter(state.active)+' ready.'),'good');chime([392,523]);
+}
+state.turn++;redraw();if(done())win()
+}
+function waitTurn(){save();state.turn++;say('One turn passed. The patrol has moved.');chime([330]);redraw()}
+function undo(){if(!hist.length)return;state=JSON.parse(hist.pop());armed=false;say('Move undone. Lift '+letter(state.active)+' is ready.');redraw()}
+function blackout(){if(state.used)return;armed=!armed;say(armed?'Lights out. Choose any exhibit to bypass patrols for one stop.':'Blackout saved for later.');redraw()}
+function start(n){
+level=n;hist=[];armed=false;state={active:0,turn:0,used:false,cars:[{floor:0,loot:[]},{floor:0,loot:[]}],taken:[]};
+say(n?'Lettered exhibits require that lift. Gold keys link floors '+L().pair.join(' and ')+'.':'Lift A is ready. Pick a green stop to steal an exhibit. Return to G to unload.');
+build();redraw()
+}
+function modal(kind,title,body,action,fn){
+dialogKind=kind;
+$('modal').innerHTML='<button class="close" aria-label="Close">×</button><div class="eyebrow">The Last Lift</div><h2 id="modalTitle">'+title+'</h2>'+body+'<button class="primary">'+action+'</button>';
+$('modal').querySelector('.close').onclick=()=>$('modal').close();
+$('modal').querySelector('.primary').onclick=()=>{$('modal').close();fn?.()};
+$('modal').showModal()
+}
+function guide(){
+modal('guide','The plan','<p>Select <strong>Lift A or B</strong>, then tap a gallery or its stop. A single stop takes one turn and automatically steals the exhibit. Letters mark restricted lifts.</p><p><strong>Green means clear.</strong> Eyes mark guards now and on the next two turns. Wait to shift the patrol, or use Blackout once per heist to pass unseen. The crew is safe inside a lift.</p><p>Each lift holds <strong>two pieces</strong>. Send it to G to unload. Collect everything and get both lifts back to G. Par is a target, with no time limit.</p><p><strong>Secret passage</strong> · Floors '+L().pair.join(' and ')+' share a key. Arrive empty when both are clear to steal both in one turn.</p>','Back to the museum')
+}
+function win(){
+results[level]=state.turn;
+let last=level===levels.length-1;
+chime([392,523,659,784,1047]);
+modal('win',last?'A flawless getaway':'The crew is out', '<div class="score">'+state.turn+' turns</div><p>'+N()+' exhibits safely banked. '+(state.turn<=L().par?'You beat the house.':'Par was '+L().par+'.')+'</p>'+(last?'<p>All 12 exhibits recovered in <strong>'+results.reduce((a,b)=>a+b,0)+' turns</strong> across three heists.</p>':'<p>Next up · '+levels[level+1].title+'</p>'),last?'Play again':'Next heist',()=>{if(last)results=[];start(last?0:level+1)});
+$('modal').insertAdjacentHTML('beforeend','<button class="secondary">Replay this heist</button>');
+$('modal').querySelector('.secondary').onclick=()=>{$('modal').close();start(level)};
+}
+$('modal').addEventListener('close',()=>{if(done()&&dialogKind==='win'&&!$('modal').open)undo()});
+$('help').innerHTML=icon('help')+'<span>How to play</span>';
+$('help').onclick=guide;
+$('restart').innerHTML=icon('restart');
+$('restart').onclick=()=>modal('restart','Restart this heist?','<p>Your moves in '+L().title+' will be cleared.</p>','Restart heist',()=>start(level));
+$('sound').innerHTML=icon('mute');
+$('sound').onclick=()=>{soundOn=!soundOn;$('sound').innerHTML=icon(soundOn?'sound':'mute');$('sound').setAttribute('aria-label',soundOn?'Mute sound':'Enable sound');chime([523,784])};
+$('gemIcon').innerHTML=icon('gem');$('clockIcon').innerHTML=icon('clock');
+$('legend').innerHTML='<i class="clear" style="display:grid"></i> Clear &nbsp; '+icon('eye')+' Guard &nbsp; · &nbsp; Next two turns';
+$('wait').innerHTML=icon('clock')+'Wait';$('wait').onclick=waitTurn;
+$('undo').innerHTML=icon('undo')+'Undo';$('undo').onclick=undo;
+$('blackout').onclick=blackout;
+$('crew').onclick=e=>{let b=e.target.closest('[data-car]');if(b)choose(+b.dataset.car)};
+$('stops').onclick=$('museum').onclick=e=>{let b=e.target.closest('[data-floor]');if(b)stop(+b.dataset.floor)};
+document.addEventListener('keydown',e=>{
+if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||$('modal').open)return;
+let k=e.key.toLowerCase(),f=e.target.closest('[data-floor]');
+if(f&&(k==='enter'||k===' ')){e.preventDefault();stop(+f.dataset.floor);return}
+if(k==='a'||k==='b')choose(k==='a'?0:1);
+else if(/^[0-5]$/.test(k)||k==='g')stop(k==='g'?0:+k);
+else if(k==='u'||k==='z')undo();
+else if(k==='x')blackout();
+else if(k==='r')$('restart').click();
+else if(k==='?'||k==='h')guide();
+else if(k===' '){e.preventDefault();waitTurn()}
+});
+start(0);
+</script>
+</body>
+</html>

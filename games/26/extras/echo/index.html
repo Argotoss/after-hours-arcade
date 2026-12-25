@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bell Echo · Moonlight Hotel</title>
+<meta name="description" content="Watch five brass bells light up and repeat their sequence in this silent memory game at the Moonlight Hotel.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#19413e,transparent 70%),repeating-linear-gradient(45deg,#ffffff03 0 1px,transparent 1px 9px),#061716;color:#fff3d4;font:16px/1.55 Georgia,serif;padding:clamp(12px,4vw,48px)}
+main{text-align:center;width:min(100%,850px);padding:clamp(24px,5vw,58px) clamp(10px,4vw,46px);border:1px solid #bd9756;outline:1px solid #997a42;outline-offset:-7px;background:linear-gradient(155deg,#12312fec,#081d1c);box-shadow:0 28px 80px #0007;position:relative}
+a,.label,button,small{font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#e5c181}
+a{text-decoration:none}a:hover{text-decoration:underline}
+.crest{display:flex;align-items:center;justify-content:center;gap:14px;color:#edca89;font-size:30px;margin:18px auto 0}
+.crest:before,.crest:after{content:"";width:24%;height:5px;border-block:1px solid #ad8b50}
+h1{font-size:clamp(44px,9vw,88px);line-height:1.05;font-weight:400;letter-spacing:.04em;margin:4px 0 14px}
+p{margin:0 auto;color:#d0ded4;max-width:36ch;text-wrap:balance}
+#bells{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(3px,1vw,12px);margin:28px auto}
+button{cursor:pointer;background:none;border:0;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid ivory;outline-offset:3px}
+.bell{min-width:0;padding:16px 1px 10px;border:1px solid #96784677;border-radius:100px 100px 3px 3px;background:linear-gradient(#041512,#102e29);font-size:14px;color:#e7c68a}
+.bell[aria-disabled=true]{cursor:default}
+.bell[aria-disabled=false]:hover{border-color:#f6da99}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.lit{background:radial-gradient(#fff4ab,#daaa46 65%,#a8722b);color:#32240a;box-shadow:0 0 24px #ffd87966;border-color:#fff1b3}
+.lit svg{filter:brightness(1.3) drop-shadow(0 3px 5px #5f390b);animation:ring .45s ease-out;transform-origin:50% 25%}
+@keyframes ring{25%{transform:rotate(14deg)}55%{transform:rotate(-11deg)}80%{transform:rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.lit svg{animation:none}}
+#status{font-size:clamp(18px,3vw,24px);margin:7px auto 20px;min-height:1.6em;color:ivory}
+#start{padding:14px 28px;color:#14251e;background:#ebc98a;box-shadow:inset 0 0 0 3px #ebc98a,inset 0 0 0 4px #725627}
+#start:hover{background:#ffdfa3}
+small{display:block;margin-top:22px;font-size:10px;color:#a8bdb0}
+</style>
+</head>
+<body>
+<main>
+<a href="../../index.html">‹ Moonlight Hotel</a>
+<div class="crest" aria-hidden="true">✦</div>
+<h1>Bell Echo</h1>
+<p>Watch the bells glow, then tap them in the same order. Complete five rounds to win.</p>
+<div id="bells" role="group" aria-label="Reception bells"></div>
+<div class="label" id="round">Round 1 of 5</div>
+<p id="status" role="status">Ready at the front desk?</p>
+<button id="start">Start game</button>
+<small>Tap a bell or use keys 1–5</small>
+</main>
+<script>
+const rack=document.querySelector('#bells'),start=document.querySelector('#start'),statusLine=document.querySelector('#status'),round=document.querySelector('#round');
+const bells=[],timers=[];
+let pattern=[],position=0,playing=false,level=1;
+for(let i=0;i<5;i++){
+ const bell=document.createElement('button');
+ bell.className='bell';
+ bell.setAttribute('aria-label','Bell '+(i+1));
+ bell.setAttribute('aria-disabled','true');
+ bell.innerHTML=`<svg viewBox="0 0 110 110" aria-hidden="true">
+ <defs><linearGradient id="gold${i}"><stop stop-color="#805022"/><stop offset=".2" stop-color="#dfab55"/><stop offset=".36" stop-color="#fff5bf"/><stop offset=".63" stop-color="#d89e44"/><stop offset=".83" stop-color="#946029"/><stop offset="1" stop-color="#f8d480"/></linearGradient></defs>
+ <ellipse cx="55" cy="91" rx="43" ry="6" fill="#030f0d"/>
+ <g fill="url(#gold${i})" stroke="#f5d38d" stroke-width=".8">
+ <path d="M51 24h8v15h-8z"/><rect x="43" y="19" width="24" height="8" rx="4"/>
+ <path d="M18 72Q20 36 55 35Q90 36 92 72Z"/>
+ <rect x="14" y="71" width="82" height="6" rx="3"/>
+ <path d="M22 80H88L97 89H13Z"/></g>
+ <path d="M29 60Q34 45 49 43" fill="none" stroke="#fff9cd" stroke-width="3" stroke-linecap="round"/>
+ </svg>${i+1}`;
+ bell.onclick=()=>choose(i);
+ rack.append(bell);bells.push(bell);
+}
+function input(enabled){
+ playing=enabled;
+ for(const bell of bells)bell.setAttribute('aria-disabled',String(!enabled));
+}
+function later(action,delay){timers.push(setTimeout(action,delay))}
+function clearLights(){for(const bell of bells)bell.classList.remove('lit')}
+function show(){
+ input(false);position=0;clearLights();
+ round.textContent='Round '+level+' of 5';
+ statusLine.textContent='Watch the bells…';
+ pattern.forEach((value,i)=>{
+  later(()=>bells[value].classList.add('lit'),550+i*740);
+  later(clearLights,1050+i*740);
+ });
+ later(()=>{input(true);statusLine.textContent='Your turn · 0 of '+pattern.length},550+pattern.length*740);
+}
+function choose(i){
+ if(!playing)return;
+ clearLights();bells[i].classList.add('lit');
+ if(i!==pattern[position]){
+  input(false);statusLine.textContent='Missed a bell. Try again!';
+  start.textContent='Play again';return;
+ }
+ position++;
+ statusLine.textContent='Your turn · '+position+' of '+pattern.length;
+ const light=bells[i];
+ clearTimeout(light.off);
+ light.off=setTimeout(()=>light.classList.remove('lit'),230);
+ timers.push(light.off);
+ if(position===pattern.length){
+  input(false);
+  if(level===5){
+   statusLine.textContent='You win! All five rounds complete.';
+   start.textContent='Play again';
+   bells.forEach((bell,j)=>later(()=>bell.classList.add('lit'),300+j*100));
+  }else{
+   statusLine.textContent='Perfect! One more bell…';
+   later(()=>{level++;pattern.push(Math.floor(Math.random()*5));show()},1050);
+  }
+ }
+}
+start.onclick=()=>{
+ for(const id of timers)clearTimeout(id);
+ timers.length=0;level=1;pattern=Array.from({length:3},()=>Math.floor(Math.random()*5));
+ start.textContent='Restart';show();
+};
+document.addEventListener('keydown',e=>{
+ if(!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-5]$/.test(e.key))choose(Number(e.key)-1);
+});
+</script>
+</body>
+</html>

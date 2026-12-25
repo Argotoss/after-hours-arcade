@@ -1,0 +1,343 @@
+:root {
+  --night: #151421;
+  --paper: #fff3e1;
+  --accent: #ffbf94;
+  --quiet: #b7afbf;
+  --edge: clamp(24px, 4.65vw, 110px);
+  --control: clamp(56px, 5.2vw, 75px);
+  --sans: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font: 500 15px/1.35 var(--sans);
+  color: var(--paper);
+  background: var(--night);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+* { box-sizing: border-box }
+body, h1, h2, p, dl, dd { margin: 0 }
+button, input { -webkit-tap-highlight-color: transparent; color: inherit; margin: 0; font: inherit }
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition: color .18s, background-color .18s, transform .18s, border-color .18s;
+}
+button:active { transform: scale(.96) }
+button:focus-visible, input:focus-visible, canvas:focus-visible {
+  outline: 2px solid #fff4c9;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+svg { flex-shrink: 0; width: 21px; height: 21px }
+svg:not([fill]) { fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+main {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  grid-template-rows: minmax(405px, 1fr) auto;
+}
+.sky { position: relative; overflow: hidden; isolation: isolate; background: linear-gradient(#3c3458, #e6948a 48%, #faad72 70%, #251d35) }
+.sky canvas, .sky::after { position: absolute; inset: 0; width: 100%; height: 100% }
+.sky::after {
+  content: "";
+  background: linear-gradient(to bottom, rgb(15 12 35 / 40%), transparent 26%, transparent 76%, rgb(14 12 30 / 18%) 83%, rgb(16 14 29 / 89%));
+  pointer-events: none;
+  z-index: 1;
+}
+#flight { touch-action: none; cursor: crosshair }
+#flight:focus-visible { outline-offset: -6px }
+header, .stage-bar {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 2;
+  color: #fff7ec;
+  text-shadow: 0 1px 5px #27173144;
+}
+header { top: max(24px, env(safe-area-inset-top), 3.8vh) }
+.tools, .actions, .music, .volume, .guide { display: flex; align-items: center }
+.tools, .actions { pointer-events: auto }
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font: 400 clamp(30px, 2.85vw, 48px)/1 var(--serif);
+  letter-spacing: -.045em;
+  white-space: nowrap;
+}
+.logo { width: 1.29em; height: 1.14em; color: #ffdab7 }
+.tools { gap: clamp(17px, 2vw, 36px); font-weight: 550; font-size: 14px }
+.plain { height: 42px; min-width: 30px }
+.volume { gap: 9px }
+.volume::before { content: ""; height: 21px; width: 1px; margin-right: 12px; background: #ffeede44 }
+#volume {
+  cursor: pointer;
+  width: clamp(80px, 7vw, 122px);
+  height: 30px;
+  appearance: none;
+  background: linear-gradient(to right, var(--paper) var(--fill, 65%), #ffffff47 0) no-repeat center/100% 3px;
+  border-radius: 5px;
+}
+#volume::-webkit-slider-thumb { width: 12px; height: 12px; appearance: none; border-radius: 50%; background: var(--paper); box-shadow: 0 1px 4px #2c172d55 }
+#volume::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--paper) }
+#play {
+  background: #ffdec0;
+  color: #282031;
+  height: 47px;
+  width: 121px;
+  border-radius: 100px;
+  font-size: 16px;
+  font-weight: 650;
+  box-shadow: 0 3px 20px #21132d17;
+}
+#play svg { width: 18px; height: 18px }
+.stop, .silent, .playing .start, .muted .loud { display: none }
+.playing .stop, .muted .silent { display: block }
+.stage-bar { bottom: clamp(18px, 3.1vh, 38px); font-size: 14px; gap: 12px }
+.music { font-variant-numeric: tabular-nums; gap: 11px }
+.music svg { color: var(--accent); width: 20px }
+#chord { font-size: 17px; font-weight: 600 }
+.music i { height: 4px; width: 4px; background-color: #ffe5df99; border-radius: 50% }
+#bpm { font-size: 13px; letter-spacing: .05em; color: #f5e1dd }
+.guide { gap: 10px; font-size: 15px; position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; transition: opacity .4s }
+.guide svg { width: 40px; height: 27px; color: #ffcfad }
+.guide.quiet { opacity: 0 }
+.actions { gap: 11px }
+.actions button {
+  height: 41px;
+  border-radius: 35px;
+  border: 1px solid #fff3ed55;
+  background: #2920384a;
+  font-size: 14px;
+  font-weight: 550;
+}
+.actions svg { width: 19px }
+#new { padding: 0 17px }
+#reset { width: 41px }
+#toast {
+  z-index: 2;
+  position: absolute;
+  top: 21%;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff7ea;
+  background: #231b32d9;
+  padding: 9px 16px;
+  border-radius: 16px;
+  pointer-events: none;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity .24s;
+  text-align: center;
+  width: max-content;
+  max-width: 90%;
+}
+#toast.visible { opacity: 1 }
+.deck {
+  display: grid;
+  grid-template-columns: 1.6fr 1.12fr .86fr;
+  background: linear-gradient(110deg, #1d1b2b, var(--night) 60%, #191724);
+  padding: clamp(20px, 3.1vh, 40px) var(--edge) max(env(safe-area-inset-bottom), clamp(24px, 3.5vh, 44px));
+  border-top: 1px solid #ffffff15;
+}
+.panel { display: flex; flex-direction: column; min-width: 0 }
+.panel:not(:first-child) { border-left: 1px solid #fff9f221; padding-left: clamp(24px, 3.5vw, 66px) }
+.panel:not(:last-child) { padding-right: clamp(24px, 3.5vw, 66px) }
+.panel h2 {
+  color: var(--quiet);
+  font-weight: 600;
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  margin-bottom: clamp(12px, 1.8vh, 20px);
+}
+.options { display: flex; gap: clamp(12px, 1.4vw, 26px); justify-content: space-between }
+.options button, .dial {
+  color: #d3ccdb;
+  font-size: clamp(13px, 1.08vw, 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.scenes button { flex: 1; min-width: 0 }
+.scenes canvas {
+  background: #453e56;
+  width: 100%;
+  height: var(--control);
+  border-radius: 10px;
+  outline: 1px solid #fff2dd26;
+  outline-offset: -1px;
+  transition: filter .2s, transform .2s;
+}
+.options [aria-pressed=true] { color: var(--accent); font-weight: 600 }
+.scenes [aria-pressed=true] canvas { outline: 2px solid var(--accent); outline-offset: 3px }
+.knob, .weather-icon {
+  width: var(--control);
+  height: var(--control);
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.dial { touch-action: none }
+.knob { border-radius: 50%; cursor: ns-resize; color: var(--paper) }
+.knob::before, .knob::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.knob::before {
+  background: conic-gradient(from 220deg, var(--accent) var(--angle), #ffffff2a var(--angle) 280deg, transparent 280deg);
+  -webkit-mask: radial-gradient(transparent 62.5%, #000 64%);
+  mask: radial-gradient(transparent 62.5%, #000 64%);
+}
+.knob::after {
+  inset: 11%;
+  background: linear-gradient(155deg,#433d50, #262332 82%);
+  border: 1px solid #fff8f123;
+  box-shadow: 0 3px 7px #09081270, inset 0 1px 2px #fff3ed0e;
+}
+.knob input { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; cursor: inherit; z-index: 2; touch-action: none }
+.knob:has(input:focus-visible) { outline: 2px solid var(--paper); outline-offset: 4px }
+.knob output { z-index: 1; pointer-events: none; font-size: clamp(14px, 1.2vw, 19px); font-weight: 550; font-variant-numeric: tabular-nums }
+.weather-icon { border-radius: 16px; border: 1px solid #fff4ed2e; background: #ffffff06; transition: background .2s, border-color .2s }
+.weather-icon svg { width: 47%; height: 47%; stroke-width: 1.6 }
+[aria-pressed=true] .weather-icon { background-color: #ffae7918; border-color: #ffbc8f99 }
+@media (hover: hover) {
+  button:hover, .dial:hover { color: #fff9f2 }
+  #play:hover { color: #25172e; background: #fff0d6; transform: translateY(-1px) }
+  .plain:hover { color: #ffceaa }
+  .scenes button:hover canvas { filter: brightness(1.13); transform: translateY(-2px) }
+  .actions button:hover, .weather button:hover .weather-icon { background-color: #fdddc01c; border-color: #ffebd4aa }
+  .dial:hover .knob::after { border-color: #ffdec179 }
+}
+dialog {
+  max-width: min(460px, calc(100vw - 32px));
+  max-height: 90svh;
+  border: 1px solid #ffebdb33;
+  border-radius: 24px;
+  box-shadow: 0 18px 80px #08071866;
+  padding: clamp(24px, 4vw, 36px);
+  background: linear-gradient(150deg,#30273f,#191827);
+  color: #f3e7e2;
+  font-size: 14px;
+  line-height: 1.55;
+  user-select: text;
+}
+dialog::backdrop { background: #09091ca6 }
+dialog form { position: absolute; right: 20px; top: 18px }
+dialog h2 { font: 400 34px/1.2 var(--serif); color: var(--paper); letter-spacing: -.035em; margin-bottom: 16px }
+dialog p + p { margin-top: 12px }
+dialog strong { color: var(--accent) }
+dialog dl { margin: 20px 0 14px }
+dialog dl div { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid #ffffff17 }
+kbd { font: 500 13px var(--sans); display: inline-block; min-width: 25px; padding: 2px 6px; border-radius: 5px; background: #fff3ed15; text-align: center; color: #ffdab6 }
+.fine { font-size: 13px; color: #c3bacd }
+@media (min-width: 1750px) {
+  .deck { padding-inline: calc((100% - 1570px) / 2) }
+  .stage-bar, .tools { font-size: 17px }
+}
+@media (max-width: 1060px) {
+  :root { --edge: 3.6vw; --control: clamp(48px, 5.7vw, 60px) }
+  .deck { grid-template-columns: 1.59fr 1fr .87fr }
+  .panel:not(:first-child) { padding-left: 2.6vw }
+  .panel:not(:last-child) { padding-right: 2.6vw }
+  .options { gap: 12px }
+  .weather-icon { border-radius: 13px }
+  .stage-bar .guide { font-size: 14px }
+}
+@media (max-width: 800px) {
+  :root { --edge: 5vw; --control: clamp(49px, 10.2vw, 62px) }
+  main { grid-template-rows: minmax(400px, 1fr) auto }
+  header { top: max(18px, env(safe-area-inset-top)) }
+  .tools { gap: 10px }
+  #help span, .volume::before { display: none }
+  #play { width: 96px; height: 42px; gap: 6px; font-size: 15px }
+  .deck { grid-template-columns: 1fr 1fr; row-gap: 22px; padding-top: 20px; padding-bottom: max(23px,env(safe-area-inset-bottom)) }
+  .panel h2 { margin-bottom: 12px }
+  .panel.scenes { grid-column: 1/-1; padding-right: 0 }
+  .panel.sound { border-left: none; padding-left: 0; padding-right: 5vw }
+  .panel.weather { padding-left: 5vw }
+  .scenes .options { gap: 4vw }
+  .scenes canvas { height: clamp(51px, 12.5vw, 76px) }
+  .options button, .dial { gap: 7px }
+  .stage-bar { bottom: 17px }
+  .stage-bar .guide { bottom: 52px; text-shadow: 0 1px 5px #000a; font-size: 14px }
+  .sky::after { background: linear-gradient(rgb(20 16 39 / 38%),transparent 26%,transparent 71%, rgb(14 12 30 / 45%) 83%,rgb(16 14 29 / 93%)) }
+}
+@media (max-width: 590px) {
+  :root { --control: clamp(44px, 11vw, 56px) }
+  main { grid-template-rows: minmax(375px, 1fr) auto }
+  h1 { font-size: clamp(23px, 6.3vw, 33px); gap: 7px }
+  .tools { gap: 7px }
+  .plain { min-width: 32px }
+  .volume { position: relative }
+  #volume { display: none }
+  .volume:focus-within #volume {
+    display: block;
+    position: absolute;
+    right: -9px;
+    top: 44px;
+    width: 125px;
+    border: 12px solid #252037;
+    border-radius: 22px;
+    height: 45px;
+    background-color: #252037;
+    background-origin: padding-box;
+  }
+  #play { width: 82px; height: 40px; font-size: 14px; gap: 4px }
+  #play svg { width: 16px }
+  .music { gap: 7px }
+  .music svg { width: 18px }
+  #chord { font-size: 15px }
+  #bpm { font-size: 11px }
+  .actions { gap: 7px }
+  .actions button { font-size: 13px; gap: 6px; height: 38px }
+  #new { padding: 0 12px }
+  #reset { width: 38px }
+  .deck { row-gap: 18px }
+  .options { gap: 5px }
+  .options button, .dial { font-size: 12px }
+  .panel h2 { font-size: 10px; margin-bottom: 10px }
+  .panel.sound { padding-right: 4vw }
+  .panel.weather { padding-left: 4vw }
+  .scenes canvas { border-radius: 8px }
+  .weather-icon svg { width: 54%; height: 54% }
+  .knob output { font-size: 13px }
+  .guide svg { width: 34px }
+}
+@media (max-width: 370px) {
+  :root { --edge: 4vw; --control: 39px }
+  #play { width: 74px }
+  .tools { gap: 3px }
+  .music svg { display: none }
+  .options button, .dial { font-size: 11px }
+  .panel.sound { padding-right: 3vw }
+  .panel.weather { padding-left: 3vw }
+}
+@media (max-height: 660px) and (min-width: 801px) {
+  :root { --control: 52px }
+  .deck { padding-block: 14px 18px }
+  header { top: 15px }
+  .stage-bar { bottom: 12px }
+  main { grid-template-rows: minmax(310px, 1fr) auto }
+  .panel h2 { margin-bottom: 10px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important }
+}

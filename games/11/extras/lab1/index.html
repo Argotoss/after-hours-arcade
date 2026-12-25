@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09171d">
+<title>The Counterweight · The Ninth Thief</title>
+<meta name="description" content="Balance a clockwork scale with curious relics, then time the perfect jewel swap in five midnight museum heists.">
+<style>
+:root{color-scheme:dark;--ink:#071318;--paper:#f7ebcf;--gold:#e7bc73;--edge:#947345;--jade:#79e0be;--muted:#aec1bd;--serif:Georgia,'Times New Roman',serif;--sans:'Avenir Next','Trebuchet MS',Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 35%,#18313a,#08151b 68%,#050d11);color:var(--paper);font:15px var(--sans);min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button{color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:disabled{cursor:default}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid #fff4bc;outline-offset:3px}
+svg{display:block;overflow:visible}
+svg text{user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+#library{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+main{width:min(1190px,96vw);margin:auto;padding:12px 0 max(12px,env(safe-area-inset-bottom))}
+header,.bar,.case,.row,.sectionTitle,.brand,.controls,.track,.theft,.instruction,.cta,.plain,.round,.tool,.modalTitle{display:flex;align-items:center}
+header{justify-content:space-between;gap:14px;padding:0 6px 14px}
+.brand{gap:15px}
+.brand svg{height:56px;width:50px}
+.kicker,.sectionTitle,.caps,.modalTitle{font:600 10px/1.3 var(--sans);text-transform:uppercase;letter-spacing:2.5px;color:var(--gold)}
+h1,h2,p{margin:0}
+h1{font:normal clamp(27px,3.2vw,41px)/1.1 var(--serif);letter-spacing:-.7px}
+.brand .kicker{margin:0 0 4px 2px}
+.controls{gap:8px}
+.round,.plain{justify-content:center;gap:8px;border:1px solid #94754e77;color:#decda9;background:linear-gradient(180deg,#22303666,#0b171c88);transition:.2s}
+.round{width:39px;height:39px;border-radius:50%}
+.round svg,.plain svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.plain{height:44px;padding:0 15px;border-radius:6px;font-size:14px}
+.round:hover,.plain:not(:disabled):hover,.tool:not(:disabled):hover,.relic:not(:disabled):hover{background-color:#313f3d;border-color:#e4c185;color:#ffefc9}
+.plain:disabled{opacity:.42}
+.theft{gap:15px;margin-left:auto;margin-right:24px}
+.track{gap:15px}
+.step{position:relative;width:13px;height:13px;background:#0b1417;transform:rotate(45deg);border:1px solid #917244;box-shadow:inset 0 0 0 2px #0e191d}
+.step.active{background:#ffde8a;border-color:#fff0bf;box-shadow:inset 0 0 0 2px #725021,0 0 13px #faad4d77}
+.step.past{background:#75d7b6;border-color:#94f5d6}
+#cabinet{position:relative;border:1px solid #9a7946;border-radius:15px;padding:5px;background:linear-gradient(135deg,#a38453,#3c301e 7%,#7d643c 32%,#2f261c 60%,#735430 83%,#b49a65);box-shadow:0 20px 50px #0006,0 0 0 3px #0004}
+.inset{overflow:hidden;background:#0e2025;border-radius:10px;border:1px solid #0a1114;box-shadow:inset 0 0 0 1px #e6bb6a77}
+.stage{position:relative;overflow:hidden;isolation:isolate;background:#08171d;user-select:none}
+#scene{width:100%;height:auto;max-height:clamp(320px,calc(100svh - 346px),480px);overflow:hidden;touch-action:pan-y}
+.stage:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 2.4%,#23404844 2.6%,transparent 3.2%);z-index:-1}
+.stage:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 28px #000a;pointer-events:none;z-index:2}
+.stage.alarm:after{animation:alarm .8s ease-out}
+@keyframes alarm{0%{box-shadow:inset 0 0 95px #ff6048}100%{box-shadow:inset 0 0 28px #000a}}
+.panitem{cursor:grab;touch-action:none}
+.panitem:hover,.panitem:focus-visible{filter:brightness(1.3)}
+#dropRing{transition:opacity .15s}
+#scene.drop #dropRing{opacity:1}
+#scene.frozen .panitem{pointer-events:none}
+#glimmer{animation:glow 3.2s ease-in-out infinite;transform-origin:center}
+@keyframes glow{0%,100%{opacity:.58}50%{opacity:1}}
+.shine{animation:sparkle 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes sparkle{0%,45%,100%{opacity:.4;transform:scale(.6)}60%{opacity:1;transform:scale(1.2) rotate(25deg)}}
+.bar{position:relative;gap:14px;background:linear-gradient(180deg,#192f33,#112429);border-block:1px solid #9c8050;min-height:78px;padding:13px 22px;box-shadow:inset 0 1px #eedbb31a,0 4px 16px #0004}
+.instruction{flex:1;min-width:0;gap:14px}
+#signal{height:38px;width:38px;flex-shrink:0;color:var(--gold)}
+#status{font:normal 21px/1.1 var(--serif);color:var(--paper);margin-bottom:4px}
+#hint{font:14px/1.3 var(--sans);color:#bfceca}
+.good #status,.good #signal{color:var(--jade)}
+.bad #status,.bad #signal{color:#ffa799}
+.cta{min-height:49px;justify-content:center;gap:14px;padding:0 22px;font:bold 16px var(--sans);background:linear-gradient(#ffe4a0,#daa75c);color:#211b12;border-radius:6px;border:1px solid #ffe4a4;box-shadow:inset 0 0 0 3px #9f682644,0 3px 0 #825124,0 5px 11px #0004;transition:filter .15s,transform .15s,box-shadow .15s}
+.cta:hover:not(:disabled){filter:brightness(1.12)}
+.cta:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 0 0 3px #9f682644,0 1px 0 #825124}
+.cta:disabled{background:linear-gradient(#48463a,#37372f);color:#c4b799;border-color:#71674f;box-shadow:inset 0 0 0 3px #181d1b55}
+#action{min-width:205px}
+.cta.catch{background:linear-gradient(#b1ffdc,#5fcba7);border-color:#baffdf;box-shadow:inset 0 0 0 3px #47856a55,0 3px 0 #306755,0 0 25px #5affa633}
+kbd{font:500 10px/1.5 var(--sans);display:inline-block;letter-spacing:.6px;border:1px solid currentColor;border-radius:3px;padding:0 5px;opacity:.72}
+.case{align-items:stretch;gap:23px;background:radial-gradient(ellipse at 32% 100%,#20363866,transparent 75%),repeating-linear-gradient(140deg,#ffffff02 0 1px,transparent 1px 4px),#0b191d;padding:15px 22px 19px}
+section{min-width:0}
+#relicSection{flex:1.9}
+#toolSection{flex:1;border-left:1px solid #b8945f55;padding-left:23px}
+.sectionTitle{justify-content:space-between;gap:10px;margin-bottom:10px;letter-spacing:2px}
+.sectionTitle span{color:#a7bdb9;letter-spacing:1px;font-weight:400}
+.row{align-items:stretch;gap:8px}
+.relic,.tool{position:relative;isolation:isolate;min-width:0;flex:1;border-radius:7px;box-shadow:inset 0 0 0 3px #060e1288,inset 0 1px 1px #e7cd9155,0 2px 6px #0003;border:1px solid #8a784f88;background:radial-gradient(ellipse at 50% 38%,#30505288,transparent 68%),linear-gradient(160deg,#1d343a,#102228);transition:border-color .15s,background-color .15s,box-shadow .15s}
+.relic{padding:5px 0 8px;touch-action:none}
+.relic:after,.tool:after{content:'';position:absolute;inset:4px;pointer-events:none;border:1px solid #93805622;border-radius:4px}
+.relic svg,.tool svg{margin:auto;pointer-events:none;filter:drop-shadow(0 4px 3px #0007)}
+.relic svg{width:88%;height:clamp(60px,8.5vh,80px)}
+.key{position:absolute;top:7px;left:8px;font:11px var(--sans);color:#a8b8b5}
+.weight{font:normal 23px/1.1 var(--serif);display:block;color:#ffdda0;font-variant-numeric:lining-nums tabular-nums}
+.weight small{font-size:.76em}
+.relic .name,.effect{font:12px/1.35 var(--sans);display:block;color:#c6d3ce;white-space:nowrap}
+.tool{flex-flow:column;justify-content:center;gap:4px;padding:7px 0 10px}
+.tool svg{width:75%;height:clamp(53px,7.8vh,74px);margin:0}
+.tool .name{display:block;font:normal 16px/1.2 var(--serif);white-space:nowrap}
+.tool[aria-pressed=true],.relic[aria-pressed=true]{border-color:#80d2b3;background:radial-gradient(ellipse at top,#2b5351,#142d2d);box-shadow:inset 0 0 0 3px #0f2827, inset 0 0 0 4px #75dab433,0 0 10px #6ed6b312}
+.tool[aria-pressed=true] .effect,.relic[aria-pressed=true] .name{color:#87ebc7}
+[aria-pressed=true] .tick{display:block}
+.tick{display:none;position:absolute;top:6px;right:7px;color:var(--jade);font:16px/1 var(--sans)}
+.relic[aria-pressed=true] svg{opacity:.32;transform:scale(.85)}
+.relic:not(:disabled):hover svg{transform:translateY(-3px)}
+#ghost{pointer-events:none;z-index:9;position:fixed;top:0;left:0;filter:drop-shadow(0 12px 7px #0009);width:98px;height:98px}
+footer{display:flex;justify-content:space-between;align-items:center;color:#97aba9;padding:12px 6px 0;gap:10px;font:12px var(--sans)}
+footer button{color:#b4c6c2;display:flex;align-items:center;gap:8px;font:inherit}
+footer button:hover{color:#ffe0a2}
+#record{letter-spacing:.5px}
+dialog{width:min(430px,91vw);padding:30px 32px;color:var(--paper);background:radial-gradient(ellipse at 50% 0,#294346,#102429 60%,#0b1b20);border-radius:12px;border:1px solid #dcb371;box-shadow:0 0 0 5px #0e1c20,0 0 0 6px #947248,0 20px 80px #0009}
+dialog::backdrop{background:#020a10bf;backdrop-filter:blur(4px)}
+.modalTitle{gap:12px;justify-content:center}
+.modalTitle:before,.modalTitle:after{content:'';height:1px;flex:1;background:#987847}
+dialog h2{text-align:center;font:normal 33px/1.2 var(--serif);margin:15px 0}
+dialog p{line-height:1.55;color:#cfd9d4}
+dialog strong{color:#fae3b2}
+dialog .cta{margin-top:22px;width:100%}
+dialog ol{padding:0 0 0 20px;margin-top:8px}
+dialog li{padding-left:6px;color:#edc987;margin:12px 0}
+dialog .keys{font-size:13px;color:#a6bcb9;border-top:1px solid #ad8c5655;padding-top:14px}
+#haul{text-align:center}
+#trove{display:flex;justify-content:center;gap:3px;margin:12px auto}
+#trove svg{width:19%;max-width:90px;filter:drop-shadow(0 3px 7px #0005)}
+#trove svg:only-child{width:100px;max-width:100px}
+#smallTiming{display:none}
+@media(min-width:861px) and (max-height:780px){
+main{padding:7px 0}header{padding-bottom:9px}.brand svg{height:46px}h1{font-size:32px}.bar{min-height:65px;padding:10px 17px}.case{padding:11px 16px 13px}.sectionTitle{margin-bottom:7px}.relic svg{height:59px}.tool svg{height:51px}footer{padding-top:8px}
+#scene{max-height:clamp(285px,calc(100svh - 330px),440px)}
+}
+@media(max-width:1000px){.case{gap:12px;padding-inline:14px}#toolSection{padding-left:12px;flex:1.13}.row{gap:6px}.tool .name{font-size:14px}.tool .effect{font-size:11px}.bar{gap:10px;padding-inline:14px}.instruction{gap:9px}#signal{width:31px;height:31px}#hint{font-size:13px}#action{min-width:173px;padding-inline:15px}.theft{margin-right:9px;gap:12px}.track{gap:11px}}
+@media(max-width:860px){
+main{width:min(98vw,780px)}header{gap:9px}.brand{gap:9px}.brand svg{height:43px;width:39px}.brand .kicker{font-size:9px}.track{gap:9px}.step{width:10px;height:10px}.theft .caps{letter-spacing:1px}.theft{flex-direction:column;gap:6px}
+.case{display:block;padding:13px 14px 14px}#toolSection{margin-top:13px;border:0;padding:0}
+.tool{display:grid;grid-template-columns:42% 55%;grid-template-rows:1fr 1fr;gap:1px;padding:5px 0;min-height:64px;text-align:left}
+.tool svg{grid-row:1/3;height:51px;width:85%;justify-self:center}
+.tool .name{font-size:16px;align-self:end}.tool .effect{font-size:12px;align-self:start}.key{display:none}.relic svg{height:69px}.bar{flex-wrap:wrap;padding:11px 14px}.plain{height:42px}
+#signal{display:none}#action{min-width:148px;font-size:15px;min-height:44px;gap:8px}#status{font-size:19px}
+.relic .name{font-size:12px}#scene{max-height:none}.stage{background:linear-gradient(to bottom,#0b1c22,#102932)}
+}
+@media(max-width:660px){
+body{align-items:flex-start}main{width:100%;padding:10px 7px max(10px,env(safe-area-inset-bottom))}header{padding:1px 4px 12px;gap:7px}
+.brand{gap:6px}.brand svg{width:31px;height:39px}.brand .kicker{font-size:8px;letter-spacing:1.7px;margin-bottom:3px}h1{font-size:clamp(21px,5.9vw,29px);letter-spacing:-.6px}
+.controls{gap:4px}.round{width:34px;height:34px}.round svg{height:17px;width:17px}.theft{position:absolute;z-index:3;top:11px;left:50%;transform:translateX(-50%);flex-direction:row;margin:0;gap:14px;white-space:nowrap}.theft .caps{font-size:10px;letter-spacing:2px}.track{gap:10px}.step{width:9px;height:9px}
+header{position:relative;justify-content:space-between}.theft{top:calc(100% + 17px)}
+#cabinet{border-radius:11px;padding:3px}.inset{border-radius:7px}
+#scene{width:100%;height:auto}
+.bar{padding:11px 12px 13px;gap:10px}.instruction{flex-basis:100%;min-height:45px}#signal{display:block;height:32px;width:32px}#status{font-size:20px;margin-bottom:3px}#hint{font-size:13px}#action{flex:1;min-height:44px}.bar kbd{display:none}.plain{min-width:98px}
+.case{padding:12px 9px 10px}.sectionTitle{font-size:9px;letter-spacing:1.6px;margin:0 2px 7px}.row{gap:5px}.relic{padding:6px 0 9px}.relic svg{height:clamp(51px,14vw,75px);width:95%}.weight{font-size:21px}.relic .name{font-size:10px}.tick{font-size:13px;top:5px;right:5px}
+#toolSection{margin-top:12px}.tool{grid-template-columns:36% 61%;min-height:59px;padding:6px 0}.tool svg{width:96%;height:40px}.tool .name{font-size:14px}.tool .effect{font-size:11px}.tool .tick{display:none}
+footer{font-size:11px;padding:11px 6px 0}#keysButton{display:none}#record{margin-left:auto}
+#smallTiming{display:block;position:absolute;bottom:8px;left:17%;width:66%;height:16px;border:1px solid #c6a363;border-radius:10px;background:#0b181d;z-index:4;box-shadow:0 2px 8px #0008}
+#safe{position:absolute;height:100%;background:#56caa5;left:50%;transform:translateX(-50%);box-shadow:0 0 8px #59e3ac77}
+#marker{position:absolute;left:50%;top:-4px;height:22px;width:4px;border-radius:1px;transform:translateX(-50%);background:#fff5da;box-shadow:0 0 4px #000}
+}
+@media(max-width:385px){.brand svg{display:none}.case{padding-inline:6px}.row{gap:4px}.tool .name{font-size:13px}.tool .effect{font-size:10px}.relic .name{font-size:9px}.relic svg{height:47px}#signal{display:none}.sectionTitle span{letter-spacing:.4px}.bar{padding-inline:10px}.controls{gap:3px}.round{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg id="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <linearGradient id="brass" x1="0" x2="1" y1="0" y2=".24">
+  <stop stop-color="#563318"/><stop offset=".09" stop-color="#ba8943"/><stop offset=".23" stop-color="#fde4a1"/><stop offset=".31" stop-color="#d5a659"/><stop offset=".58" stop-color="#815028"/><stop offset=".71" stop-color="#bc8944"/><stop offset=".9" stop-color="#ffe4a2"/><stop offset="1" stop-color="#76502a"/>
+ </linearGradient>
+ <linearGradient id="rim" x2="0" y2="1">
+  <stop stop-color="#fff5bf"/><stop offset=".16" stop-color="#e4b46a"/><stop offset=".48" stop-color="#885026"/><stop offset=".7" stop-color="#593419"/><stop offset=".83" stop-color="#c88f49"/><stop offset="1" stop-color="#342115"/>
+ </linearGradient>
+ <linearGradient id="dark" x2="0" y2="1"><stop stop-color="#2a4444"/><stop offset=".36" stop-color="#0b2228"/><stop offset=".8" stop-color="#08161a"/><stop offset="1" stop-color="#213335"/></linearGradient>
+ <linearGradient id="silver" x2=".8" y2=".45"><stop stop-color="#526775"/><stop offset=".21" stop-color="#f0f3ee"/><stop offset=".42" stop-color="#8eabbc"/><stop offset=".76" stop-color="#4a6070"/><stop offset="1" stop-color="#dcecf2"/></linearGradient>
+ <linearGradient id="porcelain" x2=".2" y2="1"><stop stop-color="#fffae5"/><stop offset=".45" stop-color="#dbc5a0"/><stop offset=".75" stop-color="#a38366"/><stop offset="1" stop-color="#fff2c7"/></linearGradient>
+ <linearGradient id="enamel" x2=".75" y2="1"><stop stop-color="#97ece4"/><stop offset=".3" stop-color="#24878b"/><stop offset=".7" stop-color="#0d3d4d"/><stop offset="1" stop-color="#2d6d75"/></linearGradient>
+ <linearGradient id="wine" x2=".7" y2="1"><stop stop-color="#f6b6ac"/><stop offset=".3" stop-color="#c65550"/><stop offset=".72" stop-color="#5a1f2c"/><stop offset="1" stop-color="#9d4048"/></linearGradient>
+ <radialGradient id="dome" cx=".35" cy=".2" r=".78"><stop stop-color="#fff3bd"/><stop offset=".26" stop-color="#e7b365"/><stop offset=".65" stop-color="#895124"/><stop offset=".88" stop-color="#342312"/><stop offset="1" stop-color="#ca9750"/></radialGradient>
+ <radialGradient id="clockFace" cx=".5" cy=".7" r=".74"><stop stop-color="#244249"/><stop offset=".59" stop-color="#12282b"/><stop offset="1" stop-color="#040d11"/></radialGradient>
+ <radialGradient id="gallery" cx=".5" cy=".53" r=".66"><stop stop-color="#31515a"/><stop offset=".52" stop-color="#142f39"/><stop offset=".9" stop-color="#081a23"/><stop offset="1" stop-color="#041117"/></radialGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#173347"/><stop offset=".65" stop-color="#497686"/><stop offset="1" stop-color="#132f3d"/></linearGradient>
+ <linearGradient id="desk" x2="0" y2="1"><stop stop-color="#061215"/><stop offset=".2" stop-color="#223638"/><stop offset=".5" stop-color="#16272a"/><stop offset="1" stop-color="#080f14"/></linearGradient>
+ <radialGradient id="lantern"><stop stop-color="#ffe6aa" stop-opacity=".85"/><stop offset=".22" stop-color="#efa14a" stop-opacity=".34"/><stop offset="1" stop-color="#d68133" stop-opacity="0"/></radialGradient>
+ <radialGradient id="aura"><stop stop-color="currentColor" stop-opacity=".7"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+ <pattern id="wall" width="56" height="90" patternUnits="userSpaceOnUse"><path d="M28 0C28 25 0 22 0 45S28 65 28 90C28 65 56 68 56 45S28 25 28 0ZM28 25l9 20-9 20-9-20z" fill="none" stroke="#698988" stroke-width=".75"/><circle cx="28" cy="45" r="3" fill="#698988"/></pattern>
+ <pattern id="grain" width="13" height="9" patternUnits="userSpaceOnUse"><path d="M0 0h1m5 4h1m4 3h1" fill="none" stroke="#e1cf9e" stroke-opacity=".11"/></pattern>
+ <pattern id="flute" width="10" height="12" patternUnits="userSpaceOnUse"><path d="M0 0V12" stroke="#b09b69" stroke-width="2" opacity=".27"/><path d="M5 0V12" stroke="#000" stroke-width="4" opacity=".3"/></pattern>
+ <path id="star" d="M0-15C1-3 3-1 12 0C3 1 1 3 0 15C-1 3-3 1-12 0C-3-1-1-3 0-15Z" fill="#fff9cd"/>
+ <g id="crest"><path d="M0-26 15-12v23L0 26-15 11v-23Z" fill="#10262b" stroke="#d7ae6b" stroke-width="1.5"/><path d="M-20-10-10 3V-5L0-17 10-5V3L20-10M-20 1-8 12H8L20 1" fill="none" stroke="#bc9555" stroke-width="1.5"/><path d="M-11-3-6-9H6L11-3 0 11Z" fill="url(#brass)"/><path d="M-11-3H11M-6-9-4-3 0 11 4-3 6-9" fill="none" stroke="#53391f"/><circle cy="17" r="1.8" fill="#eac476"/></g>
+ <g id="window">
+  <path d="M-84 347V54Q-84-30 0-67Q84-30 84 54V347Z" fill="#10232a" stroke="#365159" stroke-width="8"/>
+  <path d="M-69 330V60Q-69-16 0-48Q69-16 69 60V330Z" fill="url(#glass)" stroke="#65766a" stroke-width="2"/>
+  <path d="M0-48v377M-36 329V10M36 329V10M-69 81H69M-69 198H69M-69 298H69M0 81Q0-3-60 11M0 81Q0-3 60 11M0-20Q-49 14-36 81M0-20Q49 14 36 81" stroke="#112632" stroke-width="6" fill="none"/>
+  <path d="M-67 198-36 82 0 198 36 82 67 198 36 298 0 198-36 298Z" fill="none" stroke="#a9c1b6" opacity=".34" stroke-width="2"/>
+  <path d="M-79 336H79V351H-79Z" fill="#07161c" stroke="#5a6552"/>
+ </g>
+ <g id="pillar">
+  <path d="M-32-82H32V354H-32Z" fill="#0c2027" stroke="#34444a" stroke-width="5"/><path d="M-22-82H22V319H-22Z" fill="url(#flute)"/>
+  <path d="M-38 12H38L30 49H-30ZM-40 348H40L31 308H-31Z" fill="url(#dark)" stroke="#7b704f" stroke-width="2"/>
+  <path d="M-37 18H37M-34 25H34M-32 44H32M-36 317H36M-37 326H37M-41 340H41" stroke="#987743" stroke-width="3"/>
+ </g>
+ <g id="sconce">
+  <circle r="111" fill="url(#lantern)"/><path d="M0 75Q-7 50-7 29H7Q7 50 0 75ZM-18 25H18L10 36H-10Z" fill="url(#brass)"/>
+  <path d="M-17 23-22-11 0-31 22-11 17 23Z" fill="#f3b86e" stroke="#956535" stroke-width="3"/>
+  <path d="M-8 24-12-10 0-30 12-10 8 24Z" fill="#fff1b1"/>
+  <path d="M-21-9H21M-8 24-12-10 0-31 12-10 8 24M-19 19H19" fill="none" stroke="#905a27" stroke-width="2.5"/>
+  <path d="M0-53-5-33-24-11H24L5-33Z" fill="url(#rim)"/>
+ </g>
+ <g id="wing">
+  <use href="#window" transform="translate(152 0)" opacity=".58"/>
+  <use href="#pillar" transform="translate(41 0)"/><use href="#pillar" transform="translate(342 0)" opacity=".7"/>
+  <path d="M-50-80H374V55H-50ZM-50 47H374V176H-50Z" fill="#0a1c24" opacity=".35"/>
+  <path d="M-80-30H400Q380 35 304 49Q100 71-80 35Z" fill="#071820" opacity=".45"/>
+  <use href="#sconce" transform="translate(41 168) scale(.8)"/>
+  <path d="M68 347H416V358H68Z" fill="url(#rim)" opacity=".5"/>
+ </g>
+ <g id="halfBeam">
+  <path d="M-14-6Q-25-37 30-29C90-25 164 0 229-23C257-35 302-35 315-11L319 6Q311-4 277 2C171 22 162-4 73 4C42 5 38 24 6 19Q-20 16-14-6Z" fill="url(#rim)" stroke="#4d301b" stroke-width="2"/>
+  <path d="M-4-5C4-34 65-10 119-8Q184-2 245-21L272-12Q218 2 142 0C69-4 39-12 22 2Q4 19-4-5Z" fill="#0b2228" stroke="#e1b977" stroke-width="2"/>
+  <path d="M0-6Q20-43 92-26Q144-13 185-22Q220-30 221-49Q225-64 241-56Q249-49 239-43Q231-39 230-49M26-24Q46-55 76-40Q88-32 81-24C73-15 62-26 70-32M153-17Q174-38 188-34Q208-30 208-43" fill="none" stroke="url(#brass)" stroke-width="4"/>
+  <path d="M27-24Q37-40 33-50Q51-40 47-31M96-22Q114-42 146-25Q132-11 96-22M174-27Q195-48 200-57Q212-29 174-27" fill="url(#brass)"/>
+  <circle r="16" fill="url(#dome)" stroke="#f8d78e" stroke-width="1.5"/><circle r="8" fill="#182c2f" stroke="#77481f" stroke-width="2"/><circle r="4" fill="url(#silver)"/>
+  <path d="M48-11 56-15 66-10 56-6ZM118-6 126-10 136-6 126-2ZM193-7 202-12 211-9 202-5Z" fill="#f9d793"/>
+ </g>
+ <g id="chains">
+  <ellipse cy="168" rx="126" ry="15" fill="#392923" stroke="#d8ae6b" stroke-width="2"/>
+  <ellipse cy="166" rx="119" ry="10" fill="#55342a" stroke="#221c18" stroke-width="3"/>
+  <path d="M0 0V27M-7 26-115 164M7 26 115 164M0 24V156" stroke="#402514" stroke-width="5" fill="none"/>
+  <path d="M-7 26-115 164M7 26 115 164M0 24V156" stroke="#c28e49" stroke-width="3.3" fill="none"/>
+  <path d="M-7 26-115 164M7 26 115 164M0 24V156" stroke="#ffe19c" stroke-width="2.6" stroke-dasharray="3 4" fill="none"/>
+  <path d="M0 0V19" stroke="url(#rim)" stroke-width="5"/><ellipse cy="20" rx="8" ry="12" stroke="url(#rim)" fill="none" stroke-width="4"/>
+  <circle cx="-115" cy="165" r="7" fill="url(#dome)"/><circle cx="115" cy="165" r="7" fill="url(#dome)"/>
+ </g>
+ <g id="bowl">
+  <path d="M-126 168Q0 190 126 168Q89 208 0 210Q-89 208-126 168Z" fill="url(#brass)" stroke="#3a2416" stroke-width="2"/>
+  <path d="M-110 178Q0 199 110 178Q85 198 0 201Q-85 198-110 178Z" fill="url(#dark)" stroke="#6b481f" stroke-width="1.5"/>
+  <path d="M-124 169Q0 190 124 169" fill="none" stroke="url(#rim)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M-111 170Q0 187 111 170M-94 190Q0 216 94 190" fill="none" stroke="#ffe5a0" stroke-width="1.3"/>
+  <path d="M-81 186Q-71 198-56 189T-28 192M81 186Q71 198 56 189T28 192" fill="none" stroke="#d3a25c" stroke-width="2.5"/>
+  <path d="M0 229-9 212H9Z" fill="url(#dome)"/>
+  <path d="M-66 200-53 182H53L66 200 53 219H-53Z" fill="#101d20" stroke="url(#brass)" stroke-width="3"/>
+  <path d="M-56 200-49 194-45 200-49 206ZM56 200 49 194 45 200 49 206Z" fill="#daaa62"/>
+ </g>
+ <g id="relic0">
+  <path d="M18 77 57 39M26 70 35 79 30 84 22 76M35 61 46 72 41 77 31 66" fill="none" stroke="#472b14" stroke-width="11" stroke-linejoin="round"/>
+  <path d="M18 77 57 39M26 70 35 79 30 84 22 76M35 61 46 72 41 77 31 66" stroke="url(#brass)" stroke-width="8" fill="none" stroke-linejoin="round"/>
+  <path d="M19 75 55 39" stroke="#ffedaa" stroke-width="2"/>
+  <g transform="translate(66 31) rotate(45)"><path d="M-9 21H9M-10 27H10" fill="none" stroke="url(#brass)" stroke-width="5"/><path d="M0-20C23-25 28-2 14 6Q14 21 0 16Q-14 21-14 6C-28-2-23-25 0-20Z" fill="none" stroke="url(#brass)" stroke-width="7"/><circle r="10" fill="url(#dome)"/><circle r="6" fill="url(#enamel)" stroke="#ffe8a5"/></g>
+ </g>
+ <g id="relic1">
+  <path d="M38 31Q26 19 41 12Q58 4 66 18Q71 29 59 34" stroke="url(#brass)" fill="none" stroke-width="5"/>
+  <path d="M35 27H65V47L69 69H31L35 47Z" fill="url(#silver)" stroke="#d1bb8f" stroke-width="2"/>
+  <path d="M26 36Q48 28 74 36L67 69Q51 76 33 69Z" fill="url(#wine)" stroke="#8e552a" stroke-width="2"/>
+  <ellipse cx="50" cy="36" rx="24" ry="6" fill="url(#rim)"/><path d="M32 40 39 64M62 43 60 62" stroke="#ffc599" opacity=".7" stroke-width="2"/>
+  <path d="M34 65H66L73 76Q50 94 27 76Z" fill="url(#brass)" stroke="#56371d" stroke-width="2"/><ellipse cx="50" cy="76" rx="23" ry="6" fill="url(#rim)"/><use href="#star" transform="translate(50 53) scale(.62)"/>
+ </g>
+ <g id="relic2">
+  <path d="M50 41Q52 15 27 11Q15 36 50 41M50 41Q52 15 73 11Q86 36 50 41" fill="url(#silver)" stroke="#dfcfac" stroke-width="2"/>
+  <path d="M51 34Q70 19 92 30Q96 58 75 62Q78 87 58 82L50 63 42 82Q22 87 25 62Q4 58 8 30Q30 19 49 34Z" fill="url(#enamel)" stroke="url(#brass)" stroke-width="4"/>
+  <path d="M50 51 9 31M47 54 25 62M44 58 34 78M50 51 91 31M53 54 75 62M56 58 66 78" stroke="#dfbb79" stroke-width="2" fill="none"/>
+  <path d="M43 32Q41 17 33 15M57 32Q59 17 67 15" stroke="#f6d794" fill="none" stroke-width="2"/>
+  <ellipse cx="50" cy="51" rx="7" ry="24" fill="url(#brass)"/><circle cx="27" cy="43" r="8" fill="#0c2532" stroke="#efc981" stroke-width="2"/><circle cx="73" cy="43" r="8" fill="#0c2532" stroke="#efc981" stroke-width="2"/><circle cx="27" cy="42" r="4" fill="#89f0d7"/><circle cx="73" cy="42" r="4" fill="#89f0d7"/>
+ </g>
+ <g id="relic3">
+  <path d="M38 24V14H62V24Q54 34 65 39Q88 46 82 69L69 86H31L18 69Q12 46 35 39Q46 34 38 24Z" fill="url(#porcelain)" stroke="#caa465" stroke-width="2"/>
+  <path d="M30 43Q14 34 14 48Q13 63 29 67M70 43Q86 34 86 48Q87 63 71 67" stroke="url(#brass)" stroke-width="5" fill="none"/>
+  <path d="M27 48Q50 54 73 48Q80 66 66 76H34Q20 66 27 48Z" fill="url(#enamel)" stroke="#bd894c" stroke-width="2"/>
+  <path d="M37 18H63M38 29H62M32 80H68M29 86H71" stroke="url(#rim)" stroke-width="6"/>
+  <path d="M49 73 39 58 50 63 61 58ZM50 60 47 54H53Z" fill="#e3c37f"/><path d="M32 55Q30 62 35 68" fill="none" stroke="#b0e8da" stroke-width="3" stroke-linecap="round"/>
+ </g>
+ <g id="relic4">
+  <circle cx="50" cy="17" r="11" stroke="url(#brass)" fill="none" stroke-width="4"/><rect x="44" y="12" width="12" height="15" rx="2" fill="url(#rim)"/>
+  <circle cx="50" cy="56" r="35" fill="url(#dome)" stroke="#efc47b" stroke-width="2"/>
+  <circle cx="50" cy="55" r="28" fill="url(#porcelain)" stroke="#664829" stroke-width="3"/>
+  <circle cx="50" cy="55" r="23" fill="none" stroke="#4a4140" stroke-width="5" stroke-dasharray="1.5 10.54"/>
+  <path d="M39 45 50 55 63 39" stroke="#24333a" stroke-width="3.5" stroke-linecap="round" fill="none"/><circle cx="50" cy="55" r="4" fill="url(#dome)"/><circle cx="50" cy="68" r="6" stroke="#64533d" fill="none"/><path d="M50 68v-5" stroke="#8b3531" stroke-width="2"/>
+ </g>
+ <g id="tool0" transform="rotate(18 50 50)">
+  <path d="M24 80 22 61 8 40Q7 30 16 33L29 45 26 19Q27 10 35 14L41 40 41 11Q45 3 51 10L54 38 58 13Q64 6 69 16L66 42 76 24Q87 19 86 30L77 62 66 81Z" stroke="#ddba78" stroke-width="2" fill="url(#porcelain)"/>
+  <path d="M27 47Q47 51 49 64M40 43 44 57M55 41 54 55M66 44 62 56" fill="none" stroke="#8d6854" stroke-width="2.5"/>
+  <path d="M20 71 69 74 72 88 18 86Z" fill="url(#enamel)" stroke="url(#brass)" stroke-width="3"/><circle cx="32" cy="79" r="4" fill="url(#dome)"/>
+ </g>
+ <g id="tool1">
+  <path d="M13 68 21 26 79 17 88 61 30 82Z" fill="#6a411b" stroke="#d2a153" stroke-width="2"/>
+  <path d="M13 61 20 24 78 14 87 55 30 76Z" fill="url(#brass)" stroke="#ffe198" stroke-width="2"/>
+  <path d="M24 30 70 21 79 52 33 67Z" fill="none" stroke="#6c491f" stroke-width="2"/>
+  <path d="M30 76 49 56 87 55Z" fill="url(#rim)"/><use href="#star" transform="translate(49 41) rotate(-14)"/><use href="#star" transform="translate(77 17) scale(.7)"/>
+ </g>
+ <g id="tool2" transform="rotate(43 50 50)">
+  <path d="M43 3H57L59 57H41Z" fill="url(#silver)" stroke="#cfd2bf" stroke-width="1.5"/>
+  <path d="M43 15 57 8M43 22 58 15M43 29 58 22M42 36 58 29M42 43 58 36M42 50 58 43" stroke="#526571" stroke-width="2"/>
+  <rect x="40" y="57" width="20" height="39" rx="10" fill="url(#wine)" stroke="#48221c" stroke-width="2"/><rect x="39" y="53" width="22" height="11" rx="2" fill="url(#brass)"/><path d="M45 73V85" stroke="#efad81" stroke-width="2.5" stroke-linecap="round"/>
+ </g>
+ <g id="infoIcon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5V35M10 35H30M5 12H35M9 12 3 25H15ZM31 12 25 25H37ZM3 25Q9 33 15 25M25 25Q31 33 37 25"/><circle cx="20" cy="12" r="4" fill="#172b30"/></g>
+ <g id="bellIcon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M6 28H34L30 23V16Q30 7 20 7Q10 7 10 16V23ZM17 32Q20 38 23 32M20 4V7M3 16Q3 10 7 6M37 16Q37 10 33 6"/></g>
+ <g id="readyIcon" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 15 11 7H29L36 15 20 34ZM4 15H36M12 7 16 15 20 34 25 15 29 7"/></g>
+</defs>
+</svg>
+<main>
+<header>
+ <div class="brand"><svg viewBox="-23 -28 46 56" aria-hidden="true"><use href="#crest"/></svg><div><div class="kicker">The Ninth Thief</div><h1>The Counterweight</h1></div></div>
+ <div class="theft"><span class="caps" id="levelLabel">Theft 1 of 5</span><div class="track" id="track" aria-hidden="true"></div></div>
+ <div class="controls">
+  <button class="round" id="sound" aria-label="Mute sounds" title="Mute sounds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9H8L13 5V19L8 15H4Z"/><path id="waves" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button>
+  <button class="round" id="reset" title="Restart this theft (R)" aria-label="Restart this theft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10Q6 3 13 4A8 8 0 1 1 5 17M4 4V10H10"/></svg></button>
+  <button class="round" id="help" aria-label="How to play" title="How to play (?)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 8A4.4 4.4 0 1 1 14 12C12.2 13 12 13.5 12 15M12 19v.4" stroke-width="2"/></svg></button>
+ </div>
+</header>
+<div id="cabinet"><div class="inset">
+ <div class="stage" id="stage">
+  <svg id="scene" viewBox="0 0 1080 418" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Antique balance with the jewel on the left and a decoy pan on the right">
+   <rect x="-500" y="-150" width="2080" height="680" fill="url(#gallery)"/>
+   <rect x="-500" y="-120" width="2080" height="520" fill="url(#wall)" opacity=".19"/>
+   <use href="#wing"/><use href="#wing" transform="translate(1080 0) scale(-1 1)"/>
+   <path d="M369 350V109A171 171 0 0 1 711 109V350Z" stroke="#60736c" stroke-width="4" fill="#08202a" opacity=".75"/>
+   <path d="M383 352V109A157 157 0 0 1 697 109V352Z" stroke="#6e795f" stroke-width="1.6" fill="url(#wall)" opacity=".46"/>
+   <path d="M0-100H196L501 355 277 389ZM865-100H1002L875 399 705 391Z" fill="#b9e8e8" opacity=".044"/>
+   <rect x="-500" y="-105" width="2080" height="490" fill="url(#grain)" opacity=".5"/>
+   <g id="dust" fill="#eac884"/>
+   <rect x="-500" y="351" width="2080" height="180" fill="url(#desk)"/>
+   <path d="M-500 352H1580M-500 357H1580M-500 413H1580" stroke="#c69e68" opacity=".33" stroke-width="2"/>
+   <path d="M-500 398H1580M-500 404H1580M-500 450H1580" stroke="#7b6751" opacity=".55"/>
+   <ellipse cx="540" cy="392" rx="226" ry="18" fill="#030b0f" opacity=".77"/>
+   <g transform="translate(540 0)">
+    <path d="M-30 179H30L39 340H-39Z" fill="url(#brass)" stroke="#3d2718" stroke-width="3"/>
+    <path d="M-22 221H22V341H-22Z" fill="url(#dark)" stroke="#e2bb70" stroke-width="2"/>
+    <path d="M-15 233V331M15 233V331M0 252V320" stroke="#ae8549" stroke-width="3"/>
+    <path d="M-38 271Q-56 233-104 243T-168 204Q-174 168-148 174Q-132 177-142 191Q-152 199-154 189M38 271Q56 233 104 243T168 204Q174 168 148 174Q132 177 142 191Q152 199 154 189" fill="none" stroke="url(#brass)" stroke-width="6"/>
+    <path d="M-46 318Q-61 265-120 253Q-93 278-85 308L-60 333M46 318Q61 265 120 253Q93 278 85 308L60 333" fill="url(#dark)" stroke="url(#brass)" stroke-width="4"/>
+    <path d="M-80 346Q-137 337-124 302C-112 276-74 294-77 317Q-78 332-94 326Q-104 320-95 313M80 346Q137 337 124 302C112 276 74 294 77 317Q78 332 94 326Q104 320 95 313" fill="none" stroke="url(#brass)" stroke-width="7"/>
+    <path d="M-61 332Q-67 283-46 254Q-56 279-35 295L-16 325M61 332Q67 283 46 254Q56 279 35 295L16 325" fill="url(#brass)"/>
+    <use href="#crest" transform="translate(0 288) scale(1.14)"/>
+    <path d="M-145 382-115 345-66 330H66L115 345 145 382Z" fill="url(#dark)" stroke="url(#brass)" stroke-width="5"/>
+    <path d="M-146 369H146L159 382V391H-159V382Z" fill="url(#rim)" stroke="#432716" stroke-width="2"/>
+    <path d="M-111 348H111M-132 365H132M-150 384H150" stroke="#ffd68a" stroke-width="2"/>
+    <path d="M-118 349-100 367M-100 349-82 367M118 349 100 367M100 349 82 367" stroke="#aa874d" stroke-width="6"/>
+    <rect x="-75" y="340" width="150" height="36" rx="5" fill="url(#brass)" stroke="#533119" stroke-width="2"/>
+    <rect x="-70" y="345" width="140" height="26" rx="3" fill="#10232a"/>
+    <text id="plate" y="363" text-anchor="middle" fill="#ebc885" font-family="Georgia,serif" font-size="15" letter-spacing="3">Nº 01</text>
+   </g>
+   <g id="beam"><use href="#halfBeam" x="240" y="146"/><use href="#halfBeam" transform="translate(840 146) scale(-1 1)"/></g>
+   <g id="panLeft"><use href="#chains"/></g>
+   <g id="panRight"><use href="#chains"/>
+    <ellipse id="dropRing" cy="141" rx="108" ry="46" fill="#75efbf" fill-opacity=".12" stroke="#9afad2" stroke-width="2.5" stroke-dasharray="8 5" opacity="0"/>
+    <g id="empty" transform="translate(0 133)"><circle r="25" fill="#0a2229" stroke="#e4c37f" stroke-dasharray="5 5" stroke-width="2"/><path d="M-10 0H10M0-10V10" stroke="#f5dba0" stroke-linecap="round" stroke-width="3"/></g>
+   </g>
+   <g id="jewel"><circle id="glimmer" r="111" fill="url(#aura)"/><g id="gem"></g><use class="shine" href="#star" x="-35" y="-23"/><use href="#star" transform="translate(46 5) scale(.57)"/></g>
+   <g id="payload"></g>
+   <g font-family="Georgia,serif" font-size="26" fill="#ffe5ae" text-anchor="middle">
+    <g id="frontLeft"><use href="#bowl"/><text id="leftMass" y="208"></text></g>
+    <g id="frontRight"><use href="#bowl"/><text id="rightMass" y="208"></text></g>
+   </g>
+   <g id="dial" transform="translate(540 135)">
+    <circle r="112" fill="#091418" stroke="#472c1a" stroke-width="4"/>
+    <circle r="109" fill="url(#brass)" stroke="#ffe2a2" stroke-width="1.5"/>
+    <circle r="103" fill="#231b13" stroke="#80512d" stroke-width="2"/>
+    <circle r="99" fill="url(#rim)" stroke="#f8cc79" stroke-width="2.5" stroke-dasharray="2 4.91"/>
+    <circle r="92" fill="url(#clockFace)" stroke="#48301e" stroke-width="3"/>
+    <circle r="87" fill="none" stroke="#a1814d" stroke-width="1.5"/>
+    <g fill="#eec780" id="screws"></g>
+    <g id="dialTicks"></g>
+    <path id="arc" stroke="#7ae2b6" stroke-width="12" stroke-linecap="butt" fill="none"/>
+    <path d="M0-86-5-77H5Z" fill="#fff5c3"/>
+    <g text-anchor="middle" font-family="Georgia,serif" font-size="24" fill="#dbc28d"><text x="-69" y="10">−</text><text x="69" y="10">+</text></g>
+    <g id="needle"><path d="M-5 15 0-77 5 15 0 25Z" fill="#120d0c" opacity=".65" transform="translate(2 2)"/><path d="M-4 14 0-77 4 14 0 23Z" fill="#f7cf77" stroke="#fff1bd" stroke-width=".8"/></g>
+    <circle r="12" fill="url(#dome)" stroke="#e4ae61" stroke-width="2"/><circle r="5" fill="#1e2523" stroke="#68411f"/>
+    <text id="dialValue" text-anchor="middle" y="48" font-size="31" font-family="Georgia,serif" fill="#f7db9d">−12 g</text>
+    <text y="66" id="dialCaption" text-anchor="middle" font-size="10" font-family="Arial,sans-serif" letter-spacing="1.7" fill="#b5c8bf">DIFFERENCE</text>
+   </g>
+   <g text-anchor="middle" font-family="Georgia,serif">
+    <g id="leftTitle" transform="translate(240 0)"><rect x="-162" y="9" width="324" height="72" rx="9" fill="#08171c" opacity=".59"/><text y="32" fill="#dbb978" font-family="Arial,sans-serif" letter-spacing="3" font-size="13">THE JEWEL</text><text id="gemTitle" y="65" font-size="31" fill="#fff0d3"></text></g>
+    <g id="rightTitle" transform="translate(840 0)"><rect x="-162" y="9" width="324" height="72" rx="9" fill="#08171c" opacity=".59"/><text y="32" fill="#dbb978" font-family="Arial,sans-serif" letter-spacing="3" font-size="13">THE DECOY</text><text id="count" y="65" font-size="30" fill="#fff0d3"></text></g>
+   </g>
+  </svg>
+  <div id="smallTiming" hidden><div id="safe"></div><div id="marker"></div></div>
+ </div>
+ <div class="bar" id="bar">
+  <div class="instruction" role="status" aria-live="polite" aria-atomic="true">
+   <svg id="signal" viewBox="0 0 40 40" aria-hidden="true"><use id="symbol" href="#infoIcon"/></svg>
+   <div><div id="status"></div><p id="hint"></p></div>
+  </div>
+  <button id="undo" class="plain" title="Undo last move (Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11H15Q21 11 21 16Q21 21 15 21H11M10 5 4 11 10 17"/></svg>Undo</button>
+  <button id="action" class="cta"><span id="verb">Start swap</span><kbd>Space</kbd></button>
+ </div>
+ <div class="case">
+  <section id="relicSection" aria-labelledby="caseTitle"><h2 class="sectionTitle" id="caseTitle">Relic case <span id="caseTip">Tap or drag to weigh</span></h2><div class="row" id="rack"></div></section>
+  <section id="toolSection" aria-labelledby="toolTitle"><h2 class="sectionTitle" id="toolTitle">Tools <span>Choose one</span></h2><div class="row" id="tools"></div></section>
+ </div>
+</div></div>
+<footer><span id="footerNote">The Midnight Gallery</span><button id="keysButton"><kbd>?</kbd> Controls &amp; rules</button><span id="record">0 jewels &nbsp;·&nbsp; 0 alarms</span></footer>
+</main>
+<svg id="ghost" hidden viewBox="0 0 100 100" aria-hidden="true"><use id="carried"/></svg>
+<dialog id="guide" aria-labelledby="guideHeading">
+ <div class="modalTitle">Field notes</div><h2 id="guideHeading">A quiet exchange</h2>
+ <ol>
+  <li><p><strong>Match the jewel.</strong> Tap a relic or drag it to the right pan. Each piece fits once. Tap a weighed piece to take it back.</p></li>
+  <li><p><strong>Choose one tool.</strong> The glove slows the needle. Gold leaf adds 1 g to a loaded pan. The file removes 1 g. Switch tools freely.</p></li>
+  <li><p><strong>Start the swap.</strong> Press Lift now as the needle crosses the mint arc. You have three passes. An alarm lets you retry with your pieces in place.</p></li>
+ </ol>
+ <p class="keys"><strong>1–5</strong> relics &nbsp; <strong>Q W E</strong> tools &nbsp; <strong>Z</strong> undo &nbsp; <strong>R</strong> restart theft<br><strong>Space</strong> start or lift &nbsp; <strong>?</strong> field notes &nbsp; <strong>Esc</strong> close</p>
+ <button class="cta" id="back">Back to the scale</button>
+</dialog>
+<dialog id="haul" aria-labelledby="haulHeading">
+ <div class="modalTitle" id="resultTag"></div><div id="trove"></div><h2 id="haulHeading"></h2><p id="resultCopy"></p>
+ <button id="next" class="cta">Next theft</button>
+</dialog>
+<script>
+'use strict';
+(() => {
+const $ = id => document.getElementById(id);
+const scene = $('scene'), guide = $('guide'), haul = $('haul');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const compact = matchMedia('(max-width:660px)');
+const levels = [
+ {name:'Blue Hour', mass:12, slots:2, weights:[5,3,7,9,16], hue:192, sweep:1820, zone:.265,
+  outline:[[-48,-17],[-25,-42],[26,-42],[48,-17],[34,13],[0,48],[-34,13]]},
+ {name:'Rose of Tyre', mass:23, slots:2, weights:[4,8,12,16,18], hue:346, sweep:1690, zone:.225,
+  outline:[[-51,-10],[-38,-36],[-16,-43],[0,-30],[16,-43],[38,-36],[51,-10],[36,16],[0,48],[-36,16]]},
+ {name:'Basilisk', mass:37, slots:3, weights:[5,8,13,16,19], hue:154, sweep:1520, zone:.19,
+  outline:[[-39,-34],[-26,-47],[26,-47],[39,-34],[39,31],[26,44],[-26,44],[-39,31]]},
+ {name:'Violet Veil', mass:54, slots:3, weights:[9,13,17,21,25], hue:269, sweep:1420, zone:.172,
+  outline:[[0,-53],[24,-25],[39,3],[35,25],[16,42],[0,46],[-16,42],[-35,25],[-39,3],[-24,-25]]},
+ {name:'Sun of Nine', mass:71, slots:3, weights:[13,17,23,29,34], hue:35, sweep:1240, zone:.153,
+  outline:[[0,-51],[32,-38],[49,-10],[43,23],[17,45],[-17,45],[-43,23],[-49,-10],[-32,-38]]}
+];
+const pieces = ['Key','Seal','Moth','Vase','Watch'];
+const tools = [{name:'Glove',effect:'Slow sweep',delta:0},{name:'Leaf',effect:'+1 g',delta:1},{name:'File',effect:'−1 g',delta:-1}];
+let level=0, selected=[], tool=0, history=[], mode='plan', alarms=0, perfect=0, localAlarms=0;
+let phase=0, pass=0, catches=0, accuracy=0, angle=0, targetAngle=0, needle=0, targetNeedle=0;
+let drag=null, ignoreClick=0, lastTime=0, frame=0, winTime=0, settling=false;
+let muted=false, audio, noticeTimer=0;
+const length=x=>Math.abs(x);
+const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+const current=()=>levels[level];
+const locks=()=>level>=3?2:1;
+const weight=()=>selected.length?selected.reduce((sum,id)=>sum+current().weights[id],0)+tools[tool].delta:0;
+const diff=()=>weight()-current().mass;
+const sign=n=>n<0?'−'+(-n):n>0?'+'+n:'0';
+const units=(n,word)=>n+' '+word+(n===1?'':'s');
+const translate=(x,y)=>'translate('+x+' '+y+')';
+const at=(id,x,y)=>$(id).setAttribute('transform',translate(x,y));
+const content=(id,text)=>{$(id).textContent=text};
+const attr=(id,key,value)=>$(id).setAttribute(key,value);
+const icon=(id)=>'<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#'+id+'"/></svg>';
+const paused=()=>document.hidden||guide.open||haul.open;
+function sound(notes,volume=.05,type='sine'){
+ if(muted||document.hidden) return;
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio) return;
+  if(!audio) audio=new Audio();
+  if(audio.state==='suspended') audio.resume().catch(()=>{});
+  notes.forEach((f,i)=>{
+   const start=audio.currentTime+i*.088;
+   const o=audio.createOscillator(),v=audio.createGain();
+   o.type=type;o.frequency.value=f;
+   v.gain.setValueAtTime(.0001,start);
+   v.gain.exponentialRampToValueAtTime(volume,start+.007);
+   v.gain.exponentialRampToValueAtTime(.0001,start+.32);
+   o.connect(v);v.connect(audio.destination);o.start(start);o.stop(start+.35);
+  });
+ }catch{}
+}
+function cutStone(l){
+ const p=l.outline, n=p.length, h=l.hue;
+ const shade=(a,b=0)=>'hsl('+((h+b+360)%360)+' 87% '+a+'%)';
+ const inner=p.map(([x,y])=>[x*.57-2,y*.52-4]);
+ const middle=p.map(([x,y],i)=>[(x+p[(i+1)%n][0])*.43,(y+p[(i+1)%n][1])*.43]);
+ const poly=(pts,fill,stroke=shade(90),opacity=.47)=>'<polygon points="'+pts.map(a=>a.join(',')).join(' ')+'" fill="'+fill+'" stroke="'+stroke+'" stroke-opacity="'+opacity+'" stroke-width=".75" stroke-linejoin="round"/>';
+ let art=poly(p,shade(25),'#ffedbd',1);
+ const a=[74,91,46,22,52,79,31,69,34,81],b=[35,61,24,64,28,44,74,23,58,43];
+ for(let i=0;i<n;i++){
+  const j=(i+1)%n;
+  art+=poly([p[i],middle[i],inner[i]],shade(a[i],i%2?7:-9));
+  art+=poly([middle[i],p[j],inner[j]],shade(b[i],10));
+  art+=poly([inner[i],middle[i],inner[j]],shade([57,40,87,42,19,56,35,63,74,39][i],-7));
+  art+=poly([p[i],p[j],middle[i]],shade(i%3===0?94:51,i%2?13:-13));
+ }
+ art+=poly(inner,shade(49,-5));
+ for(let i=0;i<n;i++) art+=poly([inner[i],inner[(i+1)%n],[-6,-4]],shade(27+((i*17+31)%42),i%2?6:-8),shade(77),.12);
+ art+=poly([inner[0],inner[1],[-6,-4],inner[n-1]],'#ffffff33','#fff',.25);
+ art+=poly(p,'none',shade(89),.95);
+ return art;
+}
+function decorate(){
+ let marks='', screws='', dust='';
+ for(let i=-12;i<=12;i++){
+  const major=i%3===0;
+  marks+='<path d="M0-79V-'+(major?61:70)+'" transform="rotate('+(i*5.25)+')" stroke="'+(major?'#f7d994':'#ad986d')+'" stroke-width="'+(major?2.45:1.55)+'"/>';
+ }
+ for(let i=0;i<8;i++)screws+='<g transform="rotate('+(i*45+22.5)+')"><circle cy="-106" r="3" fill="url(#dome)"/><path d="M-1.6-105l3.2-2" stroke="#48311d" stroke-width="1"/></g>';
+ for(let i=1;i<=116;i++){
+  const x=(i*117.7+i*i*9.471)%1080, y=(i*76.5+i*i*4.82)%352;
+  dust+='<circle cx="'+x+'" cy="'+y+'" r="'+(.4+i%5*.24)+'" opacity="'+(.07+i%6*.063)+'"/>';
+ }
+ $('dialTicks').innerHTML=marks;$('screws').innerHTML=screws;$('dust').innerHTML=dust;
+ $('rack').innerHTML=pieces.map((name,i)=>'<button class="relic" data-piece="'+i+'" id="piece'+i+'"><span class="key">'+(i+1)+'</span><span class="tick" aria-hidden="true">✓</span>'+icon('relic'+i)+'<span class="weight" id="weight'+i+'"></span><span class="name" id="name'+i+'">'+name+'</span></button>').join('');
+ $('tools').innerHTML=tools.map((t,i)=>'<button class="tool" id="choose'+i+'" title="'+t.name+' · '+t.effect+' ('+'QWE'[i]+')"><span class="key">'+'QWE'[i]+'</span><span class="tick" aria-hidden="true">✓</span>'+icon('tool'+i)+'<span class="name">'+t.name+'</span><span class="effect">'+t.effect+'</span></button>').join('');
+ tools.forEach((t,i)=>$('choose'+i).addEventListener('click',()=>choose(i)));
+}
+function layout(){
+ const small=compact.matches;
+ scene.style.aspectRatio=small?'962 / 533':'1080 / 418';
+ const w=scene.clientWidth,h=scene.clientHeight;
+ const width=h?Math.max(1080,418*w/h):1080;
+ attr('scene','viewBox',small?'59 -82 962 533':[(1080-width)/2,0,width,418].join(' '));
+ ['leftTitle','rightTitle'].forEach((id,i)=>{
+  attr(id,'transform',translate(i?840:240,small?-9:0)+' scale('+(small?1.13:1)+')');
+  $(id).querySelector('text').setAttribute('font-size',small?19:13);
+ });
+ ['leftMass','rightMass'].forEach(id=>attr(id,'font-size',small?32:26));
+}
+function report(title,hint,style=''){
+ $('bar').className='bar '+style;
+ content('status',title);content('hint',hint);
+ attr('symbol','href',style==='bad'?'#bellIcon':style==='good'?'#readyIcon':'#infoIcon');
+}
+function score(){
+ content('record',units(level+(mode==='won'?1:0),'jewel')+'  ·  '+units(alarms,'alarm'));
+}
+function advice(){
+ const l=current(),d=diff(),left=l.slots-selected.length;
+ if(!selected.length){
+  report('Match the jewel’s '+l.mass+' g',level===0?'Tap or drag up to two relics onto the right pan.':
+   level===1?'Try the leaf or file to adjust the load by 1 g.':
+   level===2?'You can now fit three relics on the pan.':
+   level===3?'A double lock. Balance first, then make two catches.':'One last exchange. Match the weight and catch twice.');
+ }else if(!d){
+  report('Perfectly balanced',locks()===2?'Start the swap. Catch the needle in mint twice.':'Start the swap, then lift when the needle reaches mint.','good');
+ }else{
+  let tip='';
+  if(length(d)===1&&tool===0) tip=d<0?'Gold leaf adds the missing gram.':'The file takes off one gram.';
+  else if(length(d+0-tools[tool].delta)<=1&&tool!==0)tip='Switch tools to fine-tune the weight.';
+  else if(d>0||!left)tip='Tap a weighed relic to take it back, or undo.';
+  else tip='Add up to '+left+' more '+(left===1?'relic':'relics')+' or adjust a gram with a tool.';
+  report(length(d)+' g too '+(d<0?'light':'heavy'),tip);
+ }
+}
+function drawPieces(){
+ const n=selected.length,size=n===1?101:n===2?86:72;
+ let art='';
+ selected.forEach((id,i)=>{
+  const center=(i-(n-1)/2)*(n===2?78:65),dy=169-size*.91+(n===3&&i===1?-9:0);
+  art+='<g class="panitem" tabindex="0" role="button" aria-label="Remove '+pieces[id]+', '+current().weights[id]+' grams" data-piece="'+id+'" transform="'+translate(center-size/2,dy)+' scale('+(size/100)+')"><rect width="100" height="100" fill="transparent"/><use href="#relic'+id+'"/></g>';
+ });
+ if(n&&tool===1)art='<g transform="translate(-36 130) rotate(-10) scale(.7 .47)"><use href="#tool1"/></g>'+art;
+ $('payload').innerHTML=art;
+ attr('empty','visibility',n?'hidden':'visible');
+}
+function refresh(){
+ clearTimeout(noticeTimer);
+ const l=current(),d=diff(),n=selected.length,ready=d===0,working=mode==='sweep',locked=working||mode==='won';
+ score();
+ $('undo').disabled=locked||!history.length;
+ $('reset').disabled=mode==='won';$('help').disabled=mode==='won';
+ $('action').disabled=mode==='won'||!ready;
+ $('action').classList.toggle('catch',working);
+ content('verb',working?(catches?'Lift again':'Lift now'):mode==='won'?'Lifted':mode==='alarm'?'Retry swap':'Start swap');
+ content('rightMass',weight()+' g');
+ content('count',n+' of '+l.slots+' relics');
+ $('rightMass').setAttribute('fill',ready?'#91edc9':'#ffe5ae');
+ content('plate',working?'PASS '+pass+' / 3':'Nº 0'+(level+1));
+ content('dialValue',working?(catches+1)+' / '+locks():ready?'Even':sign(d)+' g');
+ content('dialCaption',working?'CATCH':ready?'BALANCED':'DIFFERENCE');
+ attr('dialValue','fill',ready?'#a0f4d0':'#f7db9d');
+ attr('arc','opacity',ready?1:.43);
+ attr('scene','aria-label',l.name+', '+l.mass+' grams. Decoy load '+weight()+' grams. '+n+' of '+l.slots+' spaces used.');
+ $('smallTiming').hidden=!working;
+ scene.classList.toggle('frozen',locked);
+ $('payload').querySelectorAll('[data-piece]').forEach(p=>p.setAttribute('tabindex',locked?'-1':'0'));
+ pieces.forEach((name,i)=>{
+  const chosen=selected.includes(i),b=$('piece'+i);
+  b.disabled=locked;b.setAttribute('aria-pressed',String(chosen));
+  b.setAttribute('aria-label',(chosen?'Remove ':'Add ')+name+', '+l.weights[i]+' grams, key '+(i+1));
+  b.title=(chosen?'Return ':'Weigh ')+name+' ('+(i+1)+')';
+  content('name'+i,chosen?'In pan':name);
+ });
+ tools.forEach((t,i)=>{
+  const b=$('choose'+i);b.setAttribute('aria-pressed',String(i===tool));b.disabled=locked;
+ });
+ targetAngle=clamp(d/l.mass*8.6,-6.8,6.8);
+ targetNeedle=clamp(d/l.mass*86,-63,63);
+ if(mode==='plan')advice();
+ if(working)report(catches?'One more catch':locks()===2?'First catch':'Time the lift','Press '+(catches?'Lift again':'Lift now')+' in the mint arc. Pass '+pass+' of 3.','good');
+ if(mode==='won')report('The jewel is yours',accuracy<=.32?'A flawless lift.':'The alarm stayed silent.','good');
+ wake();
+}
+function render(){
+ const rad=angle*Math.PI/180,dx=300*Math.cos(rad),dy=300*Math.sin(rad);
+ const lx=540-dx,ly=146-dy,rx=540+dx,ry=146+dy;
+ attr('beam','transform','rotate('+angle+' 540 146)');
+ at('panLeft',lx,ly);at('panRight',rx,ry);at('frontLeft',lx,ly);at('frontRight',rx,ry);
+ attr('needle','transform','rotate('+needle+')');
+ $('marker').style.left=((needle/63+1)*50)+'%';
+ if(mode!=='won'){
+  const lifted=mode==='sweep'?10:0;
+  at('payload',rx,ry-lifted);
+  at('jewel',lx,ly+120-lifted);
+  return;
+ }
+ const u=clamp(winTime/780,0,1),t=u*u*(3-2*u);
+ at('payload',rx+(lx-rx)*t,ry-88*Math.sin(t*Math.PI));
+ const x=lx+300*t,y=ly+120+88*t-113*Math.sin(Math.PI*t);
+ attr('jewel','transform',translate(x,y)+' scale('+(1-.71*t)+') rotate('+(t*22)+')');
+ attr('jewel','opacity',clamp(1-(u-.82)/.18,0,1));
+ if(u>.6){content('rightMass','0 g');content('count','Exchanged')}
+}
+function wake(){
+ if(!frame&&!paused()) frame=requestAnimationFrame(tick);
+}
+function tick(t){
+ frame=0;
+ if(paused()){lastTime=0;return}
+ const dt=lastTime?Math.min(80,Math.max(0,t-lastTime)):0;
+ lastTime=t;
+ const ease=motion.matches?1:1-Math.exp(-dt/86);
+ angle+=(targetAngle-angle)*ease;
+ if(mode==='sweep'){
+  phase+=dt/(current().sweep*(tool===0?1.45:1)*(catches?.9:1));
+  if(phase>=3){fail('The lock timed out');return}
+  const newPass=Math.floor(phase)+1;
+  if(newPass!==pass){pass=newPass;sound([315],.018);refresh()}
+  needle=-63*Math.cos(Math.PI*phase);
+ }else{
+  needle+=(targetNeedle-needle)*ease;
+ }
+ if(mode==='won'){
+  winTime+=motion.matches?dt*2.7:dt;
+  if(winTime>=990){render();finish();return}
+ }
+ settling=length(angle-targetAngle)>.006||length(needle-targetNeedle)>.05;
+ if(!settling&&mode!=='sweep'){angle=targetAngle;needle=targetNeedle}
+ render();
+ if(mode==='won'||mode==='sweep'||settling)wake();
+ else lastTime=0;
+}
+function load(){
+ mode='plan';selected=[];tool=0;history=[];catches=0;accuracy=0;phase=0;winTime=0;
+ cancelDrag();clearTimeout(noticeTimer);
+ const l=current();
+ $('stage').classList.remove('alarm');
+ attr('jewel','opacity',1);
+ content('gemTitle',l.name);content('leftMass',l.mass+' g');
+ $('gem').innerHTML=cutStone(l);$('glimmer').style.color='hsl('+l.hue+' 98% 56%)';
+ content('levelLabel','Theft '+(level+1)+' of '+levels.length);
+ $('track').innerHTML=levels.map((_,i)=>'<span class="step '+(i<level?'past':i===level?'active':'')+'"></span>').join('');
+ pieces.forEach((_,i)=>{$('weight'+i).innerHTML=l.weights[i]+'<small> g</small>'});
+ const a=63*l.zone*Math.PI/180,x=71*Math.sin(a),y=-71*Math.cos(a);
+ attr('arc','d','M'+(-x)+' '+y+' A71 71 0 0 1 '+x+' '+y);
+ $('safe').style.width=(l.zone*100)+'%';
+ drawPieces();refresh();angle=targetAngle;needle=targetNeedle;lastTime=0;render();
+}
+function remember(){
+ history.push({selected:selected.slice(),tool});
+ mode='plan';
+}
+function toggle(id){
+ if(paused()||mode==='won'||mode==='sweep')return;
+ const i=selected.indexOf(id);
+ if(i===-1&&selected.length===current().slots){
+  clearTimeout(noticeTimer);
+  report('The pan is full','Take a relic back before adding another.');
+  sound([146,121],.038);
+  noticeTimer=setTimeout(()=>{if(mode==='plan')advice()},2300);
+  return;
+ }
+ remember();
+ if(i===-1)selected.push(id);
+ else selected.splice(i,1);
+ drawPieces();refresh();
+ sound(diff()?[i===-1?392+id*57:264]:[523,659,784]);
+}
+function choose(id){
+ if(tool===id||paused()||mode==='won'||mode==='sweep')return;
+ remember();tool=id;drawPieces();refresh();
+ sound(diff()?[440+id*72]:[523,659,784]);
+}
+function undo(){
+ if(!history.length||paused()||mode==='sweep'||mode==='won')return;
+ const last=history.pop();selected=last.selected;tool=last.tool;mode='plan';
+ drawPieces();refresh();sound([310]);
+}
+function fail(reason){
+ mode='alarm';alarms++;localAlarms++;targetNeedle=0;catches=0;
+ $('stage').classList.remove('alarm');
+ refresh();report(reason+' · Alarm!','Your load is still balanced. Retry when you’re ready.','bad');
+ $('stage').classList.add('alarm');sound([294,220,294,185],.045,'triangle');
+}
+function beginCatch(){
+ phase=0;pass=1;needle=-63;lastTime=0;
+ refresh();render();sound([330,494],.032);
+}
+function action(){
+ if(paused()||mode==='won'||diff()!==0)return;
+ cancelDrag();
+ if(mode!=='sweep'){
+  mode='sweep';catches=0;accuracy=0;
+  $('stage').classList.remove('alarm');beginCatch();return;
+ }
+ const ratio=length(needle)/(63*current().zone);
+ if(ratio>1){
+  const early=phase%1<.5;fail(early?'Too early':'Too late');return;
+ }
+ accuracy=Math.max(accuracy,ratio);
+ catches++;
+ if(catches<locks()){beginCatch();return}
+ if(accuracy<=.32)perfect++;
+ mode='won';winTime=0;angle=0;needle=0;
+ refresh();render();sound([523,659,784,1047],.064);
+}
+function finish(){
+ const final=level===levels.length-1, gem=current();
+ content('resultTag',final?'The gallery is empty':'Theft '+(level+1)+' complete');
+ content('haulHeading',final?(alarms?'A midnight escape':'A silent getaway'):gem.name+' secured');
+ $('trove').innerHTML=(final?levels:[gem]).map(l=>'<svg viewBox="-58 -58 116 116" aria-label="'+l.name+'" role="img">'+cutStone(l)+'</svg>').join('');
+ const copy=final?'Five jewels recovered with '+units(alarms,'alarm')+' and '+units(perfect,'perfect lift')+'.':
+ (accuracy<=.32?'Dead center. ':'The decoys held. ')+(localAlarms?units(localAlarms,'alarm')+' this theft. ':'No alarms this theft. ')+
+ ['Next, try a tool that changes the weight.','The next pan holds three relics.','The next lock needs two catches.','One final jewel awaits.'][level];
+ content('resultCopy',copy);
+ content('next',final?'Play again':'Next theft');
+ lastTime=0;haul.showModal();$('next').focus();
+}
+function advance(){
+ if(!haul.open)return;
+ haul.close();level++;localAlarms=0;
+ if(level===levels.length){level=0;alarms=0;perfect=0}
+ load();sound([391,523],.03);
+}
+function restart(){
+ if(paused()||mode==='won')return;
+ load();sound([330,248],.04);
+}
+function showHelp(){
+ if(haul.open||mode==='won')return;
+ if(guide.open){guide.close();return}
+ cancelDrag();guide.showModal();lastTime=0;
+}
+function cancelDrag(){
+ if(drag&&drag.source.hasPointerCapture?.(drag.pointer)){
+  try{drag.source.releasePointerCapture(drag.pointer)}catch{}
+ }
+ drag=null;$('ghost').hidden=true;scene.classList.remove('drop');
+}
+function overPan(x,y){
+ const m=scene.getScreenCTM();if(!m)return false;
+ const p=scene.createSVGPoint();p.x=x;p.y=y;
+ const q=p.matrixTransform(m.inverse());
+ return q.x>=539&&q.x<=1130&&q.y>=-20&&q.y<=432;
+}
+function startDrag(e){
+ const source=e.target.closest('[data-piece]');
+ if(!source||e.button!==0||!e.isPrimary||drag||paused()||mode==='won'||mode==='sweep')return;
+ const id=Number(source.dataset.piece);
+ drag={source,id,pointer:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+ try{source.setPointerCapture(e.pointerId)}catch{}
+}
+function moveDrag(e){
+ if(!drag||drag.pointer!==e.pointerId)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+ drag.moved=true;
+ if(e.cancelable)e.preventDefault();
+ attr('carried','href','#relic'+drag.id);$('ghost').hidden=false;
+ $('ghost').style.transform='translate3d('+(e.clientX-49)+'px,'+(e.clientY-(e.pointerType==='touch'?78:49))+'px,0)';
+ scene.classList.toggle('drop',overPan(e.clientX,e.clientY));
+}
+function endDrag(e){
+ if(!drag||drag.pointer!==e.pointerId)return;
+ const {id,moved}=drag;cancelDrag();
+ if(!moved)return;
+ ignoreClick=performance.now()+360;
+ const inside=overPan(e.clientX,e.clientY);
+ if(inside!==selected.includes(id))toggle(id);
+}
+document.addEventListener('pointerdown',startDrag);
+document.addEventListener('pointermove',moveDrag,{passive:false});
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',cancelDrag);
+document.addEventListener('dragstart',e=>{if(e.target.closest('[data-piece]'))e.preventDefault()});
+document.addEventListener('click',e=>{
+ const source=e.target.closest('[data-piece]');if(!source)return;
+ if(e.detail&&performance.now()<ignoreClick)return;
+ toggle(Number(source.dataset.piece));
+});
+$('undo').onclick=undo;$('action').onclick=action;$('reset').onclick=restart;
+$('help').onclick=showHelp;$('keysButton').onclick=showHelp;
+$('back').onclick=()=>guide.close();$('next').onclick=advance;
+guide.addEventListener('close',()=>{lastTime=0;wake()});
+haul.addEventListener('cancel',e=>e.preventDefault());
+$('sound').onclick=()=>{
+ muted=!muted;
+ const text=muted?'Enable sounds':'Mute sounds';
+ attr('sound','aria-label',text);$('sound').title=text;
+ attr('waves','d',muted?'M17 9 23 15M23 9 17 15':'M16 8Q20 12 16 16M19 5Q26 12 19 19');
+ if(!muted)sound([523,659],.038);
+};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+ const key=e.key.toLowerCase();
+ if(e.repeat){if(key===' ')e.preventDefault();return}
+ if(haul.open)return;
+ if(key==='?'||key==='/'){e.preventDefault();showHelp();return}
+ if(guide.open)return;
+ if(key==='escape'&&drag){cancelDrag();return}
+ if(key===' '){
+  e.preventDefault();action();return;
+ }
+ if(key==='enter'&&e.target.classList.contains('panitem')){
+  e.preventDefault();toggle(Number(e.target.dataset.piece));return;
+ }
+ if(key==='z')undo();
+ else if(key==='r')restart();
+ else if(/^[1-5]$/.test(key))toggle(Number(key)-1);
+ else if(['q','w','e'].includes(key))choose('qwe'.indexOf(key));
+});
+document.addEventListener('visibilitychange',()=>{
+ lastTime=0;cancelDrag();
+ if(document.hidden){if(frame)cancelAnimationFrame(frame);frame=0}
+ else wake();
+});
+window.addEventListener('blur',cancelDrag);
+window.addEventListener('resize',layout);
+decorate();layout();load();
+})();
+</script>
+</body>
+</html>

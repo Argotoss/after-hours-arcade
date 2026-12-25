@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track Workshop · Signal Yard</title>
+<meta name="description" content="Build a miniature railway in Signal Yard. Place tracks, rotate bends and test-drive a train from Pine End to Oak Hill in this offline puzzle workshop.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163f34;--pine:#21634d;--paper:#f8f5e9;--orange:#ec682e;--line:#cbd2bd;--muted:#586d5e}
+body{margin:0;background:#f4f1e4;color:var(--ink);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,a{color:inherit;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{border:none;background:none;cursor:pointer;font-weight:650}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #e88531;outline-offset:3px}
+svg{display:block}
+header{border-bottom:1px solid var(--line);background:#faf8ef}
+nav,main{max-width:1180px;width:92%;margin:auto}
+nav,nav a,.brand,.top,.row,.foot,.route,.actions,.run,.tools button,.legend,.tag{display:flex;align-items:center}
+nav,.top,.row,.foot{justify-content:space-between}
+nav{height:68px}
+nav a{text-decoration:none;gap:8px;font-size:14px;font-weight:650}
+nav a:hover{text-decoration:underline}
+.brand{font-size:20px;font-weight:850;letter-spacing:-.8px;gap:10px}
+.brand svg{width:37px}
+main{padding:32px 0 24px}
+.top{margin-bottom:23px;gap:14px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(34px,4.5vw,56px);line-height:1.04;font-weight:820;letter-spacing:-.055em}
+.top p{margin-top:9px;color:var(--muted);font-size:15px}
+.tag,.eyebrow,.count{font:700 11px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace;text-transform:uppercase;letter-spacing:1.4px}
+.tag{gap:9px;border:1px solid #b4c6ac;border-radius:20px;padding:9px 14px;white-space:nowrap;background:#e6ecd9}
+.tag:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pine)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 288px;gap:22px;align-items:start}
+.panel{background:#fffcf3;border:1px solid #c7cebb;border-radius:20px;box-shadow:0 3px 0 #2339210c;overflow:hidden}
+.row{padding:15px 20px;gap:8px}
+.route{font-size:15px;letter-spacing:-.25px;gap:9px;font-weight:760}
+.route b{font-size:13px;border-radius:7px;background:var(--pine);color:white;width:25px;height:25px;display:grid;place-items:center}
+.route b:last-of-type{background:#b8491f}
+.route span{color:#87947e;font-size:19px;font-weight:400}
+.count{color:var(--muted);letter-spacing:.8px}
+.map{position:relative;background:#d9e7c1;border-block:1px solid #bacaa8;overflow:hidden}
+#board{width:100%;user-select:none;touch-action:manipulation}
+.cell{outline:0;cursor:pointer}
+.cell .hit{fill:transparent;stroke:transparent;stroke-width:3}
+.cell:not(.fixed):hover .hit,.cell:focus-visible .hit{fill:#fff9d642;stroke:#39785c}
+.cell.fixed{cursor:default}
+.cell.fault .hit{fill:#ff9b442b;stroke:#d75220;stroke-width:4;stroke-dasharray:7 4}
+#board.running .cell{pointer-events:none}
+.foot{padding:15px 20px;min-height:65px;gap:12px}
+#status{display:flex;align-items:center;font-size:14px;font-weight:600;gap:10px}
+#status:before{content:"";width:10px;height:10px;flex-shrink:0;border-radius:50%;background:var(--pine);box-shadow:0 0 0 4px #dce8d5}
+#status[data-kind=warn]:before{background:var(--orange);box-shadow:0 0 0 4px #ffe2cc}
+#status[data-kind=win]{color:#166441}
+#status[data-kind=win]:before{background:#ffb130;box-shadow:0 0 0 4px #ffe6b7}
+.text{font-size:13px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px;padding:5px 0}
+.text:hover{color:#ad421b}
+aside{padding:20px}
+h2{font-size:21px;letter-spacing:-.7px;line-height:1.2}
+.eyebrow{color:var(--muted);margin:18px 0 9px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tools button{position:relative;flex-direction:column;justify-content:center;gap:4px;padding:9px 3px 10px;border:1px solid var(--line);border-radius:12px;font-size:13px;background:#f8f6ea}
+.tools button:hover:not(:disabled),.actions button:hover:not(:disabled){background:#e8eddc}
+.tools button[aria-pressed=true]{background:#e1ecd7;border-color:var(--pine);box-shadow:inset 0 0 0 1.5px var(--pine)}
+.tools button[aria-pressed=true]:after{content:"";position:absolute;right:9px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--pine)}
+.tools svg{width:57px;height:48px}
+.tools .edit svg{width:28px;height:28px}
+.tools .edit{padding:11px 2px}
+.tools kbd{position:absolute;left:8px;top:6px;color:#667966;font:11px ui-monospace,monospace}
+.help{font-size:13px;color:var(--muted);line-height:1.5;margin:13px 0 17px}
+.actions{gap:6px;border-top:1px solid var(--line);padding-top:15px;justify-content:space-between}
+.actions button{border:1px solid var(--line);border-radius:8px;padding:8px 0;font-size:13px;flex:1}
+.run{width:100%;justify-content:center;gap:10px;border-radius:12px;background:var(--ink);color:white;padding:15px 10px;margin-top:12px;font-size:16px;box-shadow:0 3px 0 #0b2a22}
+.run:hover{background:#24604c}
+.run:active{transform:translateY(2px);box-shadow:none}
+.run i{width:0;height:0;border-left:12px solid #ff985a;border-block:8px solid transparent}
+.run.stop i{width:13px;height:13px;border:0;border-radius:2px;background:#ff985a}
+.legend{gap:8px;font-size:12px;color:var(--muted);margin:15px 3px 0}
+.legend svg{flex-shrink:0}
+@media(max-width:940px){
+.layout{grid-template-columns:minmax(0,1fr) 237px;gap:15px}aside{padding:15px}.row,.foot{padding:13px 15px}.tools svg{height:41px}.tools kbd{display:none}.help{font-size:12px}
+}
+@media(max-width:760px){
+nav{height:56px}.brand{font-size:18px}.brand svg{width:32px}nav a{font-size:13px}
+main{padding-top:20px}.top{margin-bottom:16px}.top p{font-size:14px;margin-top:6px}.tag,.legend,.eyebrow,.count{display:none}
+.layout{display:flex;flex-direction:column;gap:12px}.panel{width:100%;border-radius:15px}.route{font-size:14px}.row{padding:10px 13px}.foot{padding:10px 14px;min-height:52px}#status{font-size:13px}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}aside h2{display:none}
+.tools{grid-template-columns:repeat(5,minmax(0,1fr));grid-column:1/-1;gap:5px}
+.tools button,.tools .edit{font-size:11px;padding:6px 0;gap:3px;border-radius:9px}.tools button[aria-pressed=true]:after{width:5px;height:5px;top:5px;right:5px}
+.tools svg{width:38px;height:34px}.tools .edit svg{width:24px;height:34px}
+.help{grid-column:1/-1;margin:0;font-size:12px}.run{margin:0;font-size:14px;padding:11px 5px}
+.actions{padding:0;border:none;gap:4px}.actions button{font-size:12px;border:0;padding:10px 0}
+}
+@media(max-width:380px){.tools button,.tools .edit{font-size:10px}.actions button{font-size:11px}.route{gap:6px}.run{font-size:13px}.foot{gap:8px}#status{font-size:12px}}
+</style>
+</head>
+<body>
+<header><nav>
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#163f34"/><path d="M11 33 19 7m10 26L21 7M10 28h20M12 21h16M15 14h10" stroke="#f8f5e9" stroke-width="2.7" fill="none" stroke-linecap="round"/><circle cx="29" cy="10" r="6" fill="#f57b3c" stroke="#163f34" stroke-width="2"/></svg>Signal Yard</div>
+<a href="../../index.html"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 10H2m7-7-7 7 7 7"/></svg>Back to yard</a>
+</nav></header>
+<main>
+<div class="top"><div><h1>Track Workshop</h1><p>Connect the two stations, then send the train from A to B.</p></div><div class="tag" id="mode">Starter puzzle</div></div>
+<div class="layout">
+<section>
+<div class="panel">
+<div class="row"><div class="route"><b>A</b>Pine End <span>⟶</span> <b>B</b>Oak Hill</div><div class="count" id="count"></div></div>
+<div class="map">
+<svg id="board" viewBox="0 0 720 480" role="group" aria-label="Railway map, nine columns and six rows">
+<defs>
+<pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M0 80V0H80" fill="none" stroke="#abc49a" stroke-width="1.6"/><path d="M0 0h5M0 0v5M80 0h-5M80 0v5M80 80h-5M80 80v-5M0 80h5M0 80v-5" stroke="#91b185" stroke-width="1.5"/></pattern>
+<g id="tree"><ellipse cx="3" cy="17" rx="15" ry="5" fill="#789c6b" opacity=".38"/><path d="M0 7v11" stroke="#765c3a" stroke-width="5"/><path d="M0-23-15 10Q0 17 15 10Z" fill="#367456"/><path d="M0-23-11 0Q0 6 11 0Z" fill="#568e5b"/><path d="M0-23V9L-14 10Z" fill="#79a16b" opacity=".5"/></g>
+<g id="grove"><use href="#tree" transform="translate(-13 -6) scale(.85)"/><use href="#tree" transform="translate(11 4) scale(1.13)"/><use href="#tree" transform="translate(-13 15) scale(.63)"/></g>
+<g id="grass" stroke="#8daf73" stroke-width="2.5" stroke-linecap="round" fill="none"><path d="M-5 1l-2-4m6 3v-6m4 7 3-4"/></g>
+<g id="station"><rect x="-32" y="-25" width="64" height="55" rx="9" fill="#6c8c62" opacity=".4"/><rect x="-32" y="-30" width="64" height="55" rx="8" fill="#fff3cd" stroke="#405c45" stroke-width="2.5"/><rect x="-27" y="-25" width="54" height="45" rx="5" fill="currentColor"/><path d="M-25 27h50" stroke="#805733" stroke-width="4" stroke-linecap="round"/></g>
+</defs>
+<rect width="720" height="480" fill="#d9e7c1"/>
+<path d="M0 0H388Q335 59 213 49T0 174ZM720 320Q563 311 557 480H720ZM0 480V400Q99 398 160 480Z" fill="#cfe2b4"/>
+<g id="meadow"></g>
+<rect width="720" height="480" fill="url(#grid)"/>
+<g id="cells"></g>
+<path id="trail" fill="none" stroke="#ed7335" stroke-width="5" stroke-linecap="round" opacity=".78" pointer-events="none"/>
+<g id="train" pointer-events="none" visibility="hidden">
+<rect x="-24" y="-11" width="49" height="27" rx="8" fill="#173728" opacity=".25"/>
+<path d="M-17-13v26M15-13v26" stroke="#20372e" stroke-width="8" stroke-linecap="round"/>
+<rect x="-25" y="-12" width="50" height="24" rx="7" fill="#e86229" stroke="#63391f" stroke-width="2.5"/>
+<rect x="-23" y="-11" width="22" height="22" rx="4" fill="#fffae5" stroke="#294c41" stroke-width="2"/>
+<rect x="-12" y="-9" width="8" height="18" rx="2" fill="#345950"/>
+<rect x="3" y="-8" width="17" height="16" rx="5" fill="#f88c49"/>
+<circle cx="12" r="6" fill="#203d35"/><circle cx="12" r="3" fill="#567060"/>
+<path d="M24-7v4m0 6v4" stroke="#ffe991" stroke-width="4" stroke-linecap="round"/>
+</g>
+</svg>
+</div>
+<div class="foot"><div id="status" role="status" aria-live="polite">Fill the two gaps to open the line.</div><button class="text" id="example">Show solution</button></div>
+</div>
+<div class="legend"><svg width="19" height="20" viewBox="-20 -25 40 48" aria-hidden="true"><use href="#tree"/></svg>Woodland is protected. Crossings carry trains straight through.</div>
+</section>
+<aside class="panel">
+<h2>Toolbox</h2><p class="eyebrow">Track pieces</p>
+<div class="tools" id="tools" role="group" aria-label="Editing tools"></div>
+<p class="help">Choose a piece and tap a square to lay it. Tap the same piece again to rotate. Crossings go straight through.</p>
+<div class="actions"><button id="undo" disabled>Undo</button><button id="clear">Clear</button><button id="reset">Reset</button></div>
+<button class="run" id="run"><i></i><span>Test drive</span></button>
+</aside>
+</div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), W=9,H=6,S=80, A=36,B=17;
+const forest=new Set([0,1,7,8,10,13,18,26,28,34,43,44,45,48,53]);
+const directions=[[0,-1],[1,0],[0,1],[-1,0]];
+const names=['Straight','Curve','Crossing','Rotate','Erase'];
+const icons=['','','','<path d="M18 10A28 28 0 1 1-8-19M-10-33l-4 17 17 4"/>','<path d="M-12 24-30 6q-3-3 0-7L0-31q3-3 7 0l22 22q3 3 0 7L3 24Zm-2-40L12 10M-12 24h43"/>'];
+const xy=i=>[(i%W)*S+40,Math.floor(i/W)*S+40];
+const address=i=>String.fromCharCode(65+i%W)+(1+Math.floor(i/W));
+const point=d=>directions[d].map(v=>v*40);
+const stroke=(d,c,w,extra='')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" '+extra+'/>';
+function rail(d){
+ return stroke(d,'#91a483',34)+stroke(d,'#d7c9a4',31)+stroke(d,'#8a6e4a',25,'stroke-dasharray="5 6.43" stroke-dashoffset="-3"')+stroke(d,'#29453d',17)+stroke(d,'#ecdfba',12)+stroke(d,'#685940',10)+stroke(d,'#b39a74',8,'stroke-dasharray="5 6.43" stroke-dashoffset="-3"');
+}
+const line='M-40 0H40',bend='M0-40Q0 0 40 0';
+const pieces=[rail(line),rail(bend),rail(line)+rail('M0-40V40')+stroke('M-16-7H16M-16 7H16','#29453d',2.5)];
+const piece=(type,r)=>'<g transform="rotate('+(90*r)+')">'+pieces[type]+'</g>';
+const starter=()=>{let m=Array(54).fill(null);for(const [x,y,t,r] of [[1,4,0,0],[2,4,1,3],[2,3,0,1],[2,2,1,1],[4,2,1,2],[4,3,0,1],[4,4,1,0],[5,4,0,0],[6,4,1,3],[6,3,0,1],[6,2,2,0],[7,1,0,0]])m[x+W*y]=[t,r];return m};
+let tiles=starter(),tool=0,orientation=[0,0,0],history=[],busy=false,frame=0,fault=-1,mode='Starter puzzle';
+const cells=[],buttons=[];
+function say(message,kind=''){$('status').textContent=message;$('status').dataset.kind=kind}
+function clearDrive(){
+ cancelAnimationFrame(frame);busy=false;$('train').setAttribute('visibility','hidden');$('trail').removeAttribute('d');
+ if(fault>=0)cells[fault].classList.remove('fault');fault=-1;
+ controls();
+}
+function controls(){
+ $('board').classList.toggle('running',busy);
+ $('run').classList.toggle('stop',busy);$('run').lastElementChild.textContent=busy?'Stop train':'Test drive';
+ $('undo').disabled=busy||!history.length;
+ for(let b of [...buttons,$('clear'),$('reset'),$('example')])b.disabled=busy;
+}
+function select(n,turn=false){
+ if(busy)return;
+ if(turn&&n===tool&&n<2)orientation[n]=(orientation[n]+1)%(n?4:2);
+ tool=n;
+ buttons.forEach((b,j)=>{
+ b.setAttribute('aria-pressed',j===tool);
+ b.innerHTML='<kbd>'+(j+1)+'</kbd><svg aria-hidden="true" viewBox="-43 -43 86 86">'+(j<3?piece(j,orientation[j]):'<g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">'+icons[j]+'</g>')+'</svg>'+names[j];
+ });
+}
+for(let n=0;n<5;n++){
+ let b=document.createElement('button');b.title=names[n]+' ('+(n+1)+')';b.setAttribute('aria-label',names[n]);if(n>2)b.className='edit';
+ b.onclick=()=>select(n,true);buttons.push(b);$('tools').append(b);
+}
+select(0);
+for(let i=0;i<54;i++){
+ const [x,y]=xy(i),fixed=forest.has(i)||i===A||i===B;
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+ g.setAttribute('transform','translate('+x+' '+y+')');g.setAttribute('class','cell'+(fixed?' fixed':''));
+ if(!fixed){
+ g.setAttribute('role','button');g.setAttribute('tabindex','0');
+ g.onclick=()=>edit(i,tool);
+ g.oncontextmenu=e=>{e.preventDefault();edit(i,3)};
+ g.onkeydown=e=>{
+ if(e.key==='Enter'||e.key===' '){e.preventDefault();edit(i,tool)}
+ if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();edit(i,4)}
+ let d=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key);
+ if(d>=0){e.preventDefault();let [cx,cy]=[i%W,Math.floor(i/W)];while(true){cx+=directions[d][0];cy+=directions[d][1];if(cx<0||cx>=W||cy<0||cy>=H)break;let next=cells[cx+W*cy];if(next.hasAttribute('tabindex')){next.focus();break}}}
+ };
+ }
+ cells.push(g);$('cells').append(g);
+}
+$('meadow').innerHTML=Array.from({length:54},(_,i)=>{let [x,y]=xy(i);return '<use href="#grass" transform="translate('+(x+((i*37)%55)-27)+' '+(y+((i*19)%53)-26)+') scale(.7)" opacity=".55"/>'}).join('');
+function draw(){
+ cells.forEach((g,i)=>{
+ let t=tiles[i],html='',label='Empty';
+ if(i===A||i===B){
+ const start=i===A;
+ html=rail(start?'M0 0H40':'M-40 0H0')+'<use href="#station" color="'+(start?'#21634d':'#c95728')+'"/><text text-anchor="middle" y="9" font-size="32" font-weight="850" fill="#fff9e6">'+(start?'A':'B')+'</text>';
+ label=start?'Pine End station A':'Oak Hill station B';
+ }else if(forest.has(i)){html='<use href="#grove"/>';label='Woodland'}
+ else if(t){html=piece(...t);label=names[t[0]]+' '+(t[0]===0?['east west','north south'][t[1]]:t[0]===1?['north east','east south','south west','west north'][t[1]]:'')}
+ else if(mode==='Starter puzzle'&&(i===21||i===15)){
+ html='<rect x="-31" y="-31" width="62" height="62" rx="12" fill="#fff2cb" stroke="#cb6a2f" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M-9 0H9M0-9V9" stroke="#c9672d" stroke-width="4" stroke-linecap="round"/>';label='Gap';
+ }
+ g.innerHTML=html+'<rect class="hit" x="-38" y="-38" width="76" height="76" rx="8"/>';
+ g.setAttribute('aria-label',address(i)+' '+label);
+ });
+ $('count').textContent=tiles.filter(Boolean).length+' pieces';$('mode').textContent=mode;controls();
+}
+function remember(){history.push([tiles.slice(),mode]);if(history.length>150)history.shift()}
+function edit(i,n){
+ if(busy||forest.has(i)||i===A||i===B)return;
+ const t=tiles[i];let next;
+ if(n===4){if(!t)return;next=null}
+ else if(n===3||(t&&n===t[0])){
+ if(!t){say('Choose a track piece for this empty square.');return}
+ if(t[0]===2){say('Crossings always run in both directions.');return}
+ next=[t[0],(t[1]+1)%(t[0]===0?2:4)];
+ }else next=[n,orientation[n]];
+ clearDrive();remember();tiles[i]=next;draw();
+ let gaps=[15,21].filter(j=>!tiles[j]).length;
+ say(mode==='Starter puzzle'&&gaps?(gaps===1?'One gap left.':'Fill the two gaps to open the line.'):'Track updated. Test your route when ready.');
+}
+$('undo').onclick=()=>{if(!history.length||busy)return;clearDrive();[tiles,mode]=history.pop();draw();say('Last edit undone.')};
+function replace(next,title,message){clearDrive();remember();tiles=next;mode=title;draw();say(message)}
+$('reset').onclick=()=>replace(starter(),'Starter puzzle','Fill the two gaps to open the line.');
+$('clear').onclick=()=>replace(Array(54).fill(null),'Free build','Build a new route from A to B.');
+$('example').onclick=()=>{let m=starter();m[21]=[0,0];m[15]=[1,1];replace(m,'Example route','The route is connected. Try a test drive!')};
+function trace(){
+ let [x,y]=xy(A),dir=1,i=A,path='M'+x+' '+y+' L'+(x+40)+' '+y,seen=new Set();
+ const fail=(index,msg)=>({path,index,msg,win:false});
+ while(true){
+ const [dx,dy]=directions[dir],col=i%W+dx,row=Math.floor(i/W)+dy;
+ if(col<0||col>=W||row<0||row>=H)return fail(i,'The track leads off the map. Turn it back.');
+ i=row*W+col;[x,y]=xy(i);
+ if(i===B&&dir===1)return {path:path+' L'+x+' '+y,win:true};
+ if(i===B||i===A)return fail(i,i===A?'Back at A. Try another route.':'Enter B from the left.');
+ if(forest.has(i))return fail(i,'Woodland ahead. Turn before the trees.');
+ const key=i+':'+dir;
+ if(seen.has(key))return fail(i,'Loop detected. Change a curve.');
+ seen.add(key);
+ const t=tiles[i],entry=(dir+2)%4;
+ if(!t)return fail(i,'Track ends here. Add a piece at '+address(i)+'.');
+ const [type,r]=t;
+ if(type!==2){
+ const ends=type===0?[1+r,(3+r)%4]:[r,(r+1)%4];
+ if(!ends.includes(entry))return fail(i,'Rotate or replace the piece at '+address(i)+'.');
+ dir=ends.find(d=>d!==entry);
+ }
+ const [ex,ey]=point(dir);
+ path+=(type===1?' Q'+x+' '+y+' ':' L')+(x+ex)+' '+(y+ey);
+ }
+}
+function drive(){
+ if(busy){clearDrive();say('Stopped. Edit the line or try again.');return}
+ clearDrive();busy=true;controls();say('Train departing Pine End…');
+ let result=trace(),track=$('trail'),train=$('train');
+ track.setAttribute('d',result.path);
+ let length=track.getTotalLength(),start=null;
+ track.setAttribute('stroke-dasharray',length+' '+length);track.setAttribute('stroke-dashoffset',length);
+ train.setAttribute('visibility','visible');
+ function move(time){
+ if(start===null)start=time;
+ let s=Math.min(length,(time-start)*.19),p=track.getPointAtLength(s),before=track.getPointAtLength(Math.max(0,s-1)),after=track.getPointAtLength(Math.min(length,s+1));
+ train.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+(Math.atan2(after.y-before.y,after.x-before.x)*180/Math.PI)+')');
+ track.setAttribute('stroke-dashoffset',length-s);
+ if(s<length){frame=requestAnimationFrame(move);return}
+ busy=false;controls();
+ if(result.win){say('Arrived at Oak Hill! Line complete.','win');$('run').lastElementChild.textContent='Ride again'}
+ else{fault=result.index;cells[fault].classList.add('fault');say(result.msg,'warn');$('run').lastElementChild.textContent='Retry'}
+ }
+ frame=requestAnimationFrame(move);
+}
+$('run').onclick=drive;
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&busy){drive();return}
+ if(busy||e.altKey)return;
+ if(e.ctrlKey||e.metaKey){if(e.key.toLowerCase()==='z'&&!e.shiftKey){e.preventDefault();$('undo').click()}return}
+ if(/^[1-5]$/.test(e.key))select(Number(e.key)-1,true);
+});
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sailmaker | Salt &amp; Silk</title>
+<meta name="description" content="Turn sixteen sails to gold in Sailmaker, a nautical Lights Out puzzle from Salt & Silk. Play offline and beat your move count.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#135254,#042226 85%);color:#fff3d4;text-align:center;font:16px/1.5 system-ui}
+main{width:min(92vw,56svh,460px);min-width:min(290px,92vw);padding:20px 0}
+header{color:#ecc47e;font:bold 12px system-ui;letter-spacing:.3em}
+h1{font:normal clamp(40px,7vh,68px) Georgia;margin:7px}
+p{margin:0 auto 16px;max-width:36ch;color:#c4dfd9;font-size:15px}
+#sea{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;border:3px double #c69e60;padding:7px;border-radius:14px;background:#06282c;box-shadow:0 12px 30px #001c2080}
+button{color:inherit;background:#10484b;border:1px solid #337071;border-radius:6px;cursor:pointer;font:bold 15px system-ui;padding:12px;touch-action:manipulation}
+#sea button{padding:0;aspect-ratio:1;color:#609a97;transition:.18s}
+#sea [aria-pressed=true],#again{background:linear-gradient(140deg,#ffe4a5,#d29b51);color:#133c3d;border-color:#ffecc1}
+button:enabled:hover{filter:brightness(1.16)}
+button:focus-visible{outline:3px solid white;outline-offset:1px}
+svg{display:block;width:100%}
+output{display:block;margin:16px 0;color:#ffdc9e;font-variant-numeric:tabular-nums}
+footer{display:flex;gap:10px}
+footer button{flex:1}
+</style>
+<main>
+<header>✦ SALT &amp; SILK ✦</header>
+<h1>Sailmaker</h1>
+<p>Turn every sail gold. Tap a sail to flip it and its neighbors above, below, left and right.</p>
+<div id="sea"></div>
+<output id="score"></output>
+<footer><button id="reset">Reset</button><button id="again">New puzzle</button></footer>
+</main>
+<script>
+const sea=document.querySelector('#sea'),again=document.querySelector('#again'),score=document.querySelector('#score')
+let start,state,moves
+const masks=Array.from({length:16},(_,i)=>{
+ const b=document.createElement('button')
+ b.setAttribute('aria-label','Gold sail, row '+(1+(i>>2))+', column '+(1+i%4))
+ b.innerHTML='<svg viewBox="0 0 80 80" aria-hidden="true" fill="currentColor"><path d="M37 10Q32 37 12 50L37 46ZM42 18L66 48L42 45ZM10 54Q40 49 70 54L59 62H21Z"/><path d="M40 9V53M12 67Q19 63 26 67T40 67T54 67T68 67" stroke="currentColor" stroke-width="2" fill="none"/><path d="M40 9L55 12L40 16Z"/></svg>'
+ b.onclick=()=>{state^=masks[i];moves++;draw()}
+ sea.append(b)
+ return ((1<<i)|(1<<i)<<4|(1<<i)>>4|(i%4?1<<i-1:0)|(i%4<3?1<<i+1:0))&65535
+})
+function draw(){
+ const won=state===65535
+ Array.from(sea.children).forEach((b,i)=>{
+ b.setAttribute('aria-pressed',!!(state&1<<i))
+ b.disabled=won
+ })
+ score.textContent=(won?'All sails gold! · ':'')+moves+' moves'
+ again.textContent=won?'Play again':'New puzzle'
+}
+function reset(){state=start;moves=0;draw()}
+again.onclick=()=>{
+ let next
+ do{next=masks.reduce((s,m)=>Math.random()<.5?s^m:s,65535)}while(next===65535||next===start)
+ start=next
+ reset()
+}
+document.querySelector('#reset').onclick=reset
+again.click()
+</script>
+</html>

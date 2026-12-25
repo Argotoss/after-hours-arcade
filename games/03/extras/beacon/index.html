@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#091428">
+  <meta name="color-scheme" content="dark">
+  <title>Beacon Keeper · Northpass Observatory</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="art.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body data-mode="intro">
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+  <defs>
+    <symbol id="i-mark" viewBox="0 0 32 32"><path d="M5 8a13 13 0 0 0 18.5 18.5L5 8ZM16 19 24 11M7 29h14M14 24l-3 5M19 24l3 5M21 5a8 8 0 0 1 7 7M21 1a12 12 0 0 1 11 11"/><circle cx="24" cy="11" r="1.7"/></symbol>
+    <symbol id="i-rail" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M12 3v8M6 22l4-4M18 22l-4-4M9 15h.1M15 15h.1"/></symbol>
+    <symbol id="i-sky" viewBox="0 0 24 24"><path d="m10 3 2 7 7 2-7 2-2 7-2-7-7-2 7-2ZM19 2v5M16.5 4.5h5M19 17v4M17 19h4"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 9l6 6M22 9l-6 6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 4h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6v15h-6a3 3 0 0 0-3 2 3 3 0 0 0-3-2H3ZM12 7v14"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7Z"/></symbol>
+    <symbol id="i-heater" viewBox="0 0 24 24"><path d="M4 20h16M6 16c-5-6 4-6 0-12M12 16c-5-6 4-6 0-12M18 16c-5-6 4-6 0-12"/></symbol>
+    <symbol id="i-tape" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="15" rx="2"/><circle cx="7" cy="11" r="2"/><circle cx="17" cy="11" r="2"/><path d="M6 20l2-4h8l2 4M7 13h10"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 11 9 5M3 11l6 6M3 11h12a6 6 0 0 1 6 6v2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h4l3-9 5 18 3-9h5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </defs>
+</svg>
+<div class="land" aria-hidden="true"><canvas id="landscape"></canvas></div>
+<header>
+  <div class="brand"><svg aria-hidden="true"><use href="#i-mark"/></svg><span>Northpass <span class="wide">Observatory</span></span><i></i><span>07</span></div>
+  <nav aria-label="Game options">
+    <button id="sound" class="utility" aria-pressed="false" aria-label="Sound" title="Turn sound on"><svg aria-hidden="true"><use href="#i-mute"/></svg><span>Sound off</span></button>
+    <button id="guide" class="utility" aria-label="Field manual" title="Field manual (H)" hidden><svg aria-hidden="true"><use href="#i-book"/></svg><span>Manual</span></button>
+    <button id="pause" class="utility" aria-label="Pause game" title="Pause (Esc)" hidden><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+  </nav>
+</header>
+<main>
+  <section id="intro" class="page" aria-labelledby="name">
+    <div class="splash">
+      <div class="kicker"><b class="indicator"></b> Night shift <em></em> 23:00 – 05:00</div>
+      <h1 id="name"><span class="sr">Beacon Keeper</span><svg id="title" viewBox="0 0 48 20" aria-hidden="true" shape-rendering="crispEdges"></svg></h1>
+      <p class="lead">Your sister’s train is lost in a whiteout. Two signals break through the storm. At dawn, you can send back only one.</p>
+      <div class="buttons">
+        <button id="start" class="main-button">Begin watch <svg aria-hidden="true"><use href="#i-next"/></svg></button>
+        <button id="manual" class="plain"><svg aria-hidden="true"><use href="#i-book"/></svg> Field manual</button>
+      </div>
+    </div>
+    <div class="footnote">Six watches <i></i> No time limit <i></i> Multiple endings</div>
+  </section>
+  <section id="play" class="page" aria-label="Observatory controls" hidden>
+    <div class="outlook">
+      <div class="shift">
+        <div class="kicker"><b class="indicator"></b> Watch <span id="watch"></span> / 6 <em></em> <span id="weather"></span></div>
+        <h1 id="clock" tabindex="-1"></h1>
+        <div class="route"><svg aria-hidden="true"><use href="#i-rail"/></svg><div id="lamps" aria-hidden="true"></div><strong id="distance"></strong></div>
+        <p id="objective"></p>
+      </div>
+    </div>
+    <div class="console">
+      <div class="desk">
+        <article class="panel power">
+          <h2><svg aria-hidden="true"><use href="#i-bolt"/></svg> Power bus <span class="aside" id="charge"></span></h2>
+          <div class="battery" aria-hidden="true"></div>
+          <div class="power-info" id="usage"></div>
+          <div id="switches">
+            <button type="button" class="switch" id="dish" aria-pressed="true" aria-keyshortcuts="1">
+              <svg aria-hidden="true"><use href="#i-mark"/></svg><span>Dish<small id="dishText"></small></span><kbd>1</kbd><b></b>
+            </button>
+            <button type="button" class="switch" id="rail" aria-pressed="true" aria-keyshortcuts="2">
+              <svg aria-hidden="true"><use href="#i-rail"/></svg><span>Rail beacon<small id="railText"></small></span><kbd>2</kbd><b></b>
+            </button>
+            <button type="button" class="switch" id="heat" aria-pressed="false" aria-keyshortcuts="3">
+              <svg aria-hidden="true"><use href="#i-heater"/></svg><span>Heater<small id="heatText"></small></span><kbd>3</kbd><b></b>
+            </button>
+          </div>
+        </article>
+        <article class="panel tuner">
+          <h2><svg aria-hidden="true"><use href="#i-wave"/></svg> Direction finder <span id="ice" class="aside"></span></h2>
+          <div class="tabs" role="group" aria-label="Signal source">
+            <button id="track" aria-pressed="true" aria-keyshortcuts="R"><svg aria-hidden="true"><use href="#i-rail"/></svg>Rail <span></span></button>
+            <button id="sky" aria-pressed="false" aria-keyshortcuts="S"><svg aria-hidden="true"><use href="#i-sky"/></svg>Sky <span></span></button>
+          </div>
+          <div class="scope" id="scope">
+            <div class="readouts"><strong id="signal"></strong><span id="target"></span></div>
+            <canvas width="690" height="146" id="wave" aria-hidden="true"></canvas>
+            <input id="dial" type="range" min="0" max="180" step="1" value="86" aria-label="Dish bearing in degrees" aria-describedby="hint">
+          </div>
+          <div class="aim">
+            <button id="minus" aria-label="Rotate dish left by one degree">−</button>
+            <div><small>BEARING</small> <output id="heading" for="dial"></output></div>
+            <button id="plus" aria-label="Rotate dish right by one degree">+</button>
+          </div>
+          <p id="hint"></p>
+        </article>
+        <article class="panel dispatch">
+          <h2><svg aria-hidden="true"><use href="#i-tape"/></svg> Receiver <button class="link" id="instruments">↑ Controls</button><button class="link" id="log">Log</button></h2>
+          <div id="latest" aria-live="polite" aria-atomic="true"></div>
+          <div class="actions">
+            <div id="plan" aria-live="polite"></div>
+            <div class="action-row">
+              <button id="undo" class="undo" title="Undo the last watch (U)" aria-label="Undo the last watch" aria-keyshortcuts="U"><svg aria-hidden="true"><use href="#i-undo"/></svg></button>
+              <button id="advance" class="main-button"><span></span><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section id="record" class="page" aria-labelledby="recordTitle" hidden>
+    <div class="wrap">
+      <div class="kicker"><b class="indicator"></b> 05:00 <em></em> Dawn repeater</div>
+      <h1 id="recordTitle" tabindex="-1">One reel. One reply.</h1>
+      <p id="situation" class="lead"></p>
+      <div id="tapes" role="group" aria-label="Choose a tape to transmit"></div>
+      <div class="buttons">
+        <button id="send" class="main-button"></button>
+        <button id="back" class="plain"><svg aria-hidden="true"><use href="#i-undo"/></svg> Undo last watch</button>
+      </div>
+    </div>
+  </section>
+  <section id="end" class="page" aria-labelledby="endTitle" hidden>
+    <div class="wrap">
+      <div class="kicker"><b class="indicator"></b> Log closed <em></em> <span id="outcome"></span></div>
+      <h1 id="endTitle" tabindex="-1"></h1>
+      <div id="epilogue"></div>
+      <div class="buttons">
+        <button id="restart" class="main-button">Play again <svg aria-hidden="true"><use href="#i-next"/></svg></button>
+        <button id="history" class="plain"><svg aria-hidden="true"><use href="#i-book"/></svg> Read log</button>
+      </div>
+      <button id="home" class="link">Return to title</button>
+    </div>
+  </section>
+</main>
+<dialog id="modal" aria-labelledby="modalHeading">
+  <div class="dialog-head"><h2 id="modalHeading"></h2><button class="utility" id="close" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div id="content"></div>
+</dialog>
+<div id="announcement" class="sr" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind Corner · A courtroom puzzle, 1934</title>
+<meta name="description" content="Examine six sworn statements in a 1934 courtroom. Trace sightlines across interactive floor plans, measure angles and decide what each witness could see.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#212e2c;--paper:#f5efdf;--line:#bcb39b;--red:#993826;--gold:#ffce72;--blue:#123d42;--mono:'Courier New',monospace}
+body{margin:0;color:var(--ink);background-color:#e8dfcb;background-image:repeating-linear-gradient(90deg,transparent 0 3px,#70583404 3px 4px),radial-gradient(ellipse at 50% 20%,#fffbed99,transparent 76%);font-family:Georgia,'Times New Roman',serif}
+main{width:min(1170px,94%);margin:0 auto;padding:24px 0}
+header,.row,.top,.tools,.stat,.legend,.foot,.casehead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-top:5px solid;border-bottom:1px solid;padding:14px 0 16px}
+.brand{display:flex;align-items:center;gap:16px}
+.seal{width:72px;height:72px;color:var(--red)}
+h1,h2,p,blockquote{margin:0}
+h1{font-size:clamp(44px,5.4vw,74px);font-weight:500;line-height:.98;letter-spacing:-.06em}
+.label,.legend,.tools,button,.foot,.stat,.readout,.hint,.tag{font: bold 12px/1.35 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.label{color:var(--red)}
+.score{text-align:right;font-size:30px;font-variant-numeric:tabular-nums}
+.score small{font-size:17px;color:#686453}
+#track{display:flex;gap:6px;margin-top:8px}
+#track i{display:block;width:23px;height:6px;background:#c9bfa9}
+#track .now{background:var(--ink)}
+#track .yes{background:#267363}
+#track .no{background:var(--red)}
+.casehead{padding:16px 0}
+.casehead h2{font-size:clamp(21px,2.4vw,30px);font-weight:normal;letter-spacing:-.03em}
+.casehead span{margin-right:15px;display:inline-block;vertical-align:middle}
+button{color:inherit;cursor:pointer;background:transparent;border:1px solid currentColor;padding:10px 14px;touch-action:manipulation;transition:background .15s,color .15s}
+button:hover{background:#212e2c10}
+button:focus-visible,svg:focus-visible{outline:3px solid #d7832d;outline-offset:3px}
+button:active{transform:translateY(1px)}
+.link{border:0;border-bottom:1px dotted;padding:4px 0;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1.75fr 1fr;gap:20px;align-items:stretch}
+.plan{position:relative;background:var(--blue);color:#e8f0da;border:5px solid var(--blue);box-shadow:0 3px 7px #30220426;display:flex;flex-direction:column;outline:1px solid #a3bbb065;outline-offset:-10px}
+.top{padding:17px 20px 2px;color:#b5cfc4}
+.top b{color:#f7ecd5;font:normal 20px Georgia,serif}
+.top span{color:#c3d6c9}
+#map{display:block;width:100%;margin:auto;cursor:crosshair;touch-action:none;user-select:none;overflow:visible}
+#map text{pointer-events:none}
+.legend{justify-content:center;flex-wrap:wrap;gap:8px 20px;font-size:11px;letter-spacing:.05em;padding:3px 10px 15px;color:#d4e4d7}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:15px;height:11px;border:1px solid #e8f0da}
+.legend .cone{background:#8ac8ba55}
+.legend .wall{background:repeating-linear-gradient(-45deg,#d3dfcc 0 1px,transparent 1px 4px)}
+.legend .event{width:11px;border:2px solid var(--gold);transform:rotate(45deg)}
+.tools{border-top:1px solid #9ab5ad55;padding:13px 17px 15px;letter-spacing:.02em;flex-wrap:wrap}
+.tools button{color:#ffe0a2;padding:8px 11px;border-color:#d6c19199}
+.tools button:hover{background:#ffffff15}
+.tools .turn{font:20px/1 Georgia;padding:6px 11px}
+.tools .row{gap:5px}
+.readout{color:var(--gold);font-size:14px}
+.file{position:relative;display:flex;flex-direction:column;background:var(--paper);box-shadow:0 2px 6px #4b3b2326,inset 0 0 38px #ad986016;border:1px solid #c5b99d;padding:clamp(19px,2.3vw,32px)}
+.file:before{content:'';position:absolute;inset:5px;border:1px solid #bcb39b66;pointer-events:none}
+.filing{padding-bottom:10px;border-bottom:3px double var(--line);margin-bottom:17px}
+.tag{color:#746b55;font-size:11px}
+.witness{justify-content:flex-start;gap:15px}
+.portrait{flex:none;width:62px;height:72px;background:#ded6bf;border:1px solid #8e8875;padding:3px}
+.witness h2{font-weight:normal;font-size:clamp(23px,2.3vw,30px);line-height:1.15;letter-spacing:-.035em;margin-bottom:4px}
+blockquote{font-size:clamp(20px,1.9vw,25px);line-height:1.32;font-style:italic;letter-spacing:-.015em;margin:19px 0}
+.stat{border-top:1px solid var(--line);padding:9px 0;color:#6b6555;font-size:11px}
+.stat strong{color:var(--ink);font-size:13px;text-align:right}
+#question{margin-top:auto;padding-top:16px}
+#question h2{font-size:20px;font-weight:normal;margin-bottom:11px}
+.choices{display:grid;gap:7px}
+.choices button,.next{display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;font:normal 17px Georgia;letter-spacing:0;text-transform:none;padding:11px 13px;border-color:#aaa18a}
+.choices button:hover,.next{background:var(--ink);color:var(--paper)}
+kbd{font:12px var(--mono);opacity:.7;border:1px solid;padding:1px 5px}
+#answer h2{color:var(--red);font-weight:normal;font-size:26px;margin:12px 0 6px}
+#answer p{font-size:17px;line-height:1.45;margin-bottom:15px}
+#answer .right{color:#1d6b57}
+.next{border:0;background:var(--red);padding:13px 15px}
+.next:hover{background:#742b20}
+.foot{border-top:3px double #877e69;margin-top:19px;padding:12px 0;color:#625c4e;font-size:11px}
+.foot button{font-size:11px}
+dialog{background:var(--paper);color:var(--ink);width:min(450px,92%);border:1px solid var(--ink);padding:28px;box-shadow:0 16px 100px #0005}
+dialog::backdrop{background:#122926aa}
+dialog h2{font-size:32px;font-weight:normal;letter-spacing:-.04em;margin:10px 0}
+dialog p,dialog li{font-size:17px;line-height:1.5;margin:12px 0}
+dialog ol{padding-left:22px}
+[hidden]{display:none!important}
+@media(min-width:1500px){main{padding-top:45px}}
+@media(max-width:940px){.grid{grid-template-columns:1.45fr 1fr;gap:12px}.tools{justify-content:center;gap:8px}.file{padding:18px}.legend{gap:10px}.witness{gap:10px}.portrait{width:52px;height:60px}}
+@media(max-width:760px){main{width:min(95%,610px);padding-top:10px}.grid{grid-template-columns:1fr}.brand{gap:8px}.seal{width:42px;height:48px}header{padding:11px 0}h1{font-size:clamp(32px,8.5vw,47px)}.brand .label{font-size:9px;letter-spacing:.02em}.score{font-size:23px}.score small{font-size:13px}#track{gap:3px;margin-top:4px}#track i{width:12px;height:4px}.score .label{font-size:10px}.casehead{padding:10px 2px}.casehead span{display:block;font-size:10px}.casehead h2{font-size:21px}.link{font-size:11px}.top{padding:11px 11px 0}.top b{font-size:16px}.top .label{font-size:10px}.legend{font-size:9px;gap:11px;padding:4px 0 9px}.tools{padding:9px 7px 11px;justify-content:space-around}.tools button{font-size:10px;padding:9px 7px}.tools .turn{padding:6px 9px}.readout{font-size:12px}.file{padding:18px 22px}.filing{margin-bottom:10px;padding-bottom:7px}.portrait{height:55px;width:47px}blockquote{margin:12px 0}.stat{padding:7px 0}.foot{font-size:9px}.foot span{max-width:70%}kbd{display:none}}
+@media(max-width:370px){.seal{display:none}.legend{letter-spacing:0;gap:7px}.tools{gap:5px}.readout{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg class="seal" viewBox="0 0 80 80" aria-hidden="true" fill="none" stroke="currentColor">
+<circle cx="40" cy="40" r="38" stroke-width="2"/><circle cx="40" cy="40" r="34" stroke-dasharray="1 3" stroke-width="2"/>
+<path d="M12 38Q40 10 68 38Q40 66 12 38Z" stroke-width="2"/><circle cx="40" cy="38" r="11" stroke-width="2"/><circle cx="40" cy="38" r="5" fill="currentColor"/><path d="M40 11v9m-12-6 4 8m20-8-4 8M23 55h34m-29 5h24m-18 5h12" stroke-width="2"/>
+</svg>
+<div><div class="label">Court of Sessions &nbsp;·&nbsp; 1934</div><h1>Blind Corner</h1></div>
+</div>
+<div class="score"><div class="label">Score</div><span id="points">0</span><small> / 600</small><div id="track" aria-label="Case progress"></div></div>
+</header>
+<div class="casehead"><h2><span class="label" id="caseNo"></span><b id="title" style="font-weight:normal"></b></h2><button class="link" id="help">How to play</button></div>
+<div class="grid">
+<section class="plan" aria-label="Interactive floor plan">
+<div class="top"><b id="exhibit"></b><span class="label">Plan view &nbsp; / &nbsp; 1 sq = 1 ft</span></div>
+<svg id="map" viewBox="0 0 680 420" tabindex="0" role="application" aria-label="Floor plan. Drag or tap to aim the measuring ray, use arrow keys to rotate, or press A to aim at the event.">
+<defs>
+<pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#abd3c5" stroke-opacity=".19" stroke-width="1"/></pattern>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#204b4d"/><path d="M0 0V8" stroke="#b3c9b8" stroke-width="2"/></pattern>
+<clipPath id="room"><rect x="40" y="40" width="600" height="340"/></clipPath>
+<marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#e1ead5"/></marker>
+</defs>
+<rect x="34" y="34" width="612" height="352" fill="url(#hatch)" stroke="#d4e3cf"/>
+<rect x="40" y="40" width="600" height="340" fill="#143f44" stroke="#d4e3cf" stroke-width="2"/>
+<rect x="40" y="40" width="600" height="340" fill="url(#grid)"/>
+<g fill="none" stroke="#afc7ba" stroke-width="1"><path d="M34 28V12m612 16V12M34 20H305m70 0h271M28 34H12m16 352H12M20 34v144m0 64v144M29 15l10 10m602-10 10 10M15 29l10 10m-10 342 10 10"/><path d="M40 396v7h100v-7m-50 0v7"/></g>
+<g fill="#c6d9ca" font-family="monospace" font-size="14" text-anchor="middle"><text x="340" y="25">30′ 0″</text><text transform="translate(24 210) rotate(-90)">17′ 0″</text><text x="168" y="407">5 ft</text><text x="590" y="408" id="fig"></text></g>
+<g clip-path="url(#room)"><path id="cone" fill="#8ad9bd" fill-opacity=".18" stroke="#a9dbc9" stroke-dasharray="6 5" stroke-width="1.5"/><path id="axis" fill="none" stroke="#e1ead5" stroke-width="2" marker-end="url(#arrow)"/><g id="blocks"></g><g id="rays"></g></g>
+<g id="marks"></g>
+</svg>
+<div class="legend"><span><i class="cone"></i>View angle</span><span><i class="wall"></i>Opaque</span><span><i class="event"></i>Event</span></div>
+<div class="tools"><div class="readout" id="meter" aria-live="polite"></div><div class="row"><button class="turn" id="left" aria-label="Rotate ray left five degrees">↶</button><button class="turn" id="right" aria-label="Rotate ray right five degrees">↷</button><button id="aim">Aim at event</button></div></div>
+</section>
+<section class="file">
+<div class="row filing"><span class="label">Sworn testimony</span><span class="tag" id="date"></span></div>
+<div class="row witness">
+<svg class="portrait" viewBox="0 0 60 70" aria-hidden="true"><defs><pattern id="etch" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="#716952" stroke-width=".6"/></pattern></defs><rect width="60" height="70" fill="url(#etch)"/><g fill="#2a3733"><path d="M0 70L3 59Q6 54 21 51L23 43Q16 37 16 24Q17 10 31 10Q44 10 44 26L48 34L44 36L43 44Q42 47 35 46L35 51Q55 54 58 61L60 70Z"/><path id="hat" d="M7 25Q6 21 15 20L19 6Q30 2 41 7L45 20Q55 21 55 25Z"/></g><path fill="#e8e1c9" d="M20 50L30 56L36 50L39 53L32 69Z"/><path fill="#2a3733" d="M27 56H34L32 60L35 70H30L30 60Z"/><path d="M15 53L23 65M42 54L38 64M17 19H44" stroke="#c3baa2" fill="none"/></svg>
+<div><h2 id="name"></h2><div class="tag" id="role"></div></div>
+</div>
+<blockquote id="quote"></blockquote>
+<div class="stat">Facing <strong id="facing"></strong></div>
+<div class="stat">View limit <strong id="limit"></strong></div>
+<div id="question"><h2>Could the witness see it?</h2>
+<div class="choices"><button data-v="0">Yes, in clear view <kbd>1</kbd></button><button data-v="1">No, something blocked it <kbd>2</kbd></button><button data-v="2">No, outside the view angle <kbd>3</kbd></button></div></div>
+<div id="answer" hidden aria-live="polite"><h2 id="result"></h2><p id="reason"></p><button class="next" id="next"></button></div>
+</section>
+</div>
+<div class="foot"><span>Drag on the plan to trace a ray. The witness stays fixed.</span><button class="link" id="restart">Start over</button></div>
+</main>
+<dialog id="guide"><div class="label">Instructions to the jury</div><h2>Test the testimony</h2><p>Each witness claims to have seen the gold diamond. Decide whether the plan supports that claim.</p><ol><li>The white arrow shows where the witness faced. The shaded wedge marks the full viewing angle, even behind objects.</li><li>Tap or drag across the plan to measure a direction. <b>Aim at event</b> draws the exact ray. A cross marks where it hits an opaque object.</li><li>Check both the angle and the path. A clear ray within the limit counts as visible. Each correct ruling earns 100 points.</li></ol><p>Use ← and → to turn, A to aim, or 1–3 to rule. North is up.</p><button class="next" id="closeGuide">Back to court <span>→</span></button></dialog>
+<dialog id="confirm"><h2>Start over?</h2><p>Your score and rulings for this round will be cleared.</p><div class="row"><button id="cancel">Keep playing</button><button id="reset">Start over</button></div></dialog>
+<dialog id="summary"><div class="label">Court adjourned</div><h2 id="total"></h2><p id="closing"></p><div id="review"></div><button class="next" style="margin-top:18px" id="again">Play again <span>↻</span></button></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const cases=[
+{title:'The station robbery',place:'Central Station',date:'12 Feb',name:'The porter',role:'Baggage hall',quote:'I saw the fellow take the leather case from the bench across the hall.',w:[120,260],e:[540,140],dir:0,limit:40,blocks:[[280,120,100,160,'Kiosk'],[460,280,140,60,'Lockers'],[80,60,140,60,'Office']]},
+{title:'The midnight exchange',place:'Hotel lobby',date:'04 Mar',name:'The night clerk',role:'Reception desk',quote:'From my desk I saw an envelope pass between two guests at the lift.',w:[100,300],e:[560,100],dir:-45,limit:28,blocks:[[180,80,140,100,'Stairs'],[360,220,80,160,'Screen'],[500,260,100,80,'Booth']]},
+{title:'The missing pearls',place:'Jeweller’s shop',date:'17 Apr',name:'The watchmaker',role:'Repair bench',quote:'I was facing the front door when I saw her slip the pearls into her purse.',w:[160,280],e:[320,80],dir:0,limit:35,blocks:[[380,40,80,160,'Safe'],[480,260,120,80,'Cabinet'],[40,80,100,80,'Store']]},
+{title:'The switched ledger',place:'Counting room',date:'23 May',name:'The cashier',role:'East window',quote:'I saw the old ledger go into a valise at the far end of the room.',w:[560,300],e:[100,100],dir:-135,limit:30,blocks:[[280,40,80,160,'Files'],[220,240,100,140,'Shelves'],[440,80,140,60,'Vault']]},
+{title:'The last showing',place:'Picture palace',date:'08 Jun',name:'The usher',role:'Upper foyer',quote:'I watched the man drop a revolver into the bin by the exit.',w:[540,100],e:[100,300],dir:180,limit:22,blocks:[[320,40,100,100,'Booth'],[260,240,100,140,'Stairs'],[60,60,120,120,'Office']]},
+{title:'The narrow passage',place:'Customs house',date:'19 Jul',name:'The inspector',role:'South entrance',quote:'Through the gap in the stacks I saw the seal broken on the crate.',w:[120,320],e:[560,80],dir:-45,limit:18,blocks:[[240,40,80,160,'Crates'],[340,200,80,180,'Crates'],[460,180,120,80,'Cabinet']]}
+];
+const rad=Math.PI/180, norm=d=>((d+540)%360+360)%360-180;
+let index=0,historyList=[],c,angle,exact,locked;
+const number=n=>String(n).padStart(2,'0');
+const point=(d,l)=>[c.w[0]+Math.cos(d*rad)*l,c.w[1]+Math.sin(d*rad)*l];
+const line=(a,b,color,width,dash='')=>'<path d="M'+a+'L'+b+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
+function hit(d,max){
+ const v=[Math.cos(d*rad),Math.sin(d*rad)];
+ let best={length:max,object:null};
+ for(const box of c.blocks){
+  let near=0,far=max;
+  for(let i=0;i<2;i++){
+   const low=box[i]-c.w[i],high=low+box[i+2];
+   if(Math.abs(v[i])<1e-10){if(low>0||high<0)far=-1;continue}
+   const a=low/v[i],b=high/v[i];
+   near=Math.max(near,Math.min(a,b));far=Math.min(far,Math.max(a,b));
+  }
+  if(near<=far&&near<best.length)best={length:near,object:box[4]};
+ }
+ return best;
+}
+function distance(){return Math.hypot(c.e[0]-c.w[0],c.e[1]-c.w[1])}
+function measure(d){
+ angle=norm(d);
+ const aimed=Math.abs(norm(angle-exact))<.001;
+ const delta=norm(angle-c.dir);
+ const h=hit(angle,aimed?distance():850),end=point(angle,h.length);
+ let svg=line(c.w,end,'#ffcd70',3.3);
+ if(h.object){
+  if(aimed)svg+=line(end,c.e,'#ffce72',2,'5 7');
+  svg+='<path d="M-8 -8L8 8M-8 8L8 -8" transform="translate('+end+')" stroke="#ff9e74" stroke-width="5"/>';
+ }
+ const a=point(c.dir,46),b=point(angle,46);
+ svg+='<path d="M'+a+'A46 46 0 0 '+(delta>0?1:0)+' '+b+'" stroke="#ffcf77" stroke-width="2.5" fill="none"/>';
+ $('rays').innerHTML=svg;
+ $('meter').textContent=(aimed?'Event ':'Ray ')+Math.abs(delta).toFixed(1)+'°'+(Math.abs(delta)<.01?'':delta<0?' left':' right');
+}
+function progress(){
+ $('points').textContent=historyList.filter(Boolean).length*100;
+ $('track').innerHTML=cases.map((_,i)=>'<i class="'+(i<historyList.length?(historyList[i]?'yes':'no'):i===index?'now':'')+'"></i>').join('');
+}
+function load(){
+ c=cases[index];locked=false;
+ exact=Math.atan2(c.e[1]-c.w[1],c.e[0]-c.w[0])/rad;
+ $('caseNo').textContent='Case '+number(index+1)+' / 06';
+ $('title').textContent=c.title;$('exhibit').textContent=c.place;
+ $('date').textContent=c.date+' 1934';$('fig').textContent='FIG. '+number(index+1);
+ $('name').textContent=c.name;$('role').textContent=c.role;$('quote').textContent='“'+c.quote+'”';
+ $('facing').textContent=({'0':'East','-45':'Northeast','-135':'Northwest','180':'West'})[c.dir];
+ $('limit').textContent=c.limit+'° each side';
+ $('hat').style.display=index%2?'none':'';
+ $('cone').setAttribute('d','M'+c.w+'L'+point(c.dir-c.limit,850)+'A850 850 0 0 1 '+point(c.dir+c.limit,850)+'Z');
+ $('axis').setAttribute('d','M'+c.w+'L'+point(c.dir,74));
+ $('blocks').innerHTML=c.blocks.map(([x,y,w,h,t])=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" stroke="#dbe4cb" stroke-width="2" fill="url(#hatch)"/><text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" text-anchor="middle" fill="#fbf4df" font-family="monospace" font-weight="bold" font-size="15" stroke="#204b4d" stroke-width="5" paint-order="stroke">'+t.toUpperCase()+'</text>').join('');
+ const tag=(p,t,color)=>'<text x="'+p[0]+'" y="'+(p[1]+(p[1]>300?-29:37))+'" text-anchor="middle" font-family="monospace" font-size="16" letter-spacing="1" font-weight="bold" fill="'+color+'" stroke="#143f44" stroke-width="5" paint-order="stroke">'+t+'</text>';
+ $('marks').innerHTML='<g transform="translate('+c.w+')" fill="#f3eed8"><circle r="16" fill="#143f44" stroke="#f3eed8" stroke-width="2"/><circle r="6"/><path d="M10 -6L22 0L10 6Z" transform="rotate('+c.dir+')"/></g>'+tag(c.w,'WITNESS','#f3eed8')+'<g transform="translate('+c.e+')" stroke="#ffce72" fill="#143f44" stroke-width="2.5"><path d="M0 -16L16 0L0 16L-16 0Z"/><circle r="4" fill="#ffce72"/></g>'+tag(c.e,'EVENT','#ffce72');
+ $('question').hidden=false;$('answer').hidden=true;progress();measure(c.dir);
+}
+function rule(choice){
+ if(locked)return;
+ locked=true;measure(exact);
+ const h=hit(exact,distance()),delta=Math.abs(norm(exact-c.dir));
+ const correct=delta>c.limit?2:h.object?1:0,ok=choice===correct;
+ historyList.push(ok);progress();
+ $('question').hidden=true;$('answer').hidden=false;
+ $('result').className=ok?'right':'';
+ $('result').textContent=ok?'Correct · +100':'Incorrect · +0';
+ const deg=delta.toFixed(1)+'°';
+ $('reason').textContent=correct===2?'Outside the view angle. The event was '+deg+' from the witness’s facing direction, beyond the '+c.limit+'° limit. The path itself was clear.':correct===1?'Blocked. The event was within the viewing angle at '+deg+', but the ray reached the '+h.object.toLowerCase()+' after '+(h.length/20).toFixed(1)+' feet. The dashed section was hidden.':'In clear view. The ray passed every obstruction and the event was '+deg+' off center, within the '+c.limit+'° limit.';
+ $('next').innerHTML=(index===cases.length-1?'See final score':'Next case')+'<span>→</span>';
+ $('next').focus({preventScroll:true});
+}
+function start(){index=0;historyList=[];load();window.scrollTo(0,0)}
+$('next').onclick=()=>{
+ if(index<cases.length-1){index++;load();window.scrollTo(0,0);return}
+ const count=historyList.filter(Boolean).length;
+ $('total').textContent=count*100+' / 600 points';
+ $('closing').textContent=count===6?'A perfect record. All six rulings agree with the floor plans.':'You ruled correctly in '+count+' of 6 cases.';
+ $('review').innerHTML=cases.map((v,i)=>'<div class="stat">'+number(i+1)+' · '+v.title+'<strong>'+(historyList[i]?'+100':'0')+'</strong></div>').join('');
+ $('summary').showModal();
+};
+$('again').onclick=()=>{$('summary').close();start()};
+$('help').onclick=()=>$('guide').showModal();
+$('closeGuide').onclick=()=>$('guide').close();
+$('restart').onclick=()=>$('confirm').showModal();
+$('cancel').onclick=()=>$('confirm').close();
+$('reset').onclick=()=>{$('confirm').close();start()};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>rule(Number(b.dataset.v)));
+$('aim').onclick=()=>measure(exact);$('left').onclick=()=>measure(angle-5);$('right').onclick=()=>measure(angle+5);
+const map=$('map');
+function trace(ev){
+ const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(map.getScreenCTM().inverse());
+ if(Math.hypot(p.x-c.e[0],p.y-c.e[1])<32)measure(exact);
+ else if(Math.hypot(p.x-c.w[0],p.y-c.w[1])>5)measure(Math.atan2(p.y-c.w[1],p.x-c.w[0])/rad);
+}
+map.onpointerdown=ev=>{map.setPointerCapture(ev.pointerId);trace(ev)};
+map.onpointermove=ev=>{if(map.hasPointerCapture(ev.pointerId))trace(ev)};
+document.addEventListener('keydown',ev=>{
+ if(document.querySelector('dialog[open]')||ev.metaKey||ev.altKey||ev.ctrlKey)return;
+ if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();measure(angle+(ev.key==='ArrowLeft'?-1:1)*(ev.shiftKey?1:5))}
+ else if(ev.key.toLowerCase()==='a')measure(exact);
+ else if(['1','2','3'].includes(ev.key)&&!ev.repeat)rule(Number(ev.key)-1);
+});
+load();
+</script>
+</body>
+</html>

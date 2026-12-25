@@ -1,0 +1,57 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Dew Dial · Ear training</title><meta name=description content="Tune a singing dewdrop to a mystery pitch. Train your ear with gentle tones, optional hints and instant feedback in cents.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#205051,#092025 75%);color:#e0fff1;text-align:center;font:16px system-ui;min-height:100vh}main{margin:auto;max-width:440px;padding:5vh 20px}h1{font:italic 54px Georgia;margin:12px}small{color:#afdcca;letter-spacing:3px}button{background:#baf3ce;color:#143633;border:0;border-radius:28px;padding:14px 19px;font:bold 15px system-ui;cursor:pointer;margin:4px}button:hover{background:white}#dial{margin:20px auto;width:214px;height:214px;position:relative;border-radius:50%;background:radial-gradient(circle,#193e41 65%,transparent 66%),repeating-conic-gradient(#93cbb8 0 1deg,transparent 1deg 9deg);box-shadow:0 12px 50px #001c2188}#dial:before{content:'';position:absolute;inset:58px;border-radius:0 70% 55% 70%;transform:rotate(45deg);background:radial-gradient(ellipse at 32% 46%,white 2%,transparent 11%),radial-gradient(circle at 75% 74%,#b1ffd8,#3eacaa 40%,#215867 72%,#95fff4);box-shadow:inset 1px 1px 6px #ccfff2,0 8px 25px #082728}i{position:absolute;left:103px;top:3px;width:8px;height:21px;background:#d7ffba;border-radius:6px;transform-origin:4px 104px}#goal{background:#ffbc83}input[type=range]{width:75%;accent-color:#c3ffd7;vertical-align:middle;cursor:pointer}p{color:#c6e8df}#status{color:#ffdcaa;min-height:24px}
+</style>
+<main><small>EAR TRAINING · STREAK <b id=score>0</b></small><h1>Dew Dial</h1><p>Listen, then slide to match within 15 cents.</p>
+<button id=hear>▶ Mystery</button><button id=play>▶ My tone</button>
+<div id=dial><i id=goal hidden></i><i id=hand></i></div>
+Low <input type=range aria-label="Tune your tone" id=tune min=0 max=1200 value=600> High
+<p><label><input id=hint type=checkbox> Show peach target</label></p>
+<p id=status role=status></p><button id=check>Check pitch</button>
+</main>
+<script>
+let ctx,voice,target,done=false,streak=0
+function hush(){
+ if(!voice)return
+ let [o,g]=voice,t=ctx.currentTime
+ g.gain.cancelAndHoldAtTime?.(t)
+ g.gain.setTargetAtTime(0,t,.012)
+ o.stop(t+.06);voice=null
+}
+function sing(c){
+ if(document.hidden)return
+ ctx??=new AudioContext()
+ ctx.resume();hush()
+ let o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime
+ o.frequency.value=220*2**(c/1200)
+ o.connect(g).connect(ctx.destination)
+ g.gain.setValueAtTime(0,t).linearRampToValueAtTime(.14,t+.04).setTargetAtTime(0,t+.82,.06)
+ o.start();o.stop(t+1.3);voice=[o,g]
+}
+function draw(){
+ hand.style.transform='rotate('+(tune.value/4-150)+'deg)'
+ goal.style.transform='rotate('+(target/4-150)+'deg)'
+ goal.hidden=!done&&!hint.checked
+}
+function round(){
+ hush();target=Math.floor(Math.random()*1201)
+ tune.value=600;tune.disabled=done=false
+ check.textContent='Check pitch'
+ document.getElementById('status').textContent=''
+ draw()
+}
+hear.onclick=()=>sing(target)
+play.onclick=()=>sing(tune.value)
+tune.oninput=()=>{draw();sing(tune.value)}
+hint.onchange=draw
+check.onclick=()=>{
+ if(done){round();sing(target);return}
+ let d=tune.value-target,win=Math.abs(d)<=15
+ score.textContent=streak=win?streak+1:0
+ document.getElementById('status').textContent=(win?'Matched! ':'')+(d>0?'+':'')+d+' cents'+(d>0?' · sharp':d<0?' · flat':' · perfect')
+ tune.disabled=done=true;check.textContent='Next round →';draw()
+}
+document.onvisibilitychange=()=>{if(document.hidden)hush()}
+window.onpagehide=hush
+round()
+</script></html>

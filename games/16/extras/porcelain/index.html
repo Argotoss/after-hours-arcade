@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Porcelain Beats</title>
+<meta name="description" content="Tap four illustrated teacups to play warm percussion tones, record a six-second rhythm and hear it back offline.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(#92562b12 1px,transparent 1px) 0 0/7px 7px,#fff6e5;color:#263f38;text-align:center;font:16px Georgia,serif}
+main{width:min(94%,900px);padding:36px 0}
+small,kbd,button{font:600 12px system-ui;letter-spacing:.13em;text-transform:uppercase}
+small,i{color:#ae4938}
+h1{font-size:clamp(38px,8vw,82px);font-weight:400;letter-spacing:-.06em;margin:12px 0}
+p{margin:10px 0}
+section{display:grid;grid-template-columns:repeat(4,1fr);margin:32px 0}
+button{color:inherit;border:1px solid;border-radius:32px;background:transparent;padding:14px 19px;cursor:pointer;touch-action:manipulation}
+button:hover:enabled,kbd{background:#fffaf0}
+button:disabled{opacity:.42;cursor:default}
+section button{padding:0;border:0}
+section button:hover:enabled{background:transparent}
+svg{display:block;width:100%;margin-bottom:12px;overflow:visible}
+kbd{display:inline-block;padding:6px 10px;border:1px solid;border-radius:7px;box-shadow:0 2px}
+#rec,#rec:hover{background:#a84436;color:white;border-color:#a84436}
+#track{position:relative;margin:20px auto;width:min(88%,440px);height:22px;background:repeating-linear-gradient(90deg,#263f3826 0 1px,transparent 1px 4.1667%);border-bottom:1px solid #263f3866}
+b{position:absolute;height:100%;width:4px;border-radius:3px}
+output{font-style:italic;display:block;margin-top:16px}
+@media(max-width:600px){section{grid-template-columns:repeat(2,1fr);max-width:330px;margin:12px auto 24px;row-gap:14px}button{padding:12px}main{padding:20px 0}svg{margin:0}}
+</style>
+<main>
+<small>✦ &nbsp; The tea room &nbsp; ✦</small>
+<h1>Porcelain <i>Beats</i></h1>
+<p>Tap a cup or play the keys below.</p>
+<section></section>
+<div id="track"></div>
+<button id="rec">● Record</button> <button id="play" disabled>▶ Play</button> <button id="wipe" disabled>Clear</button>
+<output>Record up to six seconds.</output>
+</main>
+<script>
+const colors=['#dc775b','#86b6a2','#edb955','#93a4ce'],keys='asdf',cups=colors.map((c,i)=>{
+let el=document.createElement('button')
+el.innerHTML=`<svg viewBox="0 0 200 170" aria-hidden="true" fill="${c}" stroke="#343e34" stroke-width="2.4">
+<ellipse cx="100" cy="142" rx="83" ry="15" opacity=".12" stroke="none"/>
+<ellipse cx="96" cy="133" rx="80" ry="17" fill="#fffdf2"/>
+<ellipse cx="96" cy="133" rx="66" ry="11" stroke="${c}" fill="none"/>
+<g><path d="M75 41q-9-9 0-17t0-17m25 33q-8-7 0-14t0-14" stroke="#ad9374" fill="none"/>
+<path d="M140 69C195 36 198 114 130 116l5-11c46-6 44-46 6-24Z"/>
+<rect x="64" y="119" width="56" height="17" rx="7"/>
+<path d="M32 58Q35 132 92 130Q149 132 152 58Z"/>
+<ellipse cx="92" cy="58" rx="60" ry="16" fill="ivory"/>
+<ellipse cx="92" cy="61" rx="50" ry="10" fill="#8d4829" stroke="none"/>
+<path d="M57 61q8-5 25-5" stroke="#e6ab71" fill="none"/>
+<text x="92" y="106" text-anchor="middle" fill="ivory" stroke="none" font-size="24">${['✿ ✿ ✿','◆ ◆ ◆','✸ ✸ ✸','♥ ♥ ♥'][i]}</text>
+</g></svg><kbd>${keys[i]}</kbd> &nbsp;${['Dusk','Jade','Honey','Mist'][i]}`
+document.querySelector('section').append(el)
+el.onclick=()=>{unlock();hit(i)}
+return el})
+let ctx,start,mode='',notes=[],timers=[]
+function unlock(){ctx??=new AudioContext();ctx.resume()}
+function hit(i){
+if(document.hidden)return
+cups[i].querySelector('g').animate([{transform:'translateY(-8px)'},{transform:'none'}],230)
+let t=ctx.currentTime
+;[1,2.71,4.14].forEach((r,j)=>{
+let o=ctx.createOscillator(),g=ctx.createGain()
+o.frequency.value=[294,370,440,587][i]*r
+g.gain.setValueAtTime(.17/(1+j*4),t)
+g.gain.exponentialRampToValueAtTime(.0001,t+.85/(1+j))
+o.connect(g).connect(ctx.destination);o.start();o.stop(t+.9)})
+if(mode=='rec'){
+let d=performance.now()-start
+if(d<6000){notes.push([d,i]);track.innerHTML+=`<b style="left:${d/60}%;background:${colors[i]}"></b>`}}
+}
+function state(m=''){
+timers.forEach(clearTimeout);timers=[];mode=m
+rec.textContent=m=='rec'?'■ Stop':'● Record'
+play.textContent=m=='play'?'■ Stop':'▶ Play'
+play.disabled=!notes.length||m=='rec';wipe.disabled=!notes.length&&!m
+document.querySelector('output').value=m=='rec'?'Recording…':m?'Playing…':notes.length?notes.length+' taps saved for this session.':'Record up to six seconds.'
+}
+wipe.onclick=()=>{notes=[];track.replaceChildren();state()}
+rec.onclick=()=>{
+if(mode=='rec')return state()
+unlock();wipe.onclick();state('rec');start=performance.now()
+timers.push(setTimeout(()=>state(),6000))}
+play.onclick=()=>{
+if(mode)return state()
+unlock();state('play')
+for(let [d,i] of notes)timers.push(setTimeout(()=>hit(i),d))
+timers.push(setTimeout(()=>state(),notes.at(-1)[0]+550))}
+onkeydown=e=>{
+let i=keys.indexOf(e.key.toLowerCase())
+if(i>=0&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)cups[i].click()}
+document.onvisibilitychange=()=>{if(document.hidden){state();ctx?.suspend()}}
+</script></html>

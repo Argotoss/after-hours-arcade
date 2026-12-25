@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Patch neon cables to remix pixel emoji messages in Signal Loom, an offline puzzle instrument from Dead Internet. Solve eight circuits or make your own loops.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Signal Loom — Dead Internet</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23101320'/%3E%3Cpath d='M1 7h3V3h3v10h3V7h5' stroke='%23c1fc69' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{--lime:#c0fc72;--sky:#72d3ff;--lilac:#c29aff;--pink:#ff8cb4;--text:#f4f4ff;--muted:#a0a9c2;--mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;--line:#353c53;--ink:#0b0e18;--face:#1c2132;color-scheme:dark;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#0b0d17;color:var(--text);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 35%,#222c4960,transparent 72%),radial-gradient(#30364a55 .8px,transparent 1px) 0 0/19px 19px}
+button,select{font:inherit;color:inherit;cursor:pointer;padding:0;border:0;background:transparent;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.15;font-size:14px;font-weight:600;white-space:nowrap;transition:background .14s,color .14s,box-shadow .14s}
+button:disabled{opacity:.39;cursor:default}
+button:not(:disabled):active{transform:translateY(1px)}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+svg{display:block;flex:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:min(1120px,94%);margin:auto;padding:clamp(18px,4vh,44px) 0 25px}
+.bar,.brand,.controls,.modes,.row,.keys,.panel-head,.plate-top,.plate-name,.actions,.foot,.readout,.utility,.transport,.dialog-head,.badge{display:flex;align-items:center}
+.bar,.panel-head,.plate-top,.foot,.dialog-head,.utility{justify-content:space-between}
+.bar{margin:0 3px clamp(19px,3.8vh,38px)}
+.brand{gap:14px}
+.logomark{width:46px;height:46px}
+h1{font-size:clamp(22px,3vw,34px);line-height:1;letter-spacing:-.06em;font-weight:950;font-family:"Arial Black",Arial,sans-serif}
+h1 span{color:var(--lime)}
+.eyebrow,.badge,.bank-name,.utility,.rule,.readout,.tiny,.keys button,.rate{font:700 11px/1.3 var(--mono);letter-spacing:1.3px;text-transform:uppercase}
+.eyebrow{font-size:10px;color:#aab1c9;letter-spacing:2.5px;margin-bottom:4px}
+.controls{gap:9px}
+.modes{padding:4px;gap:3px;border:1px solid #33394c;border-radius:11px;background:#10131f;box-shadow:inset 0 2px 4px #0005;margin-right:10px}
+.modes button{height:34px;padding:0 16px;color:var(--muted);border-radius:7px}
+.modes [aria-pressed=true]{color:#11191b;background:var(--lime);box-shadow:0 2px 4px #0006,inset 0 1px 0 #fff7}
+.btn,.square,.keys button,.rate{border:1px solid #3c4359;border-bottom-color:#2b3045;background:linear-gradient(#2c3247,#22273a);box-shadow:0 2px 0 #10131d,inset 0 1px 0 #ffffff0b;border-radius:8px;color:#e3e5f5;height:38px;padding:0 14px}
+.square{width:40px;height:40px;padding:0;color:#c1c6dc}
+.btn:not(:disabled):hover,.square:hover,.keys button:hover,.rate:hover{border-color:#7885a1;background:#343b51;color:white}
+.modes button:not([aria-pressed=true]):hover{background:#242a3d;color:white}
+#sound[aria-pressed=true],#hint[aria-pressed=true]{color:var(--lime)}
+.machine{border-radius:20px;position:relative;background:linear-gradient(112deg,#242a3d,#1c2031 42%,#1b2031);border:1px solid #42495e;box-shadow:inset 0 1px #636d8444,0 5px 0 #111422,0 6px 0 #363b4f,0 20px 55px #0005;padding:0 14px}
+.panel-head{padding:23px 15px 20px;gap:16px;flex-wrap:wrap}
+.badge{color:var(--lime);gap:8px;margin-bottom:5px}
+.badge:before,.led{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor;flex:none}
+h2{font-size:clamp(23px,2.4vw,30px);letter-spacing:-.045em;line-height:1.13}
+.keys{gap:6px}
+.keys button{width:39px;height:38px;letter-spacing:0;font-size:13px;position:relative;background:#181b2a;color:#a5aec5;border-color:#393f53}
+.keys button.done{color:var(--lime)}
+.keys button.done:after{content:"";position:absolute;height:2px;bottom:4px;width:10px;background:currentColor}
+.keys button[aria-current=step]{color:var(--lime);border-color:#addf70;background:#27352e;box-shadow:0 0 11px #bfff7911,inset 0 0 10px #bfff7911}
+.well{border-radius:12px;border:1px solid #070a13;background:radial-gradient(ellipse at center,#1a2138a6,transparent 75%),radial-gradient(#3f4b65a8 .85px,transparent 1px) center/18px 18px,#0d111f;box-shadow:inset 0 3px 13px #0007,0 1px 0 #4c5267;padding:0 clamp(20px,3.2vw,45px);position:relative}
+.screw{position:absolute;display:block;width:9px;height:9px;box-shadow:0 1px 0 #434b61,inset 0 1px 1px #050613;background:#242a3d;border-radius:50%;transform:rotate(45deg);pointer-events:none}
+.screw:before{content:"";position:absolute;background:#0a0d19;inset:4px 1px}
+.tl{left:10px;top:10px}.tr{right:10px;top:10px}.bl{left:10px;bottom:10px}.br{right:10px;bottom:10px}
+#rack{position:relative;display:flex;justify-content:space-between;user-select:none;-webkit-user-select:none;padding:22px 0 30px;isolation:isolate}
+.bank{display:grid;grid-template-columns:100%;width:min(24%,224px);gap:clamp(18px,3vh,30px);min-width:0}
+.deep .bank{width:min(19.2%,190px)}
+.bank-name{display:flex;align-items:center;gap:9px;color:#aab5d1;letter-spacing:1.65px;font-size:11px;justify-content:center;line-height:1}
+.bank-name:before,.bank-name:after{content:"";height:1px;background:#354058;flex:1}
+.bank-name svg{color:var(--tone)}
+.plate{--tone:var(--lilac);position:relative;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:10px 19px 12px;border-radius:11px;border:1px solid #414a63;background:linear-gradient(145deg,#272f47,#20273b);box-shadow:0 4px 0 #060914,0 6px 12px #0005,inset 0 1px 0 #ffffff12;min-width:0;min-height:clamp(89px,12.5vh,111px)}
+.plate.fx{border-color:#554969;background:linear-gradient(140deg,#342e4d,#252239)}
+.plate.target{--tone:#acb5d2}
+.plate.good{border-color:#88bc61;--tone:var(--lime);background:linear-gradient(145deg,#293b35,#18292b);box-shadow:0 4px 0 #060914,inset 0 0 16px #bffa6609,0 0 16px #adf9650d}
+.plate.bad{border-color:#a66880;--tone:var(--pink)}
+.plate-top{gap:4px;min-width:0;color:#e6e9ff;line-height:1.1}
+.plate-name{gap:7px;font-size:14px;font-weight:650;letter-spacing:-.2px;min-width:0;white-space:nowrap}
+.plate-name svg,.plate-top>.icon{color:var(--tone)}
+.plate-top>.icon{margin-left:auto}
+.tiny{font-size:10px;color:var(--tone);letter-spacing:1px}
+.rule{color:#d7bcff;font-size:12px;letter-spacing:1px;font-weight:650}
+.rule:before{content:"→ ";color:#ae91d7}
+.deep .rule:before{content:""}
+.meter{display:flex;height:13px;gap:2px;align-items:flex-end;color:var(--tone)}
+.meter b{height:75%;width:3px;background:currentColor;animation:bounce 1.15s ease-in-out infinite alternate;transform-origin:bottom}
+.meter b:nth-child(2){height:100%;animation-delay:-.5s}.meter b:nth-child(3){height:58%;animation-delay:-.8s}.meter b:nth-child(4){height:85%;animation-delay:-.2s}.meter b:nth-child(5){height:47%;animation-delay:-.7s}
+@keyframes bounce{0%{transform:scaleY(.38)}55%{transform:scaleY(.95)}100%{transform:scaleY(.58)}}
+.screen{display:flex;align-items:center;justify-content:space-evenly;gap:2px;padding:5px 4px;background:linear-gradient(#090c18,#111524);border-radius:6px;box-shadow:0 1px 0 #ffffff15,inset 0 2px 4px #02040e;position:relative;min-width:0}
+.slot{display:grid;place-items:center;min-width:0;flex:1;border-radius:4px;position:relative}
+.glyph{width:min(100%,36px);height:auto;aspect-ratio:1;filter:drop-shadow(0 2px 1px #0006)}
+.empty{width:100%;max-width:36px;aspect-ratio:1;display:grid;place-items:center}
+.empty:before{content:"";width:45%;height:45%;border:1px dashed #464e6b;border-radius:3px}
+.good .screen{background:#0b1919}
+.plate.editable .slot:hover,.plate.editable .plate-name:hover{background:#454066}
+.plate.editable .plate-name{border-bottom:1px dashed #b69edf88}
+#rack[data-beat="0"] .slot:nth-child(1),#rack[data-beat="1"] .slot:nth-child(2),#rack[data-beat="2"] .slot:nth-child(3){background:#b4fa6c38;box-shadow:inset 0 -2px var(--lime)}
+.port{position:absolute;top:50%;width:44px;height:46px;margin-top:-23px;z-index:4;touch-action:none;cursor:crosshair;border-radius:50%;color:#96a1ba}
+.port.out{right:-23px}.port.in{left:-23px}
+.port:before,.port:after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.port:before{width:24px;height:24px;background:radial-gradient(circle,#080b14 0 43%,#060814 44% 51%,#68718b 52% 62%,#32394e 63% 70%,#101423 71%);box-shadow:0 0 0 2px #0a0d18,0 3px 4px #0007}
+.port:after{width:10px;height:10px;background:#242b3f;box-shadow:inset 0 1px 2px #000a}
+.port.filled:before,.port:hover:before,.port.armed:before,.port.possible:before,.port.suggest:before{background:#10131e;box-shadow:inset 0 0 0 3px currentColor,0 0 0 2px #0a0d18,0 0 10px color-mix(in srgb,currentColor 42%,transparent)}
+.port.filled:after,.port.armed:after{background:currentColor;box-shadow:inset 0 2px 1px #fff5,0 0 6px currentColor}
+.port.armed,.port.suggest,.port.over{outline:2px dashed var(--lime);outline-offset:-5px}
+.port.possible{color:var(--lime)!important}
+.port:hover:before,.port.suggest:before,.port.over:before{transform:scale(1.12)}
+#cables{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
+#cables path{fill:none;stroke-linecap:round;pointer-events:none}
+#cables .wire-hit{pointer-events:stroke;cursor:pointer;touch-action:manipulation}
+.flow{animation:current 2.2s linear infinite}
+@keyframes current{to{stroke-dashoffset:-100}}
+#rack.dragging{cursor:crosshair}
+.foot{gap:12px;padding:17px 14px}
+.readout{gap:9px;color:var(--lime);letter-spacing:.8px;white-space:nowrap;font-size:12px}
+.readout .dots{display:flex;gap:4px}
+.dots i{width:6px;height:15px;background:#101420;box-shadow:inset 0 1px 2px #0006,0 1px 0 #ffffff14;border-radius:1px}
+.dots i.on{background:var(--lime);box-shadow:0 0 9px #b5ff723d}
+.actions,.transport{gap:8px}
+.primary,.primary:not(:disabled):hover{background:var(--lime);border-color:#ccff92;color:#152410}
+.primary:not(:disabled):hover{background:#d1ff96}
+#instruction{font-size:14px;color:#c3cae0;flex:1;line-height:1.4;text-align:left}
+#instruction strong{color:var(--lime)}
+.utility{color:#929bb6;padding:20px 6px 0;letter-spacing:.9px;font-weight:500;gap:10px;font-size:10px}
+.utility .row{gap:7px}
+#save{color:#9faac4}
+.rate{font-size:12px;letter-spacing:0;padding:0 9px;background-color:#252c40}
+dialog{background:#1b2032;color:var(--text);border:1px solid #48506b;box-shadow:0 20px 80px #000b;border-radius:16px;padding:24px;width:min(460px,92vw);max-height:88dvh}
+dialog::backdrop{background:#040612ce;backdrop-filter:blur(4px)}
+dialog p{margin:15px 0;color:#c7cde3;line-height:1.5}
+dialog strong{color:var(--lime)}
+#rules{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 18px}
+#rules div{background:#111624;border-radius:6px;padding:9px;display:flex;justify-content:space-between;align-items:center;gap:3px;font-size:14px}
+#rules code{font:600 12px var(--mono);color:var(--lilac)}
+#got{width:100%}
+@media(min-width:801px) and (max-width:995px){
+.plate{padding-inline:15px}.deep .plate{padding-inline:12px}.deep .plate-name{font-size:12px;gap:4px}.deep .plate-name svg,.deep .meter{display:none}.deep .rule{font-size:11px}.actions .btn{padding-inline:10px}.foot{padding-inline:6px}#instruction{font-size:13px}.deep .glyph{width:min(100%,30px)}}
+@media(min-width:801px) and (max-height:730px){
+.wrap{padding-top:15px}.bar{margin-bottom:15px}.panel-head{padding-block:15px}.plate{min-height:78px;padding-block:8px;gap:6px}.glyph,.empty{max-width:30px}.bank{gap:16px}#rack{padding-block:17px 23px}.foot{padding-block:13px}.utility{padding-top:16px}}
+@media(max-width:800px){
+.wrap{width:min(96%,600px);padding-top:16px}.bar{flex-wrap:wrap;gap:14px;margin:0 4px 15px}.logomark{width:36px;height:36px}.eyebrow{font-size:8px;letter-spacing:1.6px}.brand{gap:8px}.controls{gap:6px}.square{width:35px;height:35px}.modes{margin-right:2px;padding:3px}.modes button{height:30px;font-size:13px;padding:0 10px;gap:4px}.machine{padding:0 9px;border-radius:15px}.panel-head{padding:15px 5px;gap:13px}.badge{font-size:10px;margin-bottom:4px}.keys{gap:5px}.keys button{width:33px;height:33px;font-size:12px}.well{padding:0 12px}.screw{display:none}
+#rack{flex-direction:column;gap:clamp(62px,10vh,90px);padding:16px 0}
+#rack.deep{gap:clamp(51px,7.6vh,74px)}
+.bank,.deep .bank{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bank-name{display:none}
+.plate{min-height:0;padding:13px 6px;gap:6px;border-radius:9px;justify-content:space-between}
+.plate.source{padding-top:9px;padding-bottom:15px}.plate.target{padding-bottom:9px;padding-top:16px}
+.plate-top{gap:2px;justify-content:space-evenly}
+.plate-name{font-size:13px;gap:5px}.plate-top>.icon{margin-left:0;width:14px;height:14px}
+.rule{font-size:11px;letter-spacing:0}
+.rule:before,.meter{display:none}
+.screen{gap:1px;padding:4px 2px}
+.glyph,.empty{width:100%;max-width:31px}
+.port{top:auto;margin:0;left:50%;margin-left:-22px;height:43px}
+.port.in{left:50%;top:-22px}.port.out{bottom:-22px;right:auto}
+.port:before{width:21px;height:21px}
+.foot{flex-wrap:wrap;padding:14px 5px 13px;gap:12px 4px}
+.actions,.transport{gap:6px}.btn,.rate{padding:0 10px;font-size:13px;height:36px;gap:6px}.readout{font-size:11px;gap:6px}.dots i{height:13px;width:5px}
+#instruction{order:3;flex:0 0 100%;font-size:13px;min-height:2.8em}
+.utility{padding-top:18px;font-size:9px;letter-spacing:.5px}
+}
+@media(max-width:555px){
+.bar{position:relative;padding-bottom:47px;min-height:84px;gap:0;flex-wrap:nowrap;margin-bottom:10px}.modes{position:absolute;bottom:0;left:0;right:0;margin:0}.modes button{flex:1}.controls .square{height:36px;width:36px}
+.keys{width:100%}.keys button{flex:1;width:auto;height:31px}.panel-head{padding-block:12px;gap:10px}.panel-head h2{font-size:21px}.panel-head .transport{width:100%}.transport .btn{flex:1}
+.actions .btn{padding:0 9px}.actions .btn:not(.primary) .label{display:none}.actions .btn:not(.primary){width:37px}.actions #hint .label{display:inline}.actions #hint{width:auto}.well{padding:0 8px}.bank,.deep .bank{gap:7px}.plate{padding-inline:4px}.plate-name{font-size:12px;gap:3px}.plate-name svg{width:14px}.fx .plate-name svg{display:none}.utility .model{display:none}
+}
+@media(max-width:400px){
+.wrap{width:97%}.machine{padding:0 6px}.well{padding:0 6px}.plate-name{font-size:11px}.plate-name svg,.dots,.readout .dots{display:none}.rule{font-size:10px}.bank,.deep .bank{gap:5px}.foot{padding-inline:3px}.actions .btn{padding:0 7px}.keys{gap:4px}.screen{padding:4px 1px}.btn{font-size:12px}#hint .icon{display:none}.readout{letter-spacing:.2px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.flow{opacity:0}}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs id="art">
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h4V6h4v13h4V4h4v8h4"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3c-1.6 1.2-2 1.3-2 2.7m0 3v.1"/></symbol>
+<symbol id="i-off" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="i-on" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 8v1"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></symbol>
+<symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 17v-2a7 7 0 1 1 6 0v2zM10 21h4"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="i-in" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 6l9 7 9-7"/></symbol>
+<symbol id="i-fx" viewBox="0 0 24 24"><path d="M3 6h3l10 12h5m-4-4 4 4-4 4M3 18h3l3-4m5-6 2-2h5m-4-4 4 4-4 4"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M4 3h13l4 4v14H4zM8 3v6h8V3M8 21v-7h9v7"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3v18l14-9z" fill="currentColor"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><path d="M5 5h14v14H5z" fill="currentColor"/></symbol>
+</defs>
+</svg>
+<div class="wrap">
+<header class="bar">
+<div class="brand">
+<svg class="logomark" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+<path fill="#c0fc72" d="M2 7h5V3h5v4H9v2h3v5h8V9h3V7h-3V3h5v4h5v4h-3v5h-3v2H8v-2H5v-5H2z"/>
+<path fill="#c29aff" d="M2 21h3v-4h3v3h4v3H9v3h3v4H7v-4H2zm28 0h-3v-4h-3v3h-4v3h3v3h-3v4h5v-4h5z"/>
+<path fill="#72d3ff" d="M14 2h4v10h-4zm0 18h4v10h-4z"/>
+</svg>
+<div><div class="eyebrow">Dead Internet</div><h1>SIGNAL <span>LOOM</span></h1></div>
+</div>
+<div class="controls">
+<nav class="modes" aria-label="Mode"><button id="puzzles" aria-pressed="true"><i data-icon="grid"></i>Puzzles</button><button id="sandbox" aria-pressed="false"><i data-icon="wave"></i>Sandbox</button></nav>
+<button id="sound" class="square" aria-label="Sound" title="Sound" aria-pressed="false"><i data-icon="off"></i></button>
+<button id="help" class="square" aria-label="How to play" title="How to play (?)"><i data-icon="help"></i></button>
+</div>
+</header>
+<main class="machine" aria-labelledby="name">
+<div class="panel-head">
+<div><div class="badge" id="badge">Patch 01 / 08</div><h2 id="name">First transmission</h2></div>
+<nav id="keys" class="keys" aria-label="Choose a puzzle"></nav>
+<div class="transport" id="transport" hidden>
+<select id="rate" class="rate" title="Loop tempo" aria-label="Loop tempo"><option value="72">72 BPM</option><option value="96" selected>96 BPM</option><option value="120">120 BPM</option><option value="144">144 BPM</option><option value="180">180 BPM</option></select>
+<button id="shuffle" class="btn"><i data-icon="fx"></i>Shuffle</button>
+<button id="play" class="btn primary">Play loop</button>
+</div>
+</div>
+<section class="well" aria-label="Patch bay">
+<i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+<div id="rack"></div>
+</section>
+<div class="foot">
+<div id="count" class="readout"></div>
+<div role="status" id="instruction" aria-live="polite"></div>
+<div class="actions">
+<button class="btn" id="hint" aria-label="Hint" title="Show the next cable" aria-pressed="false"><i data-icon="hint"></i><span class="label">Hint</span></button>
+<button class="btn" id="undo" aria-label="Undo" title="Undo (Z)"><i data-icon="undo"></i><span class="label">Undo</span></button>
+<button class="btn" id="reset" aria-label="Restart" title="Restart patch"><i data-icon="reset"></i><span class="label">Restart</span></button>
+<button class="btn primary" id="next" hidden></button>
+</div>
+</div>
+<noscript>Enable JavaScript to play this offline puzzle.</noscript>
+</main>
+<footer class="utility"><span class="row"><i data-icon="save"></i><span id="save">Saved locally</span></span><span class="model">SL–03 &nbsp; / &nbsp; Emoji patch bay</span><span id="progress"></span></footer>
+</div>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="dialog-head"><h2 id="guideTitle">How to patch</h2><button class="square" id="close" aria-label="Close"><i data-icon="x"></i></button></div>
+<p>Route each <strong>input</strong> through the effects until the last screen on its cable matches the three symbols on a <strong>target</strong>. A green light means a perfect match.</p>
+<p>Drag between two neighboring banks, or select two jacks by tap or keyboard. Each jack holds one cable. Tap a cable to remove it. Select a connected jack twice to unplug it.</p>
+<p>The numbers on an effect pick positions from its incoming message. For example, <strong>321</strong> reads the third symbol first, then the second, then the first.</p>
+<div id="rules"></div>
+<p>In Sandbox, tap symbols and effect names to change the music. Play the loop to hear the three voices together.</p>
+<p>Use Tab and Enter to patch, Esc to cancel, Z to undo and ? for this guide.</p>
+<button id="got" class="btn primary">Got it</button>
+</dialog>
+<script>
+'use strict';
+
+const $=id=>document.getElementById(id);
+const rack=$('rack'),mobile=matchMedia('(max-width:800px)');
+const icon=(name,size=17)=>`<svg class="icon" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><use href="#i-${name}"/></svg>`;
+document.querySelectorAll('[data-icon]').forEach(x=>x.outerHTML=icon(x.dataset.icon));
+const names={c:'Cat',h:'Heart',g:'Ghost',f:'Frog',s:'Star',k:'Skull',b:'Flame'};
+const tokens=Object.keys(names);
+const sprites={
+ c:`<path fill="#ed8847" d="M1 1h2v1h2v2h6V2h2V1h2v11h-2v2h-2v1H5v-1H3v-2H1z"/><path fill="#ffbf59" d="M2 3h2v2h8V3h2v8h-2v2H4v-2H2z"/><path fill="#ff8383" d="M2 3h1v1h1v1H2zm12 0h-1v1h-1v1h2z"/><path fill="#e4853a" d="M5 4h1v2H5zm2 0h2v3H7zm3 0h1v2h-1zM1 8h2v1H1zm12 0h2v1h-2z"/><path fill="#fff1bc" d="M4 10h8v3h-2v1H6v-1H4z"/><path fill="#241933" d="M4 7h2v3H4zm6 0h2v3h-2zm-3 3h2v1H7zm-1 1h1v1H6zm3 0h1v1H9z"/><path fill="#fff" d="M4 7h1v1H4zm6 0h1v1h-1z"/>`,
+ h:`<path fill="#ee4174" d="M2 2h4v1h1v1h2V3h1V2h4v1h1v2h1v4h-2v2h-2v2h-2v1H9v1H7v-1H6v-1H4v-2H2V9H0V5h1V3h1z"/><path fill="#ff769b" d="M2 3h4v1h1v1h2V4h1V3h4v2h1v3h-2v2h-2v2H9v1H7v-1H5v-2H3V8H1V5h1z"/><path fill="#ffd6e5" d="M3 4h2v1H3v2H2V5h1zm8 0h2v1h-2z"/>`,
+ g:`<path fill="#349ddf" d="M5 1h6v1h2v2h1v2h1v9h-3v-2h-2v2H6v-2H4v2H1V6h1V4h1V2h2z"/><path fill="#79deff" d="M5 1h6v1h2v3h1v8h-1v-1h-3v1H6v-1H3v1H1V6h1V4h1V2h2z"/><path fill="#c6f7ff" d="M5 2h5v1H5v1H4v2H3V4h1V3h1z"/><path fill="#151d44" d="M4 6h2v3H4zm6 0h2v3h-2zm-3 3h2v2H7z"/><path fill="#ff93bf" d="M2 9h2v1H2zm10 0h2v1h-2z"/>`,
+ f:`<path fill="#57ab60" d="M2 2h4v1h1v2h2V3h1V2h4v1h1v4h1v5h-2v2H2v-2H0V7h1V3h1z"/><path fill="#adf96e" d="M2 2h4v1h1v2h2V3h1V2h4v1h1v5h1v3h-2v1H2v-1H0V8h1V3h1z"/><path fill="#f3ffdc" d="M2 4h4v3H2zm8 0h4v3h-4zM4 11h8v2H4z"/><path fill="#1e2435" d="M3 4h2v3H3zm8 0h2v3h-2zM5 9h1v1h4V9h1v2H5z"/><path fill="#ff959c" d="M1 8h3v1H1zm11 0h3v1h-3z"/>`,
+ s:`<path fill="#f99b3a" d="M7 0h2v2h1v2h1v1h5v3h-2v2h-2v2h1v3h-3v-1H9v-1H7v1H6v1H3v-3h1v-2H2V8H0V5h5V4h1V2h1z"/><path fill="#ffe45e" d="M7 0h2v2h1v2h1v1h5v2h-2v1h-2v2h-1v2h1v1h-2v-1H6v1H4v-1h1v-2H4V8H2V7H0V5h5V4h1V2h1z"/><path fill="#fff7bf" d="M7 2h1v3H7v1H5V5h1V4h1z"/><path fill="#4a2d39" d="M5 7h1v3H5zm5 0h1v3h-1z"/>`,
+ k:`<path fill="#9670d9" d="M4 1h8v1h2v2h1v7h-3v4H4v-4H1V4h1V2h2z"/><path fill="#d4b8ff" d="M4 1h8v1h2v2h1v5h-2v1h-2v4H5v-4H3V9H1V4h1V2h2z"/><path fill="#f3e7ff" d="M4 2h7v1H4v1H3V3h1z"/><path fill="#211935" d="M3 5h4v4H3zm6 0h4v4H9zm-2 4h2v2H7zm-1 3h1v3H6zm3 0h1v3H9z"/>`,
+ b:`<path fill="#ff6949" d="M6 0h2v1h2v2h1v4h1V5h2v3h1v4h-2v2h-2v1H5v-1H3v-2H1V8h1V6h2V4h2z"/><path fill="#ffab42" d="M7 3h1v2h2v4h2V8h1v4h-2v2H5v-1H4v-2H3V9h2V7h2z"/><path fill="#fff48b" d="M7 8h2v2h1v2h1v2H9v1H7v-1H5v-3h2z"/>`
+};
+$('art').insertAdjacentHTML('beforeend',tokens.map(k=>`<symbol id="px-${k}" viewBox="0 0 16 16" shape-rendering="crispEdges">${sprites[k]}</symbol>`).join(''));
+const FX={Flip:'321',Shift:'231',Echo:'122',Swap:'213',Loop:'312',Clone:'111'};
+const ops=Object.keys(FX);
+$('rules').innerHTML=ops.map(f=>`<div>${f}<code>123 → ${FX[f]}</code></div>`).join('');
+const colors=['#73d3ff','#c299ff','#b9fa79'];
+const blank=[-1,-1,-1],rows=[0,1,2],letters='ABC';
+const puzzles=[
+ {name:'First transmission',input:['chg','fsc','gkh'],fx:[['Flip','Shift','Echo']],route:[[2,0,1],[1,2,0]],start:[[2,0,1],[-1,2,-1]]},
+ {name:'Crossed signals',input:['bcs','sfh','gfb'],fx:[['Swap','Loop','Flip']],route:[[1,2,0],[2,0,1]],start:[[-1,2,-1],[2,-1,1]]},
+ {name:'Copycats',input:['chc','hcs','sch'],fx:[['Echo','Flip','Shift']],route:[[2,0,1],[2,1,0]],start:[[2,-1,-1],blank]},
+ {name:'Same frequency',input:['fbg','bfg','gbf'],fx:[['Loop','Swap','Flip']],route:[[1,2,0],[1,0,2]],start:[blank,blank]},
+ {name:'Double take',input:['ksc','shg','cfb'],fx:[['Flip','Loop','Swap'],['Shift','Echo','Flip']],route:[[1,2,0],[2,0,1],[1,2,0]],start:[[1,2,0],[-1,0,-1],[-1,-1,0]]},
+ {name:'Ghost in the loop',input:['gbh','hgb','bgg'],fx:[['Swap','Shift','Echo'],['Loop','Flip','Clone']],route:[[2,0,1],[1,2,0],[2,1,0]],start:[[2,-1,-1],blank,[2,-1,-1]]},
+ {name:'Feedback fever',input:['fkf','kfh','hfk'],fx:[['Echo','Loop','Swap'],['Flip','Shift','Echo']],route:[[0,2,1],[2,0,1],[1,2,0]],start:[blank,[-1,-1,1],blank]},
+ {name:'Last signal alive',input:['kcb','cbk','bck'],fx:[['Shift','Flip','Swap'],['Loop','Echo','Flip']],route:[[2,1,0],[1,2,0],[2,0,1]],start:[blank,blank,blank]}
+];
+const jam={name:'Make a loop',input:['cfh','bgs','shk'],fx:[['Flip','Echo','Shift']],start:[[1,2,0],[2,0,1]]};
+const clone=x=>JSON.parse(JSON.stringify(x));
+const pad=n=>String(n).padStart(2,'0');
+function trace(state){
+ const banks=[state.input.map((msg,src)=>({msg,src}))];
+ state.links.forEach((connections,g)=>{
+   const next=rows.map(()=>({msg:'',src:-1}));
+   connections.forEach((r,i)=>{
+     if(r<0)return;
+     const {msg,src}=banks[g][i],fx=state.fx[g]?.[r];
+     if(msg)next[r]={msg:fx?[...FX[fx]].map(pos=>msg[pos-1]).join(''):msg,src};
+   });
+   banks.push(next);
+ });
+ return banks;
+}
+const end=banks=>banks[banks.length-1];
+for(const p of puzzles)p.target=end(trace({...p,links:p.route})).map(x=>x.msg);
+const storageKey='dead-internet.signal-loom.v1';
+let loaded={},canSave=true;
+try{loaded=JSON.parse(localStorage.getItem(storageKey))||{}}catch{canSave=false}
+let level=Number.isInteger(loaded.level)&&puzzles[loaded.level]?loaded.level:0;
+let free=loaded.free===true;
+const solved=new Set(puzzles.map((_,i)=>i).filter(i=>Array.isArray(loaded.solved)&&loaded.solved.includes(i)));
+const sessions={},historyById={};
+function initial(p){return clone({input:p.input,fx:p.fx,links:p.start})}
+function restore(id,p){
+ const s=initial(p),prior=loaded.sessions?.[id];
+ if(Array.isArray(prior?.links)&&prior.links.length===s.links.length&&prior.links.every(a=>Array.isArray(a)&&a.length===3&&a.every((x,i)=>x===-1||(rows.includes(x)&&a.indexOf(x)===i))))s.links=prior.links;
+ if(p===jam&&Array.isArray(prior?.input)&&prior.input.length===3&&prior.input.every(x=>typeof x==='string'&&x.length===3&&[...x].every(t=>tokens.includes(t))))s.input=prior.input;
+ if(p===jam&&Array.isArray(prior?.fx?.[0])&&prior.fx[0].length===3&&prior.fx[0].every(x=>ops.includes(x)))s.fx=[prior.fx[0]];
+ sessions[id]=s;historyById[id]=[];
+}
+puzzles.forEach((p,i)=>restore(i,p));restore('jam',jam);
+if([72,96,120,144,180].includes(loaded.rate))$('rate').value=loaded.rate;
+function save(){
+ try{localStorage.setItem(storageKey,JSON.stringify({sessions,solved:[...solved],level,free,rate:+$('rate').value}));canSave=true}catch{canSave=false}
+ $('save').textContent=canSave?'Saved locally':'Session only';
+}
+const id=()=>free?'jam':level,patch=()=>free?jam:puzzles[level],state=()=>sessions[id()],history=()=>historyById[id()];
+let banks,matched,won=false,armed=null,hint=null,drag=null,muted=true,audio=null,loop=null,beat=-1;
+function soundUI(){
+ $('sound').setAttribute('aria-pressed',String(!muted));
+ $('sound').title=muted?'Enable sound':'Mute sound';
+ $('sound').innerHTML=icon(muted?'off':'on',19);
+}
+function enable(){
+ try{
+   if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+   if(audio.state==='suspended')audio.resume().catch(()=>{});
+   muted=false;
+ }catch{muted=true;$('instruction').textContent='Audio unavailable on this device. The visual loop still works.'}
+ soundUI();
+}
+function tone(hz,voice=0,length=.16,delay=0){
+ if(!audio||muted)return;
+ const t=audio.currentTime+delay,osc=audio.createOscillator(),gain=audio.createGain();
+ osc.type=['sine','triangle','square'][voice];
+ osc.frequency.setValueAtTime(hz,t);
+ gain.gain.setValueAtTime(.0001,t);
+ gain.gain.exponentialRampToValueAtTime([.14,.095,.032][voice],t+.009);
+ gain.gain.exponentialRampToValueAtTime(.0001,t+length);
+ osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+length+.02);
+ osc.onended=()=>{osc.disconnect();gain.disconnect()};
+}
+function note(token,voice=0,length=.34){tone([261.63,329.63,392,440,523.25,587.33,659.25][tokens.indexOf(token)]*[.5,1,1][voice],voice,length)}
+function pulse(){
+ beat=(beat+1)%3;rack.dataset.beat=beat;
+ end(banks).forEach(({msg},r)=>{if(msg)note(msg[beat],r,48/(+$('rate').value))});
+}
+function player(){
+ $('play').innerHTML=loop!==null?icon('stop',15)+'Stop loop':icon('play',15)+'Play loop';
+ $('play').setAttribute('aria-pressed',String(loop!==null));
+}
+function stop(){clearInterval(loop);loop=null;beat=-1;delete rack.dataset.beat;player()}
+function start(){
+ if(muted)enable();
+ pulse();loop=setInterval(pulse,60000/+$('rate').value);player();
+}
+$('sound').onclick=()=>{if(muted){enable();tone(523)}else{muted=true;soundUI()}};
+$('play').onclick=()=>loop===null?start():stop();
+$('rate').onchange=()=>{if(loop!==null){clearInterval(loop);loop=setInterval(pulse,60000/+$('rate').value)}save()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+function glyphs(message,editRow){
+ return rows.map(i=>{
+   const t=message[i],art=t?`<svg class="glyph" role="img" aria-label="${names[t]}" viewBox="0 0 16 16"><use href="#px-${t}"/></svg>`:'<span class="empty"></span>';
+   if(editRow!==null)return `<button type="button" class="slot" data-token="${editRow}-${i}" aria-label="Input ${letters[editRow]}, symbol ${i+1}, ${names[t]}. Change symbol" title="Change ${names[t]}">${art}</button>`;
+   return `<span class="slot" title="${names[t]||'No signal'}">${art}</span>`;
+ }).join('');
+}
+function bankTitle(b){return b===0?'Inputs':b===banks.length-1?(free?'Voices':'Targets'):banks.length===3?'Effects':'Effects '+b}
+function portName(g,side,r){
+ const b=side==='out'?g:g+1;
+ if(b===0)return 'Input '+letters[r];
+ if(b===banks.length-1)return (free?'Voice ':'Target ')+(r+1);
+ return (banks.length>3?'Bank '+b+' ':'')+state().fx[b-1][r]+' '+side;
+}
+const portId=(g,side,r)=>`p-${g}-${side}-${r}`;
+function jack(g,side,r){
+ const links=state().links[g],other=side==='out'?links[r]:links.indexOf(r);
+ const from=side==='out'?r:other,src=banks[g][from]?.src;
+ const tint=colors[src]||'#98a5c1',label=portName(g,side,r);
+ const linked=other>=0?', connected to '+portName(g,side==='out'?'in':'out',other):', open';
+ return `<button class="port ${side}${other>=0?' filled':''}" style="color:${tint}" id="${portId(g,side,r)}" data-gap="${g}" data-side="${side}" data-r="${r}" title="${label+linked}" aria-label="${label+linked}" aria-pressed="false"></button>`;
+}
+function plate(b,r){
+ const source=b===0,target=b===banks.length-1,fx=!source&&!target,signal=banks[b][r].msg;
+ const message=target&&!free?patch().target[r]:signal;
+ let cls=source?'source':target?'target':'fx',title='',right='',style='';
+ if(source){
+   style=`style="--tone:${colors[r]}"`;
+   title=`<span class="plate-name">${icon('in',16)}Input ${letters[r]}</span>`;
+   right='<span class="meter" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span>';
+ }else if(target){
+   const ok=matched[r];
+   if(ok)cls+=' good';else if(signal)cls+=' bad';
+   title=`<span class="plate-name">${free?'Voice':'Target'} ${r+1}</span>`;
+   right=icon(ok?'check':signal?'x':free?'wave':'target',17);
+ }else{
+   const op=state().fx[b-1][r],rule=FX[op];
+   const content=icon('fx',16)+op;
+   title=free?`<button class="plate-name" data-op="${r}" aria-label="Change ${op} effect">${content}</button>`:`<span class="plate-name">${content}</span>`;
+   right=`<span class="rule" title="Read positions ${[...rule].join(', ')}">${rule}</span>`;
+ }
+ const status=target&&!free?(matched[r]?'Matched':signal?'Received '+[...signal].map(t=>names[t]).join(', '):'Waiting for signal'):'';
+ return `<div class="plate ${cls}${free&&!target?' editable':''}" ${style} data-b="${b}" data-row="${r}">
+ ${source?'':jack(b-1,'in',r)}
+ <div class="plate-top">${title}${right}</div>
+ <div class="screen">${glyphs(message,source&&free?r:null)}</div>
+ ${status?'<span class="sr">'+status+'</span>':''}
+ ${target?'':jack(b,'out',r)}</div>`;
+}
+function render(){
+ const focus=document.activeElement,focusId=focus?.id,keepOp=focus?.dataset.op,keepToken=focus?.dataset.token;
+ armed=null;hint=null;drag=null;rack.classList.remove('dragging');
+ banks=trace(state());matched=end(banks).map(({msg},r)=>free?!!msg:msg===patch().target[r]);
+ won=!free&&matched.every(Boolean);
+ if(won)solved.add(level);
+ $('badge').textContent=free?'Sandbox  /  3 voices':'Patch '+pad(level+1)+' / '+pad(puzzles.length);
+ $('name').textContent=patch().name;
+ $('keys').hidden=free;$('transport').hidden=!free;
+ $('puzzles').setAttribute('aria-pressed',String(!free));$('sandbox').setAttribute('aria-pressed',String(free));
+ $('keys').innerHTML=puzzles.map((p,i)=>`<button id="stage-${i}" class="${solved.has(i)?'done':''}" data-level="${i}" title="${p.name}" aria-label="Patch ${i+1}, ${p.name}${solved.has(i)?', completed':''}" ${i===level?'aria-current="step"':''}>${pad(i+1)}</button>`).join('');
+ rack.classList.toggle('deep',banks.length>3);
+ rack.innerHTML=banks.map((a,b)=>{
+   const last=b===banks.length-1;
+   return `<div class="bank" role="group" aria-label="${bankTitle(b)}"><div class="bank-name" style="--tone:${!b?'var(--sky)':last?'var(--lime)':'var(--lilac)'}">${icon(!b?'in':last?free?'wave':'target':'fx',16)}${bankTitle(b)}</div>${rows.map(r=>plate(b,r)).join('')}</div>`;
+ }).join('')+'<svg id="cables" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>';
+ $('count').innerHTML=`<span class="dots" aria-hidden="true">${matched.map(v=>`<i class="${v?'on':''}"></i>`).join('')}</span>${matched.filter(Boolean).length}/3 ${free?'live':'matched'}`;
+ $('progress').textContent=solved.size+' / '+puzzles.length+' solved';
+ $('undo').disabled=!history().length;$('hint').hidden=free||won;
+ $('next').hidden=!won;
+ $('next').innerHTML=(level===puzzles.length-1?(solved.size===puzzles.length?'Sandbox':'Unsolved'):'Next')+icon('next');
+ player();refresh();save();
+ let dest=focusId?$(focusId):keepToken?rack.querySelector(`[data-token="${keepToken}"]`):keepOp?rack.querySelector(`[data-op="${keepOp}"]`):null;
+ if(dest&&dest!==focus)dest.focus({preventScroll:true});
+}
+function draw(){
+ const bounds=rack.getBoundingClientRect(),svg=$('cables');
+ if(!svg||!bounds.width)return;
+ const scale=mobile.matches,pieces=[];
+ const at=el=>{const p=el.getBoundingClientRect();return [p.left+p.width/2-bounds.left,p.top+p.height/2-bounds.top]};
+ function curve(a,b,r=0){
+   const [x,y]=a,[X,Y]=b,dx=X-x,dy=Y-y;
+   const bow=scale?(r===1?10:-10):Math.min(31,Math.abs(dx)*.16)+r*2;
+   return scale?`M${x} ${y} C${x+bow} ${y+dy*.57} ${X+bow} ${Y-dy*.54} ${X} ${Y}`:`M${x} ${y} C${x+dx*.53} ${y+bow} ${X-dx*.52} ${Y+bow} ${X} ${Y}`;
+ }
+ const thick=scale?5:6;
+ state().links.forEach((links,g)=>links.forEach((to,r)=>{
+   if(to<0)return;
+   const from=$(portId(g,'out',r)),dest=$(portId(g,'in',to));
+   const src=banks[g][r].src,d=curve(at(from),at(dest),r),color=colors[src]||'#707a96';
+   pieces.push(`<g><path d="${d}" stroke="#060815" stroke-width="${thick+5}" transform="translate(0 2)" opacity=".91"/>
+   <path d="${d}" stroke="${color}" stroke-width="${thick+1}"/>
+   <path d="${d}" stroke="#101331" stroke-width="${thick-1}" transform="translate(0 1)" opacity=".28"/>
+   <path d="${d}" stroke="white" stroke-width="1.2" transform="translate(0 -1.3)" opacity=".32"/>
+   ${src>=0?`<path d="${d}" class="flow" stroke="#fff" stroke-width="3.3" stroke-dasharray="3 97" pathLength="100" style="animation-delay:-${(src*.5+g*.8).toFixed(1)}s"/>`:''}
+   <path class="wire-hit" d="${d}" stroke="transparent" stroke-width="18" data-unplug="${g}-${r}"/></g>`);
+ }));
+ if(hint){
+   const [a,b]=hint.map(key=>at($(key)));
+   pieces.push(`<path d="${curve(a,b)}" stroke="#c0fc72" stroke-width="3" stroke-dasharray="4 7"/>`);
+ }
+ if(drag?.moving){
+   const a=at(drag.port),b=drag.over?at(drag.over):[drag.x-bounds.left,drag.y-bounds.top];
+   const d=drag.port.dataset.side==='out'?curve(a,b):curve(b,a);
+   pieces.push(`<path d="${d}" stroke="#0a0c18" stroke-width="9"/><path d="${d}" stroke="${drag.port.style.color}" stroke-width="5"/><circle cx="${b[0]}" cy="${b[1]}" r="6" fill="#c0fc72"/>`);
+ }
+ svg.setAttribute('viewBox',`0 0 ${bounds.width} ${bounds.height}`);svg.innerHTML=pieces.join('');
+}
+function compatible(a,b){return !!(a&&b&&a.dataset.gap===b.dataset.gap&&a.dataset.side!==b.dataset.side)}
+function describe(el){return portName(+el.dataset.gap,el.dataset.side,+el.dataset.r)}
+function refresh(message){
+ const active=drag?.moving?drag.port:armed;
+ rack.querySelectorAll('.port').forEach(el=>{
+   el.classList.toggle('armed',el===active);el.classList.toggle('possible',compatible(active,el));
+   el.classList.toggle('suggest',!!hint?.includes(el.id));el.classList.toggle('over',drag?.over===el);
+   el.setAttribute('aria-pressed',String(el===active));
+ });
+ $('hint').setAttribute('aria-pressed',String(!!hint));
+ if(message)$('instruction').textContent=message;
+ else if(hint)$('instruction').textContent='Connect '+describe($(hint[0]))+' to '+describe($(hint[1]))+'.';
+ else if(active)$('instruction').textContent=describe(active)+' selected. Choose a glowing jack or press Esc.';
+ else if(free)$('instruction').textContent='Tap symbols and effect names to edit. Patch the voices, then play the loop.';
+ else if(won)$('instruction').innerHTML=solved.size===puzzles.length?'<strong>All eight patches solved!</strong> Make your own mix in Sandbox.':'<strong>Signal locked!</strong> All three messages reached their targets.';
+ else if(end(banks).some(({msg},i)=>msg&&!matched[i]))$('instruction').textContent='Pink targets got the wrong symbols. Repatch a jack or tap a cable to unplug.';
+ else $('instruction').textContent='Drag or tap two jacks to match each target. Effects read positions in order, e.g. 321 reverses the message.';
+ draw();
+}
+function change(edit){
+ const previous=clone(state()),wasWon=won,oldCount=matched.filter(Boolean).length;
+ edit(state());
+ if(JSON.stringify(previous)===JSON.stringify(state())){armed=hint=null;refresh();return}
+ history().push(previous);if(history().length>80)history().shift();
+ render();
+ if(!wasWon&&won)[392,523,659,784].forEach((n,i)=>tone(n,1,.32,i*.09));
+ else if(!free&&matched.filter(Boolean).length>oldCount){tone(523);tone(659,0,.2,.08)}
+ else if(loop===null)tone(245,1,.095);
+}
+function connect(a,b){
+ if(!compatible(a,b))return;
+ const [x,y]=a.dataset.side==='out'?[a,b]:[b,a],g=+x.dataset.gap,r=+x.dataset.r,to=+y.dataset.r;
+ change(s=>{const links=s.links[g],prior=links.indexOf(to);if(prior>=0)links[prior]=-1;links[r]=to});
+}
+function unplug(g,r){if(r>=0)change(s=>s.links[g][r]=-1)}
+function choose(el){
+ hint=null;
+ if(el===armed){
+   armed=null;
+   const g=+el.dataset.gap,r=+el.dataset.r,links=state().links[g],from=el.dataset.side==='out'?r:links.indexOf(r);
+   if(from>=0&&links[from]>=0)unplug(g,from);else refresh();
+ }else if(compatible(armed,el))connect(armed,el);
+ else{armed=el;refresh();tone(350,0,.07)}
+}
+function chooseHint(){
+ armed=null;
+ if(hint){hint=null;refresh();return}
+ const options=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+ let best=patch().route,score=-1;
+ function search(links,points){
+   const g=links.length;
+   if(g===state().links.length){
+     if(points>score&&end(trace({...state(),links})).every((x,r)=>x.msg===patch().target[r])){score=points;best=links}
+     return;
+   }
+   for(const option of options)search([...links,option],points+option.filter((to,r)=>state().links[g][r]===to).length);
+ }
+ search([],0);
+ for(let g=0;g<best.length;g++){
+   const r=best[g].findIndex((to,i)=>to!==state().links[g][i]);
+   if(r!==-1){hint=[portId(g,'out',r),portId(g,'in',best[g][r])];break}
+ }
+ refresh();
+}
+function abandon(){drag=null;armed=hint=null;rack.classList.remove('dragging');refresh()}
+function targetAt(x,y,from){
+ const hit=document.elementFromPoint(x,y),jack=hit?.closest('.port');
+ if(jack)return compatible(from,jack)?jack:null;
+ const card=hit?.closest('.plate');
+ if(card)return [...card.querySelectorAll('.port')].find(p=>compatible(from,p))||null;
+ let near=null,dist=27;
+ for(const p of rack.querySelectorAll('.port')){
+   if(!compatible(from,p))continue;
+   const box=p.getBoundingClientRect(),d=Math.hypot(box.x+box.width/2-x,box.y+box.height/2-y);
+   if(d<dist){near=p;dist=d}
+ }
+ return near;
+}
+let ignoreUntil=0;
+rack.addEventListener('pointerdown',e=>{
+ const port=e.target.closest('.port');
+ if(!port||e.button!==0||!e.isPrimary||drag)return;
+ drag={port,id:e.pointerId,x:e.clientX,y:e.clientY,moving:false,over:null};
+ port.setPointerCapture(e.pointerId);
+});
+rack.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ if(!drag.moving&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+ const wasMoving=drag.moving,prior=drag.over;
+ drag.moving=true;armed=hint=null;rack.classList.add('dragging');
+ drag.x=e.clientX;drag.y=e.clientY;drag.over=targetAt(drag.x,drag.y,drag.port);
+ if(!wasMoving||prior!==drag.over)refresh();else draw();
+});
+rack.addEventListener('pointerup',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const d=drag;drag=null;rack.classList.remove('dragging');
+ if(!d.moving)return;
+ ignoreUntil=performance.now()+220;
+ const other=targetAt(e.clientX,e.clientY,d.port);
+ if(other)connect(d.port,other);else refresh('Drop onto a glowing jack in the neighboring bank.');
+});
+rack.addEventListener('pointercancel',()=>{if(drag)abandon()});
+rack.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId)abandon()});
+rack.addEventListener('click',e=>{
+ if(e.detail&&performance.now()<ignoreUntil)return;
+ const hit=e.target.closest('button,[data-unplug]');
+ if(hit?.matches('.port'))return choose(hit);
+ if(hit?.hasAttribute('data-unplug'))return unplug(...hit.dataset.unplug.split('-').map(Number));
+ if(free&&hit?.hasAttribute('data-token')){
+   const [r,i]=hit.dataset.token.split('-').map(Number);
+   change(s=>{let a=[...s.input[r]];a[i]=tokens[(tokens.indexOf(a[i])+1)%tokens.length];s.input[r]=a.join('')});
+   if(loop===null)note(state().input[r][i]);return;
+ }
+ if(free&&hit?.hasAttribute('data-op')){
+   const r=+hit.dataset.op;change(s=>s.fx[0][r]=ops[(ops.indexOf(s.fx[0][r])+1)%ops.length]);return;
+ }
+ const card=e.target.closest('.plate');
+ if(card){
+   const ports=[...card.querySelectorAll('.port')],candidate=ports.find(p=>compatible(armed,p));
+   if(candidate||ports.length===1)return choose(candidate||ports[0]);
+   const box=card.getBoundingClientRect(),left=mobile.matches?e.clientY<box.top+box.height/2:e.clientX<box.left+box.width/2;
+   return choose(ports[left?0:1]);
+ }
+ abandon();
+});
+function switchTo(index,sandbox=false){stop();level=index;free=sandbox;render()}
+$('keys').onclick=e=>{const b=e.target.closest('[data-level]');if(b)switchTo(+b.dataset.level)};
+$('sandbox').onclick=()=>{if(!free)switchTo(level,true)};
+$('puzzles').onclick=()=>{if(free)switchTo(level)};
+$('next').onclick=()=>{
+ if(level+1<puzzles.length)switchTo(level+1);
+ else if(solved.size===puzzles.length)switchTo(level,true);
+ else switchTo(puzzles.findIndex((_,i)=>!solved.has(i)));
+};
+$('hint').onclick=chooseHint;
+$('undo').onclick=()=>{if(history().length){sessions[id()]=history().pop();render();tone(195,1,.13)}};
+$('reset').onclick=()=>{stop();change(s=>Object.assign(s,initial(patch())))};
+$('shuffle').onclick=()=>{
+ const pick=list=>list[Math.floor(Math.random()*list.length)];
+ change(s=>{
+   s.input=rows.map(()=>rows.map(()=>pick(tokens)).join(''));
+   s.fx=[rows.map(()=>pick(ops))];
+   s.links=rows.slice(0,2).map(()=>{const a=[...rows];return rows.map(()=>a.splice(Math.floor(Math.random()*a.length),1)[0])});
+ });
+};
+$('help').onclick=()=>{abandon();$('guide').showModal()};
+$('got').onclick=$('close').onclick=()=>$('guide').close();
+$('guide').onclick=e=>{if(e.target===$('guide')){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('guide').close()}};
+document.addEventListener('keydown',e=>{
+ if($('guide').open||e.altKey||e.target.tagName==='SELECT')return;
+ if(e.key==='Escape'){abandon();return}
+ if(e.key.toLowerCase()==='z'&&!e.shiftKey){e.preventDefault();$('undo').click()}
+ if(e.ctrlKey||e.metaKey)return;
+ if(e.key==='?'){e.preventDefault();$('help').click()}
+});
+render();soundUI();
+if('ResizeObserver'in window)new ResizeObserver(draw).observe(rack);
+window.addEventListener('resize',draw);
+</script>
+</body>
+</html>

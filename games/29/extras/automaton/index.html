@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clockwork Courier · The Infinite Library</title>
+<meta name="description" content="Program a little brass courier with move and turn cards. Collect a book and deliver it through four mechanical mazes in this offline puzzle game.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#08292e;--gold:#e5bc70;--cream:#fff2d6;--line:#bc975955}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 30% 25%,#16494c,transparent 65%),#061e24;color:var(--cream);font:16px/1.5 system-ui,sans-serif}
+main{width:min(1020px,94%);margin:auto;padding:clamp(16px,5vh,58px) 0}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:24px}
+small,.label{font:bold 11px/1.5 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.2em;color:var(--gold)}
+h1,h2{font:normal clamp(32px,5.2vw,62px)/1.08 Georgia,serif;letter-spacing:-.04em;margin:5px 0 0}
+h2{font-size:30px}
+button{color:inherit;cursor:pointer;background:transparent;font:600 14px system-ui;border:1px solid var(--line);border-radius:8px;padding:11px 15px;touch-action:manipulation;transition:background .15s,transform .15s}
+button:hover:enabled{background:#ffffff12;transform:translateY(-2px)}
+button:focus-visible{outline:3px solid #82ead8;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+section{display:grid;grid-template-columns:1.32fr 1fr;gap:clamp(20px,4vw,48px);align-items:center}
+.board{padding:10px;border:1px solid #d5ab61;border-radius:17px;background:#08262b;box-shadow:0 12px 40px #0004,inset 0 0 0 5px #0e393c,inset 0 0 0 6px var(--line)}
+svg{display:block;width:100%;height:auto}
+figure{margin:0}
+figcaption{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;color:#d4dfd5;font-size:13px;margin:15px 0 0}
+figcaption b{color:var(--gold)}
+p{color:#c6d9d4;margin:12px 0 20px;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:23px}
+.cards button{background:linear-gradient(145deg,#fff7e2,#eddbb6);color:var(--ink);border:3px double #b89758;box-shadow:0 4px #a68348;padding:9px 2px}
+.cards button:hover:enabled{background:#fffaf0}
+.cards strong{display:block;font:34px/1.15 system-ui;margin-bottom:4px}
+#queue{display:flex;align-content:flex-start;gap:5px;flex-wrap:wrap;padding:10px;min-height:104px;background:#041e23;border:1px solid var(--line);border-radius:10px;margin:8px 0 10px}
+#queue:empty:after{content:"Choose cards above to plot a route.";margin:auto;color:#93aaa7;font-size:14px}
+#queue button{padding:0;width:33px;height:36px;font-size:21px;color:var(--gold);background:#143f42;opacity:1}
+#queue button.active{background:var(--gold);color:var(--ink);box-shadow:0 0 14px #ebbc6466}
+#run,#next{background:var(--gold);color:var(--ink);flex:1}
+#run:hover:enabled,#next:hover{background:#ffe0a2}
+#status{min-height:47px;font-size:14px;color:#f5d69c;margin:12px 0 0}
+#next{width:100%;margin-top:5px}
+footer{padding-top:16px;margin-top:22px;border-top:1px solid var(--line);color:#9db6b3;font-size:12px}
+#bot{transition:transform .32s ease-in-out}
+@media(max-width:740px){main{width:min(94%,510px);padding:16px 0}section{grid-template-columns:1fr;gap:15px}header{margin-bottom:14px;padding-bottom:13px}h1{font-size:clamp(25px,7vw,36px)}h2{font-size:24px}figcaption{margin-top:8px}.cards{margin-bottom:16px}.cards strong{font-size:25px}p{margin:6px 0 12px}#queue{min-height:61px}footer{display:none}header button{padding:9px}small,.label{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>✦ &nbsp; The Infinite Library</small><h1>Clockwork Courier</h1></div><button id="reset">↺ Reset</button></header>
+<section>
+<figure>
+<div class="board">
+<svg viewBox="0 0 480 400" role="img" aria-label="Courier route" id="map">
+<defs>
+<linearGradient id="brass" x2=".7" y2="1"><stop stop-color="#fff1ab"/><stop offset=".45" stop-color="#dca554"/><stop offset=".8" stop-color="#a2652f"/><stop offset="1" stop-color="#efbd62"/></linearGradient>
+<linearGradient id="tile" x2="0" y2="1"><stop stop-color="#21575a"/><stop offset="1" stop-color="#133d42"/></linearGradient>
+<g id="shelf">
+<rect x="7" y="9" width="66" height="66" rx="6" fill="#04191d"/>
+<rect x="7" y="5" width="66" height="64" rx="5" fill="#634331" stroke="#bc8852" stroke-width="2"/>
+<path d="M12 11H68V34H12ZM12 40H68V63H12Z" fill="#291f20"/>
+<path d="M18 13V34M28 17V34M43 14V34M62 15V34M19 44V63M37 41V63M54 46V63" stroke="#9c5541" stroke-width="8"/>
+<path d="M35 12V34M49 15L55 33M28 41V63M45 45V63M63 40V63" stroke="#56817a" stroke-width="6"/>
+<path d="M15 19H21M40 27H46M59 21H65M16 49H22M34 57H40M51 52H57M11 36H69" stroke="#d7a55c" stroke-width="2"/>
+</g>
+<g id="book">
+<rect x="-20" y="-24" width="40" height="51" rx="5" fill="#542f25"/>
+<rect x="-19" y="-21" width="38" height="45" rx="4" fill="#ffebba"/>
+<rect x="-21" y="-26" width="40" height="45" rx="4" fill="#b44935" stroke="#f8c679" stroke-width="2"/>
+<path d="M-14-25V18M-9-20H14V13H-9Z" fill="none" stroke="#f5c984"/>
+<path d="M2-15L5-6L12-4L5-1L2 8L0-1L-7-4L0-6Z" fill="#ffdf92"/>
+</g>
+<g id="gate">
+<path d="M12 69V34A28 28 0 0 1 68 34V69Z" fill="#09242c" stroke="#e5bc70" stroke-width="4"/>
+<path d="M20 68V34A20 20 0 0 1 60 34V68Z" fill="#337e74" stroke="#9adace" stroke-width="2"/>
+<path d="M40 18L44 34L56 39L44 43L40 59L36 43L24 39L36 34Z" fill="#fff1bd"/>
+<path d="M7 70H73" stroke="#f8d68b" stroke-width="5"/>
+</g>
+</defs>
+<g id="floor"></g>
+<g id="parcel"><use href="#book" transform="rotate(12)"/></g>
+<g id="bot">
+<ellipse cy="6" rx="28" ry="25" fill="#04171c" opacity=".6"/>
+<g id="heading"><path d="M27-11L39 0L27 11Z" fill="#fff2b0"/>
+<rect x="-18" y="-29" width="36" height="58" rx="9" fill="#061b22" stroke="#b48146" stroke-width="3"/>
+<circle r="25" fill="url(#brass)" stroke="#ffde8b" stroke-width="2"/>
+<circle r="19" fill="#794a28"/><circle r="17" fill="#12323a" stroke="#efbc66" stroke-width="2"/>
+<path d="M5-8V-4M5 4V8" stroke="#a1fff1" stroke-linecap="round" stroke-width="5"/>
+<path d="M-24 0H-32" stroke="#f3c477" stroke-width="4"/><circle cx="-32" r="4" fill="#efb054"/>
+</g>
+<use id="cargo" href="#book" transform="translate(-18 -16) scale(.5)"/>
+</g>
+</svg>
+</div>
+<figcaption><span><b>➤</b> Courier</span><span><b>✦</b> Red book</span><span><b>⌂</b> Delivery arch</span></figcaption>
+</figure>
+<article>
+<small id="level"></small><h2 id="name"></h2>
+<p>Pick up the red book, then reach the arch. Move advances one tile. Turns rotate in place. Avoid the shelves.</p>
+<div class="cards">
+<button data-c="L"><strong>↶</strong>Turn left</button>
+<button data-c="M"><strong>↑</strong>Move</button>
+<button data-c="R"><strong>↷</strong>Turn right</button>
+</div>
+<div class="row"><span class="label">Your program</span><small id="count"></small></div>
+<div id="queue" aria-label="Program cards"></div>
+<div class="row"><button id="undo">Undo</button><button id="clear">Clear</button><button id="run">▶ Run</button></div>
+<p id="status" role="status"></p>
+<button hidden id="next"></button>
+</article>
+</section>
+<footer><span>← &nbsp; ↑ &nbsp; → &nbsp; Add cards &nbsp; · &nbsp; Enter to run &nbsp; · &nbsp; Backspace to undo</span><span>Tap a queued card to remove it.</span></footer>
+</main>
+<script>
+const levels=[
+['The reading room',['##...G','...##.','S.B...','.#..#.','...##.']],
+['The crooked stacks',['....#G','.##.#.','.B#...','#.###.','S.....']],
+['The spiral archive',['S....#','####.#','#B.#..','#.###.','#....G']],
+['The last dispatch',['..B#G.','.###.#','...#..','##.##.','S.....']]
+];
+const $=id=>document.getElementById(id),cards=[...document.querySelectorAll('[data-c]')],icons={M:'↑',L:'↶',R:'↷'},words={M:'Move',L:'Turn left',R:'Turn right'};
+const cardLimit=48;
+let level=0,grid,start,pos,dir,book,queue=[],busy=false,won=false,timer;
+function draw(){
+ $('bot').style.transform='translate('+(pos%6*80+40)+'px,'+(Math.floor(pos/6)*80+40)+'px)';
+ $('heading').setAttribute('transform','rotate('+dir*90+')');
+ $('cargo').style.display=book?'':'none';
+ $('parcel').style.display=book?'none':'';
+ $('map').setAttribute('aria-label','Courier in row '+(Math.floor(pos/6)+1)+', column '+(pos%6+1)+', facing '+['east','south','west','north'][dir]+'. '+(book?'Carrying the book. ':'')+'Map rows, # means shelf, S start, B book, G arch. '+levels[level][1].join(' / '));
+}
+function rewind(){pos=start;dir=0;book=false;draw()}
+function controls(){
+ $('queue').replaceChildren();
+ queue.forEach((c,i)=>{let b=document.createElement('button');b.textContent=icons[c];b.title='Remove '+words[c]+' · '+(i+1);b.disabled=busy||won;b.onclick=()=>edit(i);$('queue').append(b)});
+ $('count').textContent=queue.length+' / '+cardLimit;
+ cards.forEach(b=>b.disabled=busy||won||queue.length>=cardLimit);
+ for(let id of ['run','undo','clear'])$(id).disabled=busy||won||!queue.length;
+ $('next').hidden=!won;$('reset').textContent=busy?'■ Stop':'↺ Reset';
+}
+function load(){
+ clearTimeout(timer);busy=won=false;queue=[];grid=levels[level][1].join('');start=grid.indexOf('S');
+ $('level').textContent='Delivery 0'+(level+1)+' / 04';$('name').textContent=levels[level][0];
+ let html='';
+ [...grid].forEach((c,i)=>{
+ let x=i%6*80,y=Math.floor(i/6)*80;
+ html+='<g transform="translate('+x+' '+y+')"><rect x="2" y="2" width="76" height="76" rx="8" fill="url(#tile)" stroke="#477070"/><path d="M40 35L45 40L40 45L35 40Z" fill="#679190" opacity=".45"/>'+(c==='#'?'<use href="#shelf"/>':c==='G'?'<use href="#gate"/>':c==='S'?'<circle cx="40" cy="40" r="31" fill="none" stroke="#dfbd79" stroke-dasharray="3 5"/>':'')+'</g>';
+ if(c==='B')$('parcel').setAttribute('transform','translate('+(x+40)+' '+(y+40)+')');
+ });
+ $('floor').innerHTML=html;rewind();controls();$('status').textContent='The courier starts facing right.';
+}
+function edit(c){
+ if(busy||won)return;
+ if(typeof c==='number')queue.splice(c,1);else if(c==='clear')queue=[];else if(queue.length<cardLimit)queue.push(c);
+ rewind();controls();$('status').textContent='Run starts from the brass circle.';
+}
+function finish(msg,success=false){
+ busy=false;won=success;controls();$('status').textContent=msg;
+ $('next').textContent=level===3?'↻ Play again':'Next delivery →';
+}
+function run(){
+ if(busy||won||!queue.length)return;
+ rewind();busy=true;controls();let i=0;
+ function step(){
+ if(i===queue.length){finish(book?'Book secured. Extend your route to the arch.':'Find the red book before delivering.');return}
+ let c=queue[i];if(i)$('queue').children[i-1].className='';
+ $('queue').children[i++].className='active';
+ if(c==='M'){
+ let n=pos+[1,6,-1,-6][dir];
+ if(!grid[n]||grid[n]==='#'||Math.abs(n%6-pos%6)>1){finish('Blocked at card '+i+'. Edit your route and run again.');$('queue').children[i-1].className='active';return}
+ pos=n;if(grid[pos]==='B')book=true;
+ }else dir=(dir+(c==='L'?3:1))%4;
+ draw();$('status').textContent=(book?'Book aboard':'On the way')+' · Card '+i+' of '+queue.length;
+ if(book&&grid[pos]==='G'){timer=setTimeout(()=>finish(level===3?'✦ All four books delivered. The library is complete!':'✦ Delivered in '+i+' cards!',true),350);return}
+ timer=setTimeout(step,395)
+ }
+ timer=setTimeout(step,350)
+}
+cards.forEach(b=>b.onclick=()=>edit(b.dataset.c));
+$('undo').onclick=()=>edit(-1);$('clear').onclick=()=>edit('clear');$('run').onclick=run;
+$('reset').onclick=()=>{if(busy){clearTimeout(timer);rewind();finish('Stopped. Your cards are saved.')}else load()};
+$('next').onclick=()=>{level=(level+1)%levels.length;load()};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ let c={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'M',Backspace:-1}[e.key];
+ if(c!==undefined){e.preventDefault();edit(c)}
+ else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();if(won)$('next').click();else run()}
+});
+load();
+</script>
+</body>
+</html>

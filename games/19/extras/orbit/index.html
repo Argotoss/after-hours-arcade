@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orbit Lock · Mechanical Gallery</title><meta name="description" content="Turn linked brass rings to guide three red suns into arched apertures in this quiet mechanical puzzle."><style>
+*{box-sizing:border-box}body{margin:0;background:#f7f3e7;color:#154845;text-align:center;font:16px Georgia,serif}main{max-width:620px;margin:auto;padding:4vh 16px}small,button,output{font:600 11px system-ui;letter-spacing:2px;text-transform:uppercase}h1{font-size:clamp(42px,8vw,66px);font-weight:400;margin:8px}p{margin:8px 0 18px;line-height:1.45}button{border:1px solid #a69b78;color:inherit;background:transparent;padding:12px;cursor:pointer;border-radius:3px}button:hover,button[aria-pressed=true]{background:#164744;color:ivory}svg{display:block;width:min(100%,55vh);margin:10px auto;filter:drop-shadow(0 7px 7px #18352f26)}g[role]{cursor:pointer;outline:none}g[role]:hover .band,g[role]:focus-visible .band{stroke:#f6d990}output{display:block;margin:18px 0;color:#a33b27}nav{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+</style><main><small>Mechanical gallery &nbsp; / &nbsp; 03</small><h1>Orbit Lock</h1><p>Guide each red sun into its arch.<br>Turning a ring also moves its neighbor.</p><nav id="levels"></nav>
+<svg viewBox="-200 -200 400 400" aria-label="Three linked rings" id="dial"><defs><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#926530"/><stop offset=".35" stop-color="#eed28b"/><stop offset=".7" stop-color="#ad7939"/><stop offset="1" stop-color="#f2d394"/></linearGradient></defs>
+<circle r="193" fill="#103f40" stroke="#bc9354" stroke-width="4"/><circle r="181" fill="none" stroke="#cba868" stroke-width="5" stroke-dasharray="1 8.477"/><g id="rings"></g><path fill="#d8b474" d="M0-31 6-6 28 0 6 6 0 31-6 6-28 0-6-6Z"/><circle r="5" fill="#164744"/></svg>
+<nav id="turns"></nav><output id="status" aria-live="polite"></output><button onclick="start(level)">Reset</button></main>
+<script>
+const el=id=>document.getElementById(id),names=['Outer','Middle','Inner'],targets=[0,4,8],presets=[[1,1,2],[3,2,3],[5,4,3]];
+let level,pos,moves;
+names.forEach((name,i)=>{
+let r=151-48*i;
+el('levels').insertAdjacentHTML('beforeend',`<button onclick="start(${i})">Plate 0${i+1}</button>`);
+el('turns').insertAdjacentHTML('beforeend',`<button onclick="turn(${i})">${name} ↻</button>`);
+el('rings').insertAdjacentHTML('beforeend',`<g role="button" aria-label="Turn ${name} ring" tabindex="0" onclick="turn(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();turn(${i})}">
+<circle r="${r}" fill="none" stroke="url(#gold)" stroke-width="40" class="band"/>
+<circle r="${r}" fill="none" stroke="#805525" stroke-width="29" stroke-dasharray="1 ${2*Math.PI*r/12-1}"/>
+<g transform="rotate(${targets[i]*30}) translate(0 -${r})"><path d="M-14 16V-3A14 14 0 0 1 14-3V16Z" fill="#103f40" stroke="#fff1bc" stroke-width="2"/></g>
+<circle id="sun${i}" cy="-${r}" r="10" fill="#d43c24" stroke="#fff2c4" stroke-width="2"/></g>`)
+});
+function start(n){
+level=n;moves=0;let a=presets[n];
+pos=targets.map((t,i)=>(t+24-a[i]-a[(i+2)%3])%12);
+Array.from(el('levels').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===n));paint()
+}
+function turn(i){if(won())return;for(let j of [i,(i+1)%3])pos[j]=(pos[j]+1)%12;moves++;paint()}
+function won(){return pos.every((p,i)=>p===targets[i])}
+function paint(){
+pos.forEach((p,i)=>el('sun'+i).setAttribute('transform','rotate('+p*30+')'));
+el('status').textContent=(won()?'Lock opened · ':'')+moves+(moves===1?' turn':' turns')
+}
+start(0)
+</script></html>

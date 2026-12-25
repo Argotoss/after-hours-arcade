@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidemaker · Salt &amp; Silk</title>
+<meta name="description" content="Paint ocean currents and reefs, plot a treasure route and launch an uncrewed skiff in Tidemaker, a pocket nautical puzzle and chart editor for Salt & Silk.">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173b40;background:radial-gradient(ellipse at top,#20515a,#092834 75%);min-height:100vh;font:15px/1.5 system-ui,sans-serif}
+main{width:min(1040px,94%);margin:auto;padding:4vh 0}header,.row,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{color:#f6ebce;margin-bottom:24px}header svg{width:68px;color:#edbb70}h1,h2{font:normal 52px/1 Georgia,serif;margin:3px 0}h2{font-size:28px;margin:12px 0}small,label{display:block;text-transform:uppercase;letter-spacing:.18em;font:bold 11px system-ui}header small{color:#e6bc7c}select,button,input{font:600 14px system-ui;border:1px solid #123b4044;border-radius:7px;padding:11px;background:#fff9e8;color:inherit;min-width:0}select{margin-left:auto;background:#123643;color:#f6ebce;border-color:#e6bc7c88}button,select{cursor:pointer}button:hover{filter:brightness(.94)}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffa946;outline-offset:1px}
+article{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
+section{padding:10px;background:#0b2933;border:1px solid #bdae815e;border-radius:14px;box-shadow:0 12px 35px #061e2766}
+#sea{position:relative;display:grid;grid-template-columns:repeat(9,1fr);aspect-ratio:9/7;overflow:hidden;border-radius:6px;touch-action:none;user-select:none;background:radial-gradient(ellipse at 75% 25%,#328f8c,transparent 55%),linear-gradient(135deg,#23777c,#135465)}
+#sea button{position:relative;border:0;border-radius:0;padding:0;box-shadow:inset 0 0 0 .55px #badfcd44;background:transparent;display:grid;place-items:center;min-height:0}#sea button:hover{background:#e2fff327}#sea button:focus-visible{outline-offset:-3px}
+svg{display:block}#sea button svg{width:82%;position:absolute}#sea button:nth-child(4n){background-color:#b3fdef07}
+#trail,#boat{position:absolute;pointer-events:none;width:100%;inset:0}#boat{width:11.11112%;transition:transform .32s ease;filter:drop-shadow(1px 3px 2px #09283288)}
+footer{color:#d5ecdf;font-size:13px;padding:10px 4px 0;justify-content:space-around}footer span{display:flex;align-items:center;gap:5px}footer svg{width:26px}
+aside{background:linear-gradient(120deg,#fff7dd,#efe2c3);padding:22px;border-radius:14px;box-shadow:inset 0 0 0 5px #ecdcb9,inset 0 0 0 6px #b58b5055}p{margin:6px 0 18px;font-size:14px}label,aside small{color:#795231}#tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:9px 0}#tools button{background:#27676c;color:white;padding:6px}#tools button[aria-pressed=true]{background:#102e38;box-shadow:0 0 0 3px #d99238}#tools svg{width:36px;margin:auto;max-width:100%}#tools button:nth-child(n+5){grid-column:span 2;font-size:13px;padding:10px}
+.row{gap:6px}.row>*{flex:1}#launch{width:100%;background:#a44c28;color:white;border:0;font-size:16px;margin:14px 0 0;padding:13px}#status{min-height:3.3em;font:italic 16px/1.35 Georgia,serif;padding-top:10px;margin-bottom:12px}details{border-top:1px solid #815e353d;padding-top:10px}summary{cursor:pointer;font-weight:600;font-size:14px}input{width:100%;margin:8px 0;font:14px monospace}#note{font-size:12px}
+@media(max-width:800px){article{grid-template-columns:1fr}main{max-width:650px;padding:15px 0}header{margin-bottom:14px}h1{font-size:36px}header svg{width:45px}select{font-size:12px;padding:9px}aside{padding:18px}h2{font-size:23px;margin:6px 0}p{margin-bottom:10px}section{padding:6px}footer{font-size:11px;gap:4px;padding-top:4px}#tools{grid-template-columns:repeat(6,1fr)}#tools button:nth-child(n+5){grid-column:auto;padding:2px;font-size:12px}#launch{margin-top:8px}#status{min-height:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 80 80" fill="none" stroke="currentColor"><circle cx="40" cy="40" r="31"/><circle cx="40" cy="40" r="26" stroke-dasharray="1 3"/><path d="M17 17L63 63M63 17L17 63M40 1L46 34 79 40 46 46 40 79 34 46 1 40 34 34Z"/><path fill="currentColor" d="M40 1V40L34 34ZM40 40H79L46 46ZM40 40V79L34 46ZM1 40H40L34 34Z"/></svg>
+<div><small>Salt &amp; Silk</small><h1>Tidemaker</h1></div>
+<select id="charts" aria-label="Select chart"><option>01 · Lantern Bay</option><option>02 · Pearl Sound</option><option>03 · The Narrows</option></select>
+</header>
+<article>
+<section><div id="sea" aria-label="Current chart"></div><footer id="legend"></footer></section>
+<aside>
+<small>Navigator’s desk</small><h2>Chart the tide</h2>
+<p>Your skiff starts east and sails straight until a current turns it. Collect the chest, then reach the lighthouse. Avoid reefs and the chart edge.</p>
+<label>Paint a tile · drag to draw</label>
+<div id="tools"></div>
+<div class="row"><button id="undo">↶ Undo</button><button id="reset">Reset chart</button></div>
+<button id="launch">Launch skiff →</button>
+<p id="status" role="status"></p>
+<details><summary>Share a chart</summary>
+<input id="code" placeholder="Paste chart code" aria-label="Chart code" autocomplete="off" spellcheck="false">
+<div class="row"><button id="export">Export</button><button id="import">Import</button></div><div id="note" role="status"></div>
+</details>
+</aside>
+</article>
+</main>
+<script>
+const $=id=>document.getElementById(id),sea=$('sea'),say=s=>$('status').textContent=s;
+const levels=[
+[46,21,16,[3,5,10,19,24,28,32,33,40,43,50,53,60],{48:1,37:2}],
+[9,40,7,[2,4,12,17,19,22,25,30,35,37,43,47,50,59],{11:3,42:1,56:2}],
+[54,31,8,[0,3,6,10,13,17,19,21,23,27,32,35,37,40,43,48,50,57,60],{56:1,29:2,30:3,51:4,47:1}]
+];
+const svg=body=>'<svg viewBox="0 0 48 48" aria-hidden="true">'+body+'</svg>';
+const icons=[
+'<path d="M10 24q4 -4 8 0t8 0t8 0" fill="none" stroke="#a7e8d6" opacity=".34" stroke-width="1.5"/>',
+...[0,90,180,270].map(a=>'<path transform="rotate('+a+' 24 24)" d="M24 39V10M11 23L24 10L37 23" fill="none" stroke="#c1ffea" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'),
+'<path fill="#102f3c" stroke="#639794" d="M2 36L12 17L18 21L26 6L34 24L39 19L46 36Z"/><path fill="#a2c2ad" d="M19 21L26 6L30 17L26 14ZM6 30L12 17L16 20L12 21Z"/><path stroke="#bcead9" fill="none" d="M3 37Q10 35 17 37T32 37T45 37"/>',
+'<circle cx="24" cy="24" r="21" fill="#163949" stroke="#fadd9d"/><g stroke="#fadd9d" stroke-width="3" fill="none"><circle cx="24" cy="13" r="4"/><path d="M24 17V37M16 21H32M10 26Q24 47 38 26M10 32V26H16M38 32V26H32"/></g>',
+'<path d="M5 22Q5 10 14 10H34Q43 10 43 22V37H5Z" fill="#aa532b" stroke="#653022" stroke-width="3"/><path d="M5 22H43M12 12V37M36 12V37" stroke="#ffcb58" stroke-width="4"/><rect x="19" y="19" width="10" height="10" rx="2" fill="#ffe698"/><path fill="#fff3ac" d="M38 1L40 7L46 9L40 11L38 17L36 11L30 9L36 7Z"/>',
+'<path fill="#ffd675" d="M1 7L47 20V7L1 20Z"/><path fill="#fff2cd" d="M17 10H31L35 40H13Z"/><path fill="#d9613e" d="M12 11L24 2L36 11ZM16 19H32L33 26H15ZM14 33H34L35 40H13Z"/><path stroke="#102f3c" stroke-width="4" d="M9 41H39M15 17H33"/>'
+].map(svg);
+const names=['Erase','North','East','South','West','Reef','Harbor','Treasure','Goal'];
+$('legend').innerHTML=[6,7,8,5].map(k=>'<span>'+icons[k]+names[k]+'</span>').join('');
+let base,map,historyStack=[],tool=1,drag=false,timer,steps,seen,pos,dir,loot,path;
+const cells=Array.from({length:63},(_,i)=>{
+ const b=document.createElement('button');sea.append(b);
+ b.onpointerdown=e=>{if(timer)return;drag=true;historyStack.push(map.slice());paint(i)};
+ b.onclick=e=>{if(!e.detail&&!timer){historyStack.push(map.slice());paint(i)}};
+ return b
+});
+sea.insertAdjacentHTML('beforeend','<svg id="trail" viewBox="0 0 900 700"><polyline fill="none" stroke="#ffda87" stroke-width="5" stroke-dasharray="9 9"/></svg><svg id="boat" viewBox="0 0 50 50"><path fill="#f3a44c" stroke="#502f22" stroke-width="2" d="M6 14Q32 8 46 25Q32 42 6 36Z"/><path fill="#79442e" d="M10 18Q30 14 40 25Q30 36 10 32Z"/><path fill="#fff1ce" d="M15 13Q31 14 34 25Q31 36 15 37Q23 25 15 13Z"/></svg>');
+sea.onpointermove=e=>{if(drag)paint(cells.indexOf(document.elementFromPoint(e.clientX,e.clientY)?.closest('button')))};
+window.onpointerup=window.onpointercancel=()=>{if(drag&&String(historyStack.at(-1))===String(map))historyStack.pop();drag=false};
+function paint(i){if(i<0||map[i]>=6||map[i]===tool||timer)return;map[i]=tool;dock()}
+function draw(){cells.forEach((b,i)=>{b.innerHTML=icons[map[i]];b.setAttribute('aria-label',String.fromCharCode(65+i%9)+(1+Math.floor(i/9))+' '+names[map[i]])});$('undo').disabled=!historyStack.length}
+for(let k of [1,2,3,4,5,0]){
+ const b=document.createElement('button');b.innerHTML=k&&k<5?icons[k]:names[k];b.title=names[k];b.setAttribute('aria-label',names[k]);$('tools').append(b);
+ b.onclick=()=>{tool=k;for(let t of $('tools').children)t.setAttribute('aria-pressed',t===b)};if(k===1)b.click()
+}
+function place(){
+ let x=pos%9,y=Math.floor(pos/9);
+ $('boat').style.transform='translate('+x*100+'%,'+y*100+'%) rotate('+((dir-2)*90)+'deg)';
+ path.push([100*x+50,100*y+50]);$('trail').firstChild.setAttribute('points',path.join(' '))
+}
+function finish(msg){clearInterval(timer);timer=null;$('launch').textContent='Launch skiff →';say(msg)}
+function dock(){
+ finish('Moored at harbor · ready to sail');pos=map.indexOf(6);dir=2;loot=false;steps=0;seen=new Set();path=[];draw();$('boat').style.transition='none';place();$('boat').getBoundingClientRect();$('boat').style.transition=''
+}
+function load(data){base=data;map=base.slice();historyStack=[];dock()}
+function puzzle(){let [h,c,g,rocks,arrows]=levels[$('charts').selectedIndex],m=Array(63).fill(0);rocks.forEach(i=>m[i]=5);Object.assign(m,arrows);m[h]=6;m[c]=7;m[g]=8;load(m)}
+$('charts').onchange=puzzle;$('reset').onclick=()=>load(base);
+$('undo').onclick=()=>{if(historyStack.length){map=historyStack.pop();dock()}};
+$('launch').onclick=()=>{
+ if(timer)return dock();dock();$('launch').textContent='Recall skiff';say('Under way…');
+ timer=setInterval(()=>{
+ let next=pos+[0,-9,1,9,-1][dir];
+ if(next<0||next>=63||Math.abs(pos%9-next%9)>1)return finish('Off the chart! Turn sooner.');
+ if(map[next]===5)return finish('Reef ahead! Divert the current.');
+ pos=next;steps++;let tile=map[pos];if(tile>0&&tile<5)dir=tile;
+ place();if(tile===7){loot=true;cells[pos].innerHTML=icons[0]}
+ if(tile===8)return finish(loot?'Treasure delivered in '+steps+' moves!':'Empty hold! Visit the chest first.');
+ let key=[pos,dir,loot].join();if(seen.has(key))return finish('Caught in a loop! Change a current.');
+ seen.add(key);say('Move '+steps+' · '+(loot?'Treasure aboard':'Seeking treasure'))
+ },380)
+};
+$('export').onclick=()=>{
+ let s='TS1';for(let i=0;i<63;i+=2)s+=String.fromCharCode(map[i]*9+(map[i+1]||0));
+ $('code').value=btoa(s);$('code').select();$('note').textContent='Copy the selected code to share.'
+};
+$('import').onclick=()=>{
+ try{
+ let s=atob($('code').value.trim()),m=[];
+ if(s.length!==35||!s.startsWith('TS1'))throw Error();
+ for(let i=3;i<s.length;i++){let v=s.charCodeAt(i);if(v>80)throw Error();m.push(Math.floor(v/9),v%9)}
+ if(m.pop()||[6,7,8].some(k=>m.filter(x=>x===k).length!==1))throw Error();
+ $('charts').selectedIndex=-1;load(m);$('note').textContent='Custom chart loaded.'
+ }catch{$('note').textContent='Invalid chart code. Check the full text.'}
+};
+puzzle()
+</script>
+</body>
+</html>

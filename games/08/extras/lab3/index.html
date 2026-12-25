@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#362b68">
+<meta name="description" content="Recover twelve corrupted floppy disks in Echo Vault, an offline Dead Internet puzzle game. Decode pixel faces, mix colors and rebuild missing avatars.">
+<title>Echo Vault · Dead Internet</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#221b45;--cream:#fff2d6;--purple:#6644db;--board:clamp(388px,min(53vw,100svh - 185px),486px);--edge:3px}
+body{margin:0;color:var(--ink);background:#30275c;font:16px/1.35 "Trebuchet MS",Arial,sans-serif;isolation:isolate}
+button{color:inherit;font:inherit;cursor:pointer;background:none;padding:0;border:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #3068fc;outline-offset:3px;z-index:3}
+button:disabled{cursor:default}
+button svg{pointer-events:none}
+svg{display:block;shape-rendering:crispEdges;flex-shrink:0}
+svg.icon{width:1.28em;height:1.28em}
+.mono,.menu,.tag,.meter,.key,.meta,.status,.count,.caption{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-weight:700}
+#sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(#2c255f 3%,#6551b5 39%,#d676b2 66%,#ffb18a 79%,#583677)}
+#sky>svg{width:100%;height:100%}
+.twinkle{animation:twinkle 3s steps(2) infinite}
+@keyframes twinkle{50%{opacity:.26}}
+.menu{height:40px;padding:0 clamp(12px,2.1vw,38px);background:#fff3dc;border-bottom:3px solid var(--ink);box-shadow:inset 0 -2px #ddc5bc;display:flex;align-items:center;font-size:14px;gap:8px;white-space:nowrap}
+.menu button,.brand,.status{display:inline-flex;align-items:center;gap:8px;height:100%;padding:0 10px}
+.brand{font-family:Arial,sans-serif;letter-spacing:-.4px;font-size:16px;font-weight:900;padding-left:0}
+.brand svg{width:24px;height:24px}
+.menu button:hover,.menu button:focus-visible{background:var(--ink);color:#fff3dc;outline:none}
+.sep{height:20px;border-left:2px solid #42345955;border-right:2px solid #fff}
+.space{flex:1}
+.status{font-size:12px;padding:0 4px;gap:7px}
+.status:before{content:"";width:8px;height:8px;background:#48de98;box-shadow:0 0 0 2px var(--ink)}
+.status.temp:before{background:#ffab4a}
+#clock{font-variant-numeric:tabular-nums;margin-left:9px}
+.desk{min-height:calc(100svh - 40px);padding:24px 12px 32px;display:grid;place-items:center}
+.window,dialog{background:var(--cream);border:var(--edge) solid var(--ink);border-radius:11px;box-shadow:inset 3px 3px #fffdf6,inset -4px -4px #d5ac99,5px 6px 0 var(--ink),0 25px 56px #25174259;overflow:hidden}
+.window{width:min(calc(var(--board) + 432px),100%);max-width:925px}
+.bar{background:#6547d7;border-bottom:3px solid var(--ink);box-shadow:inset 0 3px #b3a5ff,inset 0 -3px #453199;display:flex;align-items:center;gap:14px;padding:11px 18px;color:#fff4db}
+#brandIcon{width:35px;transform:rotate(-8deg);filter:drop-shadow(2px 2px #2c205a)}
+h1,h2,h3,p{margin:0}
+h1{width:194px;filter:drop-shadow(2px 3px 0 #352571)}
+h1 svg{width:100%;height:auto}
+.lines{height:18px;flex:1;opacity:.7;background:repeating-linear-gradient(180deg,#4230a1 0 2px,#9883ff 2px 4px,transparent 4px 7px)}
+.meter{display:flex;align-items:center;font-size:13px;gap:10px;letter-spacing:.1px}
+#progress{display:flex;gap:3px}
+#progress i{width:8px;height:17px;border:2px solid #2e225b;background:#44319a;box-shadow:0 1px #9783f9}
+#progress .done{background:#70ffcd;box-shadow:inset 0 2px #e6fff6}
+#progress .here{background:#ffbf65}
+.game{display:grid;grid-template-columns:var(--board) 1fr;gap:26px;padding:23px 26px 26px 23px}
+.screen{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));padding:clamp(10px,1.15vw,16px);gap:clamp(7px,.8vw,11px);background:#191630;border:3px solid #1d1838;border-radius:12px;box-shadow:0 3px #fffefa,0 -3px #bfa18e,inset 0 4px 0 #100e26;aspect-ratio:1;width:100%;align-self:center;isolation:isolate}
+.screen:after{content:"";position:absolute;inset:3px;border-radius:8px;background:repeating-linear-gradient(transparent 0 3px,#0b08250d 3px 4px);pointer-events:none}
+.cell{background:linear-gradient(145deg,#393260,#2a264d);border-radius:7px;box-shadow:inset 0 2px #514875,inset 0 -3px #211d40;position:relative;display:grid;place-items:center;min-height:0;min-width:0}
+.face{width:81%;height:auto;max-height:100%;overflow:visible;filter:drop-shadow(0 4px 0 #120e2a66);pointer-events:none}
+.cell.gap{background:radial-gradient(ellipse,#653677,#412858);outline:3px dashed #ff96bf;outline-offset:-3px;box-shadow:inset 0 0 20px #21193555}
+.gap svg{width:35%;color:#ff95c3;filter:drop-shadow(3px 4px 0 #21183f);animation:float 2s steps(4) infinite}
+@keyframes float{50%{transform:translateY(-5px)}}
+.cell.fixed{outline:3px solid #72fad0;outline-offset:-3px;background:#234658}
+.fixed .face{animation:pop .42s cubic-bezier(.15,1.65,.4,1)}
+@keyframes pop{from{transform:scale(.3) rotate(-17deg)}to{transform:none}}
+.fixed i{position:absolute;left:50%;top:50%;width:7px;height:7px;background:var(--c);animation:burst .79s ease-out both;z-index:4}
+@keyframes burst{0%{opacity:0}15%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(clamp(65px,10vw,128px)) rotate(150deg)}}
+.panel{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0}
+.heading{position:relative;padding-right:64px}
+.tag{color:#6941bf;font-size:14px;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.tag:before{content:"";width:16px;height:10px;background:repeating-linear-gradient(115deg,#8654eb 0 3px,transparent 3px 5px)}
+h2{font-size:clamp(26px,2.65vw,34px);line-height:1.08;letter-spacing:-1.3px;font-family:"Arial Black","Trebuchet MS",Arial,sans-serif;font-weight:900;margin:6px 0 8px}
+#disk{width:55px;position:absolute;right:5px;top:3px;transform:rotate(9deg);filter:drop-shadow(3px 3px #d7b699)}
+#prompt{color:#4b4061;font-size:16px;line-height:1.3;font-weight:600;letter-spacing:-.25px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.choice,.action,.disk-btn,.close{background:#fffaf0;border:2px solid var(--ink);border-radius:7px;box-shadow:inset 0 -4px #e1ccbd,2px 3px var(--ink);position:relative;display:flex;align-items:center;justify-content:center;transition:background .12s,transform .12s,box-shadow .12s}
+.choice{height:calc(var(--board) * .227);padding-bottom:4px}
+.choice .face{height:86%;width:auto;max-width:90%;filter:drop-shadow(0 3px 0 #2718422e)}
+.key{width:21px;height:22px;background:#f2e7d8;border:1px solid #bbaaa6;box-shadow:0 1px #baa4a1;font-size:13px;position:absolute;top:7px;left:7px;border-radius:4px;display:grid;place-items:center;line-height:1}
+@media(hover:hover){
+.choice:hover:not(:disabled),.action:hover,.disk-btn:hover,.close:hover{background:#fff0a7;transform:translate(-1px,-2px);box-shadow:inset 0 -4px #edc27a,3px 5px var(--ink)}
+}
+.choice:active:not(:disabled),.action:active,.disk-btn:active,.close:active{transform:translate(2px,3px);box-shadow:inset 0 -3px #221b4522}
+.choice.wrong{background:#ffd2d4;box-shadow:inset 0 -4px #e6a4a4,2px 3px var(--ink)}
+.wrong .face{opacity:.48}
+.choice.wrong .key{background:#ad264f;color:white;border:0}
+.shake{animation:shake .28s steps(4)}
+@keyframes shake{25%{transform:translateX(-4px)}70%{transform:translateX(4px)}}
+.choice.correct{background:#a4f3cd;box-shadow:inset 0 -4px #73d5ad,2px 3px var(--ink)}
+.correct .key{background:#167451;border:0;color:white}
+.choice.rest{opacity:.52}
+.tools{border-top:2px dashed #cdb6a4;padding-top:16px;display:flex;gap:14px;align-items:center;min-height:72px}
+.action{gap:8px;padding:10px 15px 12px;background:#ffdc76;box-shadow:inset 0 -4px #e8a352,2px 3px var(--ink);font-weight:800;white-space:nowrap;line-height:1.3}
+.action.next{background:#89ebc6;box-shadow:inset 0 -4px #49b693,2px 3px var(--ink)}
+.meta{font-size:12px;color:#75617a;line-height:1.5;margin-left:auto}
+.readout{flex:1;font-size:14px;line-height:1.3;font-weight:600}
+.readout b{display:block;margin-bottom:3px;color:#663bbc;font-size:15px}
+.readout.fail b{color:#a12753}
+.readout.win b{color:#116446}
+.tools.active{gap:10px;padding-top:11px}
+.active .action{padding:10px 12px 12px;font-size:14px}
+.caption{position:absolute;bottom:5px;font-size:12px;background:#201838;color:white;padding:1px 5px;border-radius:3px;line-height:1.3}
+.paint .face{max-height:75%;transform:translateY(-7%)}
+dialog{color:var(--ink);width:min(490px,calc(100% - 34px));max-height:90svh;padding:0;overflow:auto}
+dialog::backdrop{background:#110d30a8;backdrop-filter:blur(3px)}
+.dialog-title{font-size:19px;font-weight:900;justify-content:space-between;letter-spacing:-.5px}
+.close{background:#ff9ebe;width:30px;height:30px;color:var(--ink);font-size:16px;border-radius:5px;box-shadow:inset 0 -3px #e36d9a,2px 2px var(--ink)}
+.content{padding:22px 24px 26px}
+.content p{margin-bottom:16px}
+.content .action{margin:22px auto 0}
+.library{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.disk-btn{flex-direction:column;gap:5px;padding:10px 2px 8px;font-size:13px;font-weight:bold}
+.disk-btn svg{width:66%}
+.disk-btn[aria-current]{background:#e2d7ff}
+.disk-btn .badge{position:absolute;top:4px;right:3px;color:#104938;background:#89ebc6;border-radius:50%;border:2px solid var(--ink);width:22px;height:22px}
+.guide{display:flex;align-items:center;gap:5px;justify-content:center;margin:0 auto 20px;padding:12px;background:#302958;border-radius:7px;color:white;font-size:26px}
+.guide .face{width:23%}
+.guide svg.icon{width:9%}
+.content h3{margin:12px 0 8px;font-size:21px}
+.victory{text-align:center}
+.victory>svg{width:104px;margin:5px auto 20px;transform:rotate(-8deg);filter:drop-shadow(5px 5px #d7b699)}
+.victory h3{font-size:28px;letter-spacing:-1px}
+@media(min-width:801px) and (max-width:914px){
+:root{--board:clamp(380px,min(50vw,100svh - 173px),455px)}
+.game{gap:20px;padding:20px}
+.panel{gap:10px}
+#prompt{font-size:15px}
+.key{top:5px;left:5px}
+}
+@media(min-width:801px) and (max-height:650px){
+.desk{padding-block:12px 18px}.game{padding-block:16px 19px}.bar{padding-block:8px}
+}
+@media(max-width:800px){
+:root{--board:min(100vw - 62px,43svh,374px)}
+.menu{height:36px;font-size:13px;gap:6px;padding:0 10px}
+.menu button,.brand{padding:0 4px;gap:5px}
+.brand{font-size:14px}.brand svg{width:20px}
+.menu .status,.menu .endSep,#clock{display:none}
+.desk{padding:12px 10px 18px;min-height:calc(100svh - 36px)}
+.window{width:min(100%,458px);box-shadow:inset 2px 2px #fffdf6,inset -3px -3px #d5ac99,3px 4px var(--ink)}
+.bar{gap:10px;padding:8px 13px}
+h1{width:min(42vw,163px)}
+#brandIcon{width:28px}
+#progress{gap:2px}
+#progress i{width:6px;height:14px;border:1px solid #2e225b}
+.meter{font-size:12px;gap:6px}
+.long{display:none}
+.game{display:flex;flex-direction:column;align-items:center;gap:13px;padding:13px 13px 16px}
+.screen{width:var(--board);padding:8px;gap:7px}
+.panel{display:contents}
+.intro{order:-1;width:100%;padding:0 3px}
+.heading{display:flex;gap:10px;align-items:center;padding:0}
+.tag{font-size:12px;letter-spacing:0;flex-shrink:0}
+.tag:before,#disk{display:none}
+h2{font-size:22px;letter-spacing:-.8px;margin:0}
+#prompt{font-size:14px;margin-top:3px}
+.answers{grid-template-columns:repeat(4,1fr);width:100%;gap:8px}
+.choice{height:clamp(62px,20vw,91px);padding:0 0 3px}
+.choice .face{height:auto;width:89%;max-height:90%}
+.key{font-size:10px;width:15px;height:15px;top:2px;left:2px;line-height:1;background:#fff7e6;z-index:2}
+.tools{width:100%;padding-top:10px;min-height:56px}
+.readout{font-size:13px}.readout b{font-size:13px;margin:0}
+.action,.active .action{padding:8px 10px 10px;font-size:14px}
+.caption{font-size:10px;bottom:3px}
+.meta{font-size:11px}
+.cell.gap{outline-width:2px}
+}
+@media(max-width:520px){
+.menu .menuText{display:none}
+.menu{gap:4px}
+.menu button{min-width:32px;justify-content:center}
+.brand{margin-right:4px}
+#sound{font-size:16px}
+}
+@media(max-width:385px){
+#progress{display:none}.brand{font-size:13px}.menu{font-size:12px}
+h2{font-size:20px}.tag{font-size:11px}
+.answers{gap:6px}.content{padding:16px}.library{gap:8px}
+}
+@media(max-height:700px) and (max-width:800px){
+.game{gap:10px;padding-block:9px 13px}.desk{padding-top:8px}
+.bar{padding-block:6px}
+.choice{height:clamp(56px,10svh,70px)}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<nav class="menu" aria-label="Desktop">
+<span class="brand"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 1h10v2h3v3h1v8h-4v4H5v-4H1V6h1V3h3zM4 7v5h4V7zm8 0v5h4V7zM8 15v3h1v-3zm3 0v3h1v-3z"/></svg>Dead Internet</span>
+<i class="sep"></i>
+<button id="library" aria-label="Disk library" title="Disk library (L)">Disks</button>
+<button id="help" title="How to play (?)">How to play</button>
+<span class="space"></span>
+<span class="status" id="saved">Saved locally</span><i class="sep endSep"></i>
+<button id="sound" aria-label="Toggle sound"></button><time id="clock"></time>
+</nav>
+<main class="desk">
+<section class="window" aria-label="Echo Vault puzzle">
+<header class="bar"><span id="brandIcon" aria-hidden="true"></span>
+<h1 aria-label="Echo Vault" id="logo"></h1><div class="lines"></div>
+<div class="meter"><span id="progress" aria-hidden="true"></span><span id="score"></span></div>
+</header>
+<div class="game">
+<div id="board" class="screen" role="group" aria-label="Avatar puzzle, three rows of three"></div>
+<div class="panel">
+<div class="intro">
+<div class="heading"><span class="tag" id="number"></span><h2 id="title"></h2><span id="disk" aria-hidden="true"></span></div>
+<p id="prompt"></p>
+</div>
+<div class="answers" id="answers" role="group" aria-label="Choose the missing avatar"></div>
+<div id="tools" class="tools" aria-live="polite" aria-atomic="true"></div>
+</div>
+</div>
+</section>
+</main>
+<dialog id="modal" aria-labelledby="modalName"><div class="bar dialog-title"><span id="modalName"></span><div class="lines"></div><button class="close" aria-label="Close dialog" id="close">✕</button></div><div class="content" id="content"></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const svg=(w,h,body,attrs='')=>'<svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true" '+attrs+'>'+body+'</svg>';
+const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
+const path=(d,c)=>'<path d="'+d+'" fill="'+c+'"/>';
+const pad=n=>String(n).padStart(2,'0');
+const icons={
+  audio:'M1 6h3l5-4v12l-5-4H1zM11 5h2v6h-2zM13 3h2v2h-2zM13 11h2v2h-2z',
+  quiet:'M1 6h3l5-4v12l-5-4H1zM10 5h2v2h-2zM14 5h2v2h-2zM12 7h2v2h-2zM10 9h2v2h-2zM14 9h2v2h-2z',
+  next:'M1 7h10L7 3h3l5 5-5 5H7l4-4H1z',
+  hint:'M5 1h6v1h2v2h1v5h-2v2h-1v1H5v-1H4V9H2V4h1V2h2zM5 14h6v1H5z',
+  close:'M3 2h2v2H3zm2 2h2v2H5zm2 2h2v4H7zm2-2h2v2H9zm2-2h2v2h-2zm-6 8h2v2H5zm-2 2h2v2H3zm6-2h2v2H9zm2 2h2v2h-2z'
+};
+const icon=name=>svg(16,16,path(icons[name],'currentColor')+(name==='hint'?path('M6 3h5v2H6v3H4V5h2z','#ffda64'):''),'class="icon"');
+const glyphs={E:'11111 10000 10000 11110 10000 10000 11111',C:'01111 11000 10000 10000 10000 11000 01111',H:'10001 10001 10001 11111 10001 10001 10001',O:'01110 11011 10001 10001 10001 11011 01110',V:'10001 10001 10001 10001 11011 01010 00100',A:'01110 11011 10001 11111 10001 10001 10001',U:'10001 10001 10001 10001 10001 11011 01110',L:'10000 10000 10000 10000 10000 10000 11111',T:'11111 11111 00100 00100 00100 00100 00100','?':'01110 11001 00001 00110 00100 00000 00100'};
+function lettering(s){
+ let x=0,out='';
+ for(const ch of s){if(ch===' '){x+=3;continue}
+ glyphs[ch].split(' ').forEach((row,y)=>[...row].forEach((b,j)=>{if(b==='1')out+=rect(x+j*4,y*4,5,4,'currentColor')}));
+ x+=25}
+ return svg(x-4,28,out);
+}
+$('logo').innerHTML=lettering('ECHO VAULT');
+function wallpaper(){
+ const w=Math.ceil(innerWidth/3),h=Math.ceil(innerHeight/3);
+ let seed=68;
+ const random=n=>{seed=seed*16807%2147483647;return Math.floor(n*seed/2147483647)};
+ let scene='';
+ for(let i=0;i<w*h/530;i++){
+  const x=random(w),y=random(h*.72),big=random(11)===0;
+  scene+='<g '+(big?'class="twinkle" style="animation-delay:-'+random(30)/10+'s"':'opacity="'+(.3+random(7)/10)+'"')+'>'+rect(x,y,1,1,'#fffae5')+(big?path('M'+x+' '+(y-2)+'h1v2h2v1h-2v2h-1v-2h-2v-1h2z','#fff5dc'):'')+'</g>'
+ }
+ const moonX=Math.round(w*.876),moonY=Math.round(h*.19);
+ for(let i=-13;i<=13;i++){
+  let a=Math.round(Math.sqrt(180-i*i)),b=Math.round(Math.sqrt(Math.max(0,155-(i+5)*(i+5))));
+  scene+=rect(moonX-a,moonY+i,Math.min(2*a,Math.max(0,a+7-b)),1,i<4?'#ffe9b7':'#ffc9a3')
+ }
+ for(let i=0;i<20;i++){
+  const x=random(w),y=Math.floor(h*(.33+random(35)/100)),length=20+random(58);
+  const c=y<h*.5?'#b47ac7':'#f996b6';
+  scene+=rect(x,y,length,2,c)+rect(x+7,y-3,length*.55,3,c)+rect(x+15,y-5,length*.25,2,c)+rect(x-9,y+3,length*.52,1,'#ffc7af');
+ }
+ for(let layer=0;layer<3;layer++){
+  let x=-5;
+  while(x<w){
+   const bw=8+random(17),bh=Math.round(h*(.23-layer*.06))+random(35),y=h-bh,c=['#84519d','#493675','#27224f'][layer];
+   scene+=rect(x,y,bw,bh,c);
+   if(random(3)===0)scene+=rect(x+2,y-4,bw-5,4,c)+rect(x+4,y-11,1,8,c)+rect(x+4,y-12,1,1,'#ff91ae');
+   for(let dx=2;dx<bw-2;dx+=4)for(let dy=3;dy<bh;dy+=5)if(random(5)<2)scene+=rect(x+dx,y+dy,2,2,['#bf76ae','#ffb691','#7961b4','#ef80a4'][random(4)]);
+   x+=bw+random(3)
+  }
+ }
+ for(const left of [true,false]){
+  const x=Math.floor(w*(left?.066:.95)),y=Math.floor(h*(left?.49:.58)),c='#27224f';
+  scene+=rect(x-1,y,2,h-y,c)+rect(x-7,y+9,14,2,c)+rect(x-10,y+16,20,2,c)+rect(x-2,y-2,4,3,'#ff89a1');
+  for(let i=0;i<w*.3;i++){
+   const dy=Math.round(12*Math.sin(i/(w*.34)*Math.PI));
+   scene+=rect(x+(left?i:-i),y+11+dy,1,1,c)+rect(x+(left?i:-i),y+17+dy,1,1,c)
+  }
+ }
+ $('sky').innerHTML=svg(w,h,scene,'preserveAspectRatio="none"')
+}
+wallpaper();
+let timer;
+addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(wallpaper,180)});
+function tick(){const d=new Date();$('clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes())}
+let clockTimer;
+function syncClock(){
+ clearTimeout(clockTimer);
+ if(document.hidden)return;
+ tick();
+ clockTimer=setTimeout(syncClock,60000-Date.now()%60000);
+}
+document.addEventListener('visibilitychange',syncClock);
+syncClock();
+const ink='#1c1539',white='#fff9df';
+const palette={
+ y:['yellow','#ffda54','#ff983b','#fff5a0'],
+ t:['mint','#69efcb','#21b9ad','#c5ffe3'],
+ p:['pink','#ff88be','#e85090','#ffd0df'],
+ l:['lilac','#ba9aff','#8761ec','#e5d6ff'],
+ b:['blue','#66beff','#4779df','#c2eeff'],
+ r:['red','#ff625a','#d33a51','#ffafa0'],
+ o:['orange','#ff9d38','#e9672a','#ffdf77'],
+ g:['green','#8bea63','#38b05e','#caff9d'],
+ u:['purple','#b46bef','#7c3ec9','#e2abff']
+};
+function floppy(color){
+ const [,base,shade,light]=palette[color];
+ return svg(28,28,path('M1 1h22v2h2v2h2v22H1z',ink)+path('M3 3h19v2h2v2h1v18H3z',base)+rect(3,3,2,20,light)+rect(23,7,2,18,shade)+rect(3,23,22,2,shade)+rect(6,2,15,10,ink)+rect(7,2,12,8,'#c6cff2')+rect(8,2,2,7,'#f8f6ff')+rect(14,3,4,6,ink)+rect(6,14,16,12,ink)+rect(7,15,14,10,white)+rect(7,15,14,3,shade)+rect(9,20,10,1,'#9686ae')+rect(9,22,6,1,'#9686ae')+rect(3,21,2,2,ink))
+}
+$('brandIcon').innerHTML=floppy('p');
+const shapeNames={r:'orb',c:'cat',g:'ghost',b:'robot',f:'frog'};
+const eyeNames={n:'open',s:'closed',h:'heart',x:'cross',o:'wide',w:'wink'};
+const mouths={n:'smiling',s:'sleepy',h:'grinning',x:'tongue out',o:'surprised',w:'smiling'};
+const F=(shape,color,mood='n',turn=0)=>({shape,color,eyes:mood==='w'?'sn':mood+mood,mouth:mood,turn});
+const eyes=(pair,color='y',shape='r')=>({...F(shape,color),eyes:pair});
+const robot=(lights,color='b')=>({...F('b',color),lights});
+const turn=(f,t)=>({...f,turn:t});
+const flip=f=>({...f,mirrored:true});
+function describe(f){
+ const lamps=f.lights===undefined?'':', lamps '+[4,2,1].map(n=>n&f.lights?'on':'off').join(' ');
+ return palette[f.color][0]+' '+shapeNames[f.shape]+', '+mouths[f.mouth]+', eyes from left '+[...f.eyes].map(k=>eyeNames[k]).join(' and ')+(f.mirrored?', mirrored left to right':'')+', '+['upright','turned right','upside down','turned left'][f.turn]+lamps
+}
+const shapes={
+ r:'M11 3h10v2h4v3h3v4h2v9h-2v4h-3v2h-4v2H11v-2H7v-2H4v-4H2v-9h2V8h3V5h4z',
+ c:'M3 4h4v2h3v2h3V7h6v1h3V6h3V4h4v11h1v8h-3v3h-5v2H10v-2H5v-3H2v-8h1z',
+ g:'M11 3h10v2h4v3h2v4h2v11h2v5h-6v-2h-3v3h-5v-3h-4v3H7v-3H4v2H1v-5h2V12h2V8h2V5h4z',
+ b:'M5 6h22v3h2v5h2v8h-2v3h-2v2H5v-2H3v-3H1v-8h2V9h2z',
+ f:'M6 4h6v2h2v2h4V6h2V4h6v2h2v7h2v9h-2v3h-4v2H8v-2H4v-3H2v-9h2V6h2z'
+};
+function eye(k,x,y){
+ let el='';
+ if(k==='n')el=rect(-2,-3,4,7,ink)+rect(-1,-2,2,2,white);
+ if(k==='s')el=path('M-3 -1h2v1h2v-1h2v2H2v1h-4V1h-1z',ink);
+ if(k==='o')el=rect(-3,-3,6,7,ink)+rect(-2,-2,4,5,white)+rect(-1,0,2,3,ink);
+ if(k==='h')el=path('M-4 -2h1v-1h2v1h2v-1h2v1h1v4H2v2H1v1h-2V4h-1V2h-2z',ink)+path('M-3 -2h2v1h2v-1h2v3H1v2h-2V1h-2z','#f43871')+rect(-2,-2,1,1,'#fff');
+ if(k==='x')el=path('M-3 -3h2v2h2v-2h2v2H1v2h2v2H1V1h-2v2h-2V1h2v-2h-2z',ink);
+ return '<g transform="translate('+x+' '+y+')">'+el+'</g>'
+}
+function face(f){
+ const [,base,shade,light]=palette[f.color],shape=f.shape,d=shapes[shape];
+ let art='';
+ if(shape==='b')art+=rect(15,1,2,6,ink)+rect(13,0,6,4,ink)+rect(14,1,4,2,light);
+ art+='<path d="'+d+'" stroke="'+ink+'" stroke-width="3" stroke-linejoin="miter" fill="'+shade+'"/>'+path(d,shade);
+ art+='<g transform="translate(0 1) scale(1 .86)">'+path(d,base)+'</g>';
+ if(shape==='c'){
+  art+=path('M5 7h2v2h2v2H5zM27 7h-2v2h-2v2h4z','#e35a8c')+rect(12,9,8,2,light);
+  art+=path('M1 18h5v1H1zM0 22h5v1H0zM26 18h5v1h-5zM27 22h5v1h-5z',ink)
+ }else if(shape==='b'){
+  art+=rect(3,15,1,5,light)+rect(28,15,1,5,shade);
+  if(f.lights!==undefined){
+   art+=rect(6,6,20,7,ink);
+   [4,2,1].forEach((n,j)=>{
+    const x=8+6*j,on=f.lights&n;
+    art+=rect(x,7,4,5,on?'#fff461':'#564f70')+rect(x+1,8,2,2,on?'#fff':'#3e385a')
+   })
+  }else art+=rect(6,8,10,2,light)+rect(23,8,3,2,shade)
+ }else if(shape==='f')art+=rect(6,7,5,2,light)+rect(21,7,5,2,light);
+ else art+=path('M7 9h2V7h3V5h7v2h-6v2h-3v2H7z',light)+rect(5,12,2,2,light);
+ const ey=shape==='f'?11:shape==='b'?17:15;
+ art+=eye(f.eyes[0],10,ey)+eye(f.eyes[1],22,ey);
+ if(shape!=='b')art+=rect(5,ey+4,4,2,'#ee7391')+rect(23,ey+4,4,2,'#ee7391');
+ const mouth={
+ n:path('M11 20h2v2h6v-2h2v3h-2v1h-6v-1h-2z',ink),
+ w:path('M12 20h2v2h4v-2h2v3h-2v1h-4v-1h-2z',ink),
+ s:rect(13,21,6,2,ink),
+ h:path('M10 20h12v3h-2v2h-8v-2h-2z',ink)+rect(13,23,6,2,'#ff738b'),
+ o:rect(13,20,6,5,ink)+rect(15,23,2,2,'#fc6b91'),
+ x:path('M11 20h10v3h-2v3h-6v-3h-2z',ink)+rect(14,22,4,3,'#ff7799')+rect(16,22,1,2,'#d94472')
+ };
+ art+=mouth[f.mouth];
+ return svg(34,34,'<g transform="translate(1 1) rotate('+(90*f.turn)+' 16 16) '+(f.mirrored?'translate(32 0) scale(-1 1)':'')+'">'+art+'</g>','class="face"')
+}
+const disks=[];
+function puzzle(name,prompt,grid,slot,correct,distractors,hint,why,color){
+ const options=distractors.slice();
+ options.splice(correct,0,grid[slot]);
+ disks.push({name,prompt,grid,slot,options,correct,hint,why,color})
+}
+const sun=F('r','y'),kitty=F('c','t','w'),boo=F('g','p','o');
+puzzle('In the loop','Which avatar fills the empty space?',
+ [sun,kitty,boo, kitty,boo,sun, boo,sun,kitty],8,2,[boo,sun,F('c','p','w')],
+ 'Look for a face that appears only twice.','Every row and column has one orb, one cat and one ghost.','p');
+{
+ const a=F('c','p','w'),b=F('g','b','x'),c=F('r','y','h');
+ puzzle('Turn signal','Follow each row from left to right.',
+ [a,turn(a,1),turn(a,2), turn(b,3),b,turn(b,1), turn(c,1),turn(c,2),turn(c,3)],8,0,[turn(c,1),c,turn(c,2)],
+ 'Watch where the top of each head moves.','Each step turns the face 90° clockwise. The hearts end up on the left.','y')
+}
+puzzle('Face swap','Two avatars make a third in each row.',
+ [F('c','y','h'),F('r','y','x'),F('c','y','x'),
+  F('g','t','o'),F('b','t','h'),F('g','t','h'),
+  F('b','p','x'),F('c','p','o'),F('b','p','o')],8,3,[F('c','p','x'),F('b','p','x'),F('c','p','o')],
+ 'Trace the outline first. Then look at the eyes and mouth.','Take the first body and the second expression. The robot looks surprised.','t');
+{
+ const paint=(s,m,colors)=>[...colors].map(c=>F(s,c,m));
+ puzzle('Wet paint','Mix the two inks on the left like paint.',
+ [...paint('g','n','byg'),...paint('r','h','rbu'),...paint('c','w','yro')],8,1,paint('c','w','pug'),
+ 'The left and middle colors are the ingredients.','Blue and yellow make green. Red and blue make purple. Yellow and red make orange.','o')
+}
+{
+ const a=c=>F('g',c,'h'),b=c=>F('c',c,'x'),c=k=>F('f',k,'n');
+ puzzle('Cross traffic','Find the two patterns crossing in the middle.',
+ [a('t'),b('p'),c('y'), b('y'),c('t'),a('p'), c('p'),a('y'),b('t')],4,1,[c('y'),b('t'),a('t')],
+ 'Check bodies and colors separately in the middle row.','Each row and column has all three bodies and colors. Only the mint frog fits.','l')
+}
+{
+ const a=F('g','y','w'),b=F('c','p','w'),c=F('r','t','w');
+ const mirrorRow=f=>[f,flip(f),turn(f,2)];
+ puzzle('Looking glass','Follow the reflections across each row.',
+ [...mirrorRow(a),...mirrorRow(b),...mirrorRow(c)],8,3,[turn(flip(c),2),flip(c),c],
+ 'Track the open eye. The first mirror stands upright.','Flip left to right, then top to bottom. The smile ends up above the eyes, with the open eye on the left.','b')
+}
+puzzle('Side by side','Build the last pair of eyes in each row.',
+ [eyes('xn'),eyes('hs'),eyes('xs'),
+  eyes('nh','t','c'),eyes('xx','t','c'),eyes('nx','t','c'),
+  eyes('sx','p','g'),eyes('hn','p','g'),eyes('sn','p','g')],8,0,
+ ['xh','sh','xn'].map(k=>eyes(k,'p','g')),
+ 'The outermost eyes in each pair of avatars survive.','Keep the far left and far right eyes. The ghost closes its left eye and opens its right.','p');
+{
+ const lamps=(color,...bits)=>bits.map(b=>robot(b,color));
+ puzzle('Power grid','Combine the two lamp panels in each row.',
+ [...lamps('b',4,2,6),...lamps('p',3,6,7),...lamps('t',1,4,5)],8,2,lamps('t',7,2,3),
+ 'Look at each lamp position on its own.','A lamp glows if either panel has it on. The two outside lights stay on.','t');
+ const a=(col,t)=>F('c',col,'h',t),b=(col,t)=>F('r',col,'x',t),c=(col,t)=>F('g',col,'o',t);
+ puzzle('Double shift','Track the color and the turn in each row.',
+ [a('p',0),a('t',1),a('y',3), b('t',2),b('y',3),b('p',1), c('y',1),c('p',2),c('t',0)],8,1,
+ [c('t',3),c('y',0),c('p',3)],
+ 'The second turn is twice as big. Each color appears once per row.','Turn 90° clockwise, then 180°. Each row uses all three colors, so the ghost is mint and upright.','y');
+ puzzle('Interference','The two lamp panels interact differently now.',
+ [...lamps('l',7,3,4),...lamps('y',6,5,3),...lamps('b',3,2,1)],8,3,lamps('b',3,2,5),
+ 'What happens when the same lamp is lit twice?','Matching lights cancel. Only the right lamp is lit on exactly one of the two panels.','b')
+}
+{
+ const a=F('f','t','n'),b=F('c','y','x',1),c=F('g','p','w',3);
+ puzzle('Spin doctor','The robots control how far the faces turn.',
+ [a,robot(2),turn(a,1), b,robot(7),turn(b,0), c,robot(5),turn(c,1)],8,2,[turn(c,0),turn(c,2),c],
+ 'Count the glowing lamps. A single light means a quarter turn.','Each light turns the face 90° clockwise. Two lights turn the ghost halfway around.','o')
+}
+{
+ const z=(s,c,m,a)=>F(s,c,m,a);
+ puzzle('Final echo','Recover the body, color, expression and angle.',
+ [z('c','y','n',0),z('g','p','h',1),z('r','t','x',2),
+  z('g','t','h',3),z('r','y','x',0),z('c','p','n',1),
+  z('r','p','x',2),z('c','t','n',3),z('g','y','h',0)],8,0,
+ [z('g','y','n',0),z('g','t','h',0),z('g','y','h',1)],
+ 'Every row uses all three bodies, colors and expressions. Watch the turns too.','The missing face is a yellow ghost with heart eyes. A quarter turn clockwise from the cat makes it upright.','l')
+}
+const key='dead-internet.echo-vault.v1';
+let saved={},persistent=true;
+try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{persistent=false}
+const validIndex=n=>Number.isInteger(n)&&n>=0&&n<disks.length;
+let index=validIndex(saved.disk)?saved.disk:0;
+const restored=new Set(Array.isArray(saved.restored)?saved.restored.filter(validIndex):[]);
+let soundOn=saved.sound!==false,solved=restored.has(index)&&saved.solved===true,hinted=false,misses=new Set(),audio;
+function save(){
+ try{
+  localStorage.setItem(key,JSON.stringify({disk:index,restored:[...restored],sound:soundOn,solved}));
+  persistent=true
+ }catch{persistent=false}
+ $('saved').classList.toggle('temp',!persistent);
+ $('saved').textContent=persistent?'Saved locally':'Session only'
+}
+function play(kind){
+ if(!soundOn)return;
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return;
+  audio=audio||new Audio();
+  if(audio.state==='suspended')audio.resume().catch(()=>{});
+  const notes={load:[494,660],bad:[220,165],ok:[523,659,784,1047],help:[660,880],complete:[523,659,784,988,1047,1319,1568]}[kind];
+  notes.forEach((hz,i)=>{
+   const at=audio.currentTime+i*.085,osc=audio.createOscillator(),gain=audio.createGain();
+   osc.type=kind==='bad'?'triangle':'square';
+   osc.frequency.value=hz;
+   gain.gain.setValueAtTime(.0001,at);
+   gain.gain.linearRampToValueAtTime(.038,at+.008);
+   gain.gain.exponentialRampToValueAtTime(.0001,at+.155);
+   osc.connect(gain);gain.connect(audio.destination);osc.start(at);osc.stop(at+.16)
+  })
+ }catch{}
+}
+function soundLabel(){
+ $('sound').innerHTML=icon(soundOn?'audio':'quiet')+'<span class="menuText">Sound '+(soundOn?'on':'off')+'</span>';
+ $('sound').setAttribute('aria-pressed',String(soundOn));
+ $('sound').title=soundOn?'Mute sound (M)':'Enable sound (M)'
+}
+$('sound').onclick=()=>{soundOn=!soundOn;soundLabel();save();play('load')};
+function progress(){
+ $('score').innerHTML=pad(restored.size)+'/'+disks.length+'<span class="long"> restored</span>';
+ $('progress').innerHTML=disks.map((_,i)=>'<i class="'+(restored.has(i)?'done':i===index?'here':'')+'"></i>').join('');
+ $('progress').parentElement.setAttribute('aria-label',restored.size+' of '+disks.length+' disks restored')
+}
+function picture(f){return face(f)+(index===3?'<span class="caption">'+palette[f.color][0]+'</span>':'')}
+function grid(){
+ const d=disks[index];
+ $('board').classList.toggle('paint',index===3);
+ $('board').innerHTML=d.grid.map((f,i)=>{
+  const missing=d.slot===i&&!solved;
+  const label='Row '+(Math.floor(i/3)+1)+', column '+(i%3+1)+': '+(missing?'missing avatar':describe(f));
+  return '<div class="cell '+(missing?'gap':d.slot===i?'fixed':'')+'" role="img" aria-label="'+label+'">'+(missing?lettering('?'):picture(f))+'</div>'
+ }).join('')
+}
+function showTools(mode){
+ const d=disks[index],finished=restored.size===disks.length;
+ const action=(id,label,pic,extra='')=>'<button id="'+id+'" class="action '+extra+'">'+(id==='next'?label+icon(pic):icon(pic)+label)+'</button>';
+ if(solved)mode='win';
+ $('tools').classList.toggle('active',!!mode);
+ if(!mode){
+  $('tools').innerHTML=action('hint','Get a hint','hint')+'<span class="meta">Choose 1–4<span class="long"><br>or tap a face</span></span>';
+  $('hint').onclick=hint;
+  return
+ }
+ const headline=mode==='win'?'Disk restored!':mode==='fail'?'Signal mismatch':'A little clue';
+ const detail=mode==='win'?d.why:mode==='fail'&&!hinted?'That face doesn’t fit. Try a different one.':d.hint;
+ $('tools').innerHTML='<div class="readout '+mode+'"><b>'+headline+'</b>'+detail+'</div>'+
+ (solved?action('next',finished?'Finish':'Next','next','next'):hinted?action('hide','Hide','close'):action('hint','Hint','hint'));
+ if(solved)$('next').onclick=advance;
+ else if(hinted)$('hide').onclick=()=>{hinted=false;showTools();$('hint').focus({preventScroll:true})};
+ else $('hint').onclick=hint
+}
+function hint(){
+ if(solved)return;
+ if(hinted){hinted=false;showTools();return}
+ hinted=true;play('help');showTools('hint');
+ $('hide').focus({preventScroll:true})
+}
+function draw(){
+ const d=disks[index];
+ $('title').textContent=d.name;
+ $('prompt').textContent=d.prompt;
+ $('disk').innerHTML=floppy(d.color);
+ $('number').textContent='DISK '+pad(index+1)+' / '+disks.length;
+ grid();progress();
+ $('answers').classList.toggle('paint',index===3);
+ $('answers').innerHTML=d.options.map((f,i)=>{
+  const good=i===d.correct;
+  return '<button class="choice '+(solved?(good?'correct':'rest'):'')+'" aria-label="Option '+(i+1)+': '+describe(f)+'" '+(solved?'disabled':'')+'><span class="key">'+(solved&&good?'✓':i+1)+'</span>'+picture(f)+'</button>'
+ }).join('');
+ [...$('answers').children].forEach((b,i)=>b.onclick=()=>guess(i));
+ showTools();save()
+}
+function guess(i){
+ if(solved||misses.has(i))return;
+ const d=disks[index],buttons=[...$('answers').children],b=buttons[i];
+ if(!b)return;
+ if(i!==d.correct){
+  play('bad');misses.add(i);b.classList.add('wrong','shake');b.disabled=true;b.querySelector('.key').textContent='×';
+  if(misses.size>=2)hinted=true;
+  showTools('fail');return
+ }
+ solved=true;restored.add(index);save();play('ok');
+ buttons.forEach((el,j)=>{el.disabled=true;el.classList.add(j===i?'correct':'rest')});
+ b.querySelector('.key').textContent='✓';
+ grid();progress();showTools('win');
+ const cell=$('board').querySelector('.fixed');
+ for(let n=0;n<16;n++){
+  const bit=document.createElement('i');
+  bit.style.setProperty('--a',n*22.5+'deg');bit.style.setProperty('--c',['#73f2ce','#ff97c5','#ffe462','#b89eff'][n%4]);
+  cell.append(bit)
+ }
+ $('next').focus({preventScroll:true})
+}
+function openDisk(n){
+ if(!validIndex(n))return;
+ if($('modal').open)$('modal').close();
+ index=n;solved=false;hinted=false;misses.clear();draw();play('load')
+}
+function advance(){
+ if(!solved)return;
+ if(restored.size===disks.length){victory();return}
+ for(let step=1;step<=disks.length;step++){
+  const n=(index+step)%disks.length;
+  if(!restored.has(n)){openDisk(n);return}
+ }
+}
+function dialog(title,content){
+ $('modalName').textContent=title;
+ $('content').innerHTML=content;
+ if(!$('modal').open)$('modal').showModal();
+ $('modal').scrollTop=0
+}
+function library(){
+ dialog('Disk library','<p><b>'+restored.size+' of '+disks.length+' disks restored.</b> Open any disk to play. Replaying keeps your progress.</p><div class="library">'+disks.map((d,i)=>'<button class="disk-btn" '+(i===index?'aria-current="true"':'')+' aria-label="Disk '+(i+1)+' '+d.name+(restored.has(i)?', restored':'')+'" title="'+d.name+'">'+floppy(d.color)+'<span class="mono">'+pad(i+1)+'</span>'+(restored.has(i)?'<span class="badge">✓</span>':'')+'</button>').join('')+'</div>');
+ [...$('content').querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>openDisk(i))
+}
+function help(){
+ dialog('How to play','<p>Each floppy holds nine avatars. One got scrambled. Pick the face that repairs the pattern.</p><div class="guide">'+face(kitty)+icon('next')+face(turn(kitty,1))+icon('next')+face(turn(kitty,2))+'</div><p><b>Look for what changes.</b> In this example, the cat turns a quarter turn each time. Other disks swap features, mix colors or combine lights.</p><p>Choose a face or press <b>1–4</b>. Wrong guesses cost nothing. Press <b>H</b> for a hint and <b>Enter</b> after a repair. Open the library with <b>L</b> and toggle sound with <b>M</b>.</p><p class="meta">'+(persistent?'Progress saves automatically in this browser on this device.':'Storage is unavailable. Progress lasts until you close or reload this page.')+'</p><button class="action" id="resume">Back to the vault '+icon('next')+'</button>');
+ $('resume').onclick=()=>$('modal').close()
+}
+function victory(){
+ play('complete');
+ dialog('Recovery complete','<div class="victory">'+floppy('y')+'<h3>All twelve disks restored!</h3><p>The last ghost blinks awake. Somewhere on the dead internet, a tiny chat room lights up again.</p><div class="guide">'+face(sun)+face(kitty)+face(boo)+face(F('f','l','h'))+'</div><button class="action" id="replay">Revisit the disks '+icon('next')+'</button></div>');
+ $('replay').onclick=library
+}
+$('library').onclick=library;
+$('help').onclick=help;
+$('close').onclick=()=>$('modal').close();
+$('modal').addEventListener('click',e=>{
+ if(e.target!==$('modal'))return;
+ const r=$('modal').getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('modal').close()
+});
+addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||$('modal').open)return;
+ const k=e.key.toLowerCase();
+ if(/^[1-4]$/.test(k))guess(+k-1);
+ else if(k==='h')hint();
+ else if(k==='m')$('sound').click();
+ else if(k==='l')library();
+ else if(k==='?')help();
+ else if(k==='enter'&&solved&&(document.activeElement===document.body||document.activeElement===$('next')))advance();
+ else if(k.startsWith('arrow')&&!solved){
+  const buttons=[...$('answers').children].filter(b=>!b.disabled);
+  const position=buttons.indexOf(document.activeElement);
+  const direction=k==='arrowright'||k==='arrowdown'?1:-1;
+  buttons[position===-1?0:(position+direction+buttons.length)%buttons.length].focus({preventScroll:true})
+ }else return;
+ e.preventDefault()
+});
+soundLabel();draw();
+</script>
+</body>
+</html>

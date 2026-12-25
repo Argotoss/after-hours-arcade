@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061721">
+<title>Brass Tides · Tidekeeper</title>
+<meta name="description" content="Run a tidal mill for eight nights. Balance harbor lights, plankton gardens and luminous fish in a turn-based coastal strategy game.">
+<style>
+:root{color-scheme:dark;--ink:#071c28;--gold:#e5bc7e;--cream:#fff0d3;--foam:#8ce4df;--mint:#a0e9b5;--dim:#a1bcc2;--line:#c4d6c224;--rust:#ff9e7f;--serif:Georgia,'Times New Roman',serif;font:15px/1.45 'Avenir Next','Segoe UI',system-ui,sans-serif;background:#04131f;color:var(--cream)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 29% 24%,#1036448c,transparent 58%),linear-gradient(145deg,#071d2a,#031421 64%,#03101a);padding:0 clamp(16px,3vw,56px) 25px}
+button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;border:0;background:transparent;padding:0;transition:background .16s,border-color .16s,box-shadow .16s,color .16s,transform .16s}
+button:active{transform:translateY(1px)}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid #fff4b7;outline-offset:3px}
+button:disabled{opacity:.48;cursor:default}
+button svg,.icon{vertical-align:middle;flex-shrink:0;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:normal;font-family:var(--serif)}
+[hidden]{display:none!important}
+main{width:min(100%,max(1100px,147vh),1510px);margin:auto}
+header,.brand,nav,.line,.round,.ghost,.primary,.clock,.label,.btns,.balance,.muted,.forecast,.wake{display:flex;align-items:center}
+header{justify-content:space-between;gap:14px;padding:clamp(16px,2.7vh,32px) 0}
+.brand{gap:15px}
+.brand>svg{width:63px;height:63px;filter:drop-shadow(0 3px 8px #0007)}
+.over,.brand small{font-weight:650;font-size:10.5px;line-height:1.45;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.brand small{display:block;letter-spacing:.31em;padding-left:2px}
+h1{font-size:clamp(34px,4.35vh,47px);line-height:1.08;letter-spacing:-.03em}
+.clock{gap:16px;padding:8px 14px;border:1px solid transparent;border-radius:6px}
+.clock:hover,.ghost:hover,.round:hover{border-color:#e4bf827d;background:#19404b80}
+#date{font:21px var(--serif);white-space:nowrap}#date small{font-size:16px;color:var(--dim)}
+#phases{display:flex;gap:7px;align-items:center}
+#phases i{display:block;width:11px;height:11px;border-radius:50%;border:1px solid #71939c}
+#phases .lit{background:var(--gold);border-color:#f8deb4;box-shadow:0 0 8px #fead5055}
+#phases .dark{background:#955355;border-color:#ee9387}
+#phases .now{box-shadow:inset 4px -1px var(--cream),0 0 0 4px #ebc99124;border-color:#ffe8b7;width:14px;height:14px}
+nav,.btns{gap:9px}
+.round,.ghost{justify-content:center;gap:9px;min-height:40px;border:1px solid #d5d3b344;background:#081f2ac7;color:#f6dfb6;font-size:13px;font-weight:550;padding:0 15px;border-radius:6px}
+.round{width:40px;padding:0;border-radius:50%}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(328px,29%,419px);gap:clamp(14px,1.55vw,24px)}
+.chart,.console{position:relative;overflow:hidden;border:1px solid #9a8358a8;border-radius:13px;background:#08222f;box-shadow:0 14px 40px #01091052,inset 0 0 0 3px #05131da6}
+.chart{display:flex;flex-direction:column;background:#062131}
+#sea{position:relative;flex:1;min-height:0;isolation:isolate}
+#sea>svg{width:100%;height:100%;position:absolute;inset:0;display:block;overflow:hidden}
+#sea:before{content:'';display:block;padding-bottom:72.4%}
+#sea:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 32px #000e205e;pointer-events:none}
+#map{user-select:none;-webkit-user-select:none}
+#map [role=button]{cursor:pointer;outline:none;touch-action:manipulation}
+#map .focus{opacity:0;transition:opacity .2s}
+#map [role=button]:is(:focus-visible,:hover) .focus{opacity:1}
+#map .school,#map .foam,#map .glint,#map .pathdown,#map .rotor{animation:swim 4.8s ease-in-out infinite}
+#map .foam{animation:glow 3.7s ease-in-out alternate infinite}
+#map .glint{animation:glow 2.5s ease-in-out alternate infinite}
+#map .pathdown{animation:flow 2.8s linear infinite}
+#map .rotor{animation:rotate 34s linear infinite}
+@keyframes rotate{to{transform:rotate(360deg)}}
+@keyframes swim{0%,100%{transform:translate(-3px,1px)}50%{transform:translate(5px,-3px)}}
+@keyframes glow{from{opacity:.41}to{opacity:.94}}
+@keyframes flow{to{stroke-dashoffset:-56}}
+.forecast{gap:16px;justify-content:space-between;background:linear-gradient(90deg,#0b2b37,#071e2b);border-top:1px solid #bca9755c;padding:15px 3.1%;min-height:82px}
+.forecast .over{font-size:10px}
+.wake{gap:16px;margin-top:3px;font:18px/1.3 var(--serif);white-space:nowrap}
+.wake span{display:inline-flex;align-items:center;gap:6px}
+.wake span:before{content:'';width:6px;height:6px;border-radius:100%;background:currentColor}
+.muted{gap:10px;font-size:13px;color:#bfd0ce;max-width:48%;line-height:1.48}
+.muted .icon{color:var(--gold);width:23px;height:23px}
+.console{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(16px,1.7vw,27px);background:linear-gradient(155deg,#10313e,#081f2b 59%,#0a2531);border-color:#9caa9270}
+.console section+section{border-top:1px solid #c8c4a637;padding-top:clamp(15px,2.05vh,25px);margin-top:clamp(15px,2.05vh,25px)}
+h2{font-size:clamp(22px,2.65vh,28px);letter-spacing:-.015em}
+.line{justify-content:space-between;gap:8px}
+.label{gap:8px;font-size:14px;font-weight:550}
+.label svg{width:19px;height:19px;color:var(--t)}
+.track{margin-top:11px;--t:var(--gold)}
+.track b,.balance b{font:600 14px/1.4 ui-monospace,'SFMono-Regular',monospace;font-variant-numeric:tabular-nums;color:var(--t)}
+.track b small,.balance small{font:500 13px 'Avenir Next','Segoe UI',sans-serif;color:var(--dim)}
+.rail{display:flex;gap:4px;margin-top:6px;height:6px}
+.rail i{border-radius:1.5px;background:#020f1b85;flex:1;box-shadow:0 1px #ffffff10}
+.rail .active{background:var(--t);box-shadow:0 0 6px color-mix(in srgb,var(--t) 22%,transparent)}
+.rail .plus{background:color-mix(in srgb,var(--t) 28%,transparent);border:1px solid var(--t)}
+.rail .minus{background:repeating-linear-gradient(-45deg,var(--rust) 0 2px,#cc746755 2px 4px)}
+#grid{display:grid;grid-template-columns:1.12fr repeat(3,1fr);gap:6px;align-items:center;margin-top:14px}
+.col{font-size:12px;color:var(--t);text-align:center;line-height:1.25;font-weight:600}
+.col svg{display:block;margin:0 auto 5px}
+.row{font-size:13px;color:#dce7db;font-weight:550}
+.mode{border-radius:5px;border:1px solid #829ba23d;background:#03162173;height:clamp(37px,4.65vh,48px);font-size:14px;font-weight:600;color:#adc2c6}
+.mode:hover{color:var(--t);border-color:var(--t)}
+.mode[aria-pressed=true]{color:var(--t);border-color:var(--t);background:color-mix(in srgb,var(--t) 14%,#08232c);box-shadow:inset 0 0 12px #fff1}
+#tip{margin-top:11px;font-size:12px;color:#b1ccce;line-height:1.5}
+#tip strong{font-weight:600;color:var(--mint)}
+.balance{gap:7px;font:20px var(--serif);--t:var(--gold)}
+.balance .icon{color:var(--gold)}
+#power{color:var(--gold);font:20px var(--serif);white-space:nowrap}
+#math{font-size:12px;color:#bdd2d2;margin:9px 0 14px;min-height:18px}
+.primary{min-height:49px;justify-content:center;gap:16px;border:1px solid #ffe6aa;border-radius:6px;box-shadow:inset 0 0 0 3px #dca456,inset 0 0 0 4px #9062319c,0 5px 19px #030e1766;background:linear-gradient(170deg,#ffdfa4,#e8af5c);color:#142836;font-weight:750;font-size:14px;letter-spacing:.055em;padding:12px 19px}
+.primary:hover:not(:disabled){background:#ffe5a7;box-shadow:inset 0 0 0 3px #ffe4a3,inset 0 0 0 4px #93632f,0 0 25px #ffc06340}
+#run{width:100%}#run .icon{width:23px}
+#report{position:absolute;left:50%;top:3.5%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;padding:10px 18px;font-size:14px;border:1px solid #d6bd7e7d;border-radius:6px;background:#061924ed;box-shadow:0 4px 22px #0006;z-index:2;pointer-events:none}
+dialog{background:linear-gradient(155deg,#123644,#061e2b);color:var(--cream);padding:clamp(22px,4vw,36px);border:1px solid #b89a68;border-radius:13px;width:min(516px,93vw);max-height:90svh;box-shadow:0 30px 90px #000a}
+dialog::backdrop{background:#010a15bf;backdrop-filter:blur(4px)}
+dialog h2{font-size:31px;margin:6px 0 16px}
+dialog p,dialog li{font-size:14px;color:#c5d8d6;line-height:1.62;margin:11px 0}
+dialog strong{color:var(--cream)}
+dialog ul{padding:0;list-style:none}dialog li{display:flex;gap:11px}dialog li .icon{margin-top:3px}
+dialog .btns{flex-wrap:wrap;margin-top:22px}
+dialog .btns>*{flex:1;min-height:47px;white-space:nowrap}
+#close{position:absolute;right:17px;top:17px;width:33px;min-height:33px}
+table{width:100%;text-align:center;font-size:13px;border-collapse:collapse}
+th,td{font-weight:500;border-bottom:1px solid var(--line);padding:7px 4px}th{color:var(--gold);font-size:12px}
+.good{color:var(--foam)!important}.warn{color:var(--rust)!important}.warm{color:var(--gold)!important}
+@media(min-width:950px) and (max-height:820px){
+header{padding:13px 0}.brand>svg{width:54px;height:54px}h1{font-size:35px}.console{padding:17px 20px}.console section+section{padding-top:13px;margin-top:13px}.track{margin-top:8px}.rail{margin-top:4px}#grid{margin-top:9px;gap:5px}.col svg{margin:0 auto 3px}.mode{height:36px}#tip{margin-top:8px}#math{margin:7px 0 11px}.forecast{min-height:67px;padding-block:10px}body{padding-bottom:12px}main{width:min(100%,max(1020px,148vh))}
+}
+@media(max-width:1090px){body{padding-inline:16px}.layout{grid-template-columns:minmax(0,1fr) 315px}.console{padding:16px}.wake{gap:10px;font-size:16px}.muted{font-size:12px}.muted svg{display:none}.forecast{gap:10px}#phases{gap:5px}.clock{gap:11px;padding-inline:5px}}
+@media(max-width:930px){
+main{max-width:780px}.layout{grid-template-columns:1fr}.console{display:grid;grid-template-columns:1fr 1.15fr;column-gap:24px}.console section+section{margin:0;border:0;padding:0}.console #gates{grid-column:2;grid-row:1/3;border-left:1px solid var(--line);padding-left:20px}.console #battery{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}.mode{height:44px}#grid{gap:8px}.brand>svg{width:49px;height:49px}.brand{gap:10px}.brand small{font-size:9px}h1{font-size:32px}#phases{display:none}.forecast{min-height:65px;padding-block:11px}.muted{max-width:50%}header{padding:14px 0}#date{font-size:19px}nav{gap:6px}
+}
+@media(max-width:620px){
+body{padding:0 10px 15px}header{gap:5px;padding:12px 2px}.brand>svg{width:40px;height:40px}.brand{gap:7px}.brand small{font-size:7.8px;letter-spacing:.25em}h1{font-size:26px}#date{font:16px var(--serif)}#date small{font-size:13px}.clock{padding:7px 2px}nav .ghost span{display:none}nav .ghost,.round{width:34px;min-height:34px;border-radius:50%;padding:0}nav{gap:4px}.forecast{min-height:58px;padding:9px 12px;gap:7px}.forecast .over{font-size:8px}.wake{gap:8px;font-size:14px}.wake span{gap:4px}.wake span:before{width:4px;height:4px}.muted{font-size:11px;line-height:1.33;max-width:46%}.layout{gap:10px}.chart,.console{border-radius:9px}.console{display:flex;padding:13px 14px;gap:12px}.console #gates,.console #battery{border-left:0;border-top:1px solid var(--line);padding:10px 0 0;margin:0}.console h2{font-size:20px}#goals>.line{display:none}#meters{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:12px}.track{margin:0}.track .line{display:block}.label{gap:4px;font-size:11px}.label svg{width:15px;height:15px}.track b,.track b small{font-size:12px}.rail{margin-top:4px;height:5px;gap:2px}.mode{height:36px;font-size:14px}.col{font-size:11.5px}.col svg{display:inline-block;width:15px;height:15px;margin:0 4px 2px 0}#grid{margin-top:8px;gap:5px}#tip{margin-top:7px;font-size:11px}#math{margin:7px 0 9px;font-size:11.5px}.balance,#power{font-size:18px}.primary{min-height:46px}.row{font-size:12px}#report{font-size:12px;padding:6px 10px}#battery{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center}#run{grid-area:1 / 2 / 4 / 3;padding:10px 15px;gap:7px;font-size:13px}#math{grid-column:1/3;margin:7px 0 0}#powerbar{min-width:0}#power small{display:none}
+}
+@media(max-width:410px){.brand>svg{display:none}.wake{font-size:13px;gap:6px}.muted{font-size:10.5px}#power{font-size:16px}.balance{font-size:16px;gap:3px}#run{font-size:12px;padding:9px 12px}#run .icon{width:16px}.console{padding-inline:12px}.col svg{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2zm0 0v15"/></symbol>
+<symbol id="replay" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="on" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="off" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="light" viewBox="0 0 24 24"><path d="M7 21l2-11h6l2 11M5 21h14M7 10h10M9 10V6h6v4M7 6l5-4 5 4M2 5l3 2M2 11l3-1M22 5l-3 2m3 4-3-1M10 15l5-2"/></symbol>
+<symbol id="fish" viewBox="0 0 24 24"><path d="M6 12q8-11 16 0-8 11-16 0L2 8v8zM15 7q-4 5 0 10"/><circle cx="18" cy="12" r=".7" fill="currentColor"/></symbol>
+<symbol id="feed" viewBox="0 0 24 24"><path d="M11 21C12 15 7 14 8 8q1-4 5-6-1 6 1 9t-3 10zm-1-1C3 20 2 15 3 11q5 1 7 9zm3 0q1-9 8-11c1 6-2 10-8 11Z"/></symbol>
+<symbol id="mill" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v8m0 4v8M2 12h8m4 0h8M5 5l5 5m4 4 5 5m0-14-5 5m-4 4-5 5"/></symbol>
+<symbol id="open" viewBox="0 0 24 24"><path d="M2 7q2 2 5 0t5 0 5 0 5 0M2 12q2 2 5 0t5 0 5 0 5 0M2 17q2 2 5 0t5 0 5 0 5 0"/></symbol>
+<symbol id="charge" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-13h-7z" fill="currentColor" fill-opacity=".18"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+<symbol id="closeicon" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="route" viewBox="0 0 24 24"><circle cx="4" cy="17" r="2.5"/><circle cx="20" cy="7" r="2.5"/><path d="M6 17h3c6 0 1-10 7-10h1M13 18h7m-3-3 3 3-3 3"/></symbol>
+</defs></svg>
+<main>
+<header>
+<div class="brand">
+<svg viewBox="0 0 66 66" aria-hidden="true">
+<g fill="none" stroke="#d7a866"><circle cx="33" cy="33" r="27"/><circle cx="33" cy="33" r="23" stroke-width="3" stroke-dasharray="1 5.02"/><path d="m13 13 40 40m0-40L13 53"/><circle cx="33" cy="33" r="16"/></g>
+<path d="M33 0 39 27 66 33 39 39 33 66 27 39 0 33 27 27Z" fill="#efc688"/><path d="M33 0V33L27 27ZM66 33H33L39 27ZM33 66V33L39 39ZM0 33H33L27 39Z" fill="#926740"/><circle cx="33" cy="33" r="6" fill="#123542" stroke="#f3d9a8"/><circle cx="33" cy="33" r="2.6" fill="#8af2d8"/>
+</svg><div><small>Brass Tides</small><h1>Tidekeeper</h1></div>
+</div>
+<button class="clock" id="log" title="Tide almanac" aria-label="View all tides and nightly results"><span id="date"></span><span id="phases" aria-hidden="true"></span></button>
+<nav aria-label="Game controls">
+<button class="ghost" id="guide" aria-label="How to play"><svg><use href="#book"/></svg><span>How to play</span></button>
+<button class="round" id="audio" aria-label="Enable sound" title="Enable sound" aria-pressed="false"><svg><use href="#off"/></svg></button>
+<button class="round" id="reset" aria-label="Restart or change tides" title="Restart or change tides"><svg><use href="#replay"/></svg></button>
+</nav>
+</header>
+<div class="layout">
+<section class="chart" aria-label="Harbor chart">
+<div id="sea"><svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 652" preserveAspectRatio="none" aria-label="Three channels flow east through the tide mill. Select a fish shoal to change its route or a wheel to change its mode."></svg>
+<div id="report" role="status" hidden></div></div>
+<div class="forecast"><div><div class="over">Tonight’s passage</div><div id="wake" class="wake" aria-live="polite"></div></div>
+<div class="muted"><svg class="icon"><use href="#route"/></svg><span id="hint">Tap a shoal to reroute it for 1 charge. Tap a wheel to change its mode.</span></div></div>
+</section>
+<aside class="console" aria-label="Mill controls">
+<section id="goals"><div class="line"><h2>Harbor goals</h2><span class="over">By dawn 8</span></div><div id="meters"></div></section>
+<section id="gates"><div class="line"><h2>Mill gates</h2><button class="over" id="almanac" style="text-decoration:underline;text-underline-offset:4px">Tide chart</button></div><div id="grid"></div>
+<p id="tip">Mill blocks fish. Open lets them pass. <strong>Feed</strong> adds 2 plankton and opens the gate.</p></section>
+<section id="battery">
+<div class="line"><h3 class="balance"><svg class="icon"><use href="#charge"/></svg>Charge</h3><span id="power"></span></div>
+<div id="powerbar"></div><p id="math"></p>
+<button id="run" class="primary"></button>
+</section>
+</aside>
+</div>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><button class="round" id="close" aria-label="Close"><svg><use href="#closeicon"/></svg></button><div id="content"></div></dialog>
+<noscript>Enable JavaScript to play Tidekeeper.</noscript>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const icon=id=>'<svg class="icon" aria-hidden="true"><use href="#'+id+'"/></svg>';
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const lanes=['North','Middle','South'],modes=['Mill','Open','Feed'],colors=['#edbd74','#8ce9e7','#a1edb9'],marks=['mill','open','feed'];
+const Y=[306,442,578],saveKey='brassTides.tidekeeper.1';
+const prng=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+function tides(seed){
+ const random=prng(seed),shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ const sizes=[2,...shuffle([1,2,2,1,2,2]),1],swells=[0,...shuffle([0,1,-1,0,1,-1]),0];
+ return sizes.map((n,i)=>({power:i?shuffle([2,3,4]).map(v=>v+swells[i]):[3,4,2],arrivals:i?shuffle([0,1,2]).slice(0,n).sort():[0,2]}))
+}
+function newGame(seed){
+ return {seed,turn:0,charge:4,beds:[2,2,2],saved:0,lights:0,mode:[1,0,2],waiting:[],routes:[],log:[]}
+}
+let state=newGame(1858),sound=false,audioCtx,busy=false,reportTimer;
+try{const old=JSON.parse(localStorage.getItem(saveKey));if(old&&Array.isArray(old.log)&&old.log.length===old.turn&&old.turn>=0&&old.turn<=8&&old.mode.length===3&&old.beds.length===3)state=old}catch{}
+let chart=tides(state.seed);
+function persist(){try{localStorage.setItem(saveKey,JSON.stringify(state))}catch{}}
+function chime(notes){
+ if(!sound)return;
+ try{
+  audioCtx??=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  notes.forEach((f,i)=>{
+   const ctx=audioCtx,t=ctx.currentTime+i*.095,o=ctx.createOscillator(),v=ctx.createGain();
+   o.type='sine';o.frequency.value=f;v.gain.setValueAtTime(.001,t);v.gain.exponentialRampToValueAtTime(.072,t+.018);v.gain.exponentialRampToValueAtTime(.0001,t+.72);o.connect(v).connect(ctx.destination);o.start(t);o.stop(t+.75);
+  })
+ }catch{}
+}
+function schools(){
+ return [...state.waiting.map(l=>({l,old:true})),...(chart[state.turn]?.arrivals||[]).map(l=>({l,old:false}))].map((s,i)=>({...s,i,to:state.routes[i]??s.l}))
+}
+function forecast(){
+ const beds=state.beds.slice(),fish=schools(),power=chart[state.turn]?.power||[0,0,0];
+ let made=0,feed=0,steer=0,passed=0,lost=0,waiting=[];
+ if(state.turn<8){
+  state.mode.forEach((m,k)=>{if(m===0)made+=power[k];if(m===2){feed++;beds[k]=Math.min(4,beds[k]+2)}});
+  for(const s of fish){
+   if(s.to!==s.l)steer++;
+   if(state.mode[s.to]!==0&&beds[s.to]>0){beds[s.to]--;passed++;s.result='pass'}
+   else if(s.old||state.turn===7){lost++;s.result='lost'}
+   else{waiting.push(s.l);s.result='wait'}
+  }
+ }
+ const available=state.charge+made-feed-steer,lit=state.turn<8&&available>=4,charge=Math.min(10,available-(lit?4:0));
+ return {beds,fish,made,feed,steer,passed,lost,waiting,charge,lit,valid:available>=0,overflow:Math.max(0,available-14)}
+}
+function rail(count,now,next,color){
+ return '<div class="rail" style="--t:'+color+'" aria-hidden="true">'+repeat(count,i=>'<i class="'+(i<Math.min(now,next)?'active':i<now?'minus':i<next?'plus':'')+'"></i>')+'</div>'
+}
+function meter(id,name,now,goal,next,color){
+ return '<div class="track" style="--t:'+color+'"><div class="line"><span class="label">'+icon(id)+name+'</span><b>'+now+' <small>/ '+goal+'</small></b></div>'+rail(goal,now,next,color)+'</div>'
+}
+function controls(){
+ let html='<div></div>'+modes.map((m,i)=>'<div class="col" style="--t:'+colors[i]+'">'+icon(marks[i])+m+'</div>').join('');
+ lanes.forEach((name,l)=>{html+='<span class="row">'+name+'</span>'+repeat(3,m=>'<button id="mode'+l+m+'" class="mode" style="--t:'+colors[m]+'" data-lane="'+l+'" data-mode="'+m+'"></button>')});
+ $('grid').innerHTML=html
+}
+function render(){
+ const p=forecast(),done=state.turn===8,night=Math.min(8,state.turn+1);
+ $('date').innerHTML='Night '+night+' <small>/ 8</small>';
+ $('phases').innerHTML=repeat(8,i=>'<i class="'+(i<state.turn?(state.log[i].lit?'lit':'dark'):i===state.turn?'now':'')+'"></i>');
+ $('meters').innerHTML=meter('light','Nights lit',state.lights,7,state.lights+Number(p.lit),colors[0])+meter('fish','Shoals safe',state.saved,10,state.saved+p.passed,colors[1])+meter('feed','Plankton',sum(state.beds),6,sum(p.beds),colors[2]);
+ const tide=chart[night-1];
+ lanes.forEach((lane,l)=>modes.forEach((name,m)=>{
+  const b=$('mode'+l+m),val=['+'+tide.power[l],'Pass','−1'][m];
+  b.textContent=val;b.disabled=done||busy;b.setAttribute('aria-pressed',String(state.mode[l]===m));
+  b.title=lane+' · '+['Mill for '+tide.power[l]+' charge and block fish','Open for free','Spend 1 charge to add 2 plankton, then open'][m];b.setAttribute('aria-label',b.title)
+ }));
+ $('wake').innerHTML=done?'<span class="good">'+state.saved+' safe</span><span class="warm">'+(13-state.saved)+' lost</span>':'<span class="good">'+p.passed+' pass</span><span class="warm">'+p.waiting.length+' wait</span><span class="'+(p.lost?'warn':'')+'">'+p.lost+' lost</span>';
+ $('hint').textContent=done?'The last tide has turned. See your results or start a new watch.':state.turn===7?'Last night! Every blocked shoal will be lost.':p.lost?'A red shoal will be lost. Reroute it or open a gate with food.':'Tap a shoal to reroute it for 1 charge. Tap a wheel to change its mode.';
+ $('power').innerHTML=state.charge+(done?'':' → '+(p.valid?p.charge:'—'))+' <small>/ 10</small>';
+ $('powerbar').innerHTML=rail(10,state.charge,Math.max(0,p.charge),colors[0]);
+ $('math').className=done?'':!p.lit?'warn':'';
+ $('math').textContent=done?state.lights+' nights lit · '+state.saved+' of 13 shoals safe':!p.valid?'Short by '+(-p.charge)+' charge. Mill or remove a route.':'+'+p.made+' mill'+(p.feed?'  −'+p.feed+' feed':'')+(p.steer?'  −'+p.steer+' guide':'')+(p.lit?'  −4 harbor':'  ·  Harbor dark')+(p.overflow?'  ·  '+p.overflow+' spill':'');
+ $('run').innerHTML=(done?'View results':busy?'Turning tide…':p.lit?'Run night '+night:'Run dark night')+icon('arrow');$('run').disabled=busy||!p.valid;
+ drawBoard(p);persist()
+}
+function order(l,m){
+ if(busy||state.turn>=8)return;
+ state.mode[l]=m;chime([330+m*82+l*25]);render()
+}
+function reroute(i){
+ if(busy||state.turn>=8)return;
+ const s=schools()[i];if(!s)return;
+ state.routes=schools().map(t=>t.to);state.routes[i]=(s.to+1)%3;chime([495,660]);render()
+}
+function report(text){
+ clearTimeout(reportTimer);$('report').textContent=text;$('report').hidden=false;reportTimer=setTimeout(()=>$('report').hidden=true,3200)
+}
+function run(){
+ if(busy)return;if(state.turn===8){results();return}
+ const p=forecast();if(!p.valid)return;
+ busy=true;$('report').hidden=true;
+ $('run').disabled=true;$('run').textContent='Turning tide…';
+ const delay=matchMedia('(prefers-reduced-motion: reduce)').matches?0:780;
+ p.fish.forEach(s=>{
+  const g=$('fish'+s.i),path=$('curve'+s.i);
+  if(!delay||!g||!path||!g.animate)return;
+  const len=path.getTotalLength(),frames=Array.from({length:31},(_,i)=>{
+   const t=i/30,pt=path.getPointAtLength(len*t);
+   return {transform:'translate('+pt.x+'px,'+pt.y+'px)',opacity:s.result==='wait'?1:Math.min(1,(1-t)*4)}
+  });g.animate(frames,{duration:delay,easing:'ease-in-out',fill:'forwards'})
+ });
+ chime(p.lit?[329.63,493.88,659.26]:[220,164.81]);
+ setTimeout(()=>{
+  state.turn++;state.lights+=Number(p.lit);state.saved+=p.passed;state.charge=p.charge;state.beds=p.beds;state.waiting=p.waiting;state.routes=[];
+  state.log.push({lit:p.lit,saved:p.passed,lost:p.lost,beds:sum(p.beds),charge:p.charge});
+  busy=false;render();
+  if(state.turn===8){results();return}
+  report('Night '+state.turn+'  ·  Harbor '+(p.lit?'lit':'dark')+'  ·  '+p.passed+' safe'+(p.waiting.length?'  ·  '+p.waiting.length+' waiting':'')+(p.lost?'  ·  '+p.lost+' lost':''))
+ },delay)
+}
+function show(title,body,tag='Brass Tides'){
+ $('content').innerHTML='<div class="over">'+tag+'</div><h2 id="modalTitle">'+title+'</h2>'+body;
+ if(!$('modal').open)$('modal').showModal();$('close').focus()
+}
+const newButtons='<div class="btns"><button class="ghost" data-act="same">Same tides</button><button class="primary" data-act="new">New tides '+icon('arrow')+'</button></div>';
+function guide(){
+ show('How to play','<p>Keep the harbor lit for <strong>7 of 8 nights</strong>, guide <strong>10 of 13 shoals</strong> to safety and finish with <strong>6 or more plankton</strong> across the three gardens.</p><ul>'+
+ '<li class="warm">'+icon('mill')+'<span><strong>Mill</strong> the tide to earn the charge shown. The wheel blocks every shoal on that route.</span></li>'+
+ '<li class="good">'+icon('open')+'<span><strong>Open</strong> for free. Each passing shoal eats 1 plankton from that garden. The four dots show its food supply.</span></li>'+
+ '<li style="color:var(--mint)">'+icon('feed')+'<span><strong>Feed</strong> costs 1 charge and adds 2 plankton, up to 4, before letting fish through.</span></li></ul>'+
+ '<p><strong>Tap a shoal</strong> to cycle through routes. Guiding costs 1 charge per diverted shoal this night. Return to its original lane to cancel. Several shoals may share a gate.</p>'+
+ '<p>Blocked or hungry shoals wait once, then leave. Waiting fish get food first and return to their original lane. The last night has no second chances.</p>'+
+ '<p><strong>Run night</strong> to resolve your orders. The harbor automatically uses 4 charge if available. Otherwise it goes dark and you keep the balance. Store up to 10. The tide chart shows all eight nights.</p><div class="btns"><button class="primary" data-act="close">Back to the mill</button></div>','Keeper’s handbook')
+}
+function almanac(){
+ show('Tide chart','<p>Each row shows the charge a wheel can mill and where new shoals arrive. N, M and S stand for North, Middle and South.</p><table><thead><tr><th>Night</th><th>N</th><th>M</th><th>S</th><th>Shoals</th><th>Harbor</th></tr></thead><tbody>'+chart.map((t,i)=>'<tr class="'+(i===state.turn?'good':'')+'"><td>'+(i+1)+(i===state.turn?' ◂':'')+'</td>'+t.power.map(v=>'<td>'+v+'</td>').join('')+'<td>'+t.arrivals.map(v=>'NMS'[v]).join(' · ')+'</td><td>'+(state.log[i]?(state.log[i].lit?'Lit':'Dark'):'—')+'</td></tr>').join('')+'</tbody></table><div class="btns"><button class="ghost" data-act="close">Return</button></div>','Eight-night watch')
+}
+function results(){
+ const wins=[state.lights>=7,state.saved>=10,sum(state.beds)>=6],won=wins.every(Boolean),perfect=state.saved===13&&state.lights===8&&won;
+ const score=state.lights*100+state.saved*60+sum(state.beds)*15+state.charge*5;
+ show(perfect?'A flawless passage':won?'Harbor in bloom':'The watch is over','<p>'+(won?'The lighthouse still burns, the gardens thrive, and the shoals have found safe water.':'The tide has turned. '+(!wins[0]?'Reserve 4 charge to light the harbor each night. ':!wins[1]?'Guide waiting fish to fed gardens before the next tide. ':'Feed the gardens before the final shoals arrive. '))+'</p>'+[['Nights lit',state.lights,7],['Shoals safe',state.saved,10],['Plankton left',sum(state.beds),6]].map(([label,n,g],i)=>'<p class="line"><span>'+label+'</span><strong class="'+(wins[i]?'good':'warn')+'">'+n+' / '+g+(wins[i]?' ✓':'')+'</strong></p>').join('')+'<p><strong>'+score.toLocaleString()+' points</strong> · '+state.charge+' charge in reserve</p>'+newButtons,'Dawn · '+(won?'Watch complete':'Goals missed'))
+}
+function restart(seed){if(busy)return;state=newGame(seed);chart=tides(seed);$('modal').close();$('report').hidden=true;render();chime([330,495,660])}
+$('content').onclick=e=>{const act=e.target.closest('button')?.dataset.act;if(act==='close')$('modal').close();if(act==='same')restart(state.seed);if(act==='new')restart((Math.random()*4294967296)>>>0)};
+$('close').onclick=()=>$('modal').close();
+$('guide').onclick=()=>{if(!busy)guide()};
+$('log').onclick=$('almanac').onclick=()=>{if(!busy)almanac()};
+$('reset').onclick=()=>{if(!busy)show('Start another watch?','<p>Your current orders and progress will be cleared. Replay this tide chart or try a fresh sequence.</p>'+newButtons,'New game')};
+$('audio').onclick=()=>{sound=!sound;$('audio').innerHTML=icon(sound?'on':'off');$('audio').title=sound?'Mute sound':'Enable sound';$('audio').setAttribute('aria-label',$('audio').title);$('audio').setAttribute('aria-pressed',String(sound));chime([440,660])};
+$('run').onclick=run;
+$('grid').onclick=e=>{const b=e.target.closest('button');if(b)order(+b.dataset.lane,+b.dataset.mode)};
+function hit(e){
+ const b=e.target.closest('[data-gate],[data-school]');if(!b||busy)return;
+ const id=b.id;
+ if(b.hasAttribute('data-gate')){const l=+b.dataset.gate;order(l,(state.mode[l]+1)%3)}else reroute(+b.dataset.school);
+ if(e.type==='keydown')$(id)?.focus({preventScroll:true})
+}
+$('map').onclick=hit;$('map').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit(e)}};
+
+/* The coast is drawn once. Only the mill, shoals and gardens change with the orders. */
+const map=$('map'),brass='url(#brass)',water='url(#water)';
+function circle(x,y,r,fill,extra=''){return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${extra}/>`}
+function path(d,fill='none',stroke='none',w=1,extra=''){return `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}" ${extra}/>`}
+function ellipse(x,y,rx,ry,fill,extra=''){return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" ${extra}/>`}
+function use(id,x,y,scale=1,extra=''){return `<use href="#${id}" transform="translate(${x} ${y}) scale(${scale})" ${extra}/>`}
+function lettering(x,y,s,size=14,color='#e7d8b8',spacing=2){return `<text x="${x}" y="${y}" fill="${color}" text-anchor="middle" font-family="'Avenir Next','Segoe UI',sans-serif" font-size="${size}" letter-spacing="${spacing}" font-weight="600">${s}</text>`}
+function definitions(){
+ const linear=(id,colors,x=0)=>`<linearGradient id="${id}" x2="${x}" y2="1">${colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+ const glow=(id,c,o=1)=>`<radialGradient id="${id}"><stop stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+ return `<defs>
+ ${linear('sky',['#071a35','#0d3453','#22607a','#eca978'])}
+ ${linear('water',['#217380','#11556a','#0d415a','#07364e','#072b42','#062136'])}
+ ${linear('brass',['#fff0aa','#bd8442','#ffd58a','#80512f','#d5a25e'],.53)}
+ ${linear('iron',['#61808a','#214456','#071c2a','#163743'],.52)}
+ ${linear('roof',['#ce7745','#8d4738','#482d31'],.45)}
+ ${linear('tower',['#fff3bb','#e3c083','#9e7052','#45333c'],.92)}
+ ${linear('fin',['#c7ffed','#4bf4e0','#06878f','#034e67'])}
+ ${linear('leaf',['#ccffd5','#50e8b3','#168983','#124450'],.68)}
+ ${linear('stone',['#326177','#183d53','#0b2337','#061826'])}
+ ${linear('sand',['#b68d5e','#6a5245','#203242','#0a1c2b'])}
+ ${glow('moonGlow','#abf4ff',.38)}${glow('sunGlow','#ffad40',.89)}${glow('amberGlow','#ffcf59',.53)}
+ ${glow('aquaGlow','#24ffdc',.54)}${glow('waterGlow','#48c7e1',.29)}${glow('bedGlow','#31ffad',.39)}
+ <linearGradient id="beam"><stop stop-color="#ffe4a3" stop-opacity="0"/><stop offset=".76" stop-color="#ffd791" stop-opacity=".2"/><stop offset="1" stop-color="#fff0bd" stop-opacity=".83"/></linearGradient>
+ <radialGradient id="vignette" r=".72"><stop offset=".48" stop-color="#020e23" stop-opacity="0"/><stop offset="1" stop-color="#01091a" stop-opacity=".72"/></radialGradient>
+ <g id="spark">${path('M0 -7Q.9 -.8 5 0Q.8 .7 0 7Q-.8 .7-5 0Q-.9-.8 0-7','#ffefc0')}</g>
+ <g id="pine">${path('M0 0V-38M-1 0V-21','none','#0a2132',2)}${path('M0-51 -6-31 -3-32 -9-22 -5-24 -12-12 -7-14 -14-5 0-8 13-5 6-14 11-12 5-24 9-22 3-33 6-31Z','#0a2335')}</g>
+ <g id="boat">
+ ${path('M-25 1H24L17 7H-17Z','#071c2a','#e2a563',1.25)}
+ ${path('M1 0V-42','none','#0a2632',1.8)}${path('M-2-36Q-5-21-19-3H-2Z','#dbcc9b')+path('M3-31 16-6H3Z','#af9a74')+path('M1-41h10l-10 4Z','#d06e49')}
+ ${ellipse(0,9,35,1,'#e1ba7c99')}</g>
+ <g id="gleam">${path('M-15 0Q-5-2 2 0L17 .4 0 1Z','#8cc8d8')}</g>
+ <g id="silverfish">
+ ${path('M-22 0C-30-10-37-11-40-10Q-35-5-35 0L-41 12Q-28 9-22 1Z','url(#fin)','#8cfff3',.9)}
+ ${path('M-15-5Q-11-14-2-14L8-7M-10 6Q-8 14 2 12L9 6','url(#fin)','#73ead8',.8)}
+ ${path('M-27 0Q-11-12 6-10Q19-9 27-1C14 12-5 12-27 0Z','url(#fin)','#a2ffeb',1)}
+ ${path('M-24 0Q-4-7 12-6Q-1-2-24 0Z','#e7fff5')}
+ ${path('M-13 0 5 1-3 6Z','#0b8390','#64f7cc',.7)}
+ ${path('M10-8Q4-2 10 6','none','#106779',1.3)}
+ ${circle(16,-3,3.2,'#dcfff4')+circle(16,-3,2,'#042334')+circle(16.6,-3.9,.65,'#fbfff4')}
+ </g>
+ </defs>`
+}
+function cottage(x,y,s,type,random){
+ const h=14+type*3,w=24+type*3;
+ let windows='';
+ for(let i=0;i<3;i++)for(let j=0;j<=Number(type>1);j++){
+  const a=i*7-w*.28,b=-h+5+j*8,lit=random()>.16;
+  windows+=`<rect x="${a}" y="${b}" width="3.5" height="4.8" fill="${lit?'#ffcb71':'#152b36'}" stroke="#573f39" stroke-width=".7"/>`+(lit?circle(a+1.6,b+1.6,8,'url(#amberGlow)'):'')
+ }
+ return `<g transform="translate(${x} ${y}) scale(${s})">
+ ${path(`M${-w/2} 0v${-h}l${w/2} -13 ${w/2} 13V0Z`,type===2?'#795550':'#8c6b51','#1a2636',1)}
+ ${path(`M${w/2} 0v${-h}h9V0Z`,'#453338')}
+ <rect x="4" y="${-h-13}" width="4.4" height="12" fill="#382834"/>
+ ${path(`M${-w/2-3} ${-h+1}l${w/2+3} -15h10l${w/2+3} 15h-11L0 ${-h-11}l${-w/2} 12Z`,'url(#roof)','#3a2f3c',1)}
+ ${path(`M${-w/2-2} ${-h} 0 ${-h-14}H10`,'none','#eca869',1.15)}
+ ${windows+circle(0,-h-3,1.8,'#ffcb74')}
+ </g>`
+}
+function coastline(){
+ const rnd=prng(3114);
+ let sky=`<rect width="900" height="218" fill="url(#sky)"/>`;
+ sky+=repeat(166,i=>{
+  const x=rnd()*900,y=rnd()*155,r=rnd()*1.08+.22;
+  return i%13?circle(x,y,r,'#e1faff',`opacity="${.27+rnd()*.7}"`):use('spark',x,y,r*.79)
+ });
+ sky+=circle(144,83,109,'url(#moonGlow)')+circle(144,83,62,'url(#moonGlow)');
+ sky+=path('M158 50A36 36 0 1 0 176 98A32 32 0 0 1 158 50Z','#ffedbe')+use('spark',171,61,.96);
+ sky+=repeat(14,i=>{
+  const x=rnd()*860,y=75+rnd()*92,w=25+rnd()*184;
+  return path(`M${x} ${y} q${w*.19} -6 ${w*.38} -5 q${w*.25} -13 ${w*.4} 0 l${w*.41} 4 Q${x+w/2} ${y+2} ${x} ${y}`,'#94b9c9','none',1,`opacity="${.045+rnd()*.15}"`)
+ });
+ for(let k=0;k<3;k++){
+  let d='M-10 198';
+  for(let x=-10;x<935;x+=9){
+   const y=151+k*13+(Math.sin(x*.021+k*2)+Math.cos(x*.033))*8-rnd()*9;
+   d+=`L${x} ${y}`
+  }
+  sky+=path(d+'V207H-10Z',['#365773','#25445f','#103a52'][k])
+ }
+ sky+=path('M0 118 36 131 85 163 127 172 142 184 193 194 0 203Z','#092539');
+ sky+=repeat(46,i=>{let x=rnd()*126;return use('pine',x,122+x*.49,.21+rnd()*.74)});
+ sky+=path('M434 203 485 188 510 177 553 180 584 162 621 154 646 143 676 143 693 133 732 131 755 139 790 132 816 110 846 96 877 102 900 79V210Z','#102a39');
+ sky+=repeat(57,i=>{let x=715+rnd()*212;return use('pine',x,148-(x-715)*.25,.25+rnd()*1.22)});
+ sky+=repeat(10,i=>use('pine',625+i*8,153-rnd()*10,.27+rnd()*.73));
+ sky+=`<g id="beacon">${path('M717 64 136 29 128 147 717 71Z','url(#beam)')+path('M720 66 905 51V87L721 71Z','#ffe8a22b')}
+ ${circle(719,68,85,'url(#amberGlow)')+circle(719,68,45,'url(#sunGlow)')}</g>`;
+ sky+=`<g transform="translate(719 68)">
+ ${path('M-12 9 -20 81H20L11 9Z','url(#tower)','#222636',2)}
+ ${path('M-13 22Q0 26 13 22L15 37Q0 42-15 37ZM-17 53Q0 58 16 53L18 67Q0 72-18 67Z','url(#roof)')}
+ ${path('M9 10 18 80H4L5 10Z','#372c374f')}
+ ${path('M-17 12H17L12 18H-11Z','#1d2634','#b27548',1.3)}
+ <rect x="-11" y="-9" width="22" height="18" rx="1" fill="#452f2f" stroke="#162636" stroke-width="2"/>
+ <g id="lamp"><rect x="-9" y="-7" width="18" height="15" rx="1" fill="#ffdd7c"/>${circle(0,0,9,'#fff5b4')+circle(0,0,24,'url(#sunGlow)')+circle(0,0,4.5,'#ffffe4')}</g>
+ ${path('M-16-9Q-14-13 -6-16L0-23 6-16Q14-13 16-9Z','url(#roof)','#242638',2)}
+ ${path('M0-29V-22M-15-8H15M-5-8V8M5-8V8M-18 3H18V10H-18ZM-12 3V10M12 3V10M0 3V10','none','#192737',1.65)}
+ ${circle(0,-29,2.1,'#f8c672')}
+ ${path('M-6 28v-5q3-5 5 0v5ZM-7 49v-6q3-5 6 0v6ZM-8 77v-9q4-6 8 0v9Z','#ffca68','#3d3034',1.2)}
+ </g>`;
+ for(let i=0;i<15;i++){
+  const x=542+i*25,lev=177-27*Math.sin((x-540)*.008);
+  sky+=cottage(x,lev,.52+rnd()*.48,i%3,rnd)
+ }
+ sky+=path('M483 197 520 180 550 181 598 158 625 163 650 153 676 153 684 144 714 142 750 150 756 155 790 149 815 154 840 138 862 143 901 122V212H478Z','url(#sand)','#0c2332',2);
+ sky+=repeat(30,i=>{
+  let x=503+rnd()*400;
+  return path(`M${x} 199l10 -${8+rnd()*29} 14 4 15 24Z`,'#0a1f2c','none',1,'opacity=".57"')
+ });
+ sky+=repeat(17,i=>cottage(499+i*25,196-rnd()*9,.69+rnd()*.48,(i+2)%3,rnd));
+ sky+=path('M459 197H900V202H459Z','#0b1c28','#b97b46',1);
+ sky+=repeat(34,i=>path(`M${460+i*13} 193v13`,'none','#102334',3.3));
+ sky+=repeat(9,i=>{
+  const x=470+i*52;
+  return path(`M${x} 199v-10`,'none','#132838',2)+circle(x,189,12,'url(#sunGlow)')+circle(x,189,1.7,'#fff2a1')
+ });
+ sky+=repeat(6,i=>{
+  const x=294+rnd()*158,y=101+rnd()*36;
+  return path(`M${x-6} ${y}q3 -2 6 2 4-5 8-3`,'none','#102e48',1.6)
+ });
+ return sky
+}
+function rocks(x,y,s,flip=1){
+ return `<g transform="translate(${x} ${y}) scale(${flip*s} ${s})">
+ ${ellipse(3,5,55,7,'#061523')+path('M-55 0 -41-9 -32-10 -25-26 -4-37 18-31 31-15 41-13 58 0 24 6-23 4Z','url(#stone)','#051b2b',1.6)}
+ ${path('M-49-2 -34-10 -24-24 -3-35 14-29 -2-29 -3-20 -18-17 -25-7Z','#36647a')+path('M-29-3 -17-15-5-17 5-12-8-13-13-4Z','#204960')}
+ ${path('M-5-35 15-30 29-15 12-22 5-13 0-24ZM16-17 29-12 39 1 12 4Z','#071f32')}
+ ${path('M-50 2Q-34 7-14 6M-32 10H16M6 5Q38 7 55-1','none','#5a9da7',1.45)}
+ </g>`
+}
+function ocean(){
+ const rnd=prng(5621);
+ let sea=`<rect y="201" width="900" height="451" fill="url(#water)"/>`;
+ sea+=ellipse(141,226,137,72,'url(#moonGlow)')+ellipse(728,218,216,62,'url(#amberGlow)');
+ sea+=repeat(540,i=>{
+  const x=rnd()*904,y=201+Math.pow(rnd(),1.77)*455,s=.14+rnd()*(.65+(y-202)*.002);
+  return use('gleam',x,y,s,`opacity="${.05+rnd()*.2}"`)
+ });
+ sea+=repeat(186,i=>{
+  const x=i<90?143:478+rnd()*448,y=201+Math.pow(rnd(),2)*(i<90?74:55),w=1+rnd()*14;
+  return ellipse(x+(rnd()-.5)*(48+(y-200)*1.6),y,w,.3+rnd()*.9,i<90?'#ebf5df':'#ffb84e',`opacity="${rnd()*.6+.09}"`)
+ });
+ sea+=repeat(85,i=>{
+  const x=rnd()*920,y=235+rnd()*436,w=44+rnd()*185;
+  return path(`M${x} ${y}q${w*.35}-15 ${w*.58}-7t${w*.57} 0`,'none','#5898ac',.7+rnd()*1.4,`opacity="${.045+rnd()*.09}"`)
+ });
+ sea+=use('boat',345,205,.82)+use('boat',390,203,.45)+use('boat',231,201,.33);
+ sea+=rocks(0,225,1.04)+rocks(72,218,.44)+rocks(892,232,.94,-1)+rocks(850,231,.43,-1);
+ sea+=`<rect width="900" height="652" fill="url(#vignette)"/>`;
+ for(let l=0;l<3;l++){
+  const y=Y[l];
+  sea+=ellipse(270,y,291,80,'url(#waterGlow)')+ellipse(690,y,230,85,'url(#waterGlow)');
+  sea+=path(`M48 ${y} C204 ${y-12} 300 ${y+18} 452 ${y}S702 ${y-12} 839 ${y}`,'none','#9af3df',1,'stroke-dasharray="2 7" opacity=".32"');
+  sea+=repeat(12,i=>{
+   const x=rnd()*760+53,dy=(i%2?-1:1)*(33+rnd()*35),w=26+rnd()*89;
+   return path(`M${x} ${y+dy}q${w*.33} -6 ${w*.5} 0t${w*.5} 0`,'none','#55b8c2',.9,'opacity=".2"')
+  });
+  sea+=circle(49,y,21,'#0317218a')+circle(49,y,17,'#082c3b','stroke="#ae9368" stroke-width="1.25"')+lettering(49.8,y+5.4,'NMS'[l],15,'#edcc92',1);
+  if(l<2){
+   sea+=rocks(-5,y+77,1.23)+rocks(66,y+71,.48)+rocks(886,y+79,1.03,-1)+rocks(827,y+72,.43,-1)
+  }
+ }
+ sea+=rocks(4,669,1.7)+rocks(114,663,.76)+rocks(857,673,1.64,-1)+rocks(765,665,.76,-1);
+ sea+=repeat(65,i=>circle(10+rnd()*878,224+rnd()*419,.4+rnd()*1.5,'#54e1e3','opacity=".32"'));
+ sea+=`<g stroke-linecap="round">`;
+ for(const x of [431,469]){
+  sea+=path(`M${x} 258V652`,'none','#051a26',14)+path(`M${x} 258V652`,'none','#71513b',8)+path(`M${x-2} 258V652`,'none','#c39255',2);
+  sea+=repeat(12,i=>`<rect x="${x-6}" y="${267+i*33}" width="12" height="7" rx="1.5" fill="url(#brass)" stroke="#332d2a" stroke-width="1"/>`)
+ }
+ sea+='</g>';
+ sea+=path('M71 243H829','none','#e7cf9f',.75,'opacity=".35"');
+ [[216,'INCOMING'],[450,'TIDE MILL'],[672,'GARDENS']].forEach(([x,label])=>{
+  sea+=`<rect x="${x-71}" y="229" width="142" height="26" rx="12" fill="#092939" stroke="#78958666"/>`+lettering(x,247.5,label,12.5,'#f3d9a8',2.4)
+ });
+ return sea
+}
+function garden(i){
+ const rng=prng(778+i*110);
+ let art=ellipse(0,0,124,80,'url(#bedGlow)')+ellipse(0,16,70,23,'#031e2c99')+ellipse(0,14,66,21,'none','stroke="#54bfaa" stroke-opacity=".35"');
+ art+=rocks(-14,22,.86)+rocks(27,22,.57,-1);
+ art+=repeat(23,j=>{
+  const x=rng()*87-44,y=18+rng()*8,h=16+rng()*37,s=x*.31+rng()*23-13;
+  return path(`M${x} ${y} q${s-16} ${-h*.58} ${s} ${-h} q${-s+13} ${h*.27} ${-s} ${h}`,'url(#leaf)','#7ff7c7',.47,`opacity="${.4+rng()*.52}"`)
+ });
+ art+=repeat(15,j=>{
+  const x=rng()*97-49,y=-rng()*32+6,r=rng()*3.8+1.7;
+  return path(`M${x*.86} 20Q${x-13} ${y+11} ${x} ${y}`,'none','#69dfb1',1.45)+circle(x,y,r*3.2,'url(#aquaGlow)')+circle(x,y,r,'#55dca4','stroke="#ccffcb" stroke-width="1.2"')+circle(x-1,y-1,r*.48,'#ecffd6')
+ });
+ art+=repeat(34,j=>circle(rng()*132-66,rng()*73-47,rng()*1.72+.35,'#9bffd7',`opacity="${rng()*.7+.27}"`));
+ return `<g id="garden${i}" transform="translate(672 ${Y[i]})">${art}</g>`
+}
+function millwork(){
+ let a='';
+ for(let l=0;l<3;l++){
+  a+=`<g transform="translate(450 ${Y[l]})">
+  ${ellipse(0,8,66,55,'#021324ab')+ellipse(0,18,81,39,'none','stroke="#76c1c633" stroke-width="1.8"')}
+  ${path('M-52-22H52V22H-52Z','url(#iron)','#061623',3)}
+  ${circle(0,0,51,'#071e28','stroke="#4a372a" stroke-width="2"')+circle(0,0,47,'url(#iron)','stroke="url(#brass)" stroke-width="4"')}
+  ${repeat(12,i=>`<g transform="rotate(${i*30})">${circle(0,-43,2.2,'#d7ad72')+circle(.4,-42.25,1.5,'#463723')}</g>`)}
+  </g>`
+ }
+ return a
+}
+function wheel(l){
+ const y=Y[l],m=state.mode[l],c=colors[m],label=m===0?'+'+chart[Math.min(7,state.turn)].power[l]+' MILL':modes[m].toUpperCase();
+ return `<g transform="translate(450 ${y})" id="wheel${l}" data-gate="${l}" role="button" tabindex="${state.turn===8?-1:0}" aria-label="${lanes[l]} gate, ${modes[m]}. Change mode">
+ <title>${lanes[l]} · ${modes[m]} · Select to change</title>
+ ${circle(0,0,62,'transparent')+circle(0,0,58,'none',`class="focus" stroke="${c}" stroke-width="2"`)}
+ <g class="${m===0?'rotor':''}">
+ ${repeat(12,i=>`<g transform="rotate(${i*30})">${path('M-4.3-33 -5-40 5-40 4-33','url(#brass)','#60482d',1.2)}</g>`)}
+ ${circle(0,0,35,'url(#brass)','stroke="#4b392a" stroke-width="1.5"')+circle(0,0,30,'#061f2c','stroke="#694927" stroke-width="1.4"')}
+ ${repeat(8,i=>`<g transform="rotate(${i*45})">${path('M-2 -31H2L4-12H-4Z','url(#brass)')}</g>`)}
+ </g>
+ ${circle(0,0,24,'#061b27',`stroke="${c}" stroke-width="1.7"`)+circle(0,0,23,c,'opacity=".14"')}
+ <use href="#${marks[m]}" x="-15" y="-15" width="30" height="30" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+ <rect x="-38" y="39" width="76" height="22" rx="5" fill="#071d2a" stroke="#be995e" stroke-width="1.15"/>
+ ${lettering(.5,54.7,label,12.5,c,1.1)}</g>`
+}
+function drawBoard(p){
+ const focusId=document.activeElement?.id;
+ let lines='',fish='',hardware='';
+ const finished=state.turn===8,lit=finished?state.log[7].lit:p.lit;
+ $('beacon').style.opacity=lit?'1':'0';$('lamp').style.opacity=lit?'1':'.08';
+ for(let i=0;i<3;i++){
+  const y=Y[i],c=colors[state.mode[i]],open=state.mode[i]!==0;
+  $('garden'+i).style.opacity=state.beds[i]===0?'.35':String(.62+state.beds[i]*.095);
+  lines+=path(`M507 ${y} C566 ${y-22} 586 ${y+18} 622 ${y} M729 ${y}q48 -12 97 0`,'none',open?'#89f9df':'#9fafaa',2.2,`stroke-dasharray="6 8" stroke-linecap="round" opacity="${open?.69:.27}" class="${open?'pathdown':''}"`);
+  lines+=repeat(2,j=>path(`M${799+j*14} ${y-8}l9 8-9 8`,'none',open?'#99f3de':'#7e968d',2.65,'stroke-linecap="round" stroke-linejoin="round"'));
+  if(!p.fish.some(s=>s.to===i)){
+   lines+=path(`M95 ${y} Q215 ${y+15} 392 ${y}`,'none','#70b8c7',1.9,'stroke-dasharray="4 10" opacity=".33"');
+   lines+=repeat(2,j=>path(`M${353+j*12} ${y-6}l7 6-7 6`,'none','#78afb9',2,'opacity=".5"'))
+  }
+  hardware+=wheel(i);
+  hardware+=`<g transform="translate(672 ${y+45})"><rect x="-43" y="-12" width="86" height="24" rx="12" fill="#031e2a" stroke="#578776" stroke-width="1.1"/><title>${lanes[i]} garden · ${state.beds[i]} plankton now, ${p.beds[i]} after tonight</title>`;
+  hardware+=repeat(4,j=>{
+   const now=j<state.beds[i],next=j<p.beds[i],x=-27+18*j;
+   return circle(x,0,5.6,now?'#a1efb7':'#0e3542',`stroke="${now?'#e1ffe6':next?'#9df4b2':'#4b7c77'}" stroke-width="${next&&!now?2:1}"`)+(now&&!next?path(`M${x-4} 4l8 -8`,'none','#195357',1.8):'')
+  })+'</g>';
+ }
+ for(const s of p.fish){
+  const doubled=p.fish.some(t=>t.i!==s.i&&t.l===s.l),x=doubled?(s.old?290:137):207,y=Y[s.l],ty=Y[s.to];
+  const color=s.result==='pass'?'#86ffea':s.result==='wait'?'#ffc478':'#ff957c',end=s.result==='pass'?835:387;
+  const route=`M${x} ${y} C${Math.max(x+47,317)} ${y} 343 ${ty} 387 ${ty}`+(end===835?` C490 ${ty} 521 ${ty-5} 641 ${ty} S779 ${ty-10} 835 ${ty}`:'');
+  lines+=path(route,'none','#061d2a',6,'opacity=".34"')+path(route,'none',color,2.5,`id="curve${s.i}" stroke-dasharray="6 8" stroke-linecap="round" class="pathdown" opacity=".86"`);
+  const title=`${s.old?'Waiting':'New'} ${lanes[s.l]} shoal → ${lanes[s.to]} · ${s.result==='lost'?'will be lost':s.result==='wait'?'will wait':'will pass'} · Select to reroute`;
+  const tag=s.old?'LAST CHANCE':s.l!==s.to?'→ '+lanes[s.to].toUpperCase():s.result==='wait'?'WAITS':s.result==='lost'?'AT RISK':'';
+  fish+=`<g id="fish${s.i}" transform="translate(${x} ${y})" role="button" tabindex="0" data-school="${s.i}" aria-label="${title}">
+  <title>${title}</title>
+  ${ellipse(0,0,76,59,'transparent')+ellipse(0,0,76,50,'url(#aquaGlow)')+ellipse(0,0,71,47,'none',`stroke="${color}" stroke-width="1.7" class="focus"`)}
+  <g class="school" style="animation-delay:-${s.i*.89}s">
+  ${use('silverfish',-28,-17,.58)+use('silverfish',5,-24,.54)+use('silverfish',26,-2,1.04)+use('silverfish',-24,8,.78)+use('silverfish',7,23,.66)+use('silverfish',-45,24,.34)}
+  ${repeat(9,j=>circle(-48+Math.sin(j*2.7)*21,j*7-33,.8+j%3*.45,'#8ffce9','opacity=".79"'))}
+  </g>
+  ${path('M58-6 65 0 58 6','none',color,2.7,'stroke-linecap="round" stroke-linejoin="round"')}
+  ${tag?`<rect x="-54" y="36" width="108" height="21" rx="10" fill="#041e29" stroke="${color}" stroke-opacity=".65"/>${lettering(0,50.7,tag,11.8,color,.85)}`:''}
+  </g>`
+ }
+ $('routes').innerHTML=lines;$('actors').innerHTML=fish+hardware;
+ if(focusId&&/^(wheel|fish)\d$/.test(focusId))$(focusId)?.focus({preventScroll:true})
+}
+map.innerHTML=definitions()+coastline()+ocean()+'<g id="routes"></g>'+millwork()+repeat(3,garden)+'<g id="actors"></g>';
+controls();render();
+if(state.turn===8)results();
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marble Abacus · Bad Patent Office</title>
+<meta name="description" content="Slide glass weights along a brass seesaw and balance five peculiar inventions at the Bad Patent Office.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#192f3b;background:radial-gradient(#fff7df,#eedfbd);min-height:100dvh;display:grid;place-items:center;font: bold 16px 'Trebuchet MS',sans-serif}
+main{width:min(94vw,800px);margin:18px auto;padding:clamp(12px,3vw,30px);border:3px solid;border-radius:20px;box-shadow:0 6px #192f3b;background:#fffae9;text-align:center}
+header,footer,.read{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header,.read{font: bold clamp(12px,2.4vw,16px) monospace;letter-spacing:1px;text-transform:uppercase}
+h1{font:bold clamp(34px,7vw,64px)/1 Georgia;margin:15px 0 8px;letter-spacing:-.04em}
+p{margin:8px 0;line-height:1.45}
+button{color:inherit;background:#fff8df;border:2px solid;border-radius:12px;box-shadow:0 3px #192f3b;padding:10px clamp(8px,2vw,18px);font:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button:hover:enabled,#next{background:#ffc449}
+svg{display:block;width:100%;margin:12px auto;touch-action:none;user-select:none;background:linear-gradient(#20797015 1px,transparent 1px),linear-gradient(90deg,#20797015 1px,transparent 1px),#f7efd5;background-size:22px 22px;border:2px solid;border-radius:14px}
+.slot{cursor:pointer;outline:none}
+.slot:focus-visible .target,.slot:hover .target{stroke:#192f3b;stroke-dasharray:6 5}
+.read{margin:16px 0 0}
+.read b{font-size:1.4em}
+#status{color:#17665f}
+footer{margin-top:18px;justify-content:center;flex-wrap:wrap;font-size:clamp(14px,3vw,17px)}
+#help{background:#f7ecd0;padding:14px;border-radius:10px;font-weight:normal}
+#arm{transition:transform .28s ease-out;transform-origin:400px 201px}
+@media(prefers-reduced-motion:reduce){#arm{transition:none}}
+</style>
+<main>
+<header><span>✦ Bad Patent Office</span><button id="info" aria-expanded="false" aria-controls="help">? Help</button></header>
+<h1>Marble Abacus</h1>
+<p>Drag a marble or tap it, then tap an empty notch.</p>
+<p hidden id="help">Each side’s pull is the sum of its marbles’ weights times their distances from the pivot. A 2 on notch 3 pulls as much as a 3 on notch 2. Match both totals to pass. Use Tab and Enter to select a marble and its destination.</p>
+<div class="read"><span>Left <b id="left"></b></span><span id="file"></span><span>Right <b id="right"></b></span></div>
+<svg viewBox="0 0 800 355" stroke="#192f3b" fill="#192f3b" stroke-width="4" stroke-linejoin="round" aria-label="Brass balance with four notches on each side">
+<defs>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff3aa"/><stop offset=".45" stop-color="#ffbf40"/><stop offset="1" stop-color="#c57829"/></linearGradient>
+<g id="bolt"><circle r="8" fill="#ffdb79"/><path d="M-5 5L5-5" stroke-width="3"/></g>
+</defs>
+<ellipse cx="400" cy="326" rx="162" ry="12" opacity=".14"/>
+<path d="M327 303L382 193Q400 163 418 193L473 303Z" fill="#207970"/>
+<path d="M362 292L400 223L438 292Z" fill="#95c7ac"/>
+<rect x="273" y="299" width="254" height="27" rx="12" fill="url(#gold)"/>
+<use href="#bolt" x="293" y="312"/><use href="#bolt" x="507" y="312"/>
+<path d="M400 54V100M375 65L382 88M425 65L418 88M354 77L365 94M446 77L435 94" stroke-linecap="round"/>
+<g id="arm">
+<path d="M388 190L400 83L412 190Z" fill="#f15b42"/>
+<rect x="36" y="181" width="728" height="40" rx="15" fill="url(#gold)"/>
+<path d="M52 211H748" opacity=".25"/>
+<g id="slots"></g>
+<circle cx="400" cy="201" r="31" fill="url(#gold)"/>
+<circle cx="400" cy="201" r="19" fill="#fff7df"/>
+<path d="M390 197v5M410 197v5M395 205q5 7 10 0" fill="none" stroke-linecap="round"/>
+</g>
+<g id="ghost" pointer-events="none"></g>
+</svg>
+<p id="status" role="status"></p>
+<footer><button id="undo">↶ Undo</button><button id="reset">Reset</button><button id="next">Next file →</button></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),files=[
+[[2,-3],[1,1]],
+[[3,-1],[2,4]],
+[[3,-4],[1,-2],[2,1],[1,3]],
+[[4,-1],[1,-2],[3,4],[2,3]],
+[[5,-4],[2,-1],[4,2],[3,3],[1,1]]
+],colors=['','#ffcd46','#64cdbc','#ff795f','#a99ae6','#75bdec'];
+let level=0,balls,hist,selected=-1,drag=null,won;
+function start(){balls=files[level].map(b=>b.slice());hist=[];selected=-1;draw()}
+function marble(w){return '<circle r="32" fill="'+colors[w]+'"/><path d="M-26 8Q0 42 27 5Q22 30 0 30Q-21 29-26 8" stroke="none" opacity=".22"/><path d="M-21-10Q-18-19-9-21" stroke="white" stroke-width="7" stroke-linecap="round"/><text y="11" stroke="none" text-anchor="middle" font-size="32">'+w+'</text>'}
+function draw(){
+let l=0,r=0,s='';
+for(let n=-4;n<=4;n++){
+if(!n)continue;
+let i=balls.findIndex(b=>b[1]===n),w=balls[i]?.[0],x=400+80*n;
+if(w)n<0?l-=w*n:r+=w*n;
+let label=(n<0?'Left ':'Right ')+Math.abs(n)+(w?', weight '+w:', empty');
+s+='<g class="slot" role="button" tabindex="0" aria-label="'+label+'" data-n="'+n+'" transform="translate('+x+' 147)"><rect x="-39" y="-39" width="78" height="122" fill="transparent" stroke="none"/><circle class="target" r="37" fill="none" stroke="'+(i>=0&&i===selected?'#192f3b':'none')+'"/>'+(w?marble(w):'<circle r="24" fill="#fff9e6" stroke-dasharray="5 6" opacity=".45"/>')+'<path d="M-10 34L0 40L10 34"/><text text-anchor="middle" y="65" font-size="25" stroke="none">'+Math.abs(n)+'</text></g>'
+}
+$('slots').innerHTML=s;$('left').textContent=l;$('right').textContent=r;
+$('file').textContent='File '+(level+1)+' / '+files.length;
+$('arm').style.transform='rotate('+Math.max(-10,Math.min(10,(r-l)*2))+'deg)';
+won=l===r;
+$('status').textContent=won?(level===4?'All five patents approved!':'Perfect balance! Patent approved.'):(l>r?'Left':'Right')+' pulls harder by '+Math.abs(l-r)+' · '+hist.length+' moves';
+$('undo').disabled=!hist.length;$('next').disabled=!won;$('next').textContent=level===4?'Replay ↻':'Next file →'
+}
+function pick(n){
+let i=balls.findIndex(b=>b[1]===n);
+if(i>=0)selected=i;
+else if(selected>=0){hist.push([selected,balls[selected][1]]);balls[selected][1]=n;selected=-1}
+draw()
+}
+const svg=document.querySelector('svg');
+svg.onpointerdown=e=>{
+let slot=e.target.closest('.slot');if(!slot||drag||e.button!==0)return;
+let n=+slot.dataset.n,i=balls.findIndex(b=>b[1]===n);
+drag={id:e.pointerId,n,i,x:e.clientX,y:e.clientY};svg.setPointerCapture(e.pointerId);
+if(i>=0)pick(n)
+};
+function point(e,el){return new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse())}
+svg.onpointermove=e=>{
+if(drag?.id!==e.pointerId||drag.i<0)return;
+let p=point(e,svg);$('ghost').innerHTML='<g opacity=".8" transform="translate('+p.x+' '+p.y+')">'+marble(balls[drag.i][0])+'</g>'
+};
+svg.onpointerup=e=>{
+if(drag?.id!==e.pointerId)return;
+let d=drag;drag=null;$('ghost').innerHTML='';
+let p=point(e,$('arm')),n=Math.round((p.x-400)/80);
+if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)n=d.n;
+if(n&&Math.abs(n)<=4&&(n===d.n||!balls.some(b=>b[1]===n)))pick(n)
+};
+svg.onpointercancel=()=>{drag=null;$('ghost').innerHTML=''};
+svg.onkeydown=e=>{
+if(e.key==='Enter'||e.key===' '){e.preventDefault();let n=e.target.dataset.n;pick(+n);svg.querySelector('[data-n="'+n+'"]').focus()}
+};
+$('undo').onclick=()=>{let [i,n]=hist.pop();balls[i][1]=n;selected=-1;draw()};
+$('reset').onclick=start;
+$('next').onclick=()=>{level=(level+1)%files.length;start()};
+$('info').onclick=()=>{$('help').hidden=!$('help').hidden;$('info').setAttribute('aria-expanded',!$('help').hidden)};
+start()
+</script>
+</html>

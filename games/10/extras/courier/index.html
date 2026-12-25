@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cell Courier · A vesicle sliding puzzle</title>
+<meta name="description" content="Slide a tiny vesicle through three handcrafted cell interiors. Use organelles as brakes to dock with the golden receptor.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#163e42,#081f28 72%);color:#e0fff3;min-height:100svh;font:16px/1.45 system-ui,sans-serif;display:grid;place-items:center}
+main{width:min(92vw,450px);padding:20px 0;text-align:center}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{color:#8edfc8;font:bold 12px monospace;letter-spacing:1.6px}
+h1{font-size:clamp(34px,6vh,52px);letter-spacing:-.055em;line-height:1;margin:16px 0 10px}
+p{margin:0 auto 16px;color:#b1d1cf;font-size:15px;max-width:370px}
+b{color:#ffce70}
+svg{display:block;width:min(100%,52svh);margin:auto;touch-action:none;user-select:none;filter:drop-shadow(0 10px 16px #04171a80)}
+button{border:1px solid #47736f;background:#153b40;color:inherit;border-radius:14px;padding:11px 14px;cursor:pointer;font:600 15px system-ui;min-height:44px}
+button:enabled:hover{background:#26545a}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid #ffd087}
+button:disabled{opacity:.42;cursor:default}
+nav{margin:16px auto 10px;max-width:340px}
+nav button{flex:1;font-size:25px;padding:6px;color:#99f7d8}
+footer{justify-content:center;flex-wrap:wrap}
+#next{color:#142d32;background:#ffd17e}
+#ball{transition:transform .23s ease-out}
+small{display:block;color:#9ebfbe;margin-top:13px;font-size:13px}
+@media(prefers-reduced-motion:reduce){#ball{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><span id="level"></span><span id="count"></span></header>
+<h1>Cell Courier</h1>
+<p>Slide the mint vesicle until it hits a wall or organelle. Stop on the <b>golden receptor</b> to dock.</p>
+<svg id="cell" viewBox="-12 -12 444 444" role="img" aria-label="Seven by seven cell with a mint vesicle, purple organelles and a gold docking site">
+<defs>
+<pattern id="dots" width="60" height="60" patternUnits="userSpaceOnUse"><circle cx="30" cy="30" r="2.6" fill="#498083"/></pattern>
+<radialGradient id="glow" cx=".35" cy=".28" r=".75"><stop stop-color="#ecfff5"/><stop offset=".55" stop-color="#72f5c7"/><stop offset="1" stop-color="#29ae9e"/></radialGradient>
+<g id="org">
+<path d="M-23 0Q-25-23-4-22C14-26 26-14 23 3S11 25-6 22Q-27 21-23 0" fill="#715d94" stroke="#ae96d7" stroke-width="2"/>
+<path d="M-14 5Q-13-17-7-8T1 7T8-5T14 4" stroke="#d4b8ee" stroke-width="4" fill="none" stroke-linecap="round"/>
+</g>
+</defs>
+<rect x="-7" y="-7" width="434" height="434" rx="39" fill="#12363f" stroke="#448e88" stroke-width="4"/>
+<rect width="420" height="420" rx="33" fill="url(#dots)" stroke="#77c4ae" stroke-width="2"/>
+<g id="blocks"></g>
+<g id="goal" fill="none" stroke="#ffce70">
+<circle r="24" stroke-width="6" stroke-dasharray="30 7.7"/>
+<circle r="14" stroke-width="2"/><circle r="5" fill="#ffce70"/>
+</g>
+<g id="ball"><circle r="20" fill="url(#glow)" stroke="#caffed" stroke-width="2"/>
+<circle cx="3" cy="3" r="8" fill="#178e83" opacity=".6"/><ellipse cx="-7" cy="-9" rx="5" ry="3" fill="white" transform="rotate(-30 -7 -9)"/></g>
+</svg>
+<nav aria-label="Slide vesicle">
+<button aria-label="Left">←</button><button aria-label="Up">↑</button><button aria-label="Down">↓</button><button aria-label="Right">→</button>
+</nav>
+<footer><button id="undo">Undo</button><button id="reset">Restart</button><button id="next" hidden></button></footer>
+<small id="hint" aria-live="polite"></small>
+</main>
+<script>
+const boards=[
+[42,39,[7,19,46,2,12,30,34,44]],
+[8,4,[13,40,29,5,21,24,20,45]],
+[0,24,[35,31,2,13,47,15,25,27,41]]
+]
+const $=id=>document.getElementById(id)
+const directions=[-1,-7,7,1], buttons=document.querySelectorAll('nav button')
+let stage=0,pos,target,walls,trail,start
+function place(i){return 'translate('+(30+i%7*60)+' '+(30+Math.floor(i/7)*60)+')'}
+function draw(){
+ const won=pos===target
+ $('ball').style.transform='translate('+(30+pos%7*60)+'px,'+(30+Math.floor(pos/7)*60)+'px)'
+ $('level').textContent='CELL 0'+(stage+1)+' / 03'
+ $('count').textContent=trail.length+(trail.length===1?' MOVE':' MOVES')
+ $('undo').disabled=!trail.length
+ buttons.forEach(b=>b.disabled=won)
+ $('next').hidden=!won
+ $('next').textContent=stage===2?'Play again':'Next cell →'
+ $('hint').textContent=won?(stage===2?'All three deliveries complete!':'Docked! Delivery complete.'):'Swipe or use arrow keys to slide · Z to undo'
+}
+function reset(){
+ ;[pos,target,walls]=boards[stage]
+ trail=[]
+ $('blocks').innerHTML=walls.map(i=>'<use href="#org" transform="'+place(i)+' rotate('+i*37+')"/>').join('')
+ $('goal').setAttribute('transform',place(target))
+ draw()
+}
+function move(d){
+ if(pos===target)return
+ let i=pos
+ while(true){
+ const j=i+d
+ if(j<0||j>=49||walls.includes(j)||Math.abs(i%7-j%7)>1)break
+ i=j
+ }
+ if(i!==pos){trail.push(pos);pos=i;draw()}
+}
+buttons.forEach((b,i)=>b.onclick=()=>move(directions[i]))
+$('undo').onclick=()=>{if(trail.length){pos=trail.pop();draw()}}
+$('reset').onclick=reset
+$('next').onclick=()=>{stage=(stage+1)%boards.length;reset()}
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return
+ const i=['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].indexOf(e.key)
+ if(i>=0){e.preventDefault();if(!e.repeat)move(directions[i])}
+ else if(e.key==='z')$('undo').click()
+ else if(e.key==='r')reset()
+})
+$('cell').onpointerdown=e=>{if(e.isPrimary){start=e;$('cell').setPointerCapture(e.pointerId)}}
+$('cell').onpointerup=e=>{
+ if(!start||!e.isPrimary)return
+ let x=e.clientX-start.clientX,y=e.clientY-start.clientY
+ start=null
+ if(Math.max(Math.abs(x),Math.abs(y))>15)move(Math.abs(x)>Math.abs(y)?Math.sign(x):7*Math.sign(y))
+}
+reset()
+</script>
+</body>
+</html>

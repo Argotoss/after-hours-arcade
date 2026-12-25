@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Floor Between · Moonlight Hotel</title>
+<meta name="description" content="Walk the repeating thirteenth floor. Compare a hotel corridor with a lantern-lit photograph and find the details the hotel changed.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#ffedc5;background:radial-gradient(ellipse at 50% 20%,#244244,#0c2125 55%,#071418);min-height:100vh;font:17px/1.45 Georgia,serif}
+main{width:min(1040px,95vw);margin:auto;padding:20px 0 30px}
+header,.row,.foot,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+a,button{font:600 14px/1.25 "Avenir Next","Trebuchet MS",sans-serif;color:#f0d091}
+button{background:#173e3f;border:1px solid #bea36a;padding:12px 18px;cursor:pointer;border-radius:3px;touch-action:manipulation}
+button:hover,button.active{background:#f4d396;color:#183134}
+button:focus-visible,a:focus-visible{outline:3px solid #fff9db;outline-offset:3px}
+a{text-decoration:none}a:hover{text-decoration:underline}
+h1{font-size:clamp(29px,4.2vw,55px);font-weight:400;line-height:1.04;margin:17px 0 10px;letter-spacing:-.03em}
+header{padding-bottom:13px;border-bottom:1px solid #947746}
+small,.tiny{font:600 12px/1.4 "Avenir Next",Arial,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:#d4ad6d}
+p{margin:8px 0 14px}
+#progress{display:flex;gap:10px;align-items:center}
+#progress i{width:11px;height:11px;transform:rotate(45deg);border:1px solid #d5ab60}
+#progress .done{background:#edcc8f}
+#progress .now{box-shadow:0 0 7px #ffbf5b;background:#ffedba}
+#view{position:relative;background:#0d171a;padding:6px;border:3px double #cfab69;box-shadow:0 12px 28px #0006;isolation:isolate}
+svg{display:block;width:100%;height:auto}
+#view.archive svg{filter:sepia(.78) contrast(.88)}
+#view.archive{background:#f4d69f;box-shadow:0 0 0 3px #be9b61}
+#banner{position:absolute;top:15px;left:15px;background:#0b2021e0;border:1px solid #846d42;color:#ffdd99;padding:6px 12px;font:600 11px/1.3 "Avenir Next",Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+#stage button{position:absolute;transform:translate(-50%,-50%);border:1px solid transparent;color:transparent;background:transparent;padding:0;min-width:28px;min-height:28px;border-radius:25%}
+#stage button:hover,#stage button:focus-visible{border:2px solid #ffdc80;background:#ffe08415}
+#stage button.marked{border:2px solid #ffe79a;box-shadow:0 0 12px #fff0b45e;background:#ffe0842b}
+#stage button.marked::before{content:"✓";position:absolute;right:-8px;top:-8px;color:#0f3234;background:#ffe5a7;border-radius:50%;font:700 15px/24px sans-serif;width:24px}
+#stage{position:relative;overflow:hidden}
+.foot{margin:18px 0 15px;flex-wrap:wrap}
+#result{color:#ffdc8c;padding:12px 0;border-top:1px solid #947746;min-height:40px}
+.row{flex-wrap:wrap}
+#next{background:#d8aa63;color:#122425}
+[hidden]{display:none!important}
+#controls{display:flex;gap:10px;flex-wrap:wrap}
+#controls button{padding:9px 13px}
+#final{padding:32px;text-align:center;background:#efe3bf;color:#183134;border:5px double #87662d;margin:22px 0}
+#final h2{font-size:36px;font-weight:400;margin:8px 0}
+@media(max-width:600px){body{font-size:15px}header{gap:6px}small,.tiny{font-size:10px}#progress{gap:6px}#progress i{width:9px;height:9px}#banner{top:8px;left:8px;font-size:9px;padding:4px}button{padding:9px 10px;font-size:13px}.foot{gap:9px}#view{padding:3px}#final{padding:18px}main{padding-top:14px}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="../../index.html">← Moonlight Hotel</a><div id="progress"></div><small id="level"></small></header>
+<div class="row"><h1>The Floor Between</h1><span class="tiny" id="score"></span></div>
+<p id="intro">Compare the old photograph with the corridor. Mark the changed objects in the present, then check your findings.</p>
+<div id="view"><div id="stage"></div><div id="banner"></div></div>
+<div class="foot">
+<nav><button id="photo">Photograph</button><button id="live">Corridor</button></nav>
+<div id="controls"><button id="hint">A hint</button><button id="check">Check marks</button><button id="next" hidden>Next landing →</button></div>
+</div>
+<div id="result" aria-live="polite"></div>
+<section id="final" hidden></section>
+<div class="row"><small>Space to compare · Enter to check</small><button id="reset">Start over</button></div>
+</main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const decor=[
+ ['Grandfather clock',15,38,12,43,'Look at the hands of the hall clock.'],
+ ['Room plate',31,35,8,11,'Read the room number.'],
+ ['Suitcase',29,80,15,19,'Count the leather straps on the case.'],
+ ['Chandelier',50,17,18,31,'Count the drops of glass above the runner.'],
+ ['Portrait',66,36,10,23,'Which way is the sitter looking?'],
+ ['Lift dial',50,39,9,10,'The lift needle keeps moving.'],
+ ['Hall vase',83,64,10,29,'Check the painted pot, down near its foot.'],
+ ['Window',88,30,12,32,'The face of the moon changes.'],
+ ['Runner',50,85,19,19,'Watch the embroidery at your feet.'],
+ ['Umbrella',73,72,8,30,'Check the hook of the umbrella.']
+];
+const itinerary=[1,2,2,3,3,4], seal=['A handprint on the brass.','Someone is humming just out of sight.','Your shadow takes one step too many.','The lift stops between floors.','A small child counts the doors aloud.','The thirteenth floor exhales.'];
+let round=0,penalty=0,archive=false,locked=false,finished=false,changes=[],marked=new Set(),base=[],prior=[];
+function draw(){
+ const swap=i=>Boolean(base[i])!==(!archive&&changes.includes(i));
+ const line=(x,y,X,Y,s='#cba66a',w=3)=>`<path d="M${x} ${y}L${X} ${Y}" stroke="${s}" stroke-width="${w}"/>`;
+ const box=(x,y,w,h,fill,edge='none',sw=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${edge}" stroke-width="${sw}"/>`;
+ const dot=(x,y,r,f,s='none',w=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`;
+ const diamonds=(x,y,r,f)=>`<path d="M${x} ${y-r}l${r} ${r}-${r} ${r}-${r}-${r}Z" fill="${f}"/>`;
+ const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+ const gold='#ddaf67',ink='#101f25',cream='#ffe2a2';
+ const art=`<svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" aria-label="The thirteenth floor"><defs>
+ <radialGradient id="wall"><stop stop-color="#446663"/><stop offset="1" stop-color="#0f3036"/></radialGradient>
+ <radialGradient id="glow"><stop stop-color="#ffc367" stop-opacity=".85"/><stop offset="1" stop-color="#ff9940" stop-opacity="0"/></radialGradient>
+ <pattern id="damask" width="46" height="66" patternUnits="userSpaceOnUse"><path d="M23 1 1 33l22 32 22-32Z" fill="none" stroke="#ba9351" opacity=".27"/>${diamonds(23,33,7,'#94704544')}</pattern>
+ </defs>
+ ${box(0,0,1000,500,'url(#wall)')}${box(0,0,1000,500,'url(#damask)')}
+ <path fill="#102329" stroke="#a9884c" stroke-width="6" d="M0 0h1000L600 128H400Z"/>
+ <path fill="#82523b" stroke="#ca9e5e" stroke-width="7" d="M0 500h1000V389L600 289H400L0 389Z"/>
+ ${many(13,i=>line(500,245,i*110-160,500,'#36231e',3))}${many(7,i=>line(0,300+i*i*5,1000,300+i*i*5,'#4e3025',2))}
+ <path d="M414 285h172l165 215H249Z" fill="#812f34" stroke="#e1ae65" stroke-width="6"/>
+ <path d="M431 285h138l143 215H288Z" fill="none" stroke="#e5b675" stroke-width="3"/>
+ ${many(4,i=>diamonds(500,309+i*24,8+i*2,gold))}
+ ${diamonds(500,435,35,gold)}${diamonds(500,435,26,swap(8)?'#0b454a':'#802536')}${swap(8)?dot(500,435,12,cream):diamonds(500,435,9,gold)}
+ ${box(395,124,210,171,'#163234',gold,4)}${box(440,176,120,119,ink,gold,5)}
+ ${box(448,210,104,83,'#75503d')}${many(9,i=>line(452+i*12,211,452+i*12,292,ink,3))}
+ ${dot(500,188,23,cream,ink,4)}${line(500,192,swap(5)?515:485,178,'#a43723',5)}
+ ${box(250,109,119,228,'#572f25',gold,6)}${box(260,120,99,207,'#452121',gold)}
+ ${box(272,158,76,34,gold,ink)}<text x="310" y="185" text-anchor="middle" fill="#351b17" font-size="29">${swap(1)?'131':'313'}</text>${dot(344,245,8,gold)}
+ ${box(111,143,78,160,'#392420',gold,4)}${line(150,205,150,271,gold,4)}${dot(150,265,14,gold)}
+ ${dot(150,149,50,'#352322',gold,6)}${dot(150,149,41,cream)}
+ ${many(12,i=>dot(150+35*Math.cos(i*Math.PI/6),149+35*Math.sin(i*Math.PI/6),2,ink))}
+ ${line(150,149,150,119,ink,5)}${line(150,149,swap(0)?124:176,164,ink,6)}
+ ${dot(500,70,152,'url(#glow)')}${line(500,0,500,78,gold,6)}${line(425,71,575,71,gold,7)}
+ ${many(5,i=>i===2&&swap(3)?'':line(436+i*32,71,436+i*32,101,gold,3)+diamonds(436+i*32,104,i===2?18:12,cream))}
+ ${box(609,112,104,137,'#643634',gold,7)}${box(619,122,84,117,'#b57644',ink)}
+ <g transform="translate(661 185) scale(${swap(4)?-1:1} 1)"><path fill="${ink}" d="M-39 52q4-30 23-32v-9q-35-55 6-62 32-6 34 27L37-6H24l-4 18H9v8q24 1 30 32Z"/></g>
+ ${box(812,54,136,190,'#10273e',gold,7)}${dot(883,125,39,cream)}${swap(7)?dot(899,113,34,'#10273e'):''}
+ ${line(812,191,948,191,gold,5)}${line(835,56,835,244,gold)}${line(925,56,925,244,gold)}
+ ${box(799,358,67,26,'#251f1c',gold)}
+ <path d="M811 262h42q-14 16 6 39 15 23-9 58h-36q-24-35-9-58 20-23 6-39" fill="${swap(6)?'#aa4036':'#2a7790'}" stroke="#fdd988" stroke-width="3"/>
+ ${line(804,329,860,329,cream,6)}${swap(6)?line(808,343,856,343,cream,4):''}
+ <g transform="translate(735 358) scale(${swap(9)?-1:1} 1)"><path d="M0 64V-43q0-34 25-18 6 4 2 17" stroke="${gold}" stroke-width="8" fill="none"/><path d="M-22-29h44L0 62Z" fill="#19222b" stroke="#dfae74" stroke-width="3"/></g>
+ ${box(272,353,36,23,ink,gold,4)}${box(223,367,134,74,'#9b5031',ink,5)}${box(229,373,122,62,'#8e4328',gold)}
+ ${many(swap(2)?3:2,i=>box(246+i*(swap(2)?39:78),366,11,76,ink,gold))}
+ </svg>`;
+ byId('stage').innerHTML=art+(archive||locked?'':decor.map(([name,x,y,w,h],i)=>
+   `<button data-index="${i}" aria-label="${name}" aria-pressed="${marked.has(i)}" class="${marked.has(i)?'marked':''}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></button>`).join(''));
+ byId('view').classList.toggle('archive',archive);
+ byId('banner').textContent=archive?'Archive · 1931':'Present';
+ byId('photo').classList.toggle('active',archive);
+ byId('live').classList.toggle('active',!archive);
+ byId('score').textContent=marked.size+' / '+changes.length+' marked';
+ byId('level').textContent='Pass '+(round+1)+' / 6';
+ byId('progress').innerHTML=many(6,i=>'<i class="'+(i<round||i===round&&locked?'done':i===round?'now':'')+'"></i>');
+}
+function tell(s){byId('result').textContent=s}
+function setup(){
+ archive=true;locked=false;finished=false;marked.clear();
+ base=decor.map(()=>Math.random()<.5);
+ const bag=decor.map((_,i)=>i);
+ changes=[];
+ while(changes.length<itinerary[round])changes.push(bag.splice(Math.floor(Math.random()*bag.length),1)[0]);
+ byId('next').hidden=true;
+ byId('check').hidden=byId('hint').hidden=false;
+ byId('final').hidden=true;
+ byId('next').textContent=round===5?'Take the stairs →':'Next landing →';
+ tell('Memorise the photograph. Switch to Corridor and mark '+changes.length+(changes.length===1?' change.':' changes.'));
+ draw();
+}
+function compare(past){
+ if(finished)return;
+ archive=past;
+ if(!locked)tell(past?'The old photograph. You can compare as often as you like.':'Select the objects that changed. Tap a mark again to remove it.');
+ draw();
+}
+byId('photo').onclick=()=>compare(true);
+byId('live').onclick=()=>compare(false);
+byId('stage').onclick=e=>{
+ if(locked)return;
+ if(archive){compare(false);return}
+ const btn=e.target.closest('button');
+ if(!btn)return;
+ const i=Number(btn.dataset.index);
+ if(marked.has(i))marked.delete(i);
+ else if(marked.size<changes.length)marked.add(i);
+ else{tell('All marks used. Remove one first.');return}
+ tell(marked.size===changes.length?'Check your marks when ready.':'Compare again if you need to.');
+ draw();byId('stage').querySelector('[data-index="'+i+'"]').focus({preventScroll:true});
+};
+byId('hint').onclick=()=>{
+ const i=changes.find(j=>!marked.has(j));
+ if(i===undefined){tell('The marks look right. Check them.');return}
+ penalty++;tell(decor[i][5]+'   ·   One point spent.');
+};
+byId('check').onclick=()=>{
+ if(locked)return;
+ if(marked.size!==changes.length){tell('Choose '+changes.length+(changes.length===1?' object':' objects')+' in the corridor first.');return}
+ const miss=changes.filter(i=>!marked.has(i)).length;
+ if(miss){penalty++;tell(miss+(miss===1?' mark is':' marks are')+' misplaced. Compare again.   ·   One point spent.');return}
+ locked=true;archive=false;draw();
+ tell(seal[round]+'   ·   '+changes.map(i=>decor[i][0]).join(', ')+'.');
+ byId('next').hidden=false;
+ byId('check').hidden=byId('hint').hidden=true;
+ byId('next').focus({preventScroll:true});
+};
+byId('next').onclick=()=>{
+ if(!locked||finished)return;
+ if(round<5){round++;setup();return}
+ finished=true;
+ byId('next').hidden=true;
+ const final=byId('final');final.hidden=false;
+ final.innerHTML='<h2>The stairs are back.</h2><p>You found all fifteen changes. Behind the door, a woman in a blue dress is waiting for someone to notice her.</p><b>'+Math.max(0,30-penalty)+' / 30 points</b><p>Choose Start over to walk a different corridor.</p>';
+ final.scrollIntoView({block:'nearest'});
+};
+byId('reset').onclick=()=>{round=0;penalty=0;setup()};
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||e.target.matches('button,a'))return;
+ if(e.code==='Space'){e.preventDefault();compare(!archive)}
+ if(e.key==='Enter'){e.preventDefault();byId(locked?'next':'check').click()}
+});
+setup();
+</script>
+</body>
+</html>

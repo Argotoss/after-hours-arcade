@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Newsstand Wars · The Bellweather Post</title>
+<meta name="description" content="Run the Bellweather Post in 1898. Dispatch newspapers, upgrade six stands and outsell two rivals in a ten-day circulation race.">
+<style>
+:root{color-scheme:dark;--ink:#091c1e;--card:#102b2d;--gold:#edc783;--cream:#f6edd6;--teal:#7ed4bd;--muted:#a9bfba;--line:#335052;--rust:#ee967c;--blue:#94bce9;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--cream);background:radial-gradient(ellipse at 38% 0,#153637 0,transparent 65%),#08191c;font:15px/1.45 system-ui,-apple-system,sans-serif;min-height:100vh;font-variant-numeric:tabular-nums}
+button,a{color:inherit;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{border:1px solid var(--line);border-radius:7px;background:#1a3b3d;cursor:pointer;font-weight:650;transition:background .15s,box-shadow .15s,transform .15s}
+button:hover:enabled{background:#285051;border-color:#76a29b}
+button:active:enabled{transform:translateY(1px)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #fff3cc;outline-offset:3px}
+a{text-decoration:none}a:hover{text-decoration:underline}
+.i{width:18px;height:18px;display:inline-block;vertical-align:-4px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+main{width:min(1370px,95vw);margin:auto;padding-bottom:24px}
+nav,.row,header,.stats,.wire,.legend,.step,.controls,.brand,.split{display:flex;align-items:center}
+nav,header,.split{justify-content:space-between}
+nav{height:48px;color:var(--muted);font-size:13px;border-bottom:1px solid #44605e66}
+nav button,.link{background:none;border:0;padding:7px 5px}
+nav button+button{margin-left:14px}
+nav a,.row,.brand{gap:9px}
+nav a{display:flex;align-items:center}
+header{padding:18px 0 20px;gap:15px}
+.brand{gap:18px}.logo{width:63px;height:63px;color:var(--gold);transform:rotate(-7deg)}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:normal}
+h1{font-size:clamp(36px,4vw,63px);line-height:1;letter-spacing:-.05em}
+h1 em{color:var(--gold)}.eyebrow,.label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.brand .eyebrow{margin-top:7px;letter-spacing:.21em}
+.stats>div{padding:0 clamp(16px,2.1vw,34px);border-left:1px solid #48625d}
+.stats>div:last-child{padding-right:7px}
+.stats .label{display:flex;align-items:center;gap:8px}.stats .i{color:var(--gold)}
+.stats strong{display:block;font:normal 30px/1.25 var(--serif);margin-top:4px}
+.stats small{font:16px system-ui;color:var(--muted)}
+#bundles{color:var(--gold)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(326px,27vw,374px);gap:17px}
+.panel{background:linear-gradient(120deg,#153537,#0e292c 80%);border:1px solid #456362;border-radius:12px;box-shadow:0 10px 24px #0002;overflow:hidden}
+.city{display:flex;flex-direction:column}
+.wire{padding:14px 19px;gap:15px;font-size:14px;min-height:67px;background:linear-gradient(100deg,#233e3c,#152e30);border-bottom:1px solid #8e8258;color:#dce7dc}
+.wire .eyebrow{color:var(--gold);white-space:nowrap;display:flex;align-items:center;gap:8px;border-right:1px solid #5b6960;padding-right:15px}.wire .i{width:24px;height:24px}
+.wire strong{color:var(--cream);font: bold 18px var(--serif);margin-right:8px}.wire b{color:var(--gold)}
+.map{position:relative;isolation:isolate;flex:1;aspect-ratio:960/605;min-height:425px;overflow:hidden;background:#255353}
+#atlas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.map:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 50px #0413159c;pointer-events:none}
+.pin{position:absolute;width:0;height:0;z-index:1}
+.place{position:absolute;translate:-50% -50%;width:clamp(120px,10.3vw,154px);padding:8px 7px;box-shadow:0 4px 9px #021315aa,0 0 0 3px #0a20224d;border:1px solid #93afa1;border-radius:6px;color:var(--cream);background:#102729f7;line-height:1.13}
+.place:hover:enabled{background:#193b3c;border-color:var(--gold)}
+.place[aria-pressed=true]{color:#102a2a;border-color:#ffe8af;background:linear-gradient(#ffe6b1,#e8ba70);box-shadow:0 0 0 3px #152b2d,0 0 0 5px #edbd6c,0 4px 17px #091a1cd9}
+.place[aria-pressed=true]:hover{background:#ffe3a0}
+.place strong{font: bold clamp(16px,1.35vw,21px) var(--serif);white-space:nowrap}
+.reading{display:flex;gap:9px;justify-content:center;align-items:center;font-size:13px;margin-top:5px}
+.reading span{display:flex;align-items:center;gap:5px}.reading span+span{border-left:1px solid #84989477;padding-left:9px;color:var(--gold)}
+.reading .i{width:15px;height:15px}
+.place[aria-pressed=true] span{color:inherit}
+.place .upgrade{position:absolute;top:-11px;right:-6px;background:#143a3a;color:var(--gold);border:1px solid;border-radius:5px;font:bold 11px/18px system-ui;padding:0 4px}
+.place.assigned:not([aria-pressed=true]){border-color:var(--gold);box-shadow:0 0 0 2px #e4b85c66,0 4px 9px #031213aa}
+.legend{gap:19px;padding:12px 18px;border-top:1px solid #506e65;color:var(--muted);font-size:12px}
+.legend span{display:flex;gap:6px;align-items:center}.legend .i{height:15px;width:15px}.legend span:nth-child(2) .i{color:var(--gold)}
+.legend span:last-child{margin-left:auto;color:var(--gold)}
+.desk{padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.brass{color:var(--gold)}.green{color:var(--teal)}.coral{color:var(--rust)}.blue{color:var(--blue)}
+h2{font-size:33px;letter-spacing:-.035em;line-height:1.18}
+#district{margin-top:4px}
+#level{color:var(--gold);font:18px var(--serif);letter-spacing:2px}
+.market{display:grid;grid-template-columns:repeat(3,1fr);background:#081f21aa;border-radius:7px;padding:11px 0;text-align:center}
+.market div+div{border-left:1px solid var(--line)}.market b{display:block;font-size:19px}.market small{color:var(--muted);font-size:12px}
+.step{justify-content:space-between;margin:9px 0 6px;gap:10px}
+.step button{height:47px;width:53px;font-size:26px;font-weight:400}
+.step strong{font:30px var(--serif)}
+.step small{color:var(--muted);font-size:17px}
+.note{font-size:13px;color:var(--muted)}
+.options{display:grid;gap:8px}
+.option{padding:10px 12px;width:100%;text-align:left;background:#18393a}
+.option b{font-size:14px}.option small{display:block;font-size:12px;color:#b1c9c4;font-weight:400}
+.option .i{width:21px;height:21px;color:var(--gold)}
+.option .brass{white-space:nowrap;font-size:15px}
+.dispatch{border-top:1px solid var(--line);padding-top:13px}
+.controls{margin-top:11px;gap:8px}
+.controls button{height:49px}.auto{width:35%;font-size:13px}
+.primary{border:1px solid #f5d99c;color:#152724;background:linear-gradient(#f6d69b,#dbac63);font-weight:750;padding:11px 15px;box-shadow:inset 0 1px #fff3c8}
+.primary:hover:enabled{border-color:#ffedc5;background:#ffdea4}
+#sell{flex:1}.primary .i{margin-left:4px}
+.board{margin-top:17px;display:grid;grid-template-columns:1.05fr repeat(3,1fr);align-items:center;padding:17px 0}
+.board>div{padding:0 clamp(12px,1.8vw,29px)}
+.board>div+div{border-left:1px solid #486160}
+.board h3{font-size:23px}
+.board .split{gap:10px;font-size:14px}.board .split strong{color:var(--cream);font-size:19px}
+.track{height:5px;border-radius:10px;background:#0b1c1d;margin-top:8px;overflow:hidden}
+.track i{display:block;height:100%;background:currentColor;border-radius:inherit}
+.tip{margin:15px auto 0;color:#b9ccc5;font-size:13px;text-align:center}
+dialog{background:linear-gradient(135deg,#193c3d,#0c2527);color:var(--cream);width:min(94vw,520px);border:1px solid #bba06a;border-radius:14px;padding:26px;box-shadow:0 20px 70px #0009;max-height:92dvh}
+dialog::backdrop{background:#041416cb;backdrop-filter:blur(4px)}
+dialog h2{margin:7px 0 14px}dialog p,dialog li{color:#d4dfd6;font-size:15px;margin-bottom:12px}
+dialog ol{padding-left:22px}dialog b{color:var(--gold)}dialog .controls{justify-content:flex-end;margin-top:17px}
+dialog button{padding:8px 17px}
+.tally{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+.tally td,.tally th{padding:6px 0;text-align:right;border-bottom:1px solid var(--line)}.tally th:first-child,.tally td:first-child{text-align:left}
+.tally tfoot{color:var(--gold);font-weight:700}
+@media(min-width:1500px){.desk{padding:25px}.place{width:157px}.wire{padding:17px 22px}}
+@media(max-width:1110px){.map{min-height:435px}.desk{padding:16px;gap:11px}.wire{gap:10px;padding:11px 14px}.wire .eyebrow{font-size:0;padding-right:8px;gap:0}.place{width:112px}.place strong{font-size:16px}.legend{gap:12px}.board h3{font-size:20px}.board .split{font-size:12px}.logo{width:49px;height:49px}.brand{gap:11px}.brand .eyebrow{font-size:10px;letter-spacing:.14em}}
+@media(max-width:940px){main{width:min(95vw,800px)}.layout{grid-template-columns:1fr;gap:12px}.map{min-height:0;aspect-ratio:960/605}.place{width:clamp(105px,17vw,136px)}.place strong{font-size:18px}.desk{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;row-gap:14px;align-items:center}.desk .title,.desk .allocation{grid-column:1}.market{grid-column:2;grid-row:1}.options{grid-column:2;grid-row:2}.dispatch{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:22px}.controls{margin:0}.stats>div{padding:0 13px}.stats strong{font-size:23px}.stats .label{font-size:10px;gap:5px}.board{margin-top:12px}.board>div:first-child{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin-bottom:12px}.board>div:nth-child(2){border:0}.board{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:690px){main{width:calc(100% - 24px)}nav{height:42px;font-size:12px}nav button+button{margin-left:6px}header{flex-wrap:wrap;padding:13px 0;gap:15px}.brand{margin:auto}.brand .eyebrow{font-size:9px}.stats{width:100%;justify-content:space-around}.stats>div{flex:1;text-align:center;padding:0 5px}.stats>div:first-child{border:0}.stats .label{justify-content:center;letter-spacing:.07em}.stats .i{width:14px;height:14px}.stats strong{font-size:22px;margin-top:1px}.stats small{font-size:14px}.wire{font-size:12px;min-height:53px;padding:9px 11px}.wire strong{font-size:15px;display:block;margin:0 0 2px}.map{aspect-ratio:1.34}.place{width:clamp(82px,24vw,114px);padding:6px 2px}.place strong{font-size:clamp(12.5px,3.55vw,16px)}.reading{font-size:11px;gap:5px;margin-top:3px}.reading span{gap:3px}.reading span+span{padding-left:5px}.reading .i{width:12px;height:12px}.legend{font-size:11px;padding:8px 10px;justify-content:center}.legend span:last-child{display:none}.desk{padding:13px;gap:11px;grid-template-columns:.9fr 1.1fr}.desk h2{font-size:24px}.desk .eyebrow{font-size:9px}.market{padding:8px 0}.market b{font-size:16px}.market small{font-size:10px}.desk .allocation,.options,.dispatch{grid-column:1/-1;grid-row:auto}.allocation{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:8px}.step{grid-column:2;grid-row:1/3;margin:0;gap:5px}.step button{width:42px;height:42px}.step strong{font-size:24px}.step small{font-size:14px}.options{grid-template-columns:1fr 1fr;gap:7px}.option{padding:8px}.option .row{gap:0}.option .i{display:none}.option small{font-size:10px}.option b,.option .brass{font-size:12px}.dispatch{display:block;padding-top:10px}.dispatch .controls{margin-top:9px}.note{font-size:12px}.board>div{padding:0 9px}.board .split{flex-direction:column;gap:0;align-items:start;font-size:11px}.board h3{font-size:18px}.board>div:first-child{justify-content:space-between}.board{padding:12px 0}.tip{font-size:12px}.label{font-size:10px}#level{font-size:13px}dialog{padding:19px}}
+@media(max-width:365px){.place{width:75px}.place strong{font-size:11px}.legend{gap:6px;font-size:10px}.option small{display:none}.desk{gap:9px}.brand .logo{width:40px}.brand h1{font-size:32px}.market small{font-size:9px}.desk h2{font-size:21px}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3h.01"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
+<symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 3h2"/></symbol>
+<symbol id="cash" viewBox="0 0 24 24"><ellipse cx="9" cy="7" rx="7" ry="3"/><path d="M2 7v9c0 2 4 3 7 3m7-12v3M2 11c0 2 4 3 7 3"/><circle cx="16" cy="16" r="6"/></symbol>
+<symbol id="bundle" viewBox="0 0 24 24"><path d="m2 8 11-5 9 4-11 5zM2 8v9l9 4 11-5V7M11 12v9m-5-2v-9l11-5m-2 10 5-2"/></symbol>
+<symbol id="readers" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 6 0 0 1 14 0v1zm14-15a3.5 3.5 0 0 1 0 6m2 3q4 1 4 6h-3"/></symbol>
+<symbol id="wire" viewBox="0 0 24 24"><path d="m3 10 14-6v15L3 14zm2 5 2 6 4-1-2-4m11-7 2-1m-2 6 2 1m-2-4h3"/></symbol>
+<symbol id="shop" viewBox="0 0 24 24"><path d="M3 12v9h18v-9M4 3h16l2 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0zm5 18v-6h5v6M7 9l1-6m4 6V3m5 6-1-6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+</defs></svg>
+<main>
+<nav><a href="../../index.html"><svg class="i"><use href="#back"/></svg> Paper Empire</a><div><button id="guide"><svg class="i"><use href="#help"/></svg> How to play</button><button id="resetGame"><svg class="i"><use href="#reset"/></svg> Reset</button></div></nav>
+<header>
+<div class="brand">
+<svg class="logo" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
+<path d="M11 6h45v47q0 6-6 6H11q-7 0-7-7V18h7M11 6v46q0 7 7 7"/><path d="M17 12h33M17 28h33M17 34h14v11H17zM36 34h14m-14 5h14m-14 6h14m-33 6h33"/><text x="33" y="25" text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia" font-size="13" font-weight="bold">POST</text>
+</svg><div><h1>Newsstand <em>Wars</em></h1><div class="eyebrow">The Bellweather Post &nbsp; ✦ &nbsp; 1898</div></div>
+</div>
+<div class="stats">
+<div><span class="label"><svg class="i"><use href="#calendar"/></svg> Day</span><strong id="day"></strong></div>
+<div><span class="label"><svg class="i"><use href="#cash"/></svg> Cash</span><strong id="balance"></strong></div>
+<div><span class="label"><svg class="i"><use href="#bundle"/></svg> Bundles left</span><strong id="bundles"></strong></div>
+</div>
+</header>
+<section class="layout">
+<div class="panel city">
+<div class="wire"><span class="eyebrow"><svg class="i"><use href="#wire"/></svg>On the wire</span><div id="headline"></div></div>
+<div class="map" id="map" role="group" aria-label="Bellweather city map. Choose a district.">
+<svg id="atlas" viewBox="0 0 960 605" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<pattern id="ripples" width="75" height="24" patternUnits="userSpaceOnUse"><path d="M1 4h13m2 0h4m19 5h18m4 0h6M20 20h15m4 0h2" stroke="#7ab4ae" stroke-width="1" opacity=".32"/></pattern>
+<pattern id="roof" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0v5" stroke="#203c3b" stroke-width="2"/></pattern>
+<path id="river" d="M549-24C597 72 493 125 555 224S563 345 501 418S467 521 432 639H578C557 550 626 513 701 509S862 495 995 551V446C826 402 759 469 675 446S687 345 676 265S585 147 650 45L689-24Z"/>
+<g id="tree"><ellipse cx="2" cy="3" rx="6" ry="5" fill="#183d38"/><circle r="5" fill="#598069" stroke="#294d40"/><path d="M-3-1Q-2-4 2-3" stroke="#92a785" fill="none"/></g>
+<g id="boat" stroke="#153a3c" stroke-width="2"><path d="M0-29Q20-13 9 25L0 29-9 25Q-20-13 0-29Z" fill="#c2b28a"/><path d="M0-22Q14-8 6 22H-6Q-14-8 0-22" fill="#866e4e"/><rect x="-7" y="-10" width="14" height="23" fill="#daceaa"/><circle r="4" fill="#354644"/></g>
+<g id="bridge"><path d="M-92-10H92V12H-92Z" fill="#213d39"/><path d="M-92-10H92V7H-92Z" fill="#a29670" stroke="#475849" stroke-width="2"/><path d="M-92-7H92M-92 4H92" stroke="#ddc59a" stroke-width="2"/><path d="M-92-1H92" stroke="#5d674f" stroke-dasharray="4 5"/></g>
+<g id="win"><path d="M0 0v-12q4-6 8 0V0Z" fill="#25423e"/><path d="M4-10v8" stroke="#99a27c" stroke-width="1"/></g>
+<g id="front"><path d="M-53 0V-35H53V0Z" fill="#d3ba83"/><path d="M-58-34l10-17h96l10 17Z" fill="#5a8073"/><path d="M-53-31H54M-55-3H55M-59 1H59" stroke="#fae1a3" stroke-width="3"/><use href="#win" x="-46" y="-9"/><use href="#win" x="-32" y="-9"/><use href="#win" x="24" y="-9"/><use href="#win" x="38" y="-9"/></g>
+<g id="clock"><circle r="10" fill="#f3d9a1"/><path d="M0-7v7l5 3" fill="none"/></g>
+<g id="flag"><path d="M0 0v-24" stroke="#eac47f"/><path d="M0-24l20 5-20 5Z" fill="#e69a72"/></g>
+<g id="hall"><use href="#front"/><path d="M-25-49V-62H25V-49Z" fill="#ceb681"/><path d="M-27-62Q-24-87 0-90Q24-87 27-62Z" fill="#6ba196"/><path d="M-15-62Q-14-87 0-90Q14-87 15-62M0-90V-62" fill="none"/><use href="#flag" y="-89"/><path d="M-32-36L0-56 32-36Z" fill="#f6da9a"/><path d="M-25-33H25V-5H-25Z" fill="#345049"/><path d="M-22-33v28m11-28v28M0-33v28m11-28v28m11-28v28" stroke="#e6cc98" stroke-width="5"/><path d="M-32-6H32V0H-32Z" fill="#ecd49c"/></g>
+<g id="hill"><use href="#front"/><path d="M-18 0v-66h36V0Z" fill="#d2a977"/><path d="M-22-64L0-110 22-64Z" fill="#5c8779"/><path d="M0-109V-66M-20-60H20M-19-30H19"/><use href="#clock" y="-46"/><path d="M-9 0V-17L0-25 9-17V0" fill="#254540"/></g>
+<g id="works"><path d="M-48-28l4-60h11l4 60m6 0 5-78h12l4 78" fill="#bb815c"/><path d="M-46-79h14m-13 8h13m11-26h17m-16 9h16" stroke="#efd09b" stroke-width="4"/><path d="M-60 0v-39l40-20v20l40-20v20l40-20V0Z" fill="#c89668"/><path d="M-58-35H58M-61-4H61" stroke="#efd398" stroke-width="4"/><path d="M-50-19H50" stroke="#334945" stroke-width="15" stroke-dasharray="9 6"/><path d="M-9-112q10-15 32-8t35-8M-39-95q4-15 25-16" fill="none" stroke="#bec2a2" stroke-width="6" opacity=".55"/></g>
+<g id="market"><use href="#front"/><path d="M-53-34Q-49-69 0-70Q49-69 53-34Z" fill="#7fa394"/><path d="M-30-34Q-25-70 0-70Q25-70 30-34M0-70V-34M-46-49H46" fill="none"/><use href="#flag" y="-70"/><path d="M-61-21l8-12H53l8 12Z" fill="#f1dba4"/><path d="M-56-26H56" stroke="#c67855" stroke-dasharray="9 8" stroke-width="9"/><path d="M-9 0v-20H9V0" fill="#24423f"/></g>
+<g id="station"><use href="#front"/><path d="M-27 0V-53L0-78 27-53V0Z" fill="#deb982"/><path d="M-21 0v-21a21 21 0 0 1 42 0V0Z" fill="#234641"/><use href="#clock" y="-55"/><path d="M-30-52L0-80 30-52" stroke="#f6dda4" stroke-width="5" fill="none"/><path d="M-16-3h32M-9-3v-14H9v14" fill="#5e7d6a"/><circle cy="-12" r="4" fill="#f2d189"/></g>
+<g id="port"><path d="M-65-22H66L41 0H-42Z" fill="#b27c53"/><path d="M-55-17H55" stroke="#f1d5a1" stroke-width="4"/><path d="M-15-22v-79m40 79v-59" stroke="#f7d8a1" stroke-width="3"/><use href="#flag" x="-15" y="-98"/><path d="M-19-90Q-33-52-61-30H-19ZM-10-88Q12-61 16-32H-10ZM29-70L59-32H29Z" fill="#efdaaf"/><path d="M-61 5H55M-39 11H39" stroke="#93c2b3" stroke-width="3"/></g>
+</defs>
+<rect width="960" height="605" fill="#58756a"/>
+<g id="blocks"></g>
+<g fill="none" stroke-linejoin="round">
+<path id="avenue" d="M-20 443L210 276 385 211 689 172 990 99M236-30L210 276 260 630M-20 192L210 276 490 377 975 320M361 633L290 369 385 211 475-20M674-20L711 315 897 630" stroke="#375951" stroke-width="20"/>
+<use href="#avenue" stroke="#98a28a" stroke-width="13"/><use href="#avenue" stroke="#718a78" stroke-width="7"/>
+<path id="rail" d="M-12 522C153 550 317 441 386 458S329 570 312 633" stroke="#183735" stroke-width="9"/><use href="#rail" stroke="#a3a98a" stroke-width="6"/><use href="#rail" stroke="#294542" stroke-width="6" stroke-dasharray="2 5"/>
+</g>
+<g><use href="#river" stroke="#254941" stroke-width="20" fill="#144649"/><use href="#river" stroke="#959977" stroke-width="12" fill="none"/><use href="#river" fill="#13474a" stroke="#174045" stroke-width="6"/><use href="#river" fill="url(#ripples)" stroke="#77a394" stroke-width="1.5"/></g>
+<g id="parks"></g>
+<use href="#bridge" transform="translate(577 159) rotate(-17) scale(.87 1)"/>
+<use href="#bridge" transform="translate(588 372) rotate(13)"/>
+<use href="#bridge" transform="translate(501 546) rotate(8) scale(.98 1)"/>
+<g stroke="#ae9f75" stroke-width="10"><path d="M730 435v38m31-37v32m40-40v36m38-41v35m39-34v41m31-37v36"/></g>
+<use href="#boat" transform="translate(613 275) rotate(-15)"/><use href="#boat" transform="translate(597 437) rotate(40) scale(.77)"/><use href="#boat" transform="translate(852 483) rotate(100) scale(.79)"/>
+<text transform="translate(685 492) rotate(-5)" fill="#a0c8b7" font-size="15" font-style="italic" font-family="Georgia" letter-spacing="3">East Harbor</text>
+<g transform="translate(892 74)" fill="#ebdaaa" stroke="#173c39" stroke-width="1.5"><circle r="35" fill="#103332" opacity=".82"/><circle r="28" fill="none" stroke="#dbc793"/><path d="M0-33L6-6 33 0 6 6 0 33-6 6-33 0-6-6Z"/><path d="M0-33V0L6-6M33 0H0L6 6M0 33V0L-6 6M-33 0H0L-6-6" fill="#6d8c76"/><text y="-39" font-family="Georgia" text-anchor="middle" font-size="18" stroke="none">N</text></g>
+<g id="landmarks" stroke="#152f2c" stroke-linejoin="round" stroke-width="2.5"></g>
+</svg>
+</div>
+<div class="legend"><span><svg class="i"><use href="#readers"/></svg> Local readers</span><span><svg class="i"><use href="#bundle"/></svg> Your bundles</span><span>1 bundle = 100 copies</span></div>
+</div>
+<section class="panel desk" aria-label="Dispatch desk">
+<div class="title"><div class="split"><span class="eyebrow brass" id="stand"></span><span id="level"></span></div><h2 id="district"></h2></div>
+<div class="market"><div><b id="buyers"></b><small>Readers</small></div><div><b id="gaz" class="coral"></b><small>Gazette</small></div><div><b id="her" class="blue"></b><small>Herald</small></div></div>
+<div class="allocation"><div class="label">Assign bundles</div><div class="step"><button id="minus" aria-label="Remove one bundle">−</button><strong id="amount"></strong><button id="plus" aria-label="Add one bundle">+</button></div><div class="note" id="local"></div></div>
+<div class="options">
+<button class="option split" id="upgrade"><span class="row"><svg class="i"><use href="#shop"/></svg><span><b>Upgrade stand</b><small id="benefit"></small></span></span><span class="brass" id="cost"></span></button>
+<button class="option split" id="print"><span class="row"><svg class="i"><use href="#bundle"/></svg><span><b>Print extra</b><small id="extra"></small></span></span><span class="brass">$4</span></button>
+</div>
+<div class="dispatch">
+<div class="split"><span class="label">Expected sales</span><strong class="green" id="forecast" aria-live="polite"></strong></div>
+<div class="controls"><button id="auto" class="auto">Auto-fill</button><button id="sell" class="primary">Run edition <svg class="i"><use href="#arrow"/></svg></button></div>
+</div>
+</section>
+</section>
+<section class="panel board" id="board" aria-label="Total copies sold"></section>
+<p class="tip" id="tip"></p>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const districts = [
+  {name:'North Hill',art:'hill',x:15.5,y:32,demand:300},
+  {name:'City Hall',art:'hall',x:43,y:38,demand:350},
+  {name:'Ironworks',art:'works',x:78,y:32,demand:300},
+  {name:'Old Market',art:'market',x:15.5,y:76,demand:350},
+  {name:'Union Depot',art:'station',x:43,y:83,demand:350},
+  {name:'East Docks',art:'port',x:78,y:68,demand:300}
+];
+const events = [
+  ['Council election',1,250,'Voters queue for the morning returns.'],
+  ['The ocean liner arrives',5,300,'Passengers crowd the waterfront.'],
+  ['A fair on the green',0,250,'Families gather for the autumn show.'],
+  ['A new night shift',2,200,'Two shifts meet at the factory gates.'],
+  ['Excursion fares',4,300,'Day-trippers board the morning express.'],
+  ['Harvest auction',3,250,'Buyers arrive before the first bell.'],
+  ['Fog closes the harbor',5,-200,'Steamers wait offshore.'],
+  ['The express is late',4,250,'Stranded travelers want something to read.'],
+  ['Foundry holiday',2,-200,'The furnaces fall quiet for a day.'],
+  ['A concert on the hill',0,200,'The brass band draws a crowd.'],
+  ['Food stalls shuttered',3,-200,'Heavy rain empties the square.'],
+  ['The mayor takes office',1,250,'A parade fills the civic quarter.']
+];
+const papers = ['The Post','Gazette','Herald'], colors = ['green','coral','blue'];
+const KEY = 'paper-empire-newsstand-wars-1898-v1';
+const zeros = () => districts.map(()=>0);
+const sum = list => list.reduce((a,b)=>a+b,0);
+const fmt = n => n.toLocaleString('en-US');
+const money = cents => (cents<0?'−':'')+'$'+(Math.abs(cents)/100).toFixed(cents%100 ? 2 : 0);
+const icon = name => '<svg class="i" aria-hidden="true"><use href="#'+name+'"/></svg>';
+function randomStream(seed){
+  let x=seed>>>0;
+  return ()=>{ x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296 };
+}
+function drawMap(){
+  const random=randomStream(1898);
+  const pick = arr=>arr[Math.floor(random()*arr.length)];
+  let blocks='',parks='',landmarks='';
+  const zones=[
+    ['0,0 272,0 211,278 0,434',-14],
+    ['272,0 640,0 650,360 489,379 211,278',12],
+    ['0,434 211,278 489,379 623,605 0,605',-19],
+    ['615,0 960,0 960,605 551,605 489,379 650,360',-9]
+  ];
+  zones.forEach(([points,angle],z)=>{
+    blocks+='<clipPath id="zone'+z+'"><polygon points="'+points+'"/></clipPath><g clip-path="url(#zone'+z+')"><g transform="rotate('+angle+' 480 300)">';
+    const streets=[55,62,54,69][z];
+    for(let row=-3;row<20;row++){
+      for(let col=-3;col<21;col++){
+        const x=col*streets,y=row*42;
+        const rad=angle*Math.PI/180;
+        const u=(x-480)*Math.cos(rad)-(y-300)*Math.sin(rad)+480;
+        const v=(x-480)*Math.sin(rad)+(y-300)*Math.cos(rad)+300;
+        if(u < -95 || u > 1040 || v < -80 || v > 680 ||
+           (z===0 && (u>300 || v>460)) || (z===1 && (u<125||u>680||v>415)) ||
+           (z===2 && (u>640||v<200)) || (z===3 && u<425)) continue;
+        const w=streets-(col%4===0?10:6),h=row%3===0?31:36;
+        blocks+='<g transform="translate('+x+' '+y+')"><rect width="'+w+'" height="'+h+'" rx="2" fill="#315754" stroke="#799383" stroke-width="1.5"/>';
+        if(random()<.085){
+          blocks+='<rect x="3" y="3" width="'+(w-6)+'" height="'+(h-6)+'" fill="#446d55"/>';
+          for(let t=0;t<6;t++)blocks+='<use href="#tree" x="'+Math.floor(6+random()*(w-13))+'" y="'+Math.floor(6+random()*(h-13))+'"/>';
+        }else{
+          for(let r=0;r<2;r++){
+            const widths=random()<.5?[.46,.54]:[.27,.39,.34];let xx=3;
+            widths.forEach(frac=>{
+              const bw=Math.floor(frac*(w-4))-2,bh=Math.floor(h/2)-5-Math.floor(random()*4);
+              const yy=r===0?3:h-bh-4;
+              const color=pick(['#56766c','#6a8170','#4f726c','#7a8a72','#64857b','#456c64']);
+              blocks+='<path d="M'+xx+' '+yy+'h'+bw+'v'+bh+'h-'+bw+'Z" fill="'+color+'" stroke="#254b47" stroke-width="1.3"/><path d="M'+xx+' '+(yy+bh)+'v-'+bh+'h'+bw+'" stroke="#99a48b" opacity=".65" fill="none"/>';
+              if(random()>.42)blocks+='<path d="M'+(xx+2)+' '+(yy+Math.floor(bh/2))+'h'+(bw-4)+'" stroke="#344e44" opacity=".7"/>';
+              xx+=bw+2;
+            });
+          }
+        }
+        blocks+='</g>';
+      }
+    }
+    blocks+='</g></g>';
+  });
+  [[277,123,40,74,14],[107,316,72,29,-32],[827,286,72,32,-10],[257,555,44,23,-12],[728,565,92,30,4]].forEach(([x,y,a,b,angle])=>{
+    parks+='<g transform="translate('+x+' '+y+') rotate('+angle+')"><rect x="-'+a+'" y="-'+b+'" width="'+2*a+'" height="'+2*b+'" rx="9" stroke="#a3a580" stroke-width="4" fill="#3c6853"/><path d="M-'+a+' 0H'+a+'M0 -'+b+'V'+b+'" stroke="#9caa85" stroke-width="4"/><circle r="13" fill="#3f7b76" stroke="#abb18f" stroke-width="4"/>';
+    for(let t=0;t<47;t++){
+      const tx=(random()-.5)*(2*a-10),ty=(random()-.5)*(2*b-10);
+      if(Math.abs(tx)>7 && Math.abs(ty)>7 && Math.hypot(tx,ty)>16)parks+='<use href="#tree" x="'+Math.round(tx)+'" y="'+Math.round(ty)+'"/>';
+    }
+    parks+='</g>';
+  });
+  districts.forEach((d,i)=>{
+    const x=d.x*9.6,y=d.y*6.05-32;
+    landmarks+='<g transform="translate('+x+' '+y+')"><ellipse rx="65" ry="15" cy="-2" fill="#0c2728" opacity=".58" stroke="none"/><use href="#'+d.art+'"/></g>';
+    const pin=document.createElement('div');
+    pin.className='pin';pin.style.left=d.x+'%';pin.style.top=d.y+'%';
+    pin.innerHTML='<button class="place" id="place'+i+'"><strong>'+d.name+'</strong><span class="reading"><span>'+icon('readers')+'<b id="buyers'+i+'"></b></span><span>'+icon('bundle')+'<b id="drop'+i+'"></b></span></span><span class="upgrade" id="stars'+i+'"></span></button>';
+    $('map').appendChild(pin);
+    $('place'+i).onclick=()=>{state.selected=i;render()};
+  });
+  $('blocks').innerHTML=blocks;$('parks').innerHTML=parks;$('landmarks').innerHTML=landmarks;
+}
+function newGame(){
+  return {seed:Math.floor(Math.random()*4294967296),day:1,selected:1,cash:1200,
+    sales:[0,0,0],level:zeros(),drops:zeros(),extra:false,report:null};
+}
+function loadGame(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(KEY));
+    if(saved && saved.day>=1 && saved.day<=10 && districts[saved.selected] &&
+       saved.drops.length===6 && saved.level.length===6 && saved.sales.length===3)return saved;
+  }catch{}
+  return newGame();
+}
+let state=loadGame();
+let canSave=true;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state))}catch{canSave=false}
+}
+const increase=()=>Math.min(2,Math.floor((state.day-1)/3));
+const supply=()=>8+increase()+Number(state.extra);
+const remaining=()=>supply()-sum(state.drops);
+const capacity=i=>3+2*state.level[i];
+const price=i=>[800,1400,Infinity][state.level[i]];
+function edition(){
+  const random=randomStream(state.seed);
+  const deck=events.map((_,i)=>i).slice(1);
+  for(let i=deck.length-1;i>0;i--){
+    const j=Math.floor(random()*(i+1));
+    [deck[i],deck[j]]=[deck[j],deck[i]];
+  }
+  const event=events[state.day===1?0:deck[state.day-2]];
+  const rng=randomStream(state.seed+state.day*7919);
+  const readers=districts.map((d,i)=>Math.max(100,d.demand+
+    (Math.floor(rng()*3)-1)*50+increase()*25+(i===event[1]?event[2]:0)));
+  const rivals=[zeros(),zeros()];
+  for(let n=0;n<2;n++){
+    const stock=8+increase()+(state.day>=3?1:0);
+    const bias=n===0?[1.23,1.15,.85,1.06,.9,.82]:[.8,.93,1.12,.85,1.15,1.22];
+    for(let b=0;b<stock;b++){
+      let best=-1,stand=0;
+      readers.forEach((count,i)=>{
+        const value=count*bias[i]*(.79+rng()*.42)/(rivals[n][i]/100+1);
+        if(rivals[n][i]<300 && value>best){stand=i;best=value}
+      });
+      rivals[n][stand]+=100;
+    }
+  }
+  return {event,readers,rivals};
+}
+let today=edition();
+// Divide readers into groups of five. Each paper's share depends on stock and visibility.
+// Once a stand sells out, its remaining share goes to its neighbors.
+function districtSales(i,qty=state.drops[i]){
+  const stock=[qty*100,today.rivals[0][i],today.rivals[1][i]];
+  const sold=[0,0,0],weight=[1+.25*state.level[i],1,1];
+  const limit=Math.min(today.readers[i],sum(stock));
+  for(let j=0;j<limit;j+=5){
+    let best=-1,chosen=0;
+    for(let p=0;p<3;p++){
+      const k=(i+state.day+p)%3;
+      if(sold[k]>=stock[k])continue;
+      const priority=stock[k]*weight[k]/(sold[k]+2.5);
+      if(priority>best){best=priority;chosen=k}
+    }
+    sold[chosen]+=5;
+  }
+  return sold;
+}
+function projections(){
+  const rows=districts.map((_,i)=>districtSales(i));
+  const totals=papers.map((_,p)=>sum(rows.map(r=>r[p])));
+  return {rows,totals};
+}
+function board(){
+  const max=Math.max(1,...state.sales);
+  $('board').innerHTML='<div><h3>Circulation race</h3><span class="note">Total copies sold</span></div>'+
+    papers.map((p,i)=>'<div class="'+colors[i]+'"><div class="split"><b>'+p+(i===0?' (you)':'')+'</b><strong>'+fmt(state.sales[i])+'</strong></div><div class="track"><i style="width:'+100*state.sales[i]/max+'%"></i></div></div>').join('');
+}
+function render(){
+  save();
+  const i=state.selected,level=state.level[i],left=remaining();
+  $('day').innerHTML=String(state.day).padStart(2,'0')+' <small>/ 10</small>';
+  $('balance').textContent=money(state.cash);
+  $('bundles').innerHTML=left+' <small>/ '+supply()+'</small>';
+  const [news,zone,delta]=today.event;
+  $('headline').innerHTML='<strong>'+news+'</strong><b>'+(delta>0?'+':'−')+Math.abs(delta)+'</b> readers at '+districts[zone].name+'.';
+  districts.forEach((d,j)=>{
+    $('buyers'+j).textContent=today.readers[j];$('drop'+j).textContent=state.drops[j];
+    $('place'+j).setAttribute('aria-pressed',j===i);
+    $('place'+j).setAttribute('aria-label',d.name+', '+today.readers[j]+' readers, '+state.drops[j]+' bundles, level '+(state.level[j]+1));
+    $('place'+j).classList.toggle('assigned',state.drops[j]>0);
+    $('stars'+j).hidden=!state.level[j];
+    $('stars'+j).textContent='★'.repeat(state.level[j]);
+  });
+  $('stand').textContent='Stand N° 0'+(i+1);
+  $('level').textContent='★'.repeat(level+1)+'☆'.repeat(2-level);
+  $('level').setAttribute('aria-label','Level '+(level+1)+' of 3');
+  $('district').textContent=districts[i].name;
+  $('buyers').textContent=today.readers[i];$('gaz').textContent=today.rivals[0][i];$('her').textContent=today.rivals[1][i];
+  $('amount').innerHTML=state.drops[i]+' <small>/ '+capacity(i)+'</small>';
+  $('minus').disabled=!state.drops[i];$('plus').disabled=!left||state.drops[i]>=capacity(i);
+  const {rows,totals}=projections();
+  $('local').innerHTML='<b class="green">'+rows[i][0]+'</b> local sales';
+  $('upgrade').disabled=state.cash<price(i);
+  $('cost').textContent=level===2?'Max':money(price(i));
+  $('benefit').textContent=level===2?'7 slots · +50% visibility':'+2 slots · +25% visibility';
+  $('print').disabled=state.cash<400||state.extra;
+  $('extra').textContent=state.extra?'Printed for today':'+1 bundle today';
+  $('forecast').textContent=fmt(totals[0])+' copies';
+  $('auto').disabled=!left;
+  $('sell').disabled=left===supply();
+  $('tip').textContent=(!canSave?'Saving unavailable. ':'')+
+    (state.day===1?'Choose a district, then use + to send bundles. Each holds 100 copies. Outsell both papers over 10 days.':
+    (state.day===4||state.day===7?'The press expanded! You now get '+(8+increase())+' free bundles each day.':
+    'Rival counts show copies on offer. A stronger stand wins a bigger share when papers outnumber readers.'));
+  board();
+}
+function fill(){
+  while(remaining()>0){
+    let best=-Infinity,chosen=-1;
+    districts.forEach((_,i)=>{
+      if(state.drops[i]>=capacity(i))return;
+      const score=today.readers[i]-state.drops[i]*125-(today.rivals[0][i]+today.rivals[1][i])*.45;
+      if(score>best){best=score;chosen=i}
+    });
+    if(chosen<0)break;
+    state.drops[chosen]++;
+  }
+  render();
+}
+function modal(kicker,title,body,buttons,locked=false){
+  const box=$('modal');
+  box.innerHTML='<div class="eyebrow brass">'+kicker+'</div><h2 id="modalTitle">'+title+'</h2>'+body+'<div class="controls"></div>';
+  buttons.forEach(([text,action,primary])=>{
+    const button=document.createElement('button');button.textContent=text;
+    if(primary)button.className='primary';
+    button.onclick=()=>{box.close();if(action)action()};
+    box.querySelector('.controls').appendChild(button);
+  });
+  box.oncancel=e=>{if(locked)e.preventDefault()};
+  if(!box.open)box.showModal();
+  box.scrollTop=0;
+}
+function guide(){
+  modal('The Bellweather Post · 1898','How to play',
+    '<p>Sell more copies than both the Gazette and the Herald over <b>10 mornings</b>.</p>'+
+    '<ol><li><b>Read the map.</b> Each stand shows local readers and your assigned bundles. Select one to see how many copies each rival has delivered. The wire is already included in the reader count.</li>'+
+    '<li><b>Send bundles.</b> Use + and − to move stock. Each bundle holds 100 copies. Auto-fill distributes your remaining bundles. Adjust any route before running the edition.</li>'+
+    '<li><b>Win readers.</b> Each reader buys one copy. When supply exceeds demand, sales split by copies offered and stand visibility. Check the live forecast before you commit.</li>'+
+    '<li><b>Invest.</b> A permanent upgrade adds two slots and 25 percentage points of visibility at one stand. Print one extra bundle per day for $4. Purchases take effect immediately.</li>'+
+    '<li><b>Run the edition.</b> Earn 2¢ per sale and pay $11 in daily expenses. Cash stops at zero. Leftover papers expire. The free daily run grows from eight bundles to nine on day 4 and ten on day 7.</li></ol>'+
+    '<p class="note">Your game saves on this device when browser storage is available.</p>',[['Back to the desk',null,true]]);
+}
+function run(){
+  if(state.report||remaining()===supply())return;
+  const {rows,totals}=projections();
+  const earnings=totals[0]*2;
+  const change=Math.max(-state.cash,earnings-1100);
+  state.cash+=change;
+  state.sales=state.sales.map((v,i)=>v+totals[i]);
+  state.report={rows,totals,earnings,change};
+  save();board();$('balance').textContent=money(state.cash);
+  report();
+}
+function report(){
+  const {rows,totals,change,earnings}=state.report;
+  const final=state.day===10;
+  const margin=state.sales[0]-Math.max(state.sales[1],state.sales[2]);
+  const leader=state.sales.indexOf(Math.max(...state.sales));
+  const title=final?(margin>0?'The Post wins!':margin===0?'A tie for first!':papers[leader]+' takes the city'):fmt(totals[0])+' copies sold';
+  const status=margin===0?'The Post is tied for first.':(margin>0?'You lead by ':'You trail by ')+fmt(Math.abs(margin))+' copies.';
+  let html='<p>'+status+'</p>';
+  if(final)html+='<div class="market">'+papers.map((p,i)=>'<div><b class="'+colors[i]+'">'+fmt(state.sales[i])+'</b><small>'+p+'</small></div>').join('')+'</div>';
+  html+='<table class="tally"><thead><tr><th>Day '+state.day+'</th><th class="green">Post</th><th class="coral">Gazette</th><th class="blue">Herald</th></tr></thead><tbody>'+
+    rows.map((r,i)=>'<tr><td>'+districts[i].name+'</td>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+
+    '</tbody><tfoot><tr><td>Sold</td>'+totals.map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr></tfoot></table>'+
+    '<p>Receipts <b>'+money(earnings)+'</b> · Expenses $11 · Cash <b>'+money(state.cash)+'</b></p>'+
+    '<p class="note">'+(change>=0?'+':'')+money(change)+' after expenses. '+fmt(supply()*100-totals[0])+' copies went unsold.</p>';
+  if(!final&&(state.day===3||state.day===6))html+='<p><b>Press expansion</b> · One more free bundle tomorrow.</p>';
+  if(final)html+='<p class="note">A new campaign reshuffles events and rival deliveries.</p>';
+  modal(final?'Final circulation · October 1898':'Evening ledger · Day '+state.day+' of 10',title,html,
+    [[final?'Play again':'Next morning →',final?restart:advance,true]],true);
+}
+function advance(){
+  state.day++;state.drops=zeros();state.extra=false;state.report=null;
+  today=edition();state.selected=today.event[1];render();
+  window.scrollTo(0,0);
+}
+function restart(){
+  state=newGame();today=edition();render();window.scrollTo(0,0);
+}
+$('guide').onclick=guide;
+$('resetGame').onclick=()=>modal('Start over','Reset this campaign?','<p>All ten days will start fresh. Your cash, upgrades and current circulation totals will be cleared.</p>',[['Keep playing'],['Reset game',restart,true]]);
+$('minus').onclick=()=>{if(state.drops[state.selected]>0)state.drops[state.selected]--;render()};
+$('plus').onclick=()=>{const i=state.selected;if(remaining()>0&&state.drops[i]<capacity(i))state.drops[i]++;render()};
+$('upgrade').onclick=()=>{const i=state.selected;if(state.cash>=price(i)){state.cash-=price(i);state.level[i]++;render()}};
+$('print').onclick=()=>{if(!state.extra&&state.cash>=400){state.cash-=400;state.extra=true;render()}};
+$('auto').onclick=fill;
+$('sell').onclick=()=>{
+  const left=remaining();
+  if(!left){run();return}
+  modal('Dispatch desk','Leave bundles behind?','<p>You have <b>'+left+' unused bundle'+(left===1?'':'s')+'</b>. Any unassigned copies will expire tonight.</p>',[['Go back'],['Run edition',run,true]]);
+};
+drawMap();
+render();
+if(state.report)report();
+</script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clockwork Vault · The Museum of Hours</title>
+<meta name="description" content="Solve three mechanical vault puzzles at the Museum of Hours. Turn linked brass clocks, line up their hands and uncover the collection. Play offline with hints and undo.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#e9c78c;--pale:#fff0cc;--mint:#93e5cc;--edge:#917348;--ink:#091c1c}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 25%,#21433e 0%,#102929 49%,#061415 100%);color:var(--pale);font:16px/1.5 Georgia,serif;text-align:center;padding:clamp(16px,4vw,48px) 12px}
+main{width:min(980px,100%);margin:auto}
+h1,h2,p{margin:0}h1{font-weight:400;font-size:clamp(38px,7vw,74px);line-height:1.13;letter-spacing:-.04em;text-shadow:0 3px 4px #0007;margin:5px 0 10px}
+.label,button,.name,.reading,nav{font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.label{color:var(--gold);letter-spacing:.27em;display:flex;align-items:center;justify-content:center;gap:14px}
+.label:before,.label:after{content:"";height:1px;width:clamp(22px,8vw,95px);background:linear-gradient(90deg,transparent,var(--edge))}
+.label:after{transform:rotate(180deg)}
+.intro{color:#d6d9c8;font-size:clamp(15px,2vw,18px);max-width:570px;margin:auto}
+button{color:var(--gold);background:#102927;border:1px solid #9a7e50;cursor:pointer;border-radius:5px;padding:12px 19px;min-height:44px;touch-action:manipulation;transition:background .15s,transform .15s;letter-spacing:.1em}
+button:hover:enabled{background:#27514a;color:white}button:active:enabled{transform:translateY(2px)}
+button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+nav{display:flex;justify-content:center;gap:7px;margin:24px auto 16px}
+nav button{background:transparent;border-color:transparent;border-radius:30px;padding:9px 18px;min-height:40px}
+nav button[aria-current=true],.primary{color:#211709;background:linear-gradient(#f9dfaa,#bf914e);border-color:#ffdf9e;box-shadow:inset 0 0 0 2px #67431c55,0 3px 9px #0005}
+.cabinet{position:relative;background:repeating-linear-gradient(110deg,#ffffff02 0 1px,transparent 1px 5px),radial-gradient(ellipse at 50% 0%,#2a4740,#112a28 58%,#091d1e);border:1px solid #ecd09a;border-radius:20px;box-shadow:inset 0 0 0 4px #594529,inset 0 0 0 5px #b48b55,inset 0 0 0 10px #0e201f,inset 0 0 0 11px #836943,0 20px 46px #0005;padding:26px clamp(13px,3vw,34px) 28px}
+.screw{position:absolute;width:11px;height:11px;border-radius:100%;background:linear-gradient(45deg,#74512b,#ebce91 45%,#463118 46% 55%,#ceac74 56%,#794b26);box-shadow:0 1px 3px #000;top:17px;left:17px}
+.screw:nth-child(even){right:17px;left:auto;transform:rotate(80deg)}.screw:nth-child(n+3){top:auto;bottom:17px}
+h2{font-size:clamp(22px,3vw,30px);font-weight:400;line-height:1.3}
+#lock{display:inline-block;vertical-align:-4px;margin-right:8px;color:var(--gold)}
+#bolts{display:flex;justify-content:center;gap:9px;margin:11px 0 4px}
+#bolts i{width:24px;height:5px;border-radius:4px;background:#051314;box-shadow:0 1px #ffffff30,inset 0 0 0 1px #0004}
+#bolts .lit{background:var(--mint);box-shadow:0 0 9px #66d8bb80}
+.dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2%;position:relative;margin:10px 0 19px}
+.dial{min-width:0;position:relative}
+.name{color:var(--gold);letter-spacing:.2em}
+.face{display:block;width:100%;max-width:292px;margin:0 auto;overflow:visible;filter:drop-shadow(0 6px 6px #0007)}
+.hand{transition:transform .32s cubic-bezier(.25,.8,.25,1.15);transform-origin:140px 140px}
+.reading{letter-spacing:.05em;color:#d9dbc9;font-size:12px;font-variant-numeric:tabular-nums}
+.aligned .reading,.aligned .name{color:var(--mint)}
+.turns{display:flex;justify-content:center;gap:9px;margin:11px auto 8px}
+.turns button{font:26px/1 Arial,sans-serif;width:clamp(43px,6vw,66px);height:45px;padding:0;border-radius:30px;background:linear-gradient(#344e46,#112725);box-shadow:inset 0 1px #ffffff24,0 3px 4px #0004}
+.turns button:hover:enabled{background:#40645b}
+.link{font:13px/1.5 system-ui,sans-serif;color:#b9c9bf;min-height:20px}
+#message{margin:0 auto;padding:13px 10px 0;border-top:1px solid #a68d5d55;max-width:690px;color:#ebd7b1;font-size:16px}
+.actions{display:flex;align-items:center;justify-content:center;gap:9px;margin:18px auto 0;flex-wrap:wrap}
+#reward{border-top:1px solid #967b48;padding:16px 6px 0;margin-top:8px}
+#reward h2{color:var(--mint);margin-bottom:5px}
+#reward p{max-width:530px;margin:0 auto 15px}
+footer{color:#a7bab0;margin:19px auto 0;font:13px/1.6 system-ui,sans-serif}
+[hidden]{display:none!important}
+@media(max-width:620px){
+body{padding:18px 7px}.intro{max-width:370px;padding:0 7px}.cabinet{padding:25px 12px 23px;border-radius:15px}.dials{gap:0;margin-top:14px}.turns{gap:4px}.turns button{width:43px;font-size:24px}.name{font-size:10px;letter-spacing:.08em}.reading{font-size:11px;letter-spacing:0}.link{font-size:11px;min-height:32px;padding:0 3px}.actions button,nav button{padding:9px 12px}nav{margin:16px auto 11px;gap:1px}#message{font-size:15px;padding-inline:5px}.label{font-size:10px;letter-spacing:.18em}.screw{width:8px;height:8px}.face text{font-weight:bold}.actions{margin-top:12px}}
+@media(max-width:370px){.turns{gap:2px}.turns button{width:39px}.reading{font-size:10px}.actions button,nav button{padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="label">The Museum of Hours</div>
+<h1>Clockwork Vault</h1>
+<p class="intro">Match each blue hand to its gold diamond. Turn a clock one hour at a time and watch the linked hands move.</p>
+</header>
+<nav aria-label="Choose a vault case" id="cases"></nav>
+<section class="cabinet" aria-labelledby="caseTitle">
+<i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i>
+<h2><svg id="lock" aria-hidden="true" width="22" height="26" viewBox="0 0 22 26"><path id="shackle" d="M5 12V8a6 6 0 0 1 12 0v4" stroke="currentColor" stroke-width="3" fill="none"/><rect x="1" y="10" width="20" height="15" rx="3" fill="currentColor"/><path d="M11 16v4" stroke="#142925" stroke-width="3" stroke-linecap="round"/></svg><span id="caseTitle"></span></h2>
+<div id="bolts" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="dials" id="dials"></div>
+<div aria-live="polite" aria-atomic="true">
+<p id="message"></p>
+<div id="reward" hidden><h2 id="found"></h2><p id="story"></p><button id="next" class="primary">Next case</button></div>
+</div>
+<div class="actions"><button id="undo">Undo</button><button id="reset">Reset</button><button id="hint">Hint</button></div>
+</section>
+<footer>↶ Back one hour &nbsp; · &nbsp; ↷ Forward one hour<br>Links show what moves when you turn forward. Turning back reverses every link.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const names=['Dawn','Noon','Dusk'],numerals=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+const cases=[
+ {title:'The Sun Gallery',goal:[3,0,9],links:[[1,1,0],[0,1,1],[-1,-1,1]],mix:[-2,1,-1],item:'The golden sundial',story:'A paper-thin disc unfolds into a garden of tiny brass flowers. Each petal casts a different hour.'},
+ {title:'The Tide Room',goal:[10,4,7],links:[[1,-1,0],[1,1,-1],[0,1,1]],mix:[3,-2,2],item:'The tide keeper',story:'Inside a glass globe, a silver ship rises and falls with the tides of a distant harbor.'},
+ {title:'The Midnight Archive',goal:[0,8,2],links:[[1,2,-1],[-1,1,1],[1,0,1]],mix:[-3,4,2],item:'The midnight orrery',story:'A ring of enamel stars begins to turn. At its center, a miniature moon reveals the museum’s final secret.'}
+];
+const wrap=n=>((n%12)+12)%12,hour=n=>wrap(n)||12,key=a=>a.map(wrap).join(',');
+const shift=(a,c,i,d)=>a.map((v,j)=>v+c.links[i][j]*d);
+const start=c=>c.mix.reduce((a,d,i)=>shift(a,c,i,d),c.goal.slice()).map(wrap);
+const states=cases.map(c=>({pos:start(c),history:[],opened:false}));
+let index=0,cur,game;
+function face(i){
+ const g='gold'+i,p='paper'+i;
+ let ticks='',nums='',teeth='';
+ for(let k=0;k<60;k++){
+  ticks+='<path d="M140 39v'+(k%5?5:10)+'" stroke="#584323" stroke-width="'+(k%5?1:2.6)+'" transform="rotate('+k*6+' 140 140)"/>';
+  teeth+='<rect x="137" y="6" width="6" height="11" rx="1" fill="url(#'+g+')" transform="rotate('+k*6+' 140 140)"/>';
+ }
+ numerals.forEach((v,k)=>{
+  const t=k*Math.PI/6;
+  nums+='<text x="'+(140+79*Math.sin(t))+'" y="'+(146-79*Math.cos(t))+'" text-anchor="middle" fill="#382a19" font-size="18" font-family="Georgia,serif">'+v+'</text>';
+ });
+ return '<svg class="face" viewBox="0 0 280 280" aria-hidden="true"><defs>'+
+ '<linearGradient id="'+g+'" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff0b9"/><stop offset=".23" stop-color="#d8ae68"/><stop offset=".43" stop-color="#835326"/><stop offset=".65" stop-color="#f0d496"/><stop offset=".86" stop-color="#a56d30"/><stop offset="1" stop-color="#59361e"/></linearGradient>'+
+ '<radialGradient id="'+p+'"><stop stop-color="#fff5d5"/><stop offset=".76" stop-color="#f3dfb2"/><stop offset="1" stop-color="#b79965"/></radialGradient></defs>'+teeth+
+ '<circle cx="140" cy="140" r="127" fill="url(#'+g+')" stroke="#533419" stroke-width="2"/><circle cx="140" cy="140" r="119" fill="#142927" stroke="#ffe2a3" stroke-width="2"/>'+
+ '<circle cx="140" cy="140" r="107" fill="url(#'+p+')" stroke="#9e753f" stroke-width="4"/>'+ticks+nums+
+ '<circle cx="140" cy="140" r="61" fill="none" stroke="#a88854"/><circle cx="140" cy="140" r="56" fill="none" stroke="#b89961" stroke-dasharray="1 5"/>'+
+ '<path d="M140 90l7 43 43 7-43 7-7 43-7-43-43-7 43-7Z" fill="#bb9552" opacity=".32"/>'+
+ '<g class="target"><path d="M140 9l12 16-12 16-12-16Z" fill="#ffda67" stroke="#50320c" stroke-width="2"/><path d="M140 14v21l-8-10Z" fill="#fff3bd"/></g>'+
+ '<g class="hand"><path d="M140 37l10 23-6 7 1 72 3 22-8 12-8-12 3-22 1-72-6-7Z" fill="#126383" stroke="#062e44" stroke-width="2"/><path d="M140 45v87" stroke="#84d4dd" stroke-width="2"/></g>'+
+ '<circle cx="140" cy="140" r="12" stroke="#4b2d16" stroke-width="2" fill="url(#'+g+')"/><circle cx="140" cy="140" r="4" fill="#463722"/></svg>';
+}
+$('dials').innerHTML=names.map((n,i)=>'<div class="dial"><div class="name">'+n+'</div>'+face(i)+'<div class="reading"></div><div class="turns">'+[-1,1].map(d=>'<button data-i="'+i+'" data-d="'+d+'" aria-label="Turn '+n+(d<0?' back':' forward')+' one hour">'+(d<0?'↶':'↷')+'</button>').join('')+'</div><div class="link"></div></div>').join('');
+const dials=[...document.querySelectorAll('.dial')];
+cases.forEach((c,i)=>{
+ const b=document.createElement('button');b.addEventListener('click',()=>select(i));$('cases').append(b);
+});
+function select(i){
+ index=i;cur=cases[i];game=states[i];$('caseTitle').textContent=cur.title;
+ dials.forEach((el,j)=>{
+  el.querySelector('.target').setAttribute('transform','rotate('+cur.goal[j]*30+' 140 140)');
+  el.querySelector('.link').textContent=cur.links[j].map((v,k)=>k===j||!v?'':names[k]+' '+(v>0?'+':'−')+Math.abs(v)).filter(Boolean).join(' · ');
+ });
+ render();
+}
+function render(hint){
+ let count=0;
+ dials.forEach((el,j)=>{
+  const n=game.pos[j],hit=wrap(n)===cur.goal[j];if(hit)count++;
+  el.classList.toggle('aligned',hit);
+  el.querySelector('.hand').style.transform='rotate('+n*30+'deg)';
+  el.querySelector('.reading').textContent=hour(n)+' → '+hour(cur.goal[j])+(hit?' ✓':'');
+ });
+ const win=count===3;if(win)game.opened=true;
+ const all=states.every(s=>s.opened);
+ [...$('cases').children].forEach((b,j)=>{
+  b.setAttribute('aria-current',String(j===index));b.textContent='Case '+(j+1)+(states[j].opened?' ✓':'');
+ });
+ [...$('bolts').children].forEach((el,j)=>el.classList.toggle('lit',j<count));
+ $('shackle').setAttribute('d',win?'M5 12V7a6 6 0 0 1 12 0':'M5 12V8a6 6 0 0 1 12 0v4');
+ document.querySelectorAll('.turns button').forEach(b=>b.disabled=win);
+ $('undo').disabled=!game.history.length;$('hint').disabled=win;
+ $('message').hidden=win;$('reward').hidden=!win;
+ $('message').textContent=hint||count+' of 3 aligned  ·  '+game.history.length+(game.history.length===1?' turn':' turns');
+ if(win){
+  $('found').textContent='Vault open · '+cur.item;
+  $('story').textContent=cur.story+(all?' All three treasures are on display.':'');
+  $('next').textContent=all?'Play again':'Next unopened case';
+ }
+}
+$('dials').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ game.history.push(game.pos);game.pos=shift(game.pos,cur,+b.dataset.i,+b.dataset.d);render();
+});
+$('undo').onclick=()=>{if(game.history.length){game.pos=game.history.pop();render()}};
+$('reset').onclick=()=>{game.pos=start(cur);game.history=[];render()};
+$('next').onclick=()=>{
+ const next=states.findIndex(s=>!s.opened);
+ if(next!==-1){select(next);return}
+ states.forEach((s,i)=>{s.opened=false;s.pos=start(cases[i]);s.history=[]});select(0);
+};
+$('hint').onclick=()=>{
+ const target=key(cur.goal),seen=new Set([key(game.pos)]),queue=[{a:game.pos,first:null,depth:0}];
+ for(let k=0;k<queue.length;k++){
+  const node=queue[k];
+  for(let i=0;i<3;i++)for(const d of [-1,1]){
+   const a=shift(node.a,cur,i,d),id=key(a);if(seen.has(id))continue;
+   seen.add(id);const first=node.first||[i,d],depth=node.depth+1;
+   if(id===target){
+    render('Turn '+names[first[0]]+(first[1]<0?' back ↶':' forward ↷')+' once. '+(depth===1?'That opens the vault.':'You can open the vault in '+depth+' turns.'));
+    return;
+   }
+   queue.push({a,first,depth});
+  }
+ }
+};
+select(0);
+</script>
+</body>
+</html>

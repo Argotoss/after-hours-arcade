@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10382f">
+<meta name="description" content="Couple freight wagons, sort the sidings and dispatch eight trains in this offline railway puzzle.">
+<title>Signal Yard · Shunting Shed</title>
+<style>
+:root{--ink:#11392f;--pine:#174b3e;--gold:#ffbf48;--red:#c34227;--cream:#fff5da;--paper:#f5eace;--line:#c8b890;--shadow:#0c2a23;--rail:#214738;--small:clamp(11px,1.25vw,14px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.35 "Avenir Next","Trebuchet MS",Arial,sans-serif;background:radial-gradient(ellipse at 42% 15%,#fff8e4 0%,transparent 73%),repeating-linear-gradient(45deg,#4c402004 0px 1px,transparent 1px 5px),#f0e5c7;min-height:100vh}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation;color:inherit;font:inherit;cursor:pointer}
+a{text-decoration:none}
+button{border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.15;font-weight:800}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #ee762d;outline-offset:3px}
+svg{display:block;flex-shrink:0}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1020px,94%);margin:auto}
+header{background:#10382f;color:var(--cream);border-bottom:3px solid #daa544;box-shadow:0 2px 0 #10382f}
+nav,.navgroup,.back,.heading,.level,.tools,.controls,.orders,.score,.instructions,.stageTitle,.orderlabel,.pair{display:flex;align-items:center}
+nav{height:56px;justify-content:space-between}
+.back{gap:10px;font:900 15px/1.1 Georgia,serif;letter-spacing:1.7px}
+.back .i{width:18px}
+.logo{width:42px;height:30px}
+.navgroup{gap:18px}
+nav button{font-size:14px;min-height:40px}
+nav button:hover,.back:hover{color:var(--gold)}
+#sound{width:36px}
+.sep{width:1px;height:19px;background:#fff2}
+.heading{justify-content:space-between;gap:10px;margin:clamp(14px,2.4vh,28px) 2px clamp(13px,2vh,22px)}
+h1,h2,p{margin:0}
+h1,h2,.stageTitle,.big{font-family:Georgia,'Times New Roman',serif;font-weight:900;letter-spacing:-.043em}
+h1{font-size:clamp(35px,4.7vw,54px);line-height:1.05}
+.level{gap:6px}
+.square{height:37px;width:37px;border:1px solid #174b3e54;border-radius:8px}
+.square:hover:enabled,.tools button:hover:enabled{background:#fffaf0}
+#choose{display:grid;grid-template-columns:1fr auto;column-gap:13px;row-gap:2px;text-align:left;padding:4px 11px}
+#choose .i{grid-column:2;grid-row:1/3;width:16px}
+#choose:hover{color:var(--red)}
+.micro{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1.7px}
+#count{color:#a03922}
+#stageName{font:800 21px/1.15 Georgia,serif;letter-spacing:-.5px}
+.game{background:var(--ink);border:4px solid var(--ink);border-radius:17px;box-shadow:0 4px 0 var(--shadow),0 10px 24px #70582322;overflow:hidden}
+.orders{background:repeating-linear-gradient(0deg,#643e1605 0 1px,transparent 1px 4px),#fff1cf;min-height:88px;padding:8px 22px;gap:18px;border-bottom:3px solid var(--ink);position:relative}
+.orderlabel{flex-direction:column;align-items:flex-start;gap:3px;white-space:nowrap}
+.orderlabel strong{font:900 21px/1.1 Georgia,serif;letter-spacing:-.7px}
+.orderlabel span{font-size:13px;font-weight:800;color:#705935}
+.orderlabel b{color:#aa3620}
+#order{display:flex;align-items:center;flex:1;justify-content:center;min-width:0;padding:0 3px}
+#order svg{min-width:0;flex:1 1 0;max-width:106px;overflow:visible}
+.score{gap:19px;position:relative;padding-left:22px;border-left:2px dashed #c9ab71;align-self:stretch}
+.score div{text-align:center}
+.score .micro{letter-spacing:1.1px;font-size:10px;display:block}
+.big{font-variant-numeric:tabular-nums;font-size:31px;line-height:1.15}
+#goldText{display:flex;align-items:center;justify-content:center;gap:4px}
+#goldText svg{width:24px;height:29px}
+#gold{font-size:25px}
+.scenery{width:100%;height:clamp(85px,14.4vh,144px);background:#ffd47d;overflow:hidden}
+#tracks{position:relative;isolation:isolate;overflow:hidden;background:#204c3e;touch-action:manipulation;-webkit-user-select:none;user-select:none;outline-offset:-4px}
+#tracks>svg{width:100%;height:100%;pointer-events:none}
+.hit{position:absolute;display:block;outline-offset:-4px!important;border-radius:8px}
+.hit:focus-visible{outline:3px solid #fff3ae}
+.hit[aria-disabled=true]{cursor:default}
+@media(hover:hover){.hit.w:hover{background:#fff6ae18;box-shadow:inset 0 0 0 2px #ffecab55}.hit.dest:hover{background:#ffed9c12}}
+.tools{justify-content:space-between;gap:14px;margin:17px 0 24px}
+.instructions{gap:11px;font-weight:700;font-size:15px;line-height:1.35;flex:1}
+.instructions>.i{width:23px;height:23px;color:#a74125}
+.controls{gap:8px}
+.tools button,.btn{height:42px;white-space:nowrap;padding:0 16px;border:1.5px solid #174b3e7d;box-shadow:0 2px 0 #123a2f47;background:#fff4d8;border-radius:8px;font-size:14px}
+.tools button:active:enabled,.btn:active{transform:translateY(2px);box-shadow:none}
+.tools #hint,.btn.primary{background:var(--ink);color:var(--cream);border-color:var(--shadow);box-shadow:0 2px 0 var(--shadow)}
+.tools #hint:hover,.primary:hover{background:#245749}
+#hint .i{color:var(--gold)}
+dialog{background:var(--cream);border:3px solid var(--ink);color:var(--ink);width:min(435px,92vw);padding:26px;border-radius:17px;box-shadow:0 5px 0 var(--ink),0 24px 60px #06120d70;max-height:88dvh}
+dialog::backdrop{background:#061f1ac9}
+#close{position:absolute;top:15px;right:15px;width:35px;height:35px}
+dialog h2{font-size:33px;line-height:1.12;margin:7px 20px 15px 0}
+dialog p{margin:10px 0}
+dialog .micro{color:#ac4026}
+dialog .actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:22px}
+.rule{display:flex;align-items:flex-start;gap:12px;margin:16px 0;font-size:15px}
+.rule b:first-child{flex:none;display:grid;place-items:center;width:25px;height:25px;background:#e6d4a9;border-radius:50%;font:900 15px/1 Georgia,serif}
+.keys{font-size:13px;color:#645439;padding-top:14px;border-top:1px dashed #bda674}
+.levels{display:grid;gap:6px}
+.levels button{justify-content:flex-start;background:#f5e7c7;border-radius:8px;padding:9px 11px;text-align:left;font-size:15px;min-height:43px}
+.levels button.current{background:var(--ink);color:var(--cream)}
+.levels button:hover{box-shadow:inset 0 0 0 2px #dca144}
+.levels span{font-size:12px;margin-left:auto}
+.levels em{font-size:12px;opacity:.72;font-style:normal;letter-spacing:.5px;padding-right:4px}
+.success{text-align:center}
+.success h2{margin:8px 0}
+.success .ribbon{width:80px;height:88px;margin:0 auto 15px}
+.success p{font-size:15px}
+@media(max-width:760px){
+.wrap{width:96%}nav{height:49px;padding:0 5px}
+.heading{margin:16px 3px 14px}
+h1{font-size:36px}
+.logo{width:36px}.navgroup{gap:10px}
+.orders{padding:9px 12px;gap:9px;min-height:75px}
+.orderlabel strong{font-size:18px}.orderlabel span{font-size:12px}
+.score{gap:11px;padding-left:12px}
+.tools{flex-wrap:wrap;gap:13px;justify-content:center;margin:15px auto 20px}
+.instructions{min-height:35px;flex-basis:100%;justify-content:center;font-size:14px}
+.controls{width:100%;max-width:480px}
+.controls button{flex:1;height:44px}
+#stageName{font-size:17px}#choose{padding:4px;column-gap:6px}
+.level{gap:5px}.square{width:32px;height:35px}
+}
+@media(max-width:570px){
+.wrap{width:95%}
+nav .back{font-size:12px;letter-spacing:1px;gap:6px}nav button{font-size:13px}.navgroup{gap:5px}.sep{margin-right:5px}
+.logo{width:32px}.back .i{width:15px}
+.heading{margin:16px 0 13px;gap:10px;display:grid;grid-template-columns:1fr}
+h1{text-align:center;font-size:clamp(33px,9vw,42px)}
+.level{justify-content:space-between}
+#choose{display:flex;align-items:baseline;gap:9px}
+#choose .i{height:14px;align-self:center}
+.square{height:32px;width:38px}
+.game{border-width:3px;border-radius:12px}
+.orders{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:4px 9px;padding:10px 10px 7px;min-height:80px}
+.orderlabel{grid-column:1;grid-row:1;flex-direction:row;align-items:baseline;gap:7px}
+.orderlabel strong{font-size:16px}.orderlabel span{font-size:11px}
+#order{grid-column:1;grid-row:2;padding:0;justify-content:flex-start}
+#order svg{max-width:72px}
+.score{grid-column:2;grid-row:1/3;gap:9px;padding-left:9px}
+.score .micro{font-size:9px;letter-spacing:.5px}
+.big{font-size:25px}#gold{font-size:21px}#goldText svg{width:17px;height:24px}#goldText{gap:1px}
+.scenery{height:clamp(72px,12vh,106px)}
+.tools{margin-top:13px;gap:10px}
+.instructions{font-size:13px;gap:8px;min-height:36px;padding:0 3px}
+.controls{gap:7px}
+.controls button{font-size:13px;padding:0 9px;gap:6px}
+dialog{padding:22px 18px}.btn{padding:0 12px}
+}
+@media(max-width:370px){.orderlabel strong{font-size:14px}.orderlabel span{font-size:10px}.orderlabel{gap:5px}.orders{padding-inline:6px;gap:3px}.score{gap:6px;padding-left:6px}.navgroup{gap:3px}nav .back{letter-spacing:0}.tools button{padding:0 5px}.controls .i{width:17px}}
+@media(max-height:710px) and (min-width:761px){nav{height:44px}.heading{margin:12px 0}h1{font-size:40px}.orders{min-height:70px;padding-block:4px}.scenery{height:85px}.tools{margin-top:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.4 2.65C12 12.4 12 13 12 14m0 3h.01"/></symbol>
+<symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm12-1q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 1 5 5m0-5-5 5"/></symbol>
+<symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM9 20h6m-5 3h4"/></symbol>
+<symbol id="undoIcon" viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M3 10h11q7 0 7 6v3"/></symbol>
+<symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1.5 8"/></symbol>
+<symbol id="hand" viewBox="0 0 24 24"><path d="M8 13V4a1.8 1.8 0 0 1 3.6 0v7-3a1.7 1.7 0 0 1 3.4 0v3-1.6a1.7 1.7 0 1 1 3.4 0V12v-1a1.7 1.7 0 1 1 3.4 0v3q0 8-7 8h-1q-4 0-6-3l-5-6c-1.4-2 1-4 3-2l2.2 2Z" stroke-width="1.7"/></symbol>
+<symbol id="medal" viewBox="0 0 60 72">
+<path d="M14 37 7 70l13-6 7 7 6-31m13-3 7 33-13-6-7 7-6-31" fill="#c6472e" stroke="#812e21" stroke-width="2"/>
+<path d="M18 45 14 63m28-18 4 18" stroke="#ffb553" stroke-width="4"/>
+<circle cx="30" cy="28" r="26" fill="currentColor" stroke="#7d4e23" stroke-width="2"/>
+<circle cx="30" cy="28" r="21" fill="none" stroke="#fff1ba" stroke-width="2"/>
+<path d="m30 11 5 11 12 1-9 9 2 12-10-6-11 6 3-12-9-9 12-1Z" fill="#7c4c1e"/>
+</symbol>
+<g id="wheel" stroke="#091f1c" stroke-width="2">
+<circle r="8" fill="#65716a"/><circle r="5.6" fill="#223932"/><circle r="2" fill="#efb95f" stroke="none"/>
+</g>
+<g id="base">
+<path d="M0 54h140" stroke="#0a211f" stroke-width="6"/><path d="M2 52h136" stroke="#b48149" stroke-width="1.5"/>
+<path d="M10 46h120v11H10z" fill="#122d2b" stroke="#081e1c" stroke-width="2"/>
+<use href="#wheel" x="25" y="61"/><use href="#wheel" x="43" y="61"/><use href="#wheel" x="97" y="61"/><use href="#wheel" x="115" y="61"/>
+<path d="M17 56h34l-4 6H21Zm72 0h34l-4 6H93Z" fill="#334d43" stroke="#0c2821" stroke-width="2"/>
+<path d="M9 49h122" stroke="#e9b564" stroke-width="3"/><path d="M10 53h120" stroke="#53685c" stroke-width="2"/>
+<path d="M14 49h7m9 0h8m64 0h8m9 0h7" stroke="#654124" stroke-width="3"/>
+</g>
+<symbol id="R" viewBox="0 0 140 74" preserveAspectRatio="none">
+<use href="#base"/>
+<rect x="11" y="6" width="118" height="42" rx="2" fill="#cb4329" stroke="#431d18" stroke-width="2.5"/>
+<path d="M14 12h112v5H14z" fill="#f0643d"/>
+<path d="M17 20h106m-106 7h106M17 35h106M17 42h106" stroke="#982f20" stroke-width="1.5"/>
+<path d="M17 13v31l31-31v31L17 13m106 0v31L92 13v31l31-31" fill="none" stroke="#ffb36b" stroke-width="3"/>
+<path d="M53 12h34v34H53z" fill="#9c3023" stroke="#6d271e" stroke-width="2"/>
+<path d="M56 15h28v29H56z" fill="#e24f2e"/><path d="M62 15v28m8-28v28m8-28v28" stroke="#bc3828" stroke-width="1.5"/>
+<path d="M60 26v8" stroke="#512822" stroke-width="3"/>
+<rect x="8" y="4" width="124" height="7" rx="3" fill="#622924" stroke="#321d1c" stroke-width="2"/><path d="M11 5h118" stroke="#f88857" stroke-width="2.5"/>
+</symbol>
+<symbol id="Y" viewBox="0 0 140 74" preserveAspectRatio="none">
+<use href="#base"/>
+<path d="M57 5h26v12H57z" fill="#b46a20" stroke="#512f1b" stroke-width="2"/><rect x="54" y="2" width="32" height="5" rx="2" fill="#f8a92d" stroke="#5d3519" stroke-width="2"/>
+<rect x="12" y="10" width="116" height="37" rx="18" fill="#e99520" stroke="#56371a" stroke-width="2.5"/>
+<rect x="14" y="12" width="112" height="29" rx="14" fill="#ffc33a"/>
+<path d="M20 22Q23 15 34 15h75q7 0 10 5" fill="none" stroke="#ffe494" stroke-width="4"/>
+<path d="M34 10v37m72-37v37" stroke="#72401b" stroke-width="8"/><path d="M33 11v35m72-35v35" stroke="#b5702c" stroke-width="4"/>
+<path d="M70 15c-2 4-10 12-10 17a10 10 0 0 0 20 0c0-5-8-13-10-17" fill="#593823"/>
+<path d="M64 31q-1 6 5 7" fill="none" stroke="#ffce59" stroke-width="2.5"/>
+</symbol>
+<symbol id="B" viewBox="0 0 140 74" preserveAspectRatio="none">
+<use href="#base"/>
+<g fill="#ad6132" stroke="#522e1d" stroke-width="2">
+<rect x="16" y="19" width="108" height="15" rx="7"/><rect x="22" y="6" width="99" height="14" rx="7"/>
+<path d="M29 9h80M21 23h89" stroke="#f5a85c" stroke-width="3"/>
+<circle cx="115" cy="13" r="7" fill="#f6c37c"/><circle cx="115" cy="13" r="3" fill="#d28c54"/>
+<circle cx="118" cy="26" r="7" fill="#f6c37c"/><circle cx="118" cy="26" r="3" fill="#d28c54"/>
+</g>
+<path d="M10 30h120v17H10z" fill="#40a6b0" stroke="#13363c" stroke-width="2.5"/>
+<path d="M12 32h116" stroke="#87dbe2" stroke-width="3"/>
+<path d="M18 22v25m22-41v41m60-41v41m22-25v25" stroke="#123b44" stroke-width="7"/>
+<path d="M17 22v23m22-39v39m60-39v39m22-23v23" stroke="#58bcca" stroke-width="3"/>
+<path d="M51 40h38" stroke="#143f42" stroke-width="3"/>
+</symbol>
+<symbol id="P" viewBox="0 0 140 74" preserveAspectRatio="none">
+<use href="#base"/>
+<path d="M12 9h116v39H12z" fill="#8f62a4" stroke="#39273e" stroke-width="2.5"/>
+<path d="M13 14h114M13 42h114" stroke="#f1ca97" stroke-width="2.5"/>
+<path d="M8 11q0-9 11-9h102q11 0 11 9Z" fill="#56365f" stroke="#2b2132" stroke-width="2"/>
+<path d="M15 5h110" stroke="#ca96cb" stroke-width="2"/>
+<path d="M22 20h17v15H22zm79 0h17v15h-17z" fill="#302d3d" stroke="#d3a9d8" stroke-width="2"/>
+<path d="M30 21v13m79-13v13" stroke="#f0ce99" stroke-width="2"/>
+<rect x="50" y="16" width="40" height="24" rx="2" fill="#fff3cf" stroke="#573663" stroke-width="2"/>
+<path d="m51 39 15-12m8 0 15 12m-38-22 19 14 19-14" stroke="#583463" stroke-width="2.5" fill="none"/>
+</symbol>
+<symbol id="G" viewBox="0 0 140 74" preserveAspectRatio="none">
+<use href="#base"/>
+<path d="M14 22 27 9l8 3 12-8 9 5 15-8 14 8 11-4 11 7 8-2 12 12Z" fill="#182c2c" stroke="#0a2222" stroke-width="2"/>
+<path d="m34 15 9-5 7 3m10-2 10-6 8 5m6 5 11-6 7 5" fill="none" stroke="#5d6b66" stroke-width="3"/>
+<path d="M8 19h124l-13 29H21Z" fill="#78a751" stroke="#26381f" stroke-width="2.5"/>
+<path d="M10 20h120" stroke="#b0d375" stroke-width="4"/>
+<path d="m30 22 6 25m18-25 2 25m30-25-2 25m26-25-6 25" stroke="#365632" stroke-width="5"/>
+<path d="m70 24 10 10-10 10-10-10Z" fill="#f0e9bc"/>
+</symbol>
+<symbol id="W" viewBox="0 0 140 74" preserveAspectRatio="none">
+<use href="#base"/>
+<rect x="12" y="8" width="116" height="39" fill="#faf0cc" stroke="#403327" stroke-width="3"/>
+<path d="M15 15h110M15 22h110M15 29h110M15 36h110" stroke="#d0bc93" stroke-width="2"/>
+<path d="M21 10v36m98-36v36M45 10v36m50-36v36" stroke="#8e7056" stroke-width="4"/>
+<path d="M8 10q0-7 8-7h108q8 0 8 7Z" fill="#407167" stroke="#1b433d" stroke-width="2.5"/>
+<path d="M14 41h112" stroke="#488e84" stroke-width="6"/>
+<rect x="50" y="12" width="40" height="32" rx="2" fill="#317266" stroke="#194d45" stroke-width="2"/>
+<path d="M70 15v26M59 21l22 14M59 35l22-14m-15-3 4 4 4-4m-8 20 4-4 4 4" stroke="#fff4cc" stroke-width="3" fill="none"/>
+</symbol>
+<symbol id="engine" viewBox="0 0 162 89" preserveAspectRatio="none">
+<path d="M1 69h158" stroke="#12201a" stroke-width="7"/>
+<path d="M9 71 1 81h24l10-17Z" fill="#d04529" stroke="#0a211f" stroke-width="2.5"/>
+<path d="M9 79l7-10m1 10 7-10" stroke="#fba164" stroke-width="2"/>
+<path d="M23 33h86v32H23z" fill="#153731" stroke="#071d1a" stroke-width="3"/>
+<path d="M23 38h86" stroke="#447c6c" stroke-width="5"/>
+<path d="M16 32h18v30H16z" fill="#0b211f" stroke="#061614" stroke-width="3"/>
+<path d="M34 33v29m22-29v29m34-29v29" stroke="#d6a64c" stroke-width="4"/>
+<path d="M38 33V17l-6-8h26l-6 8v16Z" fill="#172f2c" stroke="#071e1c" stroke-width="3"/>
+<path d="M32 9h26" stroke="#bd573a" stroke-width="5"/>
+<path d="M66 33v-7q0-13 15-6l3 6v7Z" fill="#e1a441" stroke="#573c1c" stroke-width="2"/>
+<path d="M100 14h48v52h-48z" fill="#c54b2b" stroke="#391f19" stroke-width="3"/>
+<path d="M105 20h37v25h-37z" fill="#0b2a29" stroke="#e8aa58" stroke-width="2.5"/>
+<path d="M123 20v25" stroke="#d68c4d" stroke-width="3"/>
+<path d="M108 22v18l12-18m7 0v18l12-18" fill="#50857b"/>
+<path d="M94 14q0-10 9-10h42q9 0 9 10Z" fill="#112d2b" stroke="#081e1d" stroke-width="3"/>
+<path d="M99 7h50" stroke="#507368" stroke-width="3"/>
+<rect x="110" y="50" width="27" height="10" rx="5" fill="#e5a749" stroke="#5e2e1b" stroke-width="2"/>
+<path d="M11 63h143v8H11z" fill="#c14329" stroke="#341f19" stroke-width="2.5"/><path d="M12 63h141" stroke="#ffe099" stroke-width="3"/>
+<circle cx="16" cy="38" r="8" fill="#f9b838" stroke="#463527" stroke-width="2.5"/><circle cx="15" cy="37" r="4" fill="#fff3b5"/>
+<use href="#wheel" x="32" y="76"/><use href="#wheel" x="135" y="76"/>
+<g fill="#a93822" stroke="#071f1c" stroke-width="3">
+<circle cx="59" cy="70" r="14"/><circle cx="90" cy="70" r="14"/>
+</g>
+<path d="M59 59v22m-11-11h22m20-11v22m-11-11h22" stroke="#f0884c" stroke-width="3"/>
+<path d="M53 74h42l13-9" stroke="#172c29" stroke-width="7" fill="none"/><path d="M53 74h42l13-9" stroke="#ecd099" stroke-width="3.5" fill="none"/>
+</symbol>
+</defs>
+</svg>
+<header><nav class="wrap">
+<a class="back" href="../../index.html" aria-label="Back to Signal Yard">
+<svg class="i" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+<svg class="logo" viewBox="0 0 56 34" fill="#f2bc57" aria-hidden="true"><path d="M0 6h56l-4 5H4zm5 8h46l-4 5H9zm6 8h34l-5 5H16z"/><circle cx="28" cy="17" r="16" fill="#10382f" stroke="#f2bc57" stroke-width="2"/><path d="M23 7h3l-3 18h-4zm7 0h3l4 18h-4zM23 10h10v2H23zm-2 5h14v2H21zm-1 6h16v2H20z"/></svg>
+SIGNAL YARD</a>
+<div class="navgroup"><button id="sound" aria-label="Sound" title="Toggle sound"><svg class="i"><use href="#mute"/></svg></button><span class="sep"></span><button id="help"><svg class="i"><use href="#question"/></svg>How to play</button></div>
+</nav></header>
+<main class="wrap">
+<div class="heading">
+<h1>Shunting Shed</h1>
+<div class="level">
+<button class="square" id="prev" aria-label="Previous level"><svg class="i"><use href="#left"/></svg></button>
+<button id="choose" aria-label="Choose level" aria-haspopup="dialog"><span class="micro" id="count"></span><span id="stageName"></span><svg class="i" style="transform:rotate(90deg)"><use href="#right"/></svg></button>
+<button class="square" id="next" aria-label="Next level"><svg class="i"><use href="#right"/></svg></button>
+</div></div>
+<section class="game" aria-label="Shunting yard">
+<div class="orders">
+<div class="orderlabel"><strong>Dispatch order</strong><span><b>Track A</b> · left to right</span></div>
+<div id="order" role="img"></div>
+<div class="score">
+<div><span class="micro">Moves</span><strong id="moves" class="big">0</strong></div>
+<div title="Finish in this many moves to earn gold"><span class="micro">Gold</span><div id="goldText"><svg style="color:#ffbf3e"><use href="#medal"/></svg><strong id="gold" class="big"></strong></div></div>
+</div>
+<svg viewBox="0 0 1060 152" class="scenery" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f6b65c"/><stop offset="1" stop-color="#ffe2a0"/></linearGradient>
+<linearGradient id="sunset" x2="0" y2="1"><stop stop-color="#fff5c3"/><stop offset="1" stop-color="#ffda80"/></linearGradient>
+<g id="pine"><path d="M0 0-8 17h4l-9 16h6l-11 17h15v11h6V50h15L7 33h6L4 17h4Z"/><path d="M0 4v45h14L4 32h6L2 17h4Z" fill="#102f29" opacity=".3"/></g>
+<g id="grove"><use href="#pine" transform="translate(0 10) scale(.8)"/><use href="#pine" x="21"/><use href="#pine" transform="translate(44 17) scale(.74)"/><use href="#pine" transform="translate(62 2) scale(.93)"/><use href="#pine" transform="translate(80 14) scale(.77)"/></g>
+<g id="pole" stroke="#3b3729" stroke-width="5"><path d="M0 0v104M-16 7h32M-13 18h26"/><path d="M-12 0v7M12 0v7m-21 4v7M9 11v7" stroke-width="3"/></g>
+<pattern id="slats" width="8" height="6" patternUnits="userSpaceOnUse"><path d="M0 0h8" stroke="#7d3e2e" stroke-width="2"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h1060v152H0z"/>
+<circle cx="631" cy="65" r="49" fill="url(#sunset)"/>
+<path fill="#fff0b5" opacity=".75" d="M45 26h200q-17-5-38-5-19-17-57-6-36-5-46 5-42 1-59 6m667 12h202q-19-6-52-6-17-13-43-5-34-9-49 6-32 0-58 5M380 18h110q-29-3-39-8-23-1-30 4Z"/>
+<path d="M0 82 71 38l54 24 42-16 69 44 89-58 20 8 19-11 102 63 55-42 18 2 24-22 69 57 39-21 33 11 83-57 37 13 25 21 29-8 113 37 61-28 41 22v80H0Z" fill="#bf9260"/>
+<path d="m192 103 134-71-19 25-16 5-9 18zm126-32 46-42-9 21 12 14-16-5-11 12zm171 22 74-63-8 21-12 2-1 12-25 6zm206-14 92-59-21 25-18 2-12 15z" fill="#fadb97"/>
+<path d="M0 71 101 54l48 16 22-4 77 23 43-12 54 11 75-36 17 2 66 29 94-16 75 29 51-16 77 4 89-40 81 20 90-29v121H0Z" fill="#768976"/>
+<path d="M0 104Q115 44 220 84t197 9q67-26 134-5t134 3q60-31 147-10t228-14v90H0Z" fill="#4a7662"/>
+<g fill="#366350" id="woods"></g>
+<g stroke="#554329" stroke-width="1.5" fill="none"><path d="M0 13q86 53 187 26 155 61 315 22 130 40 256-11 141 44 302-14M0 23q86 56 187 27 155 59 315 22 130 40 256-11 141 47 302-14"/></g>
+<use href="#pole" x="187" y="33"/><use href="#pole" x="502" y="54"/><use href="#pole" x="758" y="43"/>
+<g fill="#204b3e"><use href="#grove" transform="translate(-10 41) scale(1.7)"/><use href="#grove" transform="translate(107 68) scale(1.25)"/><use href="#grove" transform="translate(394 81)"/><use href="#grove" transform="translate(534 74) scale(1.25)"/><use href="#grove" transform="translate(635 90) scale(.95)"/><use href="#grove" transform="translate(925 55) scale(1.5)"/></g>
+<g transform="translate(223 49)">
+<path d="M0 36h194v58H0Z" fill="#b35432" stroke="#492e26" stroke-width="3"/>
+<path d="M1 37h192v57H1Z" fill="url(#slats)"/>
+<path d="M4 40h187v8H4Z" fill="#62362a"/>
+<path d="M148 3h16v22h-16Z" fill="#7b402c" stroke="#412d24" stroke-width="2"/>
+<path d="M145 0h22v6h-22Z" fill="#452f24"/>
+<path d="m-11 37 37-29h147l32 29Z" fill="#345144" stroke="#26372c" stroke-width="3"/>
+<path d="M29 11h142m-158 10h170M3 30h190" stroke="#587260" stroke-width="2"/>
+<path d="M-12 38h218" stroke="#efb45e" stroke-width="4"/>
+<path d="M15 93V53h40v40M68 93V53h40v40" fill="#233d34" stroke="#e5b16b" stroke-width="4"/>
+<path d="M19 58h32v10H19zm53 0h32v10H72z" fill="#ffcc72"/>
+<path d="M29 57v12m12-12v12m41-12v12m12-12v12" stroke="#4c4a31" stroke-width="3"/>
+<path d="M127 53h54v24h-54z" fill="#ffc871" stroke="#543328" stroke-width="3"/>
+<path d="M145 54v22m18-22v22m-35-12h52" stroke="#9b552d" stroke-width="3"/>
+<path d="m37 36 27-25 27 25Z" fill="#99442d" stroke="#392f23" stroke-width="3"/>
+<circle cx="64" cy="28" r="8" fill="#fff1c8" stroke="#422b22" stroke-width="2"/><path d="M64 23v6l4 1" stroke="#2b3c2b" stroke-width="1.7" fill="none"/>
+</g>
+<g transform="translate(794 17)" stroke="#392e21" stroke-linejoin="round">
+<path d="M13 56 5 126m56-70 8 70M12 65l55 52M62 65 7 117M7 97h60" fill="none" stroke-width="6"/>
+<path d="M8 19h59v46H8z" fill="#bd6636" stroke-width="3"/>
+<path d="M16 22v40m10-40v40m10-40v40m10-40v40m10-40v40" stroke="#834427" stroke-width="3"/>
+<path d="M7 30h62M7 53h62M3 66h70" stroke-width="5"/>
+<path d="M2 19 37 2l36 17Z" fill="#315247" stroke-width="3"/>
+<path d="M67 47h18v35" fill="none" stroke-width="6"/>
+</g>
+<g fill="#163e34"><use href="#grove" transform="translate(874 72) scale(1.22)"/><use href="#grove" transform="translate(-14 74) scale(1.2)"/></g>
+<path d="M0 131q50-10 112 0l82 3 65-4h209l65-5 143 7 94-6 109 4 181-10v32H0Z" fill="#1a4235"/>
+<path d="M0 146q90-16 173-4t245 0q83-8 200 1t239-5q113 9 203-4v18H0Z" fill="#204c3e"/>
+<g transform="translate(124 19)">
+<path d="M0 0v122" stroke="#172c26" stroke-width="8"/><path d="M1 8v111" stroke="#e0b86e" stroke-width="3"/>
+<path d="M-5 9h54v13H-5z" fill="#dd4925" stroke="#40291e" stroke-width="2"/><path d="M31 10v11" stroke="#fff0c1" stroke-width="8"/>
+<rect x="-10" y="0" width="20" height="40" rx="9" fill="#0e2b23"/><circle cx="0" cy="10" r="6.5" fill="#ed5a37"/><circle cx="0" cy="29" r="6.5" fill="#649b62"/>
+<path d="M-13 112h26v12h-26z" fill="#142d27"/>
+</g>
+<path d="M450 29q6-3 11 4 3-8 10-8m228 4q6-3 10 3 2-7 10-8m-38 18q5-2 8 3 2-6 8-7" fill="none" stroke="#675737" stroke-width="2"/>
+</svg>
+<div id="tracks" role="group" aria-label="Sidings"></div>
+</section>
+<div class="tools">
+<div class="instructions"><svg class="i" aria-hidden="true"><use href="#hand"/></svg><span role="status" id="tip" aria-live="polite"></span></div>
+<div class="controls">
+<button id="hint" title="Show the next move (H)"><svg class="i"><use href="#bulb"/></svg>Hint</button>
+<button id="undo" title="Undo move (U)"><svg class="i"><use href="#undoIcon"/></svg>Undo</button>
+<button id="reset" title="Restart level (R)"><svg class="i"><use href="#resetIcon"/></svg>Restart</button>
+</div></div>
+</main>
+<dialog id="sheet" aria-labelledby="sheetTitle"><button class="square" id="close" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button><div id="sheetBody"></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const tracks=$('tracks'),sheet=$('sheet'),letters='ABCD';
+const freight={R:'red boxcar',Y:'gold tanker',B:'blue timber wagon',P:'purple mail van',G:'green coal hopper',W:'cream ice van'};
+const levels=[
+ ['First freight','RYBP',[4,3,3],2],
+ ['Mill run','BYRP',[4,3,2],4],
+ ['Timber line','BRGYP',[5,3,3],5],
+ ['Night mail','PGRBY',[5,3,2,2],6],
+ ['Cold storage','WYRPBG',[6,3,3,2],7],
+ ['Coal creek','GRYBPW',[6,3,2,2],8],
+ ['Summit pass','PRWBGY',[6,3,2,1],9],
+ ['Last whistle','BYGWRP',[6,2,2,2],10]
+];
+const pad=n=>String(n).padStart(2,'0');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const storageKey='signal-yard-shunting-shed-v1';
+let memory={};
+try{memory=JSON.parse(localStorage.getItem(storageKey))||{}}catch{}
+const best=Array.isArray(memory.best)?memory.best.map(v=>Number.isSafeInteger(v)&&v>0?v:null):[];
+const limits=Array.isArray(memory.limits)?memory.limits.map(Number):[];
+let sound=false,ctx;
+let level=0,goal,caps,start,paths,par,historyKeys=[],rows=[],pick=null,park=0,hintRow=-1,flight=null;
+const savedGames=new Map();
+function save(){
+ try{localStorage.setItem(storageKey,JSON.stringify({level,best,limits,history:historyKeys.slice(0,2000)}))}catch{}
+}
+function soundLabel(){
+ $('sound').setAttribute('aria-pressed',String(sound));
+ $('sound').setAttribute('aria-label',sound?'Mute sound':'Enable sound');
+ $('sound').innerHTML='<svg class="i"><use href="#'+(sound?'volume':'mute')+'"/></svg>';
+}
+function note(freq,duration,delay=0,vol=.065,end=freq,type='sine'){
+ if(!sound)return;
+ try{
+  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==='suspended')ctx.resume();
+  const t=ctx.currentTime+delay,osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type=type;
+  osc.frequency.setValueAtTime(freq,t);osc.frequency.exponentialRampToValueAtTime(end,t+duration);
+  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(vol,t+.008);
+  gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  osc.connect(gain);gain.connect(ctx.destination);osc.start(t);osc.stop(t+duration+.01);
+ }catch{}
+}
+function clank(){note(390,.11,0,.062,97,'triangle');note(690,.083,.05,.035,225,'triangle')}
+$('sound').onclick=()=>{sound=!sound;soundLabel();save();note(610,.18)};
+soundLabel();
+$('woods').innerHTML=Array.from({length:26},(_,i)=>'<use href="#grove" transform="translate('+i*43+' '+(80+Math.round(9*Math.cos(i*1.6)))+') scale('+(0.56+(i*29%30)/100)+')"/>').join('');
+
+// Each string runs from the buffer stop to the open end. Every transfer is reversible.
+function moved(board,from,to,n){
+ const b=board.slice();
+ b[to]+=b[from].slice(-n);b[from]=b[from].slice(0,-n);
+ return b;
+}
+function solveLayout(){
+ const root=[goal,...caps.slice(1).map(()=>'')].join('|');
+ const map=new Map([[root,{d:0}]]),queue=[root];
+ let candidate='',quality=-Infinity;
+ // Breadth-first search from dispatch supplies both exact medal limits and a hint for every reachable position.
+ for(let head=0;head<queue.length;head++){
+  const key=queue[head],b=key.split('|'),d=map.get(key).d;
+  if(d<=levels[level][3]){
+   let score=d*100+10*b.filter(Boolean).length-2*Math.max(...b.map(s=>s.length));
+   if(b[0]&&b[0][0]!==goal[0])score+=3;
+   if(b.some(s=>s.length>1&&goal.includes(s.slice(-2))))score+=4;
+   if(score>quality){quality=score;candidate=key}
+  }
+  for(let i=0;i<b.length;i++)for(let j=0;j<b.length;j++){
+   if(i===j)continue;
+   const max=Math.min(b[i].length,caps[j]-b[j].length);
+   for(let n=1;n<=max;n++){
+    const next=moved(b,i,j,n).join('|');
+    if(map.has(next))continue;
+    map.set(next,{d:d+1,from:j,to:i,n});queue.push(next);
+   }
+  }
+ }
+ start=level===0?'R|BP|Y':candidate;
+ par=map.get(start).d;paths=map;
+}
+function ready(){return rows[0]===goal}
+function moves(){return historyKeys.length-1}
+function medal(n,target){return n<=target?'Gold':n<=target+2?'Silver':'Bronze'}
+function tell(msg){$('tip').textContent=msg}
+function promptPlay(){
+ if(ready())tell('Train dispatched! Choose another level or try for a better medal.');
+ else if(pick)tell(pick.n+(pick.n===1?' wagon coupled. ':' wagons coupled. ')+'Choose a lit track, or tap the first coupled wagon to release.');
+ else if(moves()===0&&level===0)tell('Tap a wagon to couple it and everything to its right.');
+ else tell('Choose a wagon to couple it and the wagons to its right.');
+}
+function begin(index,resume=false){
+ if(index<0||index>=levels.length)return;
+ stopFlight();
+ if(historyKeys.length)savedGames.set(level,historyKeys.slice());
+ if(sheet.open)sheet.close();
+ const changed=index!==level||!paths;
+ level=index;goal=levels[level][1];caps=levels[level][2];
+ if(changed)solveLayout();
+ limits[level]=par;
+ const prev=resume?memory.history:savedGames.get(level);
+ historyKeys=Array.isArray(prev)&&prev[0]===start&&prev.every(key=>paths.has(key))?prev.slice():[start];
+ rows=historyKeys.at(-1).split('|');
+ pick=null;hintRow=-1;park=0;
+ $('count').textContent='Level '+pad(level+1)+' / '+pad(levels.length);
+ $('stageName').textContent=levels[level][0];
+ $('choose').setAttribute('aria-label','Choose level. Level '+(level+1)+' of '+levels.length+', '+levels[level][0]);
+ $('prev').disabled=level===0;$('next').disabled=level===levels.length-1;
+ $('gold').textContent=par;
+ $('order').innerHTML=[...goal].map(c=>'<svg viewBox="0 0 140 74" aria-hidden="true"><use href="#'+c+'" width="140" height="74"/></svg>').join('');
+ $('order').setAttribute('aria-label','Track A from left to right, '+[...goal].map(c=>freight[c]).join(', '));
+ draw();promptPlay();save();
+}
+function stopFlight(){
+ if(!flight)return;
+ clearTimeout(flight.timer);
+ if(flight.anim)flight.anim.cancel();
+ flight=null;
+}
+function draw(haul=null){
+ const focus=tracks.contains(document.activeElement)?document.activeElement.dataset.key:null;
+ const w=tracks.clientWidth;
+ if(!w||!rows.length)return;
+ const small=w<560,compact=w<760,count=rows.length;
+ const remaining=window.innerHeight-tracks.getBoundingClientRect().top-(compact?125:89);
+ const lh=Math.round(Math.max(small?62:70,Math.min(small?92:111,remaining/count,w*.125+(small?45:14))));
+ const h=lh*count+8,edge=small?5:12,plate=small?32:Math.min(62,w*.072),x=edge+plate+(small?13:25);
+ const unit=(w-x-edge)/(goal.length+1.23),carH=Math.min(unit*(small?.82:.61),lh*.75);
+ const rail=i=>Math.round(3+i*lh+lh*.82),ax=k=>x+k*unit;
+ const trainH=Math.min(lh*.88,carH*1.21),engW=unit*1.18;
+ const yTop=i=>rail(i)-carH*69/74;
+ const car=(c,left,top)=>'<use href="#'+c+'" x="'+left+'" y="'+top+'" width="'+unit+'" height="'+carH+'"/>';
+ function engine(left,ground){
+  const y=ground-trainH*84/89;
+  return '<g transform="translate('+left+' '+y+')"><use href="#engine" width="'+engW+'" height="'+trainH+'"/></g>';
+ }
+ let svg='<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg"><defs>'+
+ '<pattern id="gravel" width="57" height="37" patternUnits="userSpaceOnUse"><path d="M1 7h3m12 13h5m8-15h2m12 25h5m-8-16h4M5 32h6" stroke="#92a575" stroke-opacity=".16" stroke-width="2" stroke-linecap="round"/><path d="M9 10h6m14 13h3M50 4h6" stroke="#102e27" stroke-width="2" opacity=".48"/></pattern>'+
+ '<pattern id="ties" width="'+(small?14:23)+'" height="32" patternUnits="userSpaceOnUse"><path d="M1 0h8v32H1z" fill="#604c35"/><path d="M1 0v32" stroke="#997548" stroke-width="2"/><path d="M9 0v32" stroke="#241f19" stroke-width="2"/></pattern>'+
+ '</defs><rect width="100%" height="100%" fill="#204c3e"/><rect width="100%" height="100%" fill="url(#gravel)"/>';
+ let buttons='';
+ function hit(key,label,left,top,width,height,kind,disabled=false){
+  return '<button type="button" class="hit '+kind+'" data-key="'+key+'" style="left:'+left+'px;top:'+top+'px;width:'+width+'px;height:'+height+'px" aria-label="'+label+'"'+(disabled?' aria-disabled="true"':'')+'></button>';
+ }
+ for(let i=0;i<count;i++){
+  const t=4+i*lh,r=rail(i),a=rows[i],open=caps[i]-a.length,active=pick&&pick.from===i;
+  const dest=pick&&!active&&open>=pick.n,glow=dest||active;
+  const badgeH=Math.min(lh*.69,small?45:61),badgeY=t+(lh-badgeH)/2;
+  const visible=haul&&haul.to===i?a.slice(0,-haul.n):a;
+  const rowName='Track '+letters[i]+', '+a.length+' of '+caps[i]+' wagons';
+  const dash=small?4:7;
+  if(i)svg+='<path d="M0 '+t+'h'+w+'" stroke="#b3bf9421" stroke-width="1"/>';
+  if(glow)svg+='<rect x="3" y="'+(t+1)+'" width="'+(w-6)+'" height="'+(lh-3)+'" rx="8" fill="'+(dest?'#91b462':'#ffce4d')+'" fill-opacity=".09" stroke="'+(active?'#f8b246':hintRow===i?'#fff5b4':'#cfe591')+'" stroke-opacity="'+(hintRow===i?1:.66)+'" stroke-width="'+(hintRow===i?3:1.5)+'"/>';
+  svg+='<g transform="translate('+edge+' '+badgeY+')"><rect x="0" y="3" width="'+plate+'" height="'+badgeH+'" rx="6" fill="#112d25"/><rect width="'+plate+'" height="'+badgeH+'" rx="6" stroke="'+(i===0||glow?'#ffe89a':'#708b70')+'" stroke-width="1.5" fill="'+(i===0||active?'#f6ba4d':dest?'#d9e69e':'#14372e')+'"/>'+
+  '<g fill="'+(i===0||glow?'#163329':'#fff1c8')+'" text-anchor="middle" font-family="Georgia,serif" font-weight="bold"><text x="'+plate/2+'" y="'+badgeH*.55+'" font-size="'+(small?21:Math.min(30,badgeH*.52))+'">'+letters[i]+'</text><text x="'+plate/2+'" y="'+badgeH*.84+'" font-size="'+(small?10:13)+'" font-family="Arial,sans-serif">'+a.length+' / '+caps[i]+'</text></g></g>';
+  svg+='<g transform="translate('+(x-5)+' '+r+')"><rect x="0" y="-3" width="'+w+'" height="17" rx="2" fill="#122d25"/><rect y="-3" width="'+w+'" height="15" fill="url(#ties)"/><path d="M0 1h'+w+'M0 9h'+w+'" stroke="#1b231f" stroke-width="4"/><path d="M0 0h'+w+'M0 8h'+w+'" stroke="#b4af8b" stroke-width="2"/><path d="M0 -1h'+w+'" stroke="#ddd3a6" stroke-width="1"/></g>';
+  // Buffer stops at the closed end. Open spaces are outlined to show the usable length.
+  svg+='<g transform="translate('+(x-3)+' '+r+') scale('+(small?.65:1)+')"><path d="M-10 3 0-19V3Z" fill="#9c5837" stroke="#171e17" stroke-width="3"/><rect x="-5" y="-24" width="8" height="13" fill="#db5830" stroke="#211f18" stroke-width="2"/><path d="M-4-20h6" stroke="#ffedbc" stroke-width="3"/></g>';
+  for(let k=a.length;k<caps[i];k++){
+   const sy=yTop(i)+carH*.12,sh=carH*.71,mid=ax(k+.5),cy=sy+sh/2;
+   const isNext=dest&&k<a.length+pick.n;
+   svg+='<rect x="'+(ax(k)+3)+'" y="'+sy+'" width="'+(unit-6)+'" height="'+sh+'" rx="'+(small?4:7)+'" fill="'+(isNext?'#b8e898':'#071e1b')+'" fill-opacity="'+(isNext?.16:.13)+'" stroke="'+(isNext?'#e1f4a6':i===0?'#edc472':'#a2bea2')+'" stroke-opacity="'+(isNext?.95:.53)+'" stroke-width="1.6" stroke-dasharray="'+dash+' '+(dash*.74)+'"/>';
+   if(isNext)svg+='<path d="M'+(mid-6)+' '+cy+'h12m-6-6v12" fill="none" stroke="#e9f4b0" stroke-width="2.5" stroke-linecap="round"/>';
+   else if(i===0)svg+='<text x="'+mid+'" y="'+(cy+5)+'" text-anchor="middle" fill="#ffe1a0" opacity=".57" font-family="Georgia,serif" font-weight="bold" font-size="'+(small?13:18)+'">'+(k+1)+'</text>';
+  }
+  const act=active?'Release coupled wagons':pick?(dest?'Move here':'Too short'):a.length?'Couple last wagon':'Empty';
+  buttons+=hit(i+':-1',rowName+'. '+act,0,t,w,lh-1,dest?'dest':'',!!(pick&&!active&&!dest)||(!pick&&!a.length));
+  if(active){
+   const begin=a.length-pick.n;
+   svg+='<rect x="'+(ax(begin)+1)+'" y="'+(yTop(i)-5)+'" width="'+(unit*pick.n-2)+'" height="'+(carH+3)+'" rx="8" fill="#ffce4f" fill-opacity=".28" stroke="#ffd04f" stroke-width="2.5"/>';
+  }
+  for(let k=0;k<visible.length;k++){
+   const chosen=active&&k>=a.length-pick.n;
+   svg+=car(a[k],ax(k),yTop(i)-(chosen?3:0));
+   if(!pick||active){
+    const length=a.length-k;
+    buttons+=hit(i+':'+k,letters[i]+', '+freight[a[k]]+'. '+(active&&length===pick.n?'Release':'Couple '+length+(length===1?' wagon':' wagons')),ax(k),t,unit,lh-1,'w');
+   }
+  }
+ }
+ if(haul){
+  const incoming=rows[haul.to].slice(-haul.n);
+  svg+='<g id="moving">';
+  [...incoming].forEach((c,k)=>svg+=car(c,k*unit,-carH*69/74));
+  svg+=engine(haul.n*unit,0)+'</g>';
+ }else{
+  const loc=pick?pick.from:park,place=pick?ax(rows[loc].length):ax(goal.length)+unit*.025;
+  svg+=engine(place,rail(loc));
+ }
+ tracks.style.height=h+'px';
+ tracks.innerHTML=svg+'</svg>'+buttons;
+ if(focus){
+  const row=focus.split(':')[0];
+  const target=tracks.querySelector('[data-key="'+focus+'"]')||tracks.querySelector('[data-key="'+row+':-1"]');
+  if(target)target.focus({preventScroll:true});
+ }
+ $('moves').textContent=moves();$('undo').disabled=moves()===0;
+ $('hint').disabled=ready();
+ if(haul){
+  const a=haul.from,b=haul.to;
+  const tr=(xx,yy)=>'translate('+xx+'px,'+yy+'px)';
+  const frames=[
+   {transform:tr(ax(rows[a].length),rail(a)),offset:0,easing:'ease-in'},
+   {transform:tr(w+2,rail(a)),offset:.43},
+   {transform:tr(w+2,rail(b)),offset:.53,easing:'ease-out'},
+   {transform:tr(ax(rows[b].length-haul.n),rail(b)),offset:1}
+  ];
+  const el=$('moving');
+  if(reduced.matches||!el.animate){draw();afterMove();return}
+  const anim=el.animate(frames,{duration:560,fill:'forwards'});
+  flight={anim,timer:setTimeout(()=>{flight=null;draw();afterMove()},565)};
+ }
+}
+function afterMove(){
+ if(ready()){
+  [392,494,587,784].forEach((n,i)=>note(n,.36,i*.1,.045));
+  results();
+ }else{clank();promptPlay()}
+}
+function interact(i,k=-1){
+ if(flight||i<0||i>=rows.length)return;
+ if(ready()){results();return}
+ const a=rows[i];
+ if(pick&&i!==pick.from){
+  if(a.length+pick.n>caps[i]){
+   tell('Track '+letters[i]+' has '+(caps[i]-a.length)+' free. Choose a longer track or couple fewer wagons.');
+   note(155,.2,0,.07,90,'triangle');return;
+  }
+  const haul={...pick,to:i};
+  rows=moved(rows,haul.from,i,haul.n);park=i;pick=null;hintRow=-1;
+  historyKeys.push(rows.join('|'));
+  if(ready())best[level]=Math.min(best[level]||Infinity,moves());
+  save();tell('Shunting to track '+letters[i]+'…');
+  note(125,.27,0,.09,52,'triangle');note(110,.25,.25,.065,58,'triangle');
+  draw(haul);return;
+ }
+ if(!a.length){tell('Track '+letters[i]+' is empty. Choose a wagon first.');return}
+ if(pick&&(k<0||a.length-k===pick.n)){release();return}
+ const n=k<0?1:a.length-k;
+ pick={from:i,n};hintRow=-1;clank();draw();promptPlay();
+ if(!rows.some((s,j)=>j!==i&&s.length+n<=caps[j]))tell('No other track has room for '+n+'. Tap a wagon farther right or release.');
+}
+function release(){pick=null;hintRow=-1;draw();promptPlay()}
+function undo(){
+ if(historyKeys.length<2)return;
+ stopFlight();historyKeys.pop();rows=historyKeys.at(-1).split('|');park=0;release();save();
+ note(340,.17,0,.06,160);
+}
+function restart(){
+ if(sheet.open)sheet.close();
+ stopFlight();historyKeys=[start];rows=start.split('|');park=0;release();save();clank();
+}
+function hint(){
+ if(flight||ready())return;
+ const step=paths.get(rows.join('|'));
+ pick={from:step.from,n:step.n};hintRow=step.to;
+ draw();clank();
+ tell('Move '+step.n+(step.n===1?' wagon':' wagons')+' from '+letters[step.from]+' to '+letters[step.to]+'. Tap track '+letters[step.to]+'.');
+}
+tracks.addEventListener('click',e=>{
+ const hit=e.target.closest('button[data-key]');
+ if(hit)interact(...hit.dataset.key.split(':').map(Number));
+});
+$('undo').onclick=undo;$('reset').onclick=restart;$('hint').onclick=hint;
+$('prev').onclick=()=>begin(level-1);$('next').onclick=()=>begin(level+1);
+function popup(html){
+ $('sheetBody').innerHTML=html;
+ if(!sheet.open)sheet.showModal();
+ sheet.scrollTop=0;
+}
+$('close').onclick=()=>sheet.close();
+sheet.addEventListener('click',e=>{
+ if(e.target!==sheet)return;
+ const r=sheet.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)sheet.close();
+});
+$('help').onclick=()=>{
+ popup('<span class="micro">Yard handbook</span><h2 id="sheetTitle">How to play</h2>'+
+ '<div class="rule"><b>1</b><span>Build the train on <strong>track A</strong> in the order shown, from the left buffer to the right end.</span></div>'+
+ '<div class="rule"><b>2</b><span>Tap a wagon to couple it and <strong>every wagon to its right</strong>. Tap the first coupled wagon again to release.</span></div>'+
+ '<div class="rule"><b>3</b><span>Tap a lit track to add the group to its right end. The group keeps its order and costs <strong>one move</strong>. Dashed spaces show how many more wagons fit.</span></div>'+
+ '<p>Match the gold target for gold. Up to two extra moves earn silver. All other finishes earn bronze.</p>'+
+ '<p class="keys"><strong>Keyboard</strong> &nbsp; A–D or 1–4 select a track. ← and → adjust the group. Press another track key to move. Esc releases, U undoes, R restarts and H gives a hint.</p>'+
+ '<div class="actions"><button id="gotIt" class="btn primary">Back to the yard</button></div>');
+ $('gotIt').onclick=()=>sheet.close();
+};
+function showLevels(){
+ popup('<span class="micro">Timetable</span><h2 id="sheetTitle">Choose a level</h2><div class="levels">'+
+ levels.map((v,i)=>'<button data-idx="'+i+'" class="'+(level===i?'current':'')+'"><em>'+pad(i+1)+'</em>'+v[0]+'<span>'+(best[i]?medal(best[i],limits[i])+' · '+best[i]+' moves':v[1].length+' wagons')+'</span></button>').join('')+'</div>');
+ $('sheetBody').querySelectorAll('[data-idx]').forEach(btn=>btn.onclick=()=>begin(Number(btn.dataset.idx)));
+}
+$('choose').onclick=showLevels;
+function results(){
+ promptPlay();
+ const tier=medal(moves(),par),color={Gold:'#ffc24b',Silver:'#c2d1ce',Bronze:'#cd8753'}[tier];
+ const done=levels.every((v,i)=>best[i]);
+ const next=level<levels.length-1?level+1:levels.findIndex((v,i)=>!best[i]);
+ popup('<div class="success"><svg class="ribbon" style="color:'+color+'" aria-hidden="true"><use href="#medal"/></svg>'+
+ '<span class="micro">'+tier+' medal · Level '+pad(level+1)+'</span><h2 id="sheetTitle">'+(done?'All trains dispatched!':'Train dispatched!')+'</h2>'+
+ '<p><strong>'+levels[level][0]+'</strong> in '+moves()+' moves.<br>Personal best '+best[level]+' · Gold target '+par+'</p>'+
+ '<div class="actions"><button class="btn" id="again">Play again</button><button class="btn primary" id="advance">'+(next<0?'See medals':'Next level')+' <svg class="i"><use href="#right"/></svg></button></div></div>');
+ $('again').onclick=restart;$('advance').onclick=()=>next<0?showLevels():begin(next);
+ $('advance').focus();
+}
+document.addEventListener('keydown',e=>{
+ if(sheet.open||e.altKey||e.repeat)return;
+ const key=e.key.toLowerCase();
+ if((e.metaKey||e.ctrlKey)&&key==='z'&&!e.shiftKey){e.preventDefault();undo();return}
+ if(e.metaKey||e.ctrlKey)return;
+ const idx='1234'.includes(key)?Number(key)-1:letters.indexOf(key.toUpperCase());
+ if(idx>=0&&idx<rows.length){e.preventDefault();interact(idx);return}
+ if(key==='u')undo();
+ else if(key==='r')restart();
+ else if(key==='h')hint();
+ else if(key==='escape'&&pick)release();
+ else if(pick&&(key==='arrowleft'||key==='arrowright')){
+  e.preventDefault();
+  const n=pick.n+(key==='arrowleft'?1:-1);
+  if(n>0&&n<=rows[pick.from].length)interact(pick.from,rows[pick.from].length-n);
+ }
+});
+let resizeToken;
+function resizeBoard(){
+ cancelAnimationFrame(resizeToken);
+ resizeToken=requestAnimationFrame(()=>{
+  const moving=!!flight;
+  stopFlight();draw();if(moving)afterMove();
+ });
+}
+window.addEventListener('resize',resizeBoard);
+begin(Number.isInteger(memory.level)&&levels[memory.level]?memory.level:0,true);
+</script>
+</body>
+</html>

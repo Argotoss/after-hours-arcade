@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The False Bottom · The Ninth Thief</title>
+<meta name="description" content="Rotate and pack the museum's stolen relics into a velvet-lined suitcase. Three handcrafted cases plus a playable puzzle maker.">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;color:#f8edd6;background:radial-gradient(ellipse at 42% 34%,#2d3340,#141620 53%,#090b13);display:grid;place-items:center;font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,94vw);padding:24px 0}
+h1,h2,p{margin:0}h1{font:clamp(28px,5vw,51px)/1.1 Georgia,serif;letter-spacing:-.03em}
+h2{font:25px Georgia,serif}
+.eyebrow,small{font:700 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.15em;color:#e3b777}
+p{font-size:14px;color:#c7c7d6}
+[hidden]{display:none!important}button{color:#f7ecd9;cursor:pointer;background:#272937;padding:10px 14px;border:1px solid #444557;border-radius:6px;min-height:42px;font:600 14px system-ui;touch-action:manipulation}
+button:hover,button:focus-visible{border-color:#f5d992;outline-color:#fff1b1}button:disabled{opacity:.42;cursor:default}
+button[aria-pressed=true],button.gold{color:#211625;background:#f4c679;border-color:#ffe7ab}
+header,.toolbar,.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:32px}
+.line{justify-content:space-between;margin-bottom:14px}
+.play{display:grid;grid-template-columns:1.13fr 1fr;align-items:center;gap:clamp(20px,5vw,60px)}
+.case{position:relative;background:repeating-linear-gradient(45deg,#653232,#633031 3px,#603134 6px);border:4px solid #c78d4d;box-shadow:inset 0 0 0 4px #391c28,0 20px 34px #06081177;border-radius:24px;padding:24px;margin-top:24px}
+.handle{position:absolute;top:-34px;left:35%;width:30%;height:34px;border:8px solid #9c603a;border-bottom:0;border-radius:20px 20px 0 0;box-shadow:inset 0 3px #523025,0 -2px #efbb6c}
+.catch{background:linear-gradient(90deg,#9c6533,#ffe19b,#c78644);position:absolute;top:-9px;left:15%;width:9%;height:26px;border-radius:4px;border:2px solid #613125;box-shadow:0 2px #40222a}
+.catch.r{left:auto;right:15%}
+.catch:after{content:'';position:absolute;left:40%;width:20%;height:10px;top:6px;background:#512b27;border-radius:50%}
+#board{display:grid;background:#101620;box-shadow:0 0 0 5px #3a1724,0 0 0 6px #ad673d;overflow:hidden;border-radius:6px;gap:2px}
+.tile{border:0;border-radius:2px;padding:0;min-height:0;aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(#253f3b,#192d2e);color:#53766c;font-size:clamp(15px,3vw,26px);font-family:Georgia,serif;position:relative}
+.tile.full{border:2px solid #fff3cc33;background:var(--tone);color:#171827;box-shadow:inset 0 -4px #0f11262a}
+.tile.stud{background:repeating-linear-gradient(-45deg,#21111e 0 5px,#311622 5px 9px);color:#b99655}
+.tile:hover,.tile:focus-visible{outline:2px solid #ffe69c;outline-offset:-3px}
+.tile.good:before,.tile.bad:before{content:'';position:absolute;inset:1px;background:#83f0d166;border:2px dashed #c5ffde}
+.tile.bad:before{background:#ff676950;border-color:#ff8c82}
+#tray{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:17px 0}
+.item{position:relative;display:grid;place-items:center;height:81px;background:#1a1b29;border-color:#494855;padding:8px}
+.item[aria-pressed=true]{background:#372d2b;box-shadow:inset 0 0 0 1px #ffda7c}
+.item.used{opacity:.56}.item span{position:absolute;left:4px;top:2px;font:11px ui-monospace,monospace;color:#eee1bf}
+.item svg{height:52px;width:62px;overflow:visible}
+#msg{min-height:46px;color:#ffd98e;font-size:14px;padding-top:8px}
+.bottom{display:flex;gap:12px;justify-content:space-between;align-items:center;margin-top:18px}
+#progress{color:#e6c688;font:13px ui-monospace,monospace;white-space:nowrap}
+@media(max-width:720px){main{width:min(93vw,480px);padding:12px 0}header{margin-bottom:20px;gap:16px}.play{grid-template-columns:1fr;gap:17px}.case{padding:18px;width:min(93vw,52svh);margin:18px auto 0}.item{height:57px}.item svg{height:38px;width:49px}#tray{grid-template-columns:repeat(5,1fr);gap:5px;margin:10px 0}button{padding:8px 11px;font-size:13px}.line{margin:0}.bottom{margin-top:12px}#msg{min-height:28px}.toolbar{gap:5px}h2{font-size:21px}}
+</style></head>
+<body><main>
+<header><div><div class="eyebrow">The Ninth Thief · Lost luggage</div><h1>The False Bottom</h1></div><div id="levels" class="toolbar"></div></header>
+<section class="play">
+<div>
+<div class="case"><i class="handle"></i><i class="catch"></i><i class="catch r"></i><div id="board" aria-label="Suitcase grid"></div></div>
+<div class="bottom"><span id="progress"></span><div class="toolbar"><button id="undo">Undo</button><button id="reset">Reset</button></div></div>
+</div>
+<aside>
+<div class="line"><h2 id="name"></h2><small id="caseNo"></small></div>
+<p id="brief"></p>
+<div id="tray" aria-label="Relics"></div>
+<div class="toolbar" id="tools"><button id="rotate">Rotate ↻</button><button id="mirror">Flip ⇆</button><button id="hint">Hint</button><button id="go" class="gold" hidden></button></div>
+<div id="msg" role="status"></div>
+<p id="tip"></p>
+</aside>
+</section>
+</main><script>
+(function(){
+'use strict';
+
+const $=id=>document.getElementById(id);
+const cases=[
+  ['The porter’s tip',['AAABB','ACCCB','DDCEE','DD#EE']],
+  ['Overnight train',['AAABCC','A#BBBC','DDDEEC','FDGEEH','FFGGHH']],
+  ['Declare nothing',['AAABCCC','A#BBBDC','EEFFDDD','EGF#HII','GGFJHHI','GJJJHHI']]
+];
+const colors=['#ecaa59','#7ed8be','#df8397','#9ba7eb','#dfcc74','#95c677','#e69c6d','#ba8ed2','#74b4d7','#dd8581'];
+const names=['Sun dial','Jade comb','Rouge case','Moonstone','Fob watch','Sea glass','Cufflinks','Iris vase','Tiara','Ruby clip'];
+const symbols=['☀','❧','♛','◆','✦','❖','✧','●','♜','♥'];
+const ids='ABCDEFGHIJ';
+const paint=id=>colors[ids.indexOf(id)]||'#b9aaa1';
+let which=0,grid=[],W,H,parts={},placed={},selected='',shapes={},history=[],made=false,editing=false,editor=[],ready=false;
+let custom=['AAABBC','ADDBCC','EED#FF','EGGHHF','GGGHHF'];
+let saved={done:[]};
+try{
+  const s=JSON.parse(localStorage.getItem('nt.valise.1'));
+  if(s&&Array.isArray(s.done)){saved=s;if(Array.isArray(s.custom)&&s.custom.length===5&&s.custom.every(r=>typeof r==='string'&&/^[A-J#]{6}$/.test(r)))custom=s.custom;}
+}catch{}
+function save(){try{localStorage.setItem('nt.valise.1',JSON.stringify(saved));}catch{}}
+function button(label,fn,el){const b=document.createElement('button');b.textContent=label;b.onclick=fn;el.append(b);return b;}
+function msg(s){$('msg').textContent=s;}
+function sortPts(points){return points.slice().sort((a,b)=>a[1]-b[1]||a[0]-b[0]);}
+function normal(points) {
+  const x=Math.min(...points.map(p=>p[0])),y=Math.min(...points.map(p=>p[1]));
+  return sortPts(points.map(p=>[p[0]-x,p[1]-y]));
+}
+function turn(s){return normal(s.map(([x,y])=>[-y,x]));}
+function flip(s){return normal(s.map(([x,y])=>[-x,y]));}
+function groups(plan){
+  const g={};
+  plan.forEach((s,y)=>[...s].forEach((a,x)=>{if(a!=='#')(g[a]||=[]).push([x,y]);}));
+  return g;
+}
+function casesNav(){
+  $('levels').replaceChildren();
+  [...cases,['Workshop']].forEach((pair,n)=>{
+    const b=button(n===3?'Workshop':(saved.done.includes(n)?'✓ ':'')+'Case '+(n+1),()=>load(n,n===3),$('levels'));
+    b.setAttribute('aria-pressed',String(n===which));
+  });
+}
+function load(n,edit=false){
+  which=n;editing=edit;made=n===3;ready=false;
+  grid=(made?custom:cases[n][1]).slice();W=grid[0].length;H=grid.length;
+  editor=grid.map(row=>[...row]);parts=groups(grid);placed={};history=[];
+  shapes={};
+  Object.keys(parts).forEach((a,k)=>{
+    let cells=normal(parts[a]);
+    for(let i=0;i<1+k%3;i++)cells=turn(cells);
+    shapes[a]=cells;
+  });
+  selected=editing?'A':Object.keys(parts)[0];
+  $('name').textContent=editing?'Design a case':made?'Your custom case':cases[n][0];
+  $('caseNo').textContent=W+' × '+H+' liner';
+  $('brief').textContent=editing?'Choose a colour or brass stud. Paint a fully packed case. Each colour must form a single connected relic.':'Fit every relic into the velvet liner. Choose a piece, then place its white dot on a square. Leave the brass studs uncovered.';
+  $('tip').textContent=editing?'Use up to ten colours. Press Pack it to turn the design into a new puzzle.':'Tap a packed piece to lift it. R rotates, F flips, Z undoes. Use arrow keys on the liner and Enter to place.';
+  $('go').hidden=!editing;$('go').textContent='Pack it';
+  $('rotate').hidden=$('mirror').hidden=editing;
+  $('hint').textContent=editing?'Restore design':'Hint';
+  casesNav();render();
+  msg(editing?'Custom design · saved when you pack it.':'The clasp must close flush.');
+}
+function capture(){
+  history.push(JSON.stringify({editor,placed,selected,shapes}));
+  if(history.length>60)history.shift();
+}
+function undo(){
+  if(!history.length)return;
+  ({editor,placed,selected,shapes}=JSON.parse(history.pop()));
+  ready=false;render();msg('Last move restored.');
+}
+function pieceSvg(id){
+  if(id==='#')return '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="#ca9350" stroke="#ffe0a2" stroke-width="2"/><path d="M11 21L21 11" stroke="#603420" stroke-width="3"/></svg>';
+  const pts=editing?[[0,0]]:shapes[id],w=Math.max(...pts.map(p=>p[0]))+1,h=Math.max(...pts.map(p=>p[1]))+1;
+  return '<svg viewBox="0 0 '+Math.max(28,w*14)+' '+Math.max(28,h*14)+'"><g transform="translate('+Math.max(0,(2-w)*7)+' '+Math.max(0,(2-h)*7)+')">'+
+    pts.map(([x,y],i)=>'<g transform="translate('+x*14+' '+y*14+')"><rect x=".6" y=".6" width="12.8" height="12.8" rx="1.8" fill="'+paint(id)+'"/><path d="M2 3H12" stroke="#fff1cd" opacity=".5"/><path d="M2 12H12" stroke="#1b1736" opacity=".32" stroke-width="2"/>'+(i?'':'<circle cx="7" cy="7" r="2.5" fill="#fffdf2" stroke="#554133" stroke-width=".8"/>')+'</g>').join('')+'</g></svg>';
+}
+function tray(){
+  $('tray').replaceChildren();
+  const options=editing?[...ids,'#']:Object.keys(parts);
+  for(const a of options){
+    const ix=ids.indexOf(a),label=ix<0?'Stud':names[ix];
+    const b=button('',()=>choose(a),$('tray'));
+    b.className='item'+(placed[a]?' used':'');
+    b.setAttribute('aria-pressed',String(a===selected));b.setAttribute('aria-label',label+(placed[a]?' packed':''));
+    b.title=label;b.innerHTML=pieceSvg(a)+'<span>'+(placed[a]?'✓':a)+'</span>';
+  }
+}
+function choose(a){
+  if(ready)return;
+  if(!editing&&placed[a]){capture();delete placed[a];}
+  selected=a;render();
+  msg(editing?'Brush · '+(a==='#'?'Brass stud':a):names[ids.indexOf(a)]+' · '+shapes[a].length+' squares');
+}
+function occupied(x,y){
+  if(grid[y]?.[x]==='#')return '#';
+  for(const [a,pts] of Object.entries(placed))if(pts.some(p=>p[0]===x&&p[1]===y))return a;
+  return null;
+}
+function candidate(x,y){
+  const pts=shapes[selected];
+  if(!pts)return [];
+  const [u,v]=pts[0];
+  return pts.map(([i,j])=>[x+i-u,y+j-v]);
+}
+function fits(pts){
+  return pts.length&&pts.every(([x,y])=>x>=0&&y>=0&&x<W&&y<H&&!occupied(x,y));
+}
+function clearPreview(){
+  for(const b of $('board').children)b.classList.remove('good','bad');
+}
+function preview(x,y){
+  clearPreview();if(editing||ready||occupied(x,y))return;
+  const pts=candidate(x,y),style=fits(pts)?'good':'bad';
+  for(const [i,j] of pts)if(i>=0&&j>=0&&i<W&&j<H)$('board').children[j*W+i].classList.add(style);
+}
+function pick(x,y){
+  if(ready)return;
+  if(editing){
+    if(editor[y][x]!==selected){capture();editor[y][x]=selected;}
+    render();return;
+  }
+  const who=occupied(x,y);
+  if(who==='#'){msg('A brass stud blocks that square.');return;}
+  if(who){choose(who);return;}
+  const pts=candidate(x,y);
+  if(!fits(pts)){msg('The outline crosses an edge or another relic. Try rotating it.');return;}
+  capture();placed[selected]=pts;
+  selected=Object.keys(parts).find(k=>!placed[k])||'';
+  if(!selected){
+    ready=true;
+    if(!made&&!saved.done.includes(which)){saved.done.push(which);save();}
+    casesNav();msg('The clasp clicks shut. Nothing rattles.');
+  }else msg('Packed. Next up · '+names[ids.indexOf(selected)]);
+  render();
+}
+function render(){
+  const board=$('board'),focus=document.activeElement?.closest?.('#board button');
+  const index=focus?[...board.children].indexOf(focus):-1;
+  board.style.gridTemplateColumns='repeat('+W+',minmax(0,1fr))';
+  board.replaceChildren();
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const a=editing?editor[y][x]:occupied(x,y),ix=ids.indexOf(a);
+    const anchor=a&&a!=='#'&&placed[a]?.[0];
+    const label=a==='#'?'✥':!a?'·':editing?a:anchor&&anchor[0]===x&&anchor[1]===y?symbols[ix]:'';
+    const b=button(label,()=>pick(x,y),board);
+    b.className='tile'+(a==='#'?' stud':a?' full':'');b.style.setProperty('--tone',paint(a));
+    b.setAttribute('aria-label','Row '+(y+1)+', column '+(x+1)+', '+(!a?'vacant':a==='#'?'brass stud':names[ix]));
+    b.onpointerenter=()=>preview(x,y);b.onfocus=()=>preview(x,y);
+  }
+  board.onpointerleave=clearPreview;
+  tray();
+  $('undo').disabled=!history.length;
+  $('rotate').disabled=$('mirror').disabled=$('hint').disabled=ready;
+  $('progress').textContent=editing?Object.keys(groups(editor)).length+' relics':Object.keys(placed).length+' / '+Object.keys(parts).length+' packed';
+  $('go').hidden=!ready&&!editing;
+  $('go').textContent=editing?'Pack it':made?'Edit case':which===2?'Workshop':'Next case';
+  if(index>=0)board.children[index]?.focus({preventScroll:true});
+}
+function transform(op){
+  if(editing||ready||!selected)return;
+  capture();shapes[selected]=op(shapes[selected]);render();
+}
+function connected(pts){
+  const seen=new Set([0]),q=[0];
+  while(q.length){
+    const [x,y]=pts[q.pop()];
+    pts.forEach(([u,v],k)=>{if(!seen.has(k)&&Math.abs(u-x)+Math.abs(v-y)===1){q.push(k);seen.add(k);}});
+  }
+  return seen.size===pts.length;
+}
+function go(){
+  if(!editing){load(made?3:which+1,made||which===2);return;}
+  const all=groups(editor);
+  if(Object.keys(all).length<2){msg('Use at least two relics.');return;}
+  for(const [a,pts] of Object.entries(all))if(!connected(pts)){
+    msg('Join every '+a+' square edge to edge before packing.');return;
+  }
+  custom=editor.map(r=>r.join(''));saved.custom=custom;save();load(3);
+}
+$('rotate').onclick=()=>transform(turn);$('mirror').onclick=()=>transform(flip);
+$('go').onclick=go;$('undo').onclick=undo;
+$('reset').onclick=()=>{if(editing){capture();editor=custom.map(r=>[...r]);render();}else load(which);};
+$('hint').onclick=()=>{
+  if(editing){capture();editor=['AAABBC','ADDBCC','EED#FF','EGGHHF','GGGHHF'].map(r=>[...r]);render();return;}
+  if(!selected)return;
+  capture();shapes[selected]=normal(parts[selected]);
+  const [x,y]=parts[selected][0];
+  const blockers=[...new Set(parts[selected].map(([i,j])=>occupied(i,j)).filter(Boolean))];
+  render();preview(x,y);
+  msg('One solution puts '+selected+' at row '+(y+1)+', column '+(x+1)+'.'+(blockers.length?' Move '+blockers.join(', ')+' first.':' The angle is set.'));
+};
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+  const k=e.key.toLowerCase(),board=$('board'),i=[...board.children].indexOf(document.activeElement);
+  if(k==='r')transform(turn);
+  if(k==='f')transform(flip);
+  if(k==='z')undo();
+  if(k.startsWith('arrow')){
+    e.preventDefault();
+    let x=i<0?0:i%W,y=i<0?0:Math.floor(i/W);
+    if(i>=0){x+=Number(k==='arrowright')-Number(k==='arrowleft');y+=Number(k==='arrowdown')-Number(k==='arrowup');}
+    board.children[Math.min(H-1,Math.max(0,y))*W+Math.min(W-1,Math.max(0,x))].focus();
+  }
+});
+load(0);
+})();
+</script></body></html>

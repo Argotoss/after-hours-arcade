@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091924">
+<meta name="description" content="Turn the engraved brass rings of an ancient orrery. Align three wandering stars and chart six voyages for the mariners of the Ilyrian Sea in this offline celestial puzzle.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Orrery of the Ancients · Godsim</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23091b28'/%3E%3Cg fill='none' stroke='%23e4bc70' stroke-width='2'%3E%3Ccircle cx='32' cy='32' r='25'/%3E%3Cellipse cx='32' cy='32' rx='29' ry='11' transform='rotate(-36 32 32)'/%3E%3C/g%3E%3Cpath fill='%23ffda84' d='M32 12L36 28L52 32L36 36L32 52L28 36L12 32L28 28Z'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--ink:#07131f;--gold:#edc783;--text:#fff0cd;--pale:#c0d0d5;--teal:#8de4cc;--line:#ac895252;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 29% 42%,#204253 0%,#102939 29%,transparent 62%),linear-gradient(160deg,#071521,#0a1728 65%,#102735);color:var(--text);font:15px/1.45 var(--sans);isolation:isolate}
+body:before{content:"";position:fixed;inset:0;box-shadow:inset 0 0 11vw #010713bf;pointer-events:none;z-index:-1}
+button{color:inherit;font:inherit;cursor:pointer;background:transparent;border:none;touch-action:manipulation;transition:background .16s,color .16s,border-color .16s,box-shadow .16s;padding:0}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,svg:focus-visible{outline:2px solid #ffe4a8;outline-offset:3px}
+button:enabled:active{translate:0 1px}
+button:enabled:hover{color:#fff7d9;background-color:#f7d79813}
+[hidden]{display:none!important}
+svg{display:block}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+header,nav,.brand,.tool,.toolbar,.stats,.heading,.row,.ringName,.bearing,.arrows,.action,.sectionLabel,.progress,.hintLine{display:flex;align-items:center}
+header{min-height:84px;justify-content:space-between;padding:12px clamp(20px,4.2vw,90px);background:linear-gradient(180deg,#07121df7,#091722c7);border-bottom:1px solid var(--line);box-shadow:0 1px 0 #020b14,0 6px 24px #020b142b;gap:12px}
+.brand{gap:15px}
+.brand svg{height:54px;width:54px;flex-shrink:0;color:var(--gold)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;text-wrap:balance}
+h1{font-size:clamp(23px,2.25vw,37px);letter-spacing:-.7px;line-height:1.13}
+h1 i{font-size:.77em;color:#e3cda4}
+.kicker,.label,.sectionLabel,.progress{font:bold 10px/1.4 var(--sans);text-transform:uppercase;letter-spacing:2.1px;color:var(--gold)}
+.kicker{letter-spacing:3.3px;font-size:9px;margin-bottom:3px}
+nav,.toolbar{gap:8px}
+.tool{gap:8px;padding:10px 13px;border:1px solid transparent;border-radius:6px;min-height:42px;justify-content:center;color:#dfcfb1;font-size:13px;font-weight:500;line-height:1.1}
+.tool svg{width:18px;height:18px;flex-shrink:0;color:var(--gold)}
+nav .tool{border-color:var(--line);background:#0b1c2a88}
+.tool:hover:enabled{border-color:#e5bf7566}
+main{width:min(100%,1420px);min-height:calc(100svh - 84px);padding:24px clamp(20px,4.2vw,64px) 28px;margin:auto;display:grid;grid-template-columns:minmax(0,1.52fr) minmax(355px,1fr);align-items:center;gap:clamp(24px,4vw,82px)}
+.instrument{width:100%;display:flex;flex-direction:column;align-items:center;min-width:0}
+#dial{width:min(100%,max(510px,calc(100svh - 200px)),810px);height:auto;overflow:visible;user-select:none;-webkit-user-select:none;touch-action:none;border-radius:50%;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 20px 20px #0007)}
+#dial .disk{cursor:grab}
+#dial.dragging,#dial.dragging *{cursor:grabbing!important}
+#dial .rotor{transition:transform .32s cubic-bezier(.18,.8,.25,1.1);transform-origin:0 0;transform-box:view-box}
+#dial.dragging .rotor{transition:transform .07s linear}
+#dial .selected{opacity:0;transition:opacity .15s}
+#dial .active .selected{opacity:.76}
+#dial .placed .target{opacity:0}
+#dial .placed .halo{opacity:.9}
+#dial .halo{opacity:.18;transition:opacity .35s}
+#dial.ready .corona{animation:lit 2.4s ease-in-out infinite alternate}
+@keyframes lit{from{opacity:.5}to{opacity:1}}
+.toolbar{margin-top:7px;justify-content:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(90deg,transparent,#030c1877 22% 78%,transparent);padding:3px 14px;max-width:100%}
+.toolbar .tool{color:#e1d4b8}
+.toolbar .tool+button{position:relative}
+.toolbar .tool+button:before{position:absolute;content:"";height:16px;width:1px;background:var(--line);left:-5px}
+.chart{width:100%;max-width:490px;justify-self:center;position:relative;padding:clamp(22px,2.25vw,36px);background:linear-gradient(120deg,#1d3746a1,transparent 55%),linear-gradient(175deg,#102334,#0a1927 64%,#0b1c2a);border:1px solid #b69a62;border-radius:12px;box-shadow:0 22px 65px #01081160,inset 0 0 36px #070d18a1,0 0 0 3px #0e1b24,0 0 0 4px #9679446b}
+.chart:before,dialog:before{content:"";position:absolute;inset:6px;pointer-events:none;border:1px solid #dab87538;border-radius:7px}
+.stud{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(at 25% 20%,#fff5b9,#bd8e42 43%,#633a19 75%);box-shadow:0 1px 2px #000;top:11px;left:11px}
+.stud:nth-child(2){left:auto;right:11px}.stud:nth-child(3){top:auto;bottom:11px}.stud:nth-child(4){inset:auto 11px 11px auto}
+.heading,.stats,.sectionLabel{justify-content:space-between;gap:10px}
+.progress{gap:8px}
+.progress span{width:8px;height:8px;border:1px solid #b99861;transform:rotate(45deg);display:block}
+.progress .current{outline:1px solid #f9d890;outline-offset:2px;background:#ffe4a0;box-shadow:0 0 9px #eebe5fa1}
+.progress .done{background:#83dfca;border-color:#a1fbde}
+h2{font-size:clamp(29px,2.6vw,41px);letter-spacing:-1px;line-height:1.12;margin:9px 0 12px}
+#vista{width:100%;height:auto;max-height:126px;margin-bottom:13px;background:#0a1c2b;border-block:1px solid #be9b6059;overflow:hidden}
+.story{font:normal clamp(16px,1.22vw,19px)/1.44 var(--serif);color:#e4dcc7}
+.sectionLabel{padding:21px 0 8px;letter-spacing:1.8px;font-size:10px}
+.sectionLabel span:last-child{letter-spacing:.5px;text-transform:none;font-weight:500;font-size:12px;color:var(--teal)}
+.row{border:1px solid #b79a682e;border-radius:6px;margin-bottom:6px;position:relative;min-height:56px;background:#050f1c66;color:var(--color)}
+.row.chosen{background:#ffffff08;border-color:var(--color);box-shadow:inset 3px 0 var(--color)}
+.ringName{flex:1;align-self:stretch;text-align:left;border-radius:5px;gap:10px;padding:5px 7px 5px 11px;min-width:0}
+.ringName svg{width:28px;height:28px;flex-shrink:0}
+.ringName strong{font:normal 19px/1 var(--serif)}
+.ringName small{margin-top:4px;display:block;font:10px/1 var(--sans);color:#acc0c6}
+.bearing{justify-content:center;gap:3px;margin-right:10px;color:#bfced2;font:17px/1 var(--serif)}
+.bearing span{min-width:35px;text-align:center}
+.bearing b{font-weight:normal;min-width:35px;text-align:center;color:#ffefc6}
+.bearing i{font:14px var(--sans);color:#889ea9}
+.matched .bearing i,.matched .bearing b{color:var(--teal)}
+.arrows{gap:5px;padding-right:6px}
+.step{display:grid;place-items:center;width:39px;height:39px;color:#eac681;border:1px solid #c29f635d;box-shadow:inset 0 1px #fff3cc0a,0 2px 3px #0003;border-radius:5px;background:#223340}
+.step svg{width:19px;height:19px}
+.step:enabled:hover{background:#364955;border-color:#d5b265}
+#mechanism{color:#bdced4;display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.46;margin:14px 0 13px}
+#mechanism svg{width:18px;height:18px;flex-shrink:0;color:var(--gold);margin-top:1px}
+.stats{border-top:1px solid var(--line);padding:12px 0;color:#aabdc7;font-size:12px}
+.stats strong{font-family:var(--serif);font-size:18px;font-weight:normal;color:var(--text);margin-left:3px}
+.action{width:100%;justify-content:center;gap:12px;min-height:50px;border-radius:6px;font:normal 19px var(--serif);color:#291b0e;background:linear-gradient(172deg,#ffe5a7,#dfae5f 80%);box-shadow:inset 0 0 0 1px #ffde95,inset 0 0 0 4px #94622c44,0 4px 12px #0004}
+.action svg{width:21px;height:21px}
+.action:enabled:hover{color:#170d05;background:linear-gradient(160deg,#fff1b7,#f1c17d);box-shadow:0 0 22px #edba633d}
+.action:disabled{opacity:1;background:#192d3a;box-shadow:inset 0 0 0 1px #63717a77;color:#9badb4}
+#clue{font-size:13px;color:#f8dfaf;background:#46361c45;padding:10px 12px;border:1px solid var(--line);margin:9px 0;border-radius:5px}
+dialog{background:linear-gradient(145deg,#193647,#0c1c2c 80%);color:var(--text);border:1px solid #c9a560;border-radius:12px;padding:32px;width:min(460px,calc(100% - 32px));max-height:90svh;box-shadow:0 24px 96px #0009}
+dialog::backdrop{background:#010710c9;backdrop-filter:blur(4px)}
+.dismiss{position:absolute;right:17px;top:16px;min-height:38px;width:38px;padding:8px}
+dialog h2{margin:14px 0 20px;font-size:32px}
+dialog p,dialog li{font-size:14px;line-height:1.6;color:#cbdbde;margin:10px 0}
+dialog strong{color:#f5d490;font-weight:600}
+dialog .action{margin-top:20px}
+dialog ul{padding-left:19px}
+.entry{display:flex;align-items:center;gap:13px;text-align:left;padding:13px 5px;width:100%;border-top:1px solid var(--line);font:18px var(--serif)}
+.entry span{font-size:14px;color:var(--gold);width:25px;text-align:center}
+.entry small{margin-left:auto;font:12px var(--sans);color:var(--teal)}
+.entry:disabled small{color:#bbced1}
+.medal{width:86px;height:86px;color:var(--gold);margin:6px auto 16px}
+.success{text-align:center}
+.again{margin:10px auto 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:861px) and (max-height:820px){
+header{min-height:69px;padding-block:9px}.brand svg{width:46px;height:46px}main{min-height:calc(100svh - 69px);padding-block:18px}.chart{padding:21px 25px}#vista{max-height:83px;margin-bottom:10px}.story{font-size:16px}.sectionLabel{padding-top:14px}.row{min-height:51px}#mechanism{margin:11px 0}.stats{padding:8px 0}h2{margin:6px 0 10px;font-size:31px}#dial{width:min(100%,max(460px,calc(100svh - 168px)))}
+}
+@media(max-width:1000px){main{gap:22px;padding-inline:24px;grid-template-columns:minmax(0,1.3fr) minmax(342px,1fr)}.chart{padding:22px}.ringName{gap:7px}.bearing{margin-right:5px}.step{width:37px}.ringName svg{width:25px}}
+@media(max-width:860px){
+header{min-height:70px;padding:10px 20px}.brand{gap:10px}.brand svg{width:44px;height:44px}.kicker{font-size:8px;letter-spacing:2px}main{grid-template-columns:1fr;gap:22px;max-width:635px;padding:12px 20px 34px;min-height:0}#dial{width:min(100%,530px)}.toolbar{margin-top:1px}.chart{max-width:540px;padding:25px}.step{height:44px;width:44px}.ringName{gap:10px}.ringName svg{width:29px;height:29px}.row{min-height:58px}.bearing{margin-right:16px}.bearing b,.bearing span{min-width:42px}#vista{max-height:106px}
+}
+@media(max-width:600px){
+header{padding:10px 13px;min-height:64px;gap:6px}.brand{gap:7px}.brand svg{width:36px;height:36px}h1{font-size:clamp(18px,4.7vw,24px);letter-spacing:-.5px}.kicker{font-size:7.5px;letter-spacing:1.9px}nav{gap:5px}nav .tool{min-height:38px;width:38px;padding:6px}nav .tool span{display:none}main{padding:8px 14px 26px;gap:16px}.toolbar{margin-top:0;padding:1px 7px;gap:4px}.toolbar .tool{padding:9px 12px;min-height:40px}.chart{padding:19px 18px}.heading{margin-top:2px}.label{letter-spacing:1.65px}.progress{gap:7px}.progress span{width:7px;height:7px}h2{margin:6px 0 9px;font-size:28px}#vista{max-height:76px;margin-bottom:10px}.story{font-size:16px}.sectionLabel{padding-top:14px}.row{min-height:54px}.ringName{padding-left:9px;gap:6px}.ringName svg{width:25px;height:25px}.ringName strong{font-size:18px}.bearing{margin-right:7px;font-size:16px}.bearing b,.bearing span{min-width:32px}.step{width:40px;height:40px}.arrows{gap:4px}.stats{padding:8px 0}#mechanism{font-size:12px}dialog{padding:26px 23px}.entry{font-size:16px}
+}
+@media(max-width:365px){.brand svg{display:none}.ringName svg{width:19px}.ringName{gap:4px;padding-left:7px}.ringName strong{font-size:16px}.bearing{font-size:14px;gap:0;margin-right:3px}.bearing span,.bearing b{min-width:27px}.step{width:35px}.toolbar .tool{padding:8px}.chart{padding:19px 15px}}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg id="sky" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+<header>
+<div class="brand">
+<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" aria-hidden="true">
+<circle cx="32" cy="32" r="25" stroke-width="1.4"/><circle cx="32" cy="32" r="22" stroke-dasharray="1 3.32" stroke-width="2"/>
+<ellipse cx="32" cy="32" rx="33" ry="12" transform="rotate(-37 32 32)" stroke-width="1.5"/>
+<path d="M32 1V63M1 32H63" opacity=".6"/><path d="M32 12L35 28 51 32 35 35 32 52 29 35 13 32 29 28Z" fill="currentColor"/><circle cx="32" cy="32" r="4" fill="#152735"/><circle cx="52" cy="13" r="3" fill="currentColor"/>
+</svg>
+<div><div class="kicker">Godsim · Celestial atlas</div><h1>Orrery <i>of the</i> Ancients</h1></div>
+</div>
+<nav aria-label="Navigation">
+<button id="log" class="tool" aria-label="Voyage log" title="Voyage log" data-icon="book"><span>Voyage log</span></button>
+<button id="guide" class="tool" aria-label="How to play" title="How to play (?)" data-icon="help"><span>Guide</span></button>
+</nav>
+</header>
+<main>
+<section class="instrument" aria-label="Celestial instrument">
+<svg id="dial" xmlns="http://www.w3.org/2000/svg" viewBox="-360 -360 720 720" role="group" tabindex="0" aria-label="Orrery. Drag a ring or tap a position to turn its star. Use 1, 2, 3 to select a ring and the left and right arrows to turn." aria-describedby="dialState"></svg>
+<span class="sr" id="dialState"></span>
+<div class="toolbar" role="group" aria-label="Puzzle tools">
+<button class="tool" id="undo" data-icon="undo" title="Undo last turn (Z)" disabled>Undo</button>
+<button class="tool" id="reset" data-icon="reset" title="Reset voyage (R)">Reset</button>
+<button class="tool" id="hint" data-icon="hint" title="Show a hint (H)" aria-controls="clue">Hint</button>
+</div>
+</section>
+<section class="chart" aria-labelledby="name">
+<i class="stud"></i><i class="stud"></i><i class="stud"></i><i class="stud"></i>
+<div class="heading"><span class="label" id="number"></span><span class="progress" id="progress" aria-hidden="true"></span></div>
+<h2 id="name"></h2>
+<svg id="vista" viewBox="0 0 420 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#0b1e33"/><stop offset=".58" stop-color="#295369"/><stop offset="1" stop-color="#aa8150"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#316678"/><stop offset="1" stop-color="#0b2232"/></linearGradient>
+<linearGradient id="sail" x2="1" y2=".35"><stop stop-color="#b88348"/><stop offset=".48" stop-color="#ffe4a4"/><stop offset="1" stop-color="#d4ae69"/></linearGradient>
+<radialGradient id="moonlight"><stop stop-color="#f8d68b" stop-opacity=".5"/><stop offset="1" stop-color="#fedb8a" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="420" height="120" fill="url(#dusk)"/>
+<g id="night"></g>
+<g id="moon"><circle r="49" fill="url(#moonlight)"/><circle r="13" fill="#ffdf90"/><circle r="17" stroke="#ffe8b9" opacity=".45" fill="none" stroke-width=".7"/></g>
+<path d="M0 64L40 55 54 62 77 57 112 74 164 69 210 77 273 68 307 57 331 65 361 49 420 66V92H0Z" fill="#244353"/>
+<path d="M0 60L38 71 50 68 82 78 115 79 168 84H0M289 80L318 74 342 62 359 65 377 53 401 49 420 37V84Z" fill="#102c3c"/>
+<path d="M0 81H420V120H0Z" fill="url(#water)"/>
+<path d="M0 81H420" stroke="#ffd982" opacity=".48"/>
+<g id="waves"></g>
+<g fill="#071d2c" stroke="#c79b5e" stroke-width=".65">
+<path d="M0 52L28 56 41 74 65 79 82 91 0 98M420 57L395 59 374 72 351 77 332 87 420 98"/>
+<path d="M365 74L368 41H377L380 72M365 41H380L377 38H368Z"/>
+<path d="M368 38V31L372.5 26 377 31V38Z"/><path d="M364 31L372.5 23 381 31Z"/>
+</g>
+<path d="M370 32H375V37H370Z" fill="#ffe1a0"/><path d="M370 34L279 51 369 37Z" fill="#ffebac" opacity=".21"/>
+<path d="M11 56V37H18V58M21 57V46H24V58M7 36L15 30 23 36Z" fill="#0b2030" stroke="#d4b077" stroke-width=".7"/>
+<g id="ship">
+<path d="M-59 83Q-6 97 55 77L66 72 52 88Q43 95 26 96H-36L-55 90Z" fill="#4a2d22" stroke="#edbe73" stroke-width="1.5"/>
+<path d="M-52 88Q0 98 52 83M-34 91H34" stroke="#d69552" fill="none"/>
+<g stroke="#d8ae6f" fill="none" stroke-linecap="round"><path d="M-2 88V17M-46 78L-2 22 49 80M-36 33L29 29" stroke-width="1.4"/><path d="M-38 94L-13 84M-21 99L-1 86M-5 100L11 85M13 100L22 85M31 99L36 82" stroke-width="1.4"/></g>
+<path d="M-32 35L23 31Q6 51 27 72L-32 78Q-48 61-32 35Z" fill="url(#sail)" stroke="#fff0bd"/>
+<path d="M-24 35Q-38 60-23 76M-16 35Q-29 59-15 76M10 33Q-6 56 12 73" fill="none" stroke="#946335" stroke-width=".9" opacity=".62"/>
+<path d="M-8 39L-5 52 7 55-5 58-8 71-11 58-23 55-11 52Z" fill="#884228"/>
+<path d="M27 37L49 74 30 72Q23 60 27 37Z" fill="url(#sail)"/>
+<path d="M-2 17Q-14 12-27 21L-15 20-21 25-2 23Z" fill="#c56c46"/>
+<path d="M-72 97H-31M-57 101H-15M29 96H65M-3 104H36" fill="none" stroke="#ebcf94" opacity=".7"/>
+</g>
+<g fill="none" stroke="#c6d6c6" stroke-linecap="round" stroke-width="1.1"><path d="M85 34q5-2 9 2 2-6 8-7M71 41q5-1 7 2 1-4 5-5M98 46q3-1 6 2 1-3 4-4"/></g>
+</svg>
+<p id="story" class="story"></p>
+<div class="sectionLabel"><span>Star bearings</span><span id="alignment"></span></div>
+<div id="rings" role="group" aria-label="Ring controls, current and target bearings"></div>
+<div id="mechanism" data-icon="gear"><span id="rule"></span></div>
+<p id="clue" role="status" hidden></p>
+<div class="stats"><span>Turns <strong id="turns">0</strong></span><span>Par <strong id="par"></strong></span><span>Best <strong id="best">—</strong></span></div>
+<button class="action" id="launch" data-icon="ship" disabled><span>Predict conjunction</span></button>
+</section>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle"><button class="tool dismiss" id="close" data-icon="close" aria-label="Close"></button><div id="contents"></div></dialog>
+<div id="announce" class="sr" aria-live="polite" aria-atomic="true"></div>
+<noscript>Enable JavaScript to turn the rings of the orrery.</noscript>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const dial = $('dial'), modal = $('modal');
+const roman = ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+const names = ['Dawn','Tide','Ember'];
+const colors = ['#ffd477','#7cdeeb','#ff987e'];
+const radii = [250,181,112];
+const marks = [
+  'M0-24 4-7 14-14 7-4 24 0 7 4 14 14 4 7 0 24-4 7-14 14-7 4-24 0-7-4-14-14-4-7Z',
+  'M0-24 6-7 21-12 11 0 21 12 6 7 0 24-6 7-21 12-11 0-21-12-6-7Z',
+  'M0-24 7-7 22 0 7 7 0 24-7 7-22 0-7-7Z'
+];
+const icons = {
+  book:'<path d="M12 6Q7 2 2 5V20Q7 17 12 21Q17 17 22 20V5Q17 2 12 6V21M5 8L9 9M15 9L19 8M5 12L9 13M15 13L19 12"/>',
+  help:'<circle cx="12" cy="12" r="9.5"/><path d="M8.8 9A3.2 3.2 0 1 1 14 11.6Q12 12.5 12 14.5M12 17.6v.1"/>',
+  undo:'<path d="M9 5L3 11 9 17M3 11H14Q21 11 21 18V19"/>',
+  reset:'<path d="M3 10A9 9 0 1 1 4.5 17M3 4V10H9"/>',
+  hint:'<path d="M9 17C9 14 5 13 5 9A7 7 0 0 1 19 9C19 13 15 14 15 17ZM9.5 20H14.5M11 22H13M10 9L12 12 14 9M12 12V17"/>',
+  gear:'<circle cx="12" cy="12" r="3.3"/><path d="M10 2H14L15 5 17 6 20 5 22 9 20 11V13L22 15 20 19 17 18 15 19 14 22H10L9 19 7 18 4 19 2 15 4 13V11L2 9 4 5 7 6 9 5Z"/>',
+  ship:'<path d="M2 16Q12 19 22 15L18 21H6ZM12 3V16M10 4L4 13H10ZM15 6L20 13H15Z"/>',
+  close:'<path d="M5 5L19 19M19 5L5 19"/>',
+  cw:'<path d="M20 10A8.3 8.3 0 1 0 19 17M20 4V10H14"/>',
+  ccw:'<path d="M4 10A8.3 8.3 0 1 1 5 17M4 4V10H10"/>',
+  next:'<path d="M3 12H21M14 5L21 12 14 19"/>'
+};
+const icon = key => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[key]+'</svg>';
+document.querySelectorAll('[data-icon]').forEach(n => n.insertAdjacentHTML('afterbegin',icon(n.dataset.icon)));
+const repeat = (count, draw) => Array.from({length:count},(_,i)=>draw(i)).join('');
+const mod = n => (n%12+12)%12;
+const fmt = n => String(n).padStart(2,'0');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let seed = 8723;
+function random(){seed = seed*16807%2147483647; return seed/2147483647}
+function stars(w,h,n){
+  return repeat(n,()=>{
+    const x=(random()*w).toFixed(1),y=(random()*h).toFixed(1),r=(.35+random()**3*1.35).toFixed(1);
+    return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(random()>.6?'#ffdda0':'#c3e6ee')+'" opacity="'+(.25+random()*.66).toFixed(2)+'"/>';
+  });
+}
+function constellation(points){
+  return '<polyline points="'+points+'" fill="none" stroke="#9cc5d4" opacity=".29"/>'+points.split(' ').map(p=>{
+    const [x,y] = p.split(',');
+    return '<g transform="translate('+x+' '+y+')"><circle r="5" fill="#c6def2" opacity=".13"/><circle r="1.9" fill="#ffe4ae"/><path d="M0-8L1 0 0 8-1 0ZM-7 0L0-1 7 0 0 1Z" fill="#f3e7c1" opacity=".72"/></g>';
+  }).join('');
+}
+$('sky').innerHTML = stars(1600,1000,620)
+  +constellation('14,415 55,366 123,352 150,257 211,222 174,159 102,167 150,257')
+  +constellation('1321,103 1380,162 1443,157 1494,239 1542,226 1570,291 1508,314 1494,239')
+  +constellation('44,846 111,812 127,747 181,798 222,774 239,727')
+  +constellation('797,808 884,832 931,771 971,817 961,903 1008,943')
+  +'<g fill="none" stroke="#f6c575" stroke-width=".75" opacity=".13"><path d="M-50 600Q251 16 1030 72T1670 702M-50 616Q251 32 1030 88T1670 718M-180 741Q516 1124 1655 522M-180 751Q516 1134 1655 532"/><circle cx="528" cy="493" r="491" stroke-dasharray="2 7"/><circle cx="528" cy="493" r="498"/></g>';
+$('night').innerHTML = stars(420,65,57);
+$('waves').innerHTML = repeat(92,()=>'<path d="M'+Math.round(random()*420)+' '+Math.round(82+random()*38)+'h'+(3+Math.round(random()*26))+'" stroke="'+(random()>.5?'#e7c884':'#7fcbd0')+'" stroke-opacity="'+(.14+random()*.35).toFixed(2)+'" stroke-width=".9"/>');
+
+// A wheel's displacement is a column of the gear train, in twelfths of a turn.
+// Each starting sky is a known sequence away from the destination.
+const voyages = [
+  {
+    name:'The Salt Passage',goal:[0,0,0],offset:[-2,3,-1],gear:[[1,0,0],[0,1,0],[0,0,1]],
+    story:'The salt fleet waits for high water. Drag each star to its hollow twin at XII to find the hour of departure.',
+    rule:'The rings turn freely. Drag a ring, tap a bearing or use the arrows.',
+    date:'3rd night of the Flood',ending:'Under three stars in a single line, the ships clear the salt flats. Lamps appear along the far bank.'
+  },
+  {
+    name:'The Reed Delta',goal:[3,3,9],offset:[3,-2,2],gear:[[1,-1,0],[0,1,0],[0,0,1]],
+    story:'Reed cutters need a channel through the shoals. Bring Dawn and Tide together at III, opposite Ember.',
+    rule:'Dawn turns Tide one step in reverse. Tide and Ember can still turn alone.',
+    date:'11th night of the Flood',ending:'A channel shines between the reeds. The first cargo of river grain arrives before the tide runs out.'
+  },
+  {
+    name:'The Glass Strait',goal:[10,4,4],offset:[-3,3,2],gear:[[1,-1,0],[0,1,-1],[0,0,1]],
+    story:'The pilots can see two skies in these still waters. Join Tide and Ember at IV and hold Dawn across the strait.',
+    rule:'Dawn reverses Tide. Tide reverses Ember. Each handle drives only its immediate neighbor.',
+    date:'1st night of the Long Sun',ending:'Beneath the twin reflections, the pilots see the submerged ridge and mark a passage through it.'
+  },
+  {
+    name:'The Copper Isles',goal:[8,0,4],offset:[2,-3,3],gear:[[1,2,0],[0,1,0],[0,-1,1]],
+    story:'The foundries need ore before winter. Space the stars four houses apart to catch the copper wind.',
+    rule:'Dawn moves Tide twice as far. Ember reverses Tide by one step. Tide turns alone.',
+    date:'17th night of the Long Sun',ending:'The sails fill from the west. Couriers bring back ingots stamped with the three points of the sky.'
+  },
+  {
+    name:'The Storm Crown',goal:[1,7,1],offset:[-4,2,3],gear:[[1,-1,0],[0,1,-1],[1,0,1]],
+    story:'A storm pins the fishing boats against the cliffs. Unite Dawn and Ember at I while Tide watches from VII.',
+    rule:'Dawn reverses Tide, Tide reverses Ember, and Ember carries Dawn forward. No ring turns alone.',
+    date:'6th night of Falling Leaves',ending:'For a little while the sea falls silent. By dawn every fishing boat has passed inside the harbor chain.'
+  },
+  {
+    name:'The Last Meridian',goal:[6,6,6],offset:[3,-4,4],gear:[[1,2,0],[0,1,-1],[-1,0,1]],
+    story:'The fleet has sailed beyond the charts. Gather all three stars at VI to open the southern road home.',
+    rule:'Dawn doubles Tide’s turn in the same direction. Tide reverses Ember. Ember reverses Dawn.',
+    date:'12th night of the Returning Sun',ending:'The southern stars settle into one bright line. The fleet returns with six sea roads engraved in brass.'
+  }
+];
+function circle(r,fill,stroke='none',width=1){
+  return '<circle r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'"/>';
+}
+function spin(angle,body){return '<g transform="rotate('+angle+')">'+body+'</g>'}
+function radial(count,draw){return repeat(count,i=>spin(i*360/count,draw(i)))}
+function at(radius,body){return '<g transform="translate(0 '+(-radius)+')">'+body+'</g>'}
+function gradient(id,colors,coords='x1=".15" y1="0" x2=".82" y2="1"'){
+  return '<linearGradient id="'+id+'" '+coords+'>'+colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>';
+}
+const brass = 'url(#brass)', bronze='url(#bronze)', edge='url(#edge)', enamel='url(#enamel)';
+const defs = '<defs>'
+  +gradient('brass',['#865222','#f6d991','#c28743','#ffe9a8','#bc8341','#805026','#edbd69','#69401c'])
+  +gradient('bronze',['#382112','#885632','#422413','#b47538','#362114'])
+  +gradient('edge',['#fff4bd','#da9a43','#613719','#eec47b','#fff1bb','#ac773a'],'x1="0" y1=".1" x2=".86" y2=".9"')
+  +gradient('enamel',['#081624','#1a3945','#102837','#122e3c','#060e1b'])
+  +gradient('sunmetal',['#fff1b1','#e6b45e','#b77636','#ffdc88'])
+  +'<radialGradient id="warm"><stop stop-color="#ffeb9c" stop-opacity=".85"/><stop offset="1" stop-color="#ffc554" stop-opacity="0"/></radialGradient>'
+  +'<radialGradient id="face"><stop stop-color="#ffdf91"/><stop offset=".75" stop-color="#e7ae56"/><stop offset="1" stop-color="#946029"/></radialGradient>'
+  +colors.map((c,i)=>'<radialGradient id="light'+i+'"><stop stop-color="'+c+'"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient>'
+    +gradient('gem'+i,['#fff9dc',c,['#bd741a','#1c8498','#b64334'][i],c])).join('')
+  +'<g id="pin">'+circle(5.2,'#432712','#ebc882',.9)+circle(3.8,brass)+'<path d="M-2.7 2.2L2.7-2.2" stroke="#513113" stroke-width="1.4"/></g>'
+  +'<g id="leaf" fill="none" stroke="#eac078" stroke-width="1"><path d="M-19 0Q-5-8 0 0Q5 8 19 0Q5-8 0 0Q-5 8-19 0Z"/><path d="M-22 0H22" opacity=".7"/></g>'
+  +'</defs>';
+function casework(){
+  let s=circle(343,'#241711','#120f0a',4)+circle(340,bronze,'#98622f',2)
+    +circle(335,'#493017',brass,7)
+    +radial(180,i=>'<path d="M0 -337V-330" stroke="'+(i%5?'#eab65e':'#ffe6a3')+'" stroke-width="'+(i%5?1.5:3)+'"/>')
+    +circle(328,'#081622',edge,3)+circle(324,enamel,'#946a37',1.8)
+    +circle(294,'#241306','#cb9f5d',1.3)+circle(289,'#08121d',brass,8)
+    +circle(284,'none','#ffdc95',1.5);
+  s+=radial(12,i=>{
+    const txt = '<text y="1" dominant-baseline="central" fill="#f4d18c" font-family="Georgia,serif" text-anchor="middle" font-size="21" letter-spacing=".7">'+roman[i]+'</text>';
+    return at(309,spin(-30*i,txt))
+      +spin(15,at(309,'<use href="#leaf" opacity=".77"/>'+circle(2.4,'#e2af62')))
+      +at(288,'<path d="M-7-4H7L0 6Z" fill="'+brass+'" stroke="#8f672d" stroke-width=".8"/>');
+  });
+  s+=radial(12,i=>spin(15,at(335,'<use href="#pin"/>')))
+    +radial(4,()=>at(339,'<path d="M-31 6Q-10 2 0-18Q10 2 31 6L0 10Z" fill="'+brass+'" stroke="#633918"/><path d="M0-12L6 0 0 6-6 0Z" fill="#102d3a" stroke="#ffdf97"/><path d="M0-10V4L-4 0Z" fill="#5a999c"/>'));
+  return s;
+}
+function makeRing(i){
+  const c=colors[i], r=radii[i];
+  const engraving=radial(12,()=>at(r,
+    '<path d="M-7 0L0-7 7 0 0 7Z" stroke="#cdac6d" stroke-width="1" fill="#05111b" opacity=".7"/>'
+    +circle(2.6,c))
+    +spin(15,at(r,'<use href="#leaf" opacity=".5"/>')));
+  const ticks=radial(96,j=>{
+    const size=j%8===0?10:j%4===0?7:3.3;
+    return '<path d="M0 '+(-r-25)+'v'+size+'M0 '+(-r+25)+'v-'+size+'" stroke="'+(j%4===0?'#d8ae6d':'#967747')+'" stroke-width="'+(j%8===0?2:1)+'"/>';
+  });
+  const wheel=radial(120,j=>'<path d="M-2 '+(-r-31)+'h4v4h-4Z" fill="'+(j%5?'#b58449':'#ffda8d')+'"/>')
+    +circle(r+27,'none','#ebbd70',1.2)+circle(r-27,'none','#e5b567',1)
+    +ticks+engraving
+    +radial(3,()=>spin(45,at(r+29,'<use href="#pin" transform="scale(.68)"/>')));
+  const target=at(r,circle(26,'#07131d',c,1.3)
+    +'<circle r="22.7" fill="none" stroke="'+c+'" stroke-width="1.3" stroke-dasharray="2 3"/>'
+    +'<path d="'+marks[i]+'" transform="scale(.78)" fill="'+c+'" fill-opacity=".09" stroke="'+c+'" stroke-width="2.1" stroke-linejoin="round"/>'
+    +'<path d="M-5-31L0-25 5-31M-5 31L0 25 5 31" fill="'+c+'"/>');
+  const jewel=at(r,
+    '<circle class="halo" r="48" fill="url(#light'+i+')"/>'
+    +circle(25,'#110f0d','#42331e',2.4)+circle(23.5,bronze,edge,2.4)+circle(20.8,'#0e202e',c,1.2)
+    +'<path d="'+marks[i]+'" transform="scale(.89)" fill="url(#gem'+i+')" stroke="'+c+'" stroke-width="1.4" stroke-linejoin="round"/>'
+    +'<path d="M0-20L0 0-5-5ZM19 0L0 0 5-5ZM0 20L0 0 5 5ZM-19 0L0 0-5 5Z" fill="#fff3d4" opacity=".68"/>'
+    +circle(4.5,'#fff8df',c,1.8)
+    +'<path d="M-5-25L0-32 5-25Z" fill="'+c+'"/>');
+  return '<g id="disk'+i+'" class="disk">'
+    +circle(r,'none',bronze,68)+circle(r,'none',brass,64)+circle(r,'none','#040e19',56)
+    +circle(r,'none',enamel,52)+circle(r,'none',c,0.65)
+    +'<circle class="selected" r="'+(r+32)+'" fill="none" stroke="'+c+'" stroke-width="2.4"/>'
+    +'<g id="wheel'+i+'">'+wheel+'</g>'
+    +'<g class="target" id="target'+i+'">'+target+'</g>'
+    +'<g id="jewel'+i+'">'+jewel+'</g>'
+    +'<circle r="'+r+'" fill="none" stroke="transparent" stroke-width="69" pointer-events="stroke"/></g>';
+}
+function sun(){
+  const beams=radial(12,()=>'<path d="M-7-32L0-69 7-32Z" fill="url(#sunmetal)" stroke="#ffdc8a" stroke-width=".8"/><path d="M0-68V-35L6-32Z" fill="#754622" opacity=".7"/>'
+    +spin(15,'<path d="M-5-33C-12-44 5-49-2-61C14-50-5-44 6-33Z" fill="url(#sunmetal)" stroke="#f0bd73" stroke-width=".8"/>'));
+  const eye='<path d="M4-7Q13-16 23-8Q16-10 8-6M6-4Q13 3 21-5Q15 6 6-4Z" fill="#75401c"/><path d="M7 1Q14 5 20 0M3-6L3 1" stroke="#9d5e25" fill="none" stroke-width="1.1"/>';
+  return circle(77,bronze,'#151616',2)+circle(74,'#102838',brass,4)+circle(69,'#0b1c29','#e3ac5e',1)
+    +'<circle class="corona" r="71" fill="url(#warm)" opacity=".32"/>'
+    +'<g id="sunRays">'+beams+'</g>'+circle(36,bronze,edge,2)
+    +circle(32,'url(#face)','#ffdf94',1.6)+circle(29.5,'none','#bc833d',.9)
+    +eye+'<g transform="scale(-1 1)">'+eye+'</g>'
+    +'<path d="M0-23L2-18 7-16 2-15 0-10-2-15-7-16-2-18Z" fill="#95521f"/>'
+    +'<path d="M-2-5L-4 6Q0 9 4 6M-5 17Q0 21 5 17" stroke="#8d4e21" fill="none" stroke-width="1.25" stroke-linecap="round"/><path d="M-10 12Q-5 14 0 11Q5 14 10 12Q0 20-10 12Z" fill="#8d4823"/>';
+}
+dial.innerHTML=defs+casework()+repeat(3,makeRing)+sun();
+$('rings').innerHTML=repeat(3,i=>
+  '<div class="row" id="row'+i+'" style="--color:'+colors[i]+'">'
+  +'<button class="ringName" id="select'+i+'" data-i="'+i+'" aria-pressed="false" aria-label="Select '+names[i]+' ring">'
+  +'<svg aria-hidden="true" viewBox="-26 -26 52 52"><path d="'+marks[i]+'" fill="currentColor"/><circle r="4" fill="#fff7db"/></svg>'
+  +'<span><strong>'+names[i]+'</strong><small>'+['Outer','Middle','Inner'][i]+'</small></span></button>'
+  +'<div class="bearing" id="bearing'+i+'"></div>'
+  +'<div class="arrows">'+[-1,1].map(d=>'<button class="step" data-i="'+i+'" data-step="'+d+'" aria-label="Turn '+names[i]+(d<0?' counterclockwise':' clockwise')+'" title="'+names[i]+(d<0?' counterclockwise':' clockwise')+'">'+icon(d<0?'ccw':'cw')+'</button>').join('')+'</div></div>');
+
+let chapter=0, selected=0, state, initial, turns=0, historyStack=[], distances, drag=null;
+let displayed=[0,0,0], motion=0;
+const storageKey='godsim.orrery.best.v1';
+let records=Array(voyages.length).fill(null);
+try {
+  const saved=JSON.parse(localStorage.getItem(storageKey));
+  if(Array.isArray(saved)) records=records.map((_,i)=>Number.isSafeInteger(saved[i])&&saved[i]>0?saved[i]:null);
+} catch {}
+const mission=()=>voyages[chapter];
+const equal=(a,b)=>a.every((v,i)=>v===b[i]);
+const solved=()=>equal(state,mission().goal);
+const hash=a=>a[0]*144+a[1]*12+a[2];
+const shift=(a,i,n)=>a.map((v,j)=>mod(v+n*mission().gear[i][j]));
+const shortest=(from,to)=>mod(to-from+6)-6;
+function measure(){
+  // Search backward from the goal. All wheel turns have an exact inverse.
+  const goal=mission().goal, queue=[goal], result=new Int16Array(1728).fill(-1);
+  result[hash(goal)]=0;
+  for(let head=0;head<queue.length;head++){
+    const cursor=queue[head], nextDistance=result[hash(cursor)]+1;
+    for(let i=0;i<3;i++) for(const d of [-1,1]){
+      const next=shift(cursor,i,d), id=hash(next);
+      if(result[id]!==-1) continue;
+      result[id]=nextDistance;
+      queue.push(next);
+    }
+  }
+  return result;
+}
+function choose(i){
+  selected=i;
+  names.forEach((name,j)=>{
+    $('disk'+j).classList.toggle('active',i===j);
+    $('row'+j).classList.toggle('chosen',i===j);
+    $('select'+j).setAttribute('aria-pressed',String(i===j));
+  });
+  dial.setAttribute('aria-label',names[i]+' ring selected. Use left and right arrows to turn, up and down to select a ring.');
+}
+function drawAngles(values){
+  displayed=values;
+  values.forEach((v,i)=>{
+    const rotation='rotate('+(v*30)+')';
+    $('wheel'+i).setAttribute('transform',rotation);
+    $('jewel'+i).setAttribute('transform',rotation);
+  });
+  $('sunRays').setAttribute('transform','rotate('+(-values[2]*15)+')');
+}
+function rotateTo(dest,immediate=false){
+  cancelAnimationFrame(motion);
+  if(immediate||reduced.matches){drawAngles(dest);return}
+  const start=performance.now(), source=displayed.slice();
+  const duration=drag?78:Math.min(460,205+Math.max(...dest.map((v,i)=>Math.abs(v-source[i])))*37);
+  function frame(now){
+    const t=Math.max(0,Math.min(1,(now-start)/duration));
+    const k=1-Math.pow(1-t,3);
+    drawAngles(dest.map((v,i)=>source[i]+(v-source[i])*k));
+    if(t<1) motion=requestAnimationFrame(frame);
+  }
+  motion=requestAnimationFrame(frame);
+}
+let angles=[0,0,0];
+function update(){
+  const goal=mission().goal, count=state.filter((v,i)=>v===goal[i]).length;
+  let sayings=[];
+  state.forEach((v,i)=>{
+    const match=v===goal[i];
+    $('disk'+i).classList.toggle('placed',match);
+    $('row'+i).classList.toggle('matched',match);
+    const desc=names[i]+' at '+roman[v]+', '+(match?'aligned':'target '+roman[goal[i]]);
+    sayings.push(desc);
+    $('bearing'+i).innerHTML='<span>'+roman[v]+'</span><i aria-hidden="true">'+(match?'✓':'→')+'</i><b>'+roman[goal[i]]+'</b>';
+    $('bearing'+i).setAttribute('aria-label',desc);
+    $('select'+i).setAttribute('aria-label','Select '+desc);
+  });
+  $('dialState').textContent=sayings.join('. ');
+  $('turns').textContent=turns;
+  $('best').textContent=records[chapter]??'—';
+  $('alignment').textContent=count===3?'All stars aligned':count+' of 3 aligned';
+  $('launch').disabled=count!==3;
+  $('launch').querySelector('span').textContent=count===3?'Launch the fleet':'Predict conjunction';
+  $('undo').disabled=historyStack.length===0;
+  $('reset').disabled=turns===0;
+  $('hint').disabled=count===3;
+  $('clue').hidden=true;
+  dial.classList.toggle('ready',count===3);
+}
+function report(){
+  $('announce').textContent=solved()?'Conjunction found. Launch the fleet.':$('dialState').textContent+'. '+turns+' turns.';
+}
+function openVoyage(i){
+  finishDrag(false);
+  chapter=i;
+  const v=mission();
+  distances=measure();
+  initial=v.offset.reduce((a,n,j)=>shift(a,j,n),v.goal.slice());
+  state=initial.slice();
+  angles=initial.slice();
+  turns=0;
+  historyStack=[];
+  $('name').textContent=v.name;
+  $('number').textContent='Voyage '+fmt(i+1)+' / '+fmt(voyages.length);
+  $('progress').innerHTML=repeat(voyages.length,j=>'<span class="'+(j===i?'current':records[j]?'done':'')+'"></span>');
+  $('story').textContent=v.story;
+  $('rule').textContent=v.rule;
+  $('par').textContent=distances[hash(initial)];
+  $('ship').setAttribute('transform','translate('+(133+i*28)+' 0)');
+  $('moon').setAttribute('transform','translate('+[288,263,302,119,145,178][i]+' '+[39,33,45,36,32,41][i]+')');
+  v.goal.forEach((n,j)=>$('target'+j).setAttribute('transform','rotate('+n*30+')'));
+  choose(0);
+  rotateTo(angles,true);
+  update();
+  $('announce').textContent=v.name+'. '+v.story+' '+v.rule;
+}
+function snapshot(){return {state:state.slice(),angles:angles.slice(),turns,selected}}
+function restore(previous){
+  state=previous.state;angles=previous.angles;turns=previous.turns;
+  choose(previous.selected);
+  rotateTo(angles);
+  update();report();
+}
+function move(i,n,remember=true){
+  if(!n) return;
+  if(remember)historyStack.push(snapshot());
+  choose(i);
+  angles=angles.map((v,j)=>v+mission().gear[i][j]*n);
+  state=shift(state,i,n);
+  turns+=Math.abs(n);
+  rotateTo(angles);
+  update();
+  if(remember)report();
+}
+function undo(){
+  if(drag||!historyStack.length)return;
+  restore(historyStack.pop());
+}
+function reset(){
+  if(drag||turns===0)return;
+  historyStack.push(snapshot());
+  state=initial.slice();turns=0;
+  angles=angles.map((v,i)=>v+shortest(mod(v),state[i]));
+  choose(0);rotateTo(angles);update();report();
+}
+function hint(){
+  if(drag||solved())return;
+  if(!$('clue').hidden){$('clue').hidden=true;return}
+  const left=distances[hash(state)];
+  let best=null;
+  for(let i=0;i<3;i++)for(const d of [1,-1]){
+    let n=0;
+    while(n<6 && distances[hash(shift(state,i,d*(n+1)))]===left-n-1)n++;
+    if(n>0&&(!best||n>best.n))best={i,d,n};
+  }
+  if(!best)return;
+  const {i,d,n}=best;
+  choose(i);
+  $('clue').textContent='Turn '+names[i]+' '+n+' '+(n===1?'step':'steps')+' '+(d>0?'clockwise':'counterclockwise')+' to '+roman[mod(state[i]+n*d)]+'. '+left+' '+(left===1?'turn remains':'turns remain')+' on the shortest route.';
+  $('clue').hidden=false;
+  $('clue').scrollIntoView({block:'nearest',behavior:reduced.matches?'auto':'smooth'});
+}
+$('rings').addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(!button||drag)return;
+  const i=Number(button.dataset.i);
+  if(button.dataset.step)move(i,Number(button.dataset.step));
+  else choose(i);
+});
+$('undo').onclick=undo;
+$('reset').onclick=reset;
+$('hint').onclick=hint;
+
+function pointer(e){
+  const b=dial.getBoundingClientRect();
+  const dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2;
+  return {r:Math.hypot(dx,dy)*720/b.width,a:Math.atan2(dx,-dy)*6/Math.PI};
+}
+dial.addEventListener('pointerdown',e=>{
+  if(drag||e.button!==0||!e.isPrimary)return;
+  const {r,a}=pointer(e);
+  if(r<77||r>345)return;
+  // A tap on the numbered bezel sets the selected star to that bearing.
+  const i=r>284?selected:r>215?0:r>146?1:2;
+  e.preventDefault();
+  choose(i);
+  dial.focus({preventScroll:true});
+  drag={id:e.pointerId,i,last:a,origin:a,total:0,steps:0,moved:false,before:snapshot()};
+  dial.setPointerCapture(e.pointerId);
+  dial.classList.add('dragging');
+});
+function track(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const p=pointer(e);
+  if(p.r<35){drag.last=null;drag.moved=true;return}
+  if(drag.last!==null)drag.total+=shortest(drag.last,p.a);
+  drag.last=p.a;
+  if(Math.abs(drag.total)>.17)drag.moved=true;
+  const n=Math.round(drag.total);
+  if(drag.steps!==n){
+    const d=n-drag.steps;
+    drag.steps=n;
+    move(drag.i,d,false);
+    turns=drag.before.turns+Math.abs(n);
+    $('turns').textContent=turns;
+  }
+}
+function finishDrag(commit=true){
+  if(!drag)return;
+  const g=drag;drag=null;
+  dial.classList.remove('dragging');
+  if(dial.hasPointerCapture(g.id))dial.releasePointerCapture(g.id);
+  if(!commit){restore(g.before);return}
+  if(!g.moved){
+    move(g.i,shortest(state[g.i],Math.round(g.origin)));
+  }else if(g.steps!==0){
+    historyStack.push(g.before);
+    update();report();
+  }else{update()}
+}
+dial.addEventListener('pointermove',track);
+dial.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id){track(e);finishDrag()}});
+dial.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)finishDrag(false)});
+dial.addEventListener('lostpointercapture',e=>{if(drag&&e.pointerId===drag.id)finishDrag(false)});
+window.addEventListener('blur',()=>finishDrag(false));
+
+function show(html){
+  $('contents').innerHTML=html;
+  if(!modal.open)modal.showModal();
+  modal.scrollTop=0;
+  ($('contents').querySelector('.action')||$('close')).focus({preventScroll:true});
+}
+function guide(){
+  show('<div class="label">Navigator’s manual</div><h2 id="dialogTitle">Read the heavens</h2>'
+    +'<p>Each of the twelve Roman numerals is a house of the sky. Line up the three bright stars with the hollow shapes on their own rings.</p>'
+    +'<ul><li><strong>Drag</strong> anywhere on a ring to turn it. Tap a point on the ring to place its star there, or tap a numeral to move the selected star.</li>'
+    +'<li><strong>Read each row</strong> from the current house to its target. The two arrows turn that ring by one house. Linked rings move together, even if a star is already aligned.</li>'
+    +'<li><strong>Launch the fleet</strong> when all three stars are aligned. Par is the fewest single steps possible. Driven gears cost no extra turns. Undo reverses a whole gesture.</li></ul>'
+    +'<p><strong>Keys</strong> &nbsp; 1–3 or ↑ ↓ to select, ← → to turn, Z to undo, R to reset, H for a hint and ? for this guide. Enter launches an aligned fleet when the dial has focus.</p>'
+    +'<button class="action" data-go="close">Return to the stars</button>');
+}
+function log(){
+  show('<div class="label">Ilyrian sea · '+records.filter(Boolean).length+' of '+voyages.length+' sailed</div><h2 id="dialogTitle">Voyage log</h2>'
+    +voyages.map((v,i)=>{
+      const locked=i>0&&!records[i-1]&&!records[i];
+      return '<button class="entry" data-go="'+i+'" '+(locked?'disabled':'')+'><span>'+roman[i+1]+'</span>'+v.name+'<small>'+(records[i]?'Best '+records[i]:locked?'Locked':i===chapter?'Current':'Sail')+'</small></button>';
+    }).join('')
+    +'<p>Finish a crossing to unlock the next. Choosing another voyage starts it from its original sky.</p>');
+}
+function launch(){
+  if(!solved()||drag||modal.open)return;
+  const v=mission(), par=distances[hash(initial)];
+  records[chapter]=Math.min(records[chapter]??Infinity,turns);
+  let stored=true;
+  try{localStorage.setItem(storageKey,JSON.stringify(records))}catch{stored=false}
+  update();
+  const last=chapter===voyages.length-1;
+  show('<div class="success"><svg viewBox="-44 -44 88 88" aria-hidden="true" class="medal">'
+    +circle(39,'none','currentColor',1.4)+circle(35,'none','#b38444',1)
+    +radial(24,()=>'<path d="M0-34V-31" stroke="currentColor"/>')
+    +'<path d="'+marks[0]+'" fill="currentColor"/>'+circle(5,'#182f3a','#fff3b7',1.5)+'</svg>'
+    +'<div class="label">'+(last?'All six voyages complete':'Conjunction confirmed')+'</div><h2 id="dialogTitle">'+(last?'The fleet is home':v.name)+'</h2>'
+    +'<p><strong>'+v.date+'</strong></p><p>'+v.ending+'</p>'
+    +'<p><strong>'+turns+' turns · '+(turns===par?'Perfect navigation':'Par '+par)+' · Best '+records[chapter]+'</strong></p>'
+    +(stored?'':'<p>Records will last for this session only.</p>')
+    +'<button class="action" data-go="'+(last?'log':chapter+1)+'">'+(last?'View voyage log':'Next voyage')+icon('next')+'</button>'
+    +'<button class="tool again" data-go="replay">'+icon('reset')+'Replay voyage</button></div>');
+}
+$('launch').onclick=launch;
+$('guide').onclick=guide;
+$('log').onclick=log;
+$('close').onclick=()=>modal.close();
+modal.addEventListener('click',e=>{
+  const b=e.target.closest('[data-go]');
+  if(!b)return;
+  const go=b.dataset.go;
+  if(go==='log'){log();return}
+  modal.close();
+  if(go==='close')return;
+  if(go==='replay'||Number(go)!==chapter||records[chapter])openVoyage(go==='replay'?chapter:Number(go));
+  dial.focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:reduced.matches?'auto':'smooth'});
+});
+document.addEventListener('keydown',e=>{
+  if(modal.open||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(drag){if(e.key==='Escape')finishDrag(false);return}
+  const key=e.key.toLowerCase();
+  if(key==='arrowleft'||key==='arrowright')move(selected,key==='arrowleft'?-1:1);
+  else if(key==='arrowup'||key==='arrowdown')choose((selected+(key==='arrowup'?2:1))%3);
+  else if(['1','2','3'].includes(key))choose(Number(key)-1);
+  else if(key==='z')undo();
+  else if(key==='h'&&!e.repeat)hint();
+  else if(key==='r'&&!e.repeat)reset();
+  else if(key==='?')guide();
+  else if(key==='enter'&&e.target===dial)launch();
+  else return;
+  e.preventDefault();
+});
+const firstUncharted=records.findIndex(x=>!x);
+openVoyage(firstUncharted<0?0:firstUncharted);
+</script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Program a little warehouse robot with punch cards. Collect parts and assemble six orders in a retro isometric puzzle game.">
+<title>Punch Card Express — Warehouse Logic Game</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#203b40;--paper:#f8efd9;--orange:#df512c;--mint:#a9d8bd;--line:#c6bda8;--gold:#ffca62}
+body{margin:0;color:var(--ink);background-color:#e5ddc8;background-image:repeating-linear-gradient(0deg,#70592c06 0 1px,transparent 1px 4px),radial-gradient(ellipse at 50% 20%,#fff8e4,#ded5bf);min-height:100vh;font-family:"Avenir Next","Trebuchet MS",Arial,sans-serif}
+button{color:inherit;font:inherit;cursor:pointer;border:none;background:none;touch-action:manipulation;transition:filter .15s,transform .15s;user-select:none}
+button:hover:enabled{filter:brightness(1.07);transform:translateY(-1px)}
+button:active:enabled{transform:translateY(2px)}
+button:focus-visible{outline:3px solid #fc9b38;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+button svg{display:block;flex-shrink:0}
+main{width:min(1150px,95vw);margin:auto;padding:clamp(12px,4vh,46px) 0}
+header,.row,.brand,.controls,.tools,.heading,.items,.part,.levelnav,.meter{display:flex;align-items:center}
+.row,header,.heading{justify-content:space-between}
+.brand{gap:12px}
+h1,h2,p{margin:0}
+h1{font-family:"Arial Black","Avenir Next",Arial,sans-serif;font-style:italic;letter-spacing:-.065em;font-size:clamp(28px,4vw,49px);line-height:1;font-weight:1000}
+h1 span{color:var(--orange)}
+.logo{width:63px;height:53px}
+.mono,.kicker,.pill,.slot:before,.name,.number,.status,footer{font:700 12px/1.3 "SFMono-Regular",Consolas,"Courier New",monospace;letter-spacing:.08em;text-transform:uppercase}
+.tools{gap:9px}
+.tool,.nav{border:1.6px solid var(--ink);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--paper);height:40px;padding:0 12px;font-weight:800;font-size:14px;box-shadow:0 2px var(--ink)}
+.tool.icon{padding:0;width:40px}
+header{margin-bottom:20px}
+.game{display:grid;grid-template-columns:1.53fr 1fr;border:2px solid var(--ink);border-radius:19px;overflow:hidden;background:var(--ink);box-shadow:0 5px 0 #182f32,0 16px 27px #4e39182c}
+.floor{display:flex;flex-direction:column;min-width:0;background:#b9d1c1}
+.order{background:#fbf2da;padding:17px 22px 15px;border-bottom:2px solid var(--ink);display:flex;align-items:center;justify-content:space-between;gap:9px}
+.kicker{color:#ae3c22;letter-spacing:.12em}
+h2{font-size:clamp(20px,2.2vw,28px);font-weight:900;letter-spacing:-.04em;margin-top:3px}
+.items{gap:8px}
+.part{border:1.5px solid #abb3a1;border-radius:8px;background:#eee7cf;font-size:15px;font-weight:900;padding:4px 9px 4px 4px;gap:3px}
+.part.done{background:#c9e6c6;border-color:#538974}
+.part svg{width:36px;height:36px}
+.scene{position:relative;flex:1;display:grid;place-items:center;isolation:isolate;background-color:#bed4c4;background-image:linear-gradient(30deg,#43675612 1px,transparent 1px),linear-gradient(150deg,#43675612 1px,transparent 1px),radial-gradient(ellipse at 50% 38%,#e0e5c8,#a8c6ba);background-size:35px 20px,35px 20px,auto}
+#yard{display:block;width:100%;height:auto;max-height:62vh;min-height:345px;overflow:visible}
+.status{background:#f8efd8;display:flex;align-items:center;gap:9px;min-height:51px;letter-spacing:0;text-transform:none;padding:10px 18px;font-size:13px;border-top:2px solid var(--ink)}
+.lamp{width:11px;height:11px;border:1.5px solid var(--ink);border-radius:50%;background:#56aa78;flex:none;box-shadow:inset 1px 2px #ffffff77}
+.console{padding:23px 24px 21px;color:#fff4d9;display:flex;flex-direction:column;justify-content:space-between;gap:17px;border-left:2px solid var(--ink);background:linear-gradient(135deg,#304e52,#213e43)}
+.heading{gap:7px}
+.heading b{font-size:19px;letter-spacing:-.03em}
+.heading .mono{color:#c9dfd4}
+.num{font:800 12px monospace;color:#203b40;background:var(--gold);padding:4px 7px;border-radius:4px;margin-right:8px}
+.palette{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:13px}
+.card,.filled{background:#ffefd0;color:var(--ink);border:1.5px solid #142b30;border-radius:7px;position:relative;box-shadow:0 3px #162f32,inset 0 -3px #ddc9a5;overflow:hidden}
+.card{min-width:0;padding:12px 0 9px;font-weight:900;display:flex;flex-direction:column;align-items:center;gap:3px}
+.card:before,.filled:before{content:"";position:absolute;top:6px;left:8px;right:9px;height:4px;background:radial-gradient(circle,#30494b 1.7px,transparent 2px) left center/9px 4px repeat-x}
+.card:after,.filled:after{content:"";position:absolute;right:0;top:0;width:10px;height:10px;background:linear-gradient(45deg,transparent 48%,#254549 50%)}
+.card svg{height:51px;width:90%}
+.name{font-size:12px;letter-spacing:.02em}
+.loop{grid-column:span 2;flex-direction:row;justify-content:center;gap:3px;background:#f6c465;box-shadow:0 3px #142b30,inset 0 -3px #d39745;padding:12px 1px 6px}
+.loop svg{width:46px;height:33px}
+.note{font-size:13px;line-height:1.35;color:#cedfd5;margin:11px 0 0}
+.deck{border-top:1px dashed #91a896;padding-top:17px}
+.tray{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;background:#192f34;border-radius:10px;padding:9px;margin-top:12px;box-shadow:inset 0 2px 3px #0f2324}
+.slot,.filled{min-width:0;height:57px;display:flex;justify-content:center;align-items:center;padding:0}
+.slot{border:1px dashed #647d79;border-radius:5px}
+.slot:before{content:attr(data-i);font-size:12px;color:#92a7a2}
+.slot.next{border:1.5px dashed var(--gold);background:#ffdb6c0a}
+.slot.next:before{color:#ffd47d}
+.slot.lock{border:0;background:repeating-linear-gradient(135deg,#314a4e 0 3px,transparent 3px 8px);opacity:.5}
+.filled svg{width:94%;height:80%;margin-top:5px}
+.filled.played{background:#95c7ac;box-shadow:inset 0 -2px #6c9981}
+.filled.active{outline:3px solid #fa723e;outline-offset:0}
+.filled:before{top:5px;height:3px}
+.edit{display:flex;justify-content:space-between;align-items:center;margin-top:9px;gap:4px}
+.edit button{font-size:13px;color:#fff2d6;padding:4px 1px;display:flex;gap:5px;align-items:center;font-weight:700}
+.controls{gap:9px}
+.controls button,.primary{height:49px;display:flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid #0e292c;border-radius:8px;font-size:16px;font-weight:900;box-shadow:0 3px #122829;padding:0 12px;background:#cbe1cd;color:var(--ink)}
+.controls #run,.primary{background:#ec5d32;color:white;flex:1}
+.controls #step{flex:.75}
+.controls #rewind{background:#436267;color:#ffefcf}
+footer{display:flex;align-items:center;justify-content:space-between;margin-top:21px;font-size:11px}
+.levelnav{gap:6px}
+.nav{height:31px;width:32px;padding:0;border-radius:6px;font-size:13px}
+.nav.current{background:var(--ink);color:#fff3dd}
+.nav.complete:not(.current){background:#b1d5b9}
+.stripe{height:10px;flex:1;margin:0 22px;background:repeating-linear-gradient(-50deg,#536c64 0 5px,transparent 5px 10px);opacity:.4}
+dialog{background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:17px;padding:26px;width:min(410px,92vw);box-shadow:0 6px var(--ink),0 25px 65px #112c3266}
+dialog::backdrop{background:#132f33a6;backdrop-filter:blur(3px)}
+dialog p{line-height:1.5;margin:13px 0;font-size:15px}
+dialog h2{font-size:29px}
+dialog button.primary{width:100%;margin-top:20px}
+#close{float:right;padding:0;font-size:26px;line-height:1}
+#robot{transition:transform .28s cubic-bezier(.15,.72,.3,1)}
+.bob{animation:bob 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@media(min-width:861px) and (max-height:790px){main{padding:13px 0}header{margin-bottom:13px}.console{gap:12px;padding:16px 20px}.card svg{height:43px}.loop svg{height:29px}.slot,.filled{height:50px}.deck{padding-top:12px}.order{padding:12px 18px}.status{min-height:44px}footer{margin-top:15px}}
+@media(max-width:940px){.console{padding:18px 15px;gap:13px}.part{padding:3px 6px}.part svg{width:29px;height:29px}.order{padding:13px}.palette{gap:6px}.controls button{padding:0 8px;font-size:14px}}
+@media(max-width:810px){
+main{width:min(97%,610px);padding:10px 0 16px}header{padding:0 4px;margin-bottom:11px}.brand{gap:6px}.logo{width:42px;height:39px}h1{font-size:clamp(21px,6.15vw,34px)}.tools{gap:5px}.tool,.tool.icon{padding:0;width:33px;height:33px}.tool span{display:none}
+.game{grid-template-columns:1fr;border-radius:14px}.order{padding:8px 13px}.kicker{font-size:10px}h2{font-size:20px;margin-top:0}.part{font-size:13px}.items{gap:5px}
+#yard{min-height:0;height:min(70vw,39vh,396px);max-height:none}.status{min-height:37px;font-size:11px;padding:6px 12px}
+.console{border-left:0;border-top:2px solid var(--ink);padding:12px 13px 14px;gap:10px}.heading b{font-size:16px}.heading .mono,.num{font-size:10px}.num{padding:3px 6px}
+.palette{grid-template-columns:repeat(6,1fr);margin-top:8px;gap:5px}.card,.loop{grid-column:span 1;flex-direction:column;padding:9px 0 6px;gap:0}.card svg,.loop svg{width:98%;height:36px}.name{font-size:10px}.note{font-size:11px;margin-top:7px}
+.deck{padding-top:9px}.tray{padding:6px;margin-top:7px;gap:4px}.slot,.filled{height:clamp(36px,10.6vw,48px)}.filled svg{height:87%}.edit{margin-top:4px}.edit button{font-size:12px}.controls button{height:42px}.controls #rewind{flex:.7}
+footer{margin:16px 3px 0}.stripe,footer>span:last-child{display:none}.nav{width:29px;height:29px}
+}
+@media(max-width:370px){.logo{width:33px}.name{font-size:9px}.console{padding:10px}.part svg{width:24px}.controls button{font-size:13px;padding:0 4px}.tool,.tool.icon{width:29px;height:30px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg class="logo" viewBox="0 0 72 56" aria-hidden="true"><g fill="none" stroke="#203b40" stroke-width="4" stroke-linecap="round"><path d="M5 19h12M2 28h13M7 37h10"/><g transform="skewX(-10) translate(6 0)"><path d="M20 6h35l10 10v33H20Z" fill="#e75a31" stroke-linejoin="round"/><path d="M29 15h2m7 0h2m7 0h2" stroke="#f8efd9"/><rect x="26" y="23" width="32" height="17" rx="5" fill="#ffefc6"/><path d="M36 30v3m12-3v3"/></g></g></svg>
+<h1>Punch Card <span>Express</span></h1>
+</div>
+<div class="tools"><button id="sound" class="tool icon" aria-label="Toggle sound" title="Sound"></button><button class="tool" id="help" aria-label="How to play"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2.2Q12 12 12 14m0 2v2"/></svg><span>How to play</span></button></div>
+</header>
+<div class="game">
+<section class="floor">
+<div class="order"><div><div class="kicker" id="orderNo"></div><h2 id="job"></h2></div><div class="items" id="items"></div></div>
+<div class="scene">
+<svg id="yard" viewBox="0 0 640 458" role="img" aria-label="Isometric warehouse floor">
+<defs>
+<pattern id="hazard" width="16" height="15" patternUnits="userSpaceOnUse" patternTransform="skewX(-25)"><rect width="16" height="15" fill="#edb648"/><rect width="8" height="15" fill="#344b47"/></pattern>
+<linearGradient id="steel" x2="0" y2="1"><stop stop-color="#fef8df"/><stop offset="1" stop-color="#d8d6b7"/></linearGradient>
+<g id="crate" stroke="#543e2a" stroke-linejoin="round" stroke-width="2">
+<path d="M-46 -46 0 -70 46 -46 46 3 0 27 -46 3Z" fill="#bc7840"/>
+<path d="M0 -22 46 -46V3L0 27Z" fill="#9c5e33"/>
+<path d="M-46 -46 0 -70 46 -46 0 -22Z" fill="#efb967"/>
+<path d="M-31 -54 15 -30 29 -37 -17 -61Z" fill="#ffdf90" stroke="none"/>
+<path d="M15 -30v15l14 -7v-15" fill="#d79e51" stroke="none"/>
+<path d="M-39 -34 -8 -18V15L-39 -1Z" fill="#d89148" stroke="#96582f"/>
+<path d="M-37 -31 -10 12M-37 -4 -10 -16" stroke="#a86230" stroke-width="5"/>
+<path d="M-37 -33 -10 10M-37 -6 -10 -18" stroke="#f0b765" stroke-width="4"/>
+<path d="M7 0 34 -14V1L7 15Z" stroke="none" fill="#f3ddb0"/>
+<path d="M11 3v7m4-9v7m5-10v7m3-9v7m6-10v7" stroke-width="1.7"/>
+</g>
+<g id="gear" stroke="#563f25" stroke-linejoin="round" stroke-width="2.6">
+<path id="cog" d="M-6 -23H6L7 -17 12 -15 18 -18 25 -9 20 -4V3L25 8 18 17 12 14 7 17 6 23H-6L-7 17 -12 14 -18 17 -25 8 -20 3V-4L-25 -9 -18 -18 -12 -15 -7 -17Z" fill="#ffbc3e"/>
+<circle r="13" fill="#ffda71"/><circle r="7" fill="#96602e"/><path d="M-11 -7q10 -11 21 -1" stroke="#ffefac" fill="none" stroke-linecap="round"/>
+</g>
+<g id="cell" stroke="#193e49" stroke-width="2.5" stroke-linejoin="round">
+<rect x="-7" y="-25" width="14" height="8" rx="2" fill="#f4d791"/>
+<rect x="-16" y="-19" width="32" height="43" rx="6" fill="#3989a5"/>
+<path d="M-14 -12h28v28h-28Z" fill="#74d2d3" stroke="none"/>
+<path d="M3 -10 -9 5H-1L-4 14 10 -2H2Z" fill="#ffefad" stroke-width="1.8"/>
+<path d="M-10 -14v23" stroke="#ccfff0" stroke-linecap="round"/>
+</g>
+<g id="bot" stroke="#203b40" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cy="9" rx="40" ry="15" fill="#334d41" opacity=".23" stroke="none"/>
+<path d="M-32 -11 -28 6 -4 17 29 1 33 -15Z" fill="#203b40"/>
+<path d="M-26 -5 -23 4m5 -6 3 10m5 -6 3 9m9 -9v8m7 -11v7m7 -11v8m7 -11v7" stroke="#7d9185" stroke-width="3"/>
+<path d="M-24 -35 -26 -10 -3 2 24 -11 24 -36Z" fill="#eb6539"/>
+<path d="M-17 -21v7m6 -5v8m6 -6v8" stroke="#783826"/>
+<path d="M29 -31q19 0 11 22l-5 4 -8 -4 4 -6 -3 -12" fill="#f4c679"/>
+<path d="M-27 -30q-16 -2 -12 19l7 7 7 -5 -5 -6 4 -9" fill="#f5d485"/>
+<path d="M-4 -73V-86" stroke-width="4"/><circle cx="-4" cy="-87" r="6.5" fill="#f35f33"/><circle cx="-6" cy="-89" r="2" fill="#fff3cd" stroke="none"/>
+<path d="M-34 -58Q-34 -64 -27 -67L-3 -76Q2 -78 9 -75L31 -65Q36 -63 36 -56V-33Q36 -27 29 -24L5 -14Q1 -12 -5 -14L-29 -24Q-34 -26 -34 -32Z" fill="#e5ddbc"/>
+<path d="M-33 -61 0 -48 34 -62 5 -76 -4 -76Z" fill="#fff7d9" stroke="none"/>
+<path d="M1 -48 35 -61V-31L1 -15Z" fill="#b9c9b8" stroke="none"/>
+<path d="M-34 -59 0 -46 35 -60M0 -45V-15" fill="none" stroke-width="1.6"/>
+<g transform="matrix(1 .37 0 1 -31 -54)"><rect width="29" height="24" rx="6" fill="#203b40"/><path d="M8 8v7m12-7v7" stroke="#9dffda" stroke-width="4"/></g>
+<path d="M9 -37 25 -43m-16 12 16 -6" stroke="#59786e" stroke-width="2.4"/>
+<path d="M-15 -67 -1 -61 11 -66 -2 -71Z" fill="#ea6034" stroke-width="1.4"/>
+</g>
+</defs>
+<g id="tiles"></g><g id="actors"></g>
+</svg>
+</div>
+<div class="status" role="status"><i class="lamp" id="lamp"></i><span id="message"></span></div>
+</section>
+<section class="console" aria-label="Robot programmer">
+<div>
+<div class="heading"><b><span class="num">01</span>Insert cards</b><span class="mono">Tap to add</span></div>
+<div class="palette" id="palette"></div>
+<p class="note">×2 or ×3 makes the previous move run 2 or 3 times total.</p>
+</div>
+<div class="deck">
+<div class="heading"><b><span class="num">02</span>Program</b><span id="count" class="mono"></span></div>
+<div id="tray" class="tray"></div>
+<div class="edit"><button id="undo">↶ Undo</button><button id="hint">◇ Hint</button><button id="clear">Clear all ×</button></div>
+</div>
+<div class="controls">
+<button id="rewind" title="Rewind to start"><svg width="19" height="18" viewBox="0 0 22 18" fill="currentColor"><path d="M2 9 11 2V16ZM11 9 20 2V16Z"/></svg>Reset</button>
+<button id="step"><svg width="16" height="16" viewBox="0 0 18 18" fill="currentColor"><path d="M2 1 13 9 2 17ZM14 2H17V16H14Z"/></svg>Step</button>
+<button id="run"></button>
+</div>
+</section>
+</div>
+<footer><span>Orders</span><div class="stripe"></div><nav class="levelnav" id="levels" aria-label="Select order"></nav><div class="stripe"></div><span>Warehouse No. 08</span></footer>
+</main>
+<dialog id="modal"><button id="close" aria-label="Close">×</button><div id="copy"></div><button id="accept" class="primary">Got it</button></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const jobs=[
+['First delivery',3,41,[23],[21],[0,10,12,34,44,40],8,'Move SE twice, NE twice, then SE twice.'],
+['Long haul',4,44,[1,41],[21],[0,10,20,30,40,12,13,23,33,32],7,'NE ×3, then SE four times, then SW ×3.'],
+['Switchback',0,34,[30,2],[32,4],[1,11,21,13,23,33,40,42,44],10,'Travel SE ×3, SW ×2, NW ×3, SW ×2, SE ×3.'],
+['Corner shop',22,0,[42,4],[44,2],[11,31,33,13,10,40,30],10,'SE ×2, SW ×2, then NW four squares and NE four squares.'],
+['Inside track',4,22,[0,43],[40,13],[11,21,31,32,14,24,34],12,'Go NE four, SE four, SW three, NW three, NE one, SE one.'],
+['Last dispatch',44,20,[14,31,0],[11,30],[2,3,22,23,32,42,40],12,'NW three, NE three, SE two, NE one, NW three, SE two.']
+];
+const dirs=[[0,-1,'NE',-30],[1,0,'SE',30],[0,1,'SW',150],[-1,0,'NW',210]];
+let level=0,j,deck=[],pos,parts,pc,playing=false,timer,failed,won,sound=false,audio,history=[],done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem('pcx-done1')||'[]'))}catch{}
+const point=n=>[320+(Math.floor(n/10)-n%10)*58,87+(Math.floor(n/10)+n%10)*34];
+const at=(n,body)=>'<g transform="translate('+point(n).join(' ')+')">'+body+'</g>';
+const use=(id,y=0)=>'<use href="#'+id+'" y="'+y+'"/>';
+const diamond='M0 -34 58 0 0 34 -58 0Z';
+function art(){
+let s='<path d="M320 84 622 257 320 435 18 257Z" fill="#46695b" opacity=".27"/>';
+s+='<path d="M30 223V247L320 417 610 247V223Z" fill="#657f72" stroke="#284345" stroke-width="3"/><path d="M320 393V417L610 247V223Z" fill="#466660"/>';
+for(let k=0;k<5;k++)for(let side of [-1,1]){
+s+='<g transform="translate('+(320+side*k*58)+' '+(393-k*34)+') matrix('+side+' -.586 0 1 0 0)"><path d="M0 0V24H58V0" fill="none" stroke="#264446" stroke-width="2"/><rect x="7" y="6" width="44" height="11" fill="url(#hazard)"/></g>'}
+for(let a=0;a<5;a++)for(let b=0;b<5;b++){
+let n=a*10+b;
+s+=at(n,'<path d="'+diamond+'" fill="'+((a+b)%2?'#e7dcb9':'#f5eacb')+'" stroke="#748375" stroke-width="1.8"/><path d="M-50 0 0 -29 50 0" fill="none" stroke="#fffae5" stroke-width="2"/><circle cx="-43" r="1.6" fill="#adac91"/><circle cx="43" r="1.6" fill="#adac91"/>');
+}
+s+=at(j[2],'<path d="'+diamond+'" fill="#338777" stroke="#214b45" stroke-width="2"/><path d="M-48 0 0 -27 48 0 0 27Z" fill="none" stroke="#e0edb8" stroke-dasharray="7 3" stroke-width="3"/><text fill="#fff3cd" text-anchor="middle" y="5" font-size="16" font-family="monospace" font-weight="bold">PACK</text>');
+s+='<g transform="translate(85 74)" stroke="#476961" fill="#355a54" stroke-width="2"><path d="M-30 -18 30 18M-30 18 30 -18"/><circle r="5" fill="#ec6438"/>';
+for(let d of dirs)s+='<text x="'+((d[0]-d[1])*43)+'" y="'+((d[0]+d[1])*25+5)+'" text-anchor="middle" font-family="monospace" font-size="15" font-weight="bold" stroke="none">'+d[2]+'</text>';
+$('tiles').innerHTML=s+'</g><g transform="translate(525 382) rotate(-30)" fill="#47685f" font-family="monospace" text-anchor="middle"><text font-size="13" letter-spacing="3">BAY</text><text y="36" font-size="40" font-weight="900">0'+(level+1)+'</text></g>';
+}
+function actors(){
+let s='';
+for(let z=0;z<=8;z++)for(let a=0;a<5;a++){
+let b=z-a;if(b<0||b>4)continue;
+let n=a*10+b;
+if(j[5].includes(n))s+=at(n,use('crate'));
+if(parts.has(n))s+=at(n,'<ellipse cy="3" rx="24" ry="10" fill="#8a774c" opacity=".33"/><g class="bob">'+use(j[3].includes(n)?'gear':'cell',-23)+'</g>');
+if(pos===n)s+=at(n,'<g id="robot">'+use('bot')+'</g>');
+}
+$('actors').innerHTML=s;
+$('items').innerHTML=['gear','cell'].map((id,i)=>{
+let all=j[3+i],got=all.filter(n=>!parts.has(n)).length;
+return '<div class="part '+(got===all.length?'done':'')+'" aria-label="'+got+' of '+all.length+' '+id+'"><svg viewBox="-30 -30 60 60">'+use(id)+'</svg>'+got+'/'+all.length+'</div>'
+}).join('');
+}
+function icon(i){
+return '<svg viewBox="0 0 64 50" aria-hidden="true">'+(i<4?'<g transform="translate(32 25) rotate('+dirs[i][3]+')"><path d="M-22 -6H4V-15L24 0 4 15V6H-22Z" fill="'+['#25887e','#d95530','#387594','#a85a37'][i]+'" stroke="#203b40" stroke-width="2.4" stroke-linejoin="round"/></g>':'<path d="M13 16A21 19 0 1 1 13 34M3 9 13 19 23 8" stroke="#203b40" stroke-width="3.5" fill="none" stroke-linejoin="round"/><text x="32" y="32" font-size="19" font-weight="900" text-anchor="middle" fill="#203b40">×'+(i-2)+'</text>')+'</svg>'
+}
+for(let i=0;i<6;i++){
+let button=document.createElement('button');
+button.className='card'+(i>=4?' loop':'');
+button.innerHTML=icon(i)+'<span class="name">'+(i<4?dirs[i][2]:'Loop '+(i-2))+'</span>';
+button.onclick=()=>add(i);$('palette').append(button);
+}
+function tune(hz){
+if(!sound)return;
+try{audio??=new AudioContext();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=hz;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.14,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.14);o.start();o.stop(audio.currentTime+.16)}catch{}
+}
+function volume(){
+$('sound').innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 9H7L13 4V20L7 15H3Z"/><path d="'+(sound?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9 22 15M16 15 22 9')+'"/></svg>';
+$('sound').setAttribute('aria-pressed',sound);
+}
+$('sound').onclick=()=>{sound=!sound;volume();tune(500)};
+function msg(s,bad=false){$('message').textContent=s;$('lamp').style.background=bad?'#f27344':'#56aa78'}
+function moves(){
+return deck.flatMap((v,i)=>v<4?[[v,i]]:Array(v-3).fill([deck[i-1],i]));
+}
+function draw(){
+let m=moves(),active=m[pc]?.[1];
+$('count').textContent=deck.length+' / '+j[6]+' cards';
+$('tray').innerHTML='';
+for(let i=0;i<12;i++){
+let v=deck[i],el=document.createElement(v===undefined?'div':'button');
+if(v===undefined){el.className='slot '+(i>=j[6]?'lock':i===deck.length?'next':'');el.dataset.i=i>=j[6]?'':String(i+1).padStart(2,'0')}
+else{
+el.className='filled '+(i<(active??deck.length)?'played':i===active&&(pc||playing)?'active':'');
+el.innerHTML=icon(v);el.title='Remove card '+(i+1)+' · '+(v<4?dirs[v][2]:'repeat '+(v-2));el.setAttribute('aria-label',el.title);
+el.onclick=()=>{history.push([...deck]);deck.splice(i,v<4&&deck[i+1]>=4?2:1);reset()};
+}
+$('tray').append(el);
+}
+$('run').textContent=playing?'Ⅱ  Pause':won?'✓  Packed':'▶  Run';
+$('step').disabled=playing||!deck.length||won;
+$('run').disabled=!deck.length||won;
+$('undo').disabled=!history.length;
+$('clear').disabled=!deck.length;
+}
+function stop(){playing=false;clearTimeout(timer)}
+function reset(){
+stop();pc=0;won=failed=false;pos=j[1];parts=new Set([...j[3],...j[4]]);
+actors();draw();msg('Collect every part, then reach the green PACK tile.');
+}
+function add(v){
+if(deck.length>=j[6])return msg('Tray full. Tap a card to remove it.',true);
+if(v>=4&&!(deck.at(-1)<4))return msg('Insert a direction before a loop.',true);
+history.push([...deck]);deck.push(v);reset();tune(330+v*45);
+msg('Ready · '+moves().length+' moves. Tap any inserted card to remove it.');
+}
+function show(content,label,fn){
+stop();draw();$('copy').innerHTML=content;$('accept').textContent=label;$('accept').onclick=()=>{$('modal').close();if(fn)fn()};$('modal').showModal()
+}
+function step(){
+let m=moves();
+if(failed||pc===m.length){let go=playing;reset();playing=go}
+let [v,i]=m[pc],d=dirs[v],a=Math.floor(pos/10)+d[0],b=pos%10+d[1],n=a*10+b;
+if(a<0||a>4||b<0||b>4||j[5].includes(n)){
+stop();failed=true;msg('Card '+(i+1)+' blocked. Edit the route or reset.',true);tune(105);draw();return
+}
+pos=n;pc++;let got=parts.delete(n);actors();tune(got?780:255);
+msg('Move '+pc+' / '+m.length+' · '+(got?'Part collected!':parts.size?parts.size+' parts left.':'All parts aboard. Head to PACK.'));
+if(pos===j[2]&&!parts.size){
+stop();won=true;done.add(level);try{localStorage.setItem('pcx-done1',JSON.stringify([...done]))}catch{}
+nav();msg('Order assembled. Ready for dispatch!');tune(950);
+let next=jobs.findIndex((_,k)=>!done.has(k)),all=next===-1;
+if(!all&&level<5&&!done.has(level+1))next=level+1;
+show('<div class="kicker">Dispatch confirmed</div><h2>'+(all?'All six orders packed!':'Order assembled!')+'</h2><p>'+j[0]+' took '+pc+' moves using '+deck.length+' cards. '+(all?'The warehouse is clear.':'Your next order is '+jobs[next][0]+'.')+'</p>',all?'Play again':'Next order →',()=>load(all?0:next));return
+}
+if(pc===m.length){stop();msg(parts.size?'Program ended. Collect the remaining parts.':'Parts collected. Extend your route to PACK.',true)}
+draw();if(playing)timer=setTimeout(step,470)
+}
+function nav(){
+$('levels').innerHTML='';
+jobs.forEach((job,i)=>{let b=document.createElement('button');b.textContent=i+1;b.title=job[0]+(done.has(i)?' ✓':'');b.className='nav '+(i===level?'current ':'')+(done.has(i)?'complete':'');b.onclick=()=>{if(level!==i)load(i)};$('levels').append(b)})
+}
+function load(i){
+level=i;j=jobs[i];history=[];deck=[];$('orderNo').textContent='Order 0'+(i+1)+' / 06';$('job').textContent=j[0];art();nav();reset()
+}
+$('run').onclick=()=>{if(playing){stop();msg('Paused. Step once or run to resume.');draw()}else{playing=true;step()}};
+$('step').onclick=step;$('rewind').onclick=reset;
+$('undo').onclick=()=>{deck=history.pop();reset()};
+$('clear').onclick=()=>{history.push([...deck]);deck=[];reset()};
+$('close').onclick=()=>$('modal').close();
+$('hint').onclick=()=>show('<div class="kicker">Route suggestion</div><h2>'+j[0]+'</h2><p>'+j[7]+'</p><p>For four squares, use a direction, ×3, then the same direction again.</p>','Back to work');
+$('help').onclick=()=>show('<div class="kicker">Operator handbook</div><h2>How to play</h2><p><b>1. Collect the parts.</b> Use the compass to follow the diagonal floor tiles. The robot picks up gears and battery cells automatically. Avoid crates and edges.</p><p><b>2. Insert cards.</b> Tap an arrow to move one tile. Add ×3 after it to travel three tiles total. Tap a card in the tray to remove it and its attached loop.</p><p><b>3. Deliver.</b> Run the program or Step one tile at a time. Reach PACK with all the parts to assemble your order. Reset rewinds the robot and keeps your cards. Editing also rewinds.</p>','Got it');
+volume();load(0);
+</script>
+</body></html>

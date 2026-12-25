@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shell Pairs • Seaside Arcade 2004</title>
+<meta name="description" content="Flip seaside tiles and match six pairs of pixel-art shells in this little seaside arcade memory game. Play offline and beat your best turn count.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;color:#153e56;font: bold 15px Verdana,sans-serif;background:linear-gradient(#69c6ee 0%,#d1f6fc 39%,#fff 39% 40%,#4bbace 40% 51%,#2fa4ba 51% 64%,#8de1dd 64% 69%,#fffbe6 69% 71%,#f6d69b 71%);background-attachment:fixed}
+main{width:min(100%,476px);border:3px solid #143d59;border-radius:10px;overflow:hidden;background:#fff7d9;box-shadow:4px 5px #163c5750,inset 0 0 0 3px #fff}
+header{background:linear-gradient(#3184aa,#165784);color:#fff;text-align:center;border-bottom:3px solid #143d59;padding:16px 8px 13px;text-shadow:2px 2px #123e60}
+small,footer{font: bold 11px 'Courier New',monospace;letter-spacing:2px}
+header small{color:#aff7f2}
+h1{font:bold clamp(29px,8vw,42px)/1.1 'Trebuchet MS',Verdana,sans-serif;letter-spacing:-1px;margin:4px 0;color:#ffdf79;text-shadow:2px 3px #113956}
+p{font:13px Verdana,sans-serif;margin:6px 0 0}
+section{padding:clamp(10px,4vw,20px)}
+.stats,footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.stats{font-size:clamp(12px,3.3vw,15px)}
+b{color:#ae3f32;font:bold 19px 'Courier New',monospace}
+button{color:inherit;cursor:pointer;font:inherit;touch-action:manipulation;border:2px solid #174860;border-radius:6px;box-shadow:inset 2px 2px #ffffff90,inset -2px -3px #123e6030,0 2px #174860}
+button:focus-visible{outline:3px solid #c13b34;outline-offset:2px}
+#shuffle{background:#ffcf62;padding:6px 10px;font-size:13px}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,2vw,11px);margin:16px 0}
+.tile{display:grid;place-items:center;position:relative;aspect-ratio:1;padding:0;background:repeating-linear-gradient(135deg,#218aa6 0 5px,#20819e 5px 10px)}
+.tile:before{content:'?';display:grid;place-items:center;width:54%;height:54%;border-radius:50%;border:2px dashed #9ee8e5;color:#fff4bb;font:bold clamp(23px,7vw,34px) Georgia;text-shadow:2px 2px #194765}
+.tile svg{display:none;width:84%;height:84%}
+.tile.open{background:#fffdf0}
+.tile.open:before{display:none}
+.tile.open svg{display:block}
+.tile.matched{background:#c9f4dc;border-color:#22836f;box-shadow:inset 2px 2px #fff;cursor:default}
+.matched:after{content:'✓';position:absolute;right:4px;bottom:1px;color:#136953;font-size:14px}
+@media(hover:hover){button:hover:not(.open){filter:brightness(1.13);transform:translateY(-2px)}}
+#note{text-align:center;background:#ffedb9;border:1px solid #d5b875;padding:10px 4px;font: bold 13px/1.4 Verdana,sans-serif;border-radius:4px}
+#note.win{background:#bcedcf;border-color:#489e81}
+footer{padding:10px 16px;background:#d3eee9;border-top:1px solid #74aaa9;letter-spacing:1px}
+</style>
+</head>
+<body>
+<main>
+<header><small>★ SEASIDE ARCADE ★</small><h1>Shell Pairs</h1><p>Turn over two tiles. Find all six pairs!</p></header>
+<section>
+<div class="stats"><span>Turns <b id="turns">0</b></span><span>Pairs <b id="pairs">0/6</b></span><button id="shuffle" type="button">↻ Shuffle</button></div>
+<div id="board" role="group" aria-label="Shell tiles"></div>
+<div id="note" role="status">Pick a tile to start.</div>
+</section>
+<footer><span>SUMMER ’04</span><span>BEST <span id="best">—</span></span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),board=$('board'),note=$('note');
+const shells=[
+['Coral scallop','bd454e f47c72 ffb6a0 fff1cd',[
+'...##.##.##...','..#34#44#43#..','.##34#34#43##.','#43#32##23#34#',
+'#34#32##23#43#','#23#32##23#32#','.#23#2##2#32#.','.#123#22#321#.','..#12#22#21#..','...#122221#...','....#2332#....','...#321123#...','...########...']],
+['Violet moon shell','784da3 ae7cd9 d7acf2 fff1fd',[
+'.....#####....','...##34443#...','..#34433332#..','.#3421111232#.','.#4213333123#.','#32134443212#.',
+'#32132113212#.', '#32132133212#.','#23132222123#.','.#2311111232#.','.#2233333321#.','..#112222111#.','...##########.']],
+['Honey cone','b66426 f1a239 ffda6e fff4cf',[
+'......##......','.....#43#.....','.....#321#....','....#4432#....','....#22111#...','...#443332#...','...#3222211#..','..#44433332#..','..#322222111#.','.#4433333332#.','.#3222111111#.','..#111#3321#..','...########...']],
+['Mint cowrie','187b7b 4bbda8 95e5c4 fffad9',[
+'.....####.....','....#3443#....','...#343123#...','..#34321232#..','..#43211232#..','..#34321232#..','..#43211232#..','..#34321232#..','..#43211232#..','..#33211222#..','...#321122#...','....#3221#....','.....####.....']],
+['Blue mussel','334e97 5286cb 86c8f4 e2faff',[
+'........###...','......##343#..','.....#344332#.','....#3433221#.','...#34332221#.','..#343322211#.','..#43322211#..','.#343222211#..','.#33222211#...','.#3222211#....','.#222111#.....','.#1111##......','..####........']],
+['Rose conch','b54c79 ec82a8 fbbbc9 fff3d8',[
+'...........##.','........###3#.','......##3432#.','....##343221#.','..##3443221#..','.#43433221#...','#3433221#32#..','#43221##432#..','#321##44332#..','.#2#4443321#..','..#4333221#...','...#22111#....','....#####.....']]
+];
+function art([name,colors,rows]){
+ const palette=['#193d57',...colors.split(' ').map(c=>'#'+c)];
+ return '<svg viewBox="0 0 16 15" shape-rendering="crispEdges" aria-hidden="true">'+rows.map((row,y)=>[...row].map((c,x)=>c==='.'?'':'<rect x="'+(x+1)+'" y="'+(y+1)+'" width="1" height="1" fill="'+palette[c==='#'?0:+c]+'"/>').join('')).join('')+'</svg>';
+}
+const icons=shells.map(art);
+let first,turns,pairs,timer,best=0;
+try{best=Number(localStorage.getItem('seasidePairsBest'))||0}catch{}
+$('best').textContent=best||'—';
+function hide(tile){
+ tile.classList.remove('open');
+ tile.setAttribute('aria-label','Tile '+tile.dataset.pos+', face down');
+}
+function flip(tile){
+ if(timer||tile.classList.contains('open'))return;
+ const id=tile.dataset.id,name=shells[id][0];
+ tile.classList.add('open');
+ tile.setAttribute('aria-label','Tile '+tile.dataset.pos+', '+name);
+ if(!first){first=tile;note.textContent=name+'! Find its twin.';return}
+ const other=first;first=null;
+ $('turns').textContent=++turns;
+ if(other.dataset.id!==id){
+  note.textContent='Try again!';
+  timer=setTimeout(()=>{hide(other);hide(tile);timer=null;note.textContent='Pick another two tiles.'},900);
+  return;
+ }
+ for(const card of [other,tile]){
+  card.classList.add('matched');card.setAttribute('aria-disabled','true');card.setAttribute('aria-label',name+', matched');
+ }
+ $('pairs').textContent=++pairs+'/6';
+ note.textContent='A pair! Keep going.';
+ if(pairs===6){
+  const record=!best||turns<best;
+  if(record){best=turns;$('best').textContent=best;try{localStorage.setItem('seasidePairsBest',best)}catch{}}
+  note.className='win';note.textContent='You won in '+turns+' turns! '+(record?'New best! ':'')+'Shuffle to play again.';
+ }
+}
+function shuffle(){
+ clearTimeout(timer);timer=first=null;turns=pairs=0;
+ $('turns').textContent=0;$('pairs').textContent='0/6';note.className='';note.textContent='Pick a tile to start.';
+ const deck=[0,1,2,3,4,5,0,1,2,3,4,5];
+ for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+ board.replaceChildren();
+ deck.forEach((id,i)=>{
+  const tile=document.createElement('button');tile.type='button';tile.className='tile';tile.dataset.id=id;tile.dataset.pos=i+1;
+  tile.innerHTML=icons[id];hide(tile);tile.onclick=()=>flip(tile);board.append(tile);
+ });
+}
+$('shuffle').onclick=shuffle;shuffle();
+</script>
+</body>
+</html>

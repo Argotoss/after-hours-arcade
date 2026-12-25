@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#151422">
+  <title>Cloud Choir</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="landscape.js"></script>
+  <script defer src="choir.js"></script>
+  <script defer src="flight.js"></script>
+</head>
+<body>
+  <main>
+    <section class="sky" aria-label="Flight instrument">
+      <canvas id="vista" aria-hidden="true"></canvas>
+      <canvas id="flight" tabindex="0" role="application" aria-label="Play the flock"
+        aria-describedby="sky-help">Draw to guide the birds, or use the arrow keys to move them.</canvas>
+      <p class="sr" id="sky-help">Drag or tap the sky to start the choir. Higher birds sing higher notes. Use the arrow keys to move, Enter to play a note, N for a new flight, or Space to play and pause.</p>
+      <header>
+        <h1>
+          <svg class="logo" viewBox="0 0 56 48" fill="currentColor" aria-hidden="true">
+            <path d="M1 22Q14 18 24 26Q34 10 54 11Q34 17 26 35Q18 25 1 22Z"/>
+            <path d="M5 8Q13 7 19 11Q25 3 35 3Q24 7 20 17Q14 10 5 8ZM27 37Q36 34 40 37Q45 30 55 29Q45 33 41 43Q36 38 27 37Z"/>
+          </svg>
+          <span>Cloud Choir</span>
+        </h1>
+        <div class="tools">
+          <button type="button" class="plain" id="help" aria-label="How to play" title="How to play (?)">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4.2 2.4c-1.1.7-1.5 1-1.5 2.4M12 17v.1" stroke-width="1.85"/></svg>
+            <span>How to play</span>
+          </button>
+          <div class="volume">
+            <button type="button" class="plain" id="mute" aria-label="Mute" title="Mute (M)">
+              <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="loud" d="M16 8.5a5 5 0 0 1 0 7M18.8 5a9.5 9.5 0 0 1 0 14"/><path class="silent" d="m16 9 6 6m-6 0 6-6"/></svg>
+            </button>
+            <input id="volume" type="range" min="0" max="100" value="65" aria-label="Master volume">
+          </div>
+          <button type="button" id="play" title="Play or pause (Space)">
+            <svg viewBox="0 0 22 22" fill="currentColor" stroke="none" aria-hidden="true"><path class="start" d="M5 3.9Q5 1.8 7 3L19 10Q20.7 11 19 12L7 19Q5 20.2 5 18Z"/><path class="stop" d="M5 3h4v16H5zM13 3h4v16h-4z"/></svg>
+            <span>Play</span>
+          </button>
+        </div>
+      </header>
+      <div class="stage-bar">
+        <div class="music" aria-label="Current chord and tempo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg>
+          <span id="chord">Dm9</span><i></i><span id="bpm">72 BPM</span>
+        </div>
+        <div class="guide" id="guide">
+          <svg viewBox="0 0 42 25" aria-hidden="true"><path d="M1 18C7 8 21 5 20 13S8 12 16 6Q22 1 30 5" stroke-dasharray="2.5 3.5"/><path d="M27 10l13 6-6 1-2 6z"/></svg>
+          <span>Draw in the sky to play</span>
+        </div>
+        <div class="actions">
+          <button type="button" id="new" title="New flight (N)">
+            <svg viewBox="0 0 24 24"><path d="M3 6h2q3 0 6 6t6 6h4m-3-3 3 3-3 3M3 18h2q1.8 0 4-3m5-6q1.5-3 3-3h4m-3-3 3 3-3 3"/></svg>
+            New flight
+          </button>
+          <button type="button" id="reset" aria-label="Restart scene" title="Restart scene (R)">
+            <svg viewBox="0 0 24 24"><path d="M4 10a8.4 8.4 0 1 1 1.5 7M4 4v6h6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="toast" role="status" aria-live="polite"></div>
+    </section>
+    <section class="deck" aria-label="Instrument controls">
+      <div class="panel scenes" role="group" aria-labelledby="scenes-label">
+        <h2 id="scenes-label">Scenes</h2>
+        <div class="options">
+          <button type="button" aria-pressed="true" title="Afterglow (1)"><canvas aria-hidden="true"></canvas><span>Afterglow</span></button>
+          <button type="button" aria-pressed="false" title="Blue hour (2)"><canvas aria-hidden="true"></canvas><span>Blue hour</span></button>
+          <button type="button" aria-pressed="false" title="Daybreak (3)"><canvas aria-hidden="true"></canvas><span>Daybreak</span></button>
+          <button type="button" aria-pressed="false" title="Aurora (4)"><canvas aria-hidden="true"></canvas><span>Aurora</span></button>
+        </div>
+      </div>
+      <div class="panel sound" role="group" aria-labelledby="sound-label">
+        <h2 id="sound-label">Sound</h2>
+        <div class="options">
+          <label class="dial">
+            <span class="knob"><output aria-hidden="true">36</output><input type="range" id="birds" min="8" max="64" value="36" aria-label="Number of birds"></span>
+            <span>Birds</span>
+          </label>
+          <label class="dial">
+            <span class="knob"><output aria-hidden="true">55</output><input type="range" id="bass" min="0" max="100" value="55" aria-label="Bass level"></span>
+            <span>Bass</span>
+          </label>
+          <label class="dial">
+            <span class="knob"><output aria-hidden="true">48</output><input type="range" id="space" min="0" max="100" value="48" aria-label="Reverb and echo"></span>
+            <span>Space</span>
+          </label>
+        </div>
+      </div>
+      <div class="panel weather" role="group" aria-labelledby="weather-label">
+        <h2 id="weather-label">Weather</h2>
+        <div class="options">
+          <button type="button" aria-pressed="true" title="Clear (W to cycle)">
+            <span class="weather-icon"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="6.6"/><path d="M16 2v3m0 22v3M2 16h3m22 0h3M6 6l2.2 2.2m15.6 15.6L26 26M6 26l2.2-2.2M23.8 8.2 26 6"/></svg></span>
+            <span>Clear</span>
+          </button>
+          <button type="button" aria-pressed="false" title="Breeze (W to cycle)">
+            <span class="weather-icon"><svg viewBox="0 0 32 32"><path d="M3 12h12a4 4 0 1 0-4-4M2 17h23a4 4 0 1 0-4-4M6 22h12a3.5 3.5 0 1 1-3.5 3.5"/></svg></span>
+            <span>Breeze</span>
+          </button>
+          <button type="button" aria-pressed="false" title="Rain (W to cycle)">
+            <span class="weather-icon"><svg viewBox="0 0 32 32"><path d="M8 19a5.6 5.6 0 0 1 .3-11A8 8 0 0 1 23.5 10 4.6 4.6 0 1 1 25 19H8ZM11 23l-2 4m8-4-3 6m9-6-2 4"/></svg></span>
+            <span>Rain</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="instructions" aria-labelledby="help-title">
+    <form method="dialog"><button class="plain" aria-label="Close instructions" autofocus><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form>
+    <h2 id="help-title">How to play</h2>
+    <p>Press <strong>Play</strong> or draw a line in the sky. The birds follow your hand and sing along the path. Tap anywhere for a single bell note.</p>
+    <p>Guide them higher to lift the melody. A wider flock opens the stereo field. Steeper curves bring out the upper voices.</p>
+    <p>Pick a scene for a new harmony and tempo. Drag the dials up or right to add birds, deepen the bass or lengthen the echo. Weather changes the sky and sound together.</p>
+    <dl>
+      <div><dt>Play or pause</dt><dd><kbd>Space</kbd></dd></div>
+      <div><dt>Move the flock</dt><dd><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></dd></div>
+      <div><dt>Play a bell</dt><dd><kbd>Enter</kbd> on sky</dd></div>
+      <div><dt>Scenes</dt><dd><kbd>1</kbd> – <kbd>4</kbd></dd></div>
+      <div><dt>New flight / undo</dt><dd><kbd>N</kbd> <kbd>Z</kbd></dd></div>
+      <div><dt>Weather / mute</dt><dd><kbd>W</kbd> <kbd>M</kbd></dd></div>
+      <div><dt>Restart this scene</dt><dd><kbd>R</kbd></dd></div>
+    </dl>
+    <p class="fine">Playback pauses when you leave this tab. Press Play to return.</p>
+  </dialog>
+  <noscript>Cloud Choir needs JavaScript and a browser with Web Audio.</noscript>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Starmaker’s Desk · The Infinite Library</title>
+<meta name="description" content="Draw constellations on a midnight star chart, then solve your own one-stroke tracing puzzle or explore three handmade challenges in The Infinite Library.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#f2d394;--mint:#85e7d5;--dim:#a1bfc5;--line:#294857}
+body{margin:0;background:radial-gradient(ellipse at 50% 20%,#123541,transparent 65%),#06111e;color:#edf5ee;font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+main{width:min(960px,94%);margin:auto;padding:28px 0}
+header{text-align:center}
+.kicker,small{font-size:10px;font-weight:650;letter-spacing:.23em;text-transform:uppercase;color:var(--gold)}
+h1{font:normal clamp(32px,5vw,54px)/1.15 Georgia,serif;letter-spacing:-.035em;margin:8px 0 20px}
+nav,footer,.group,.status{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav,footer,.status{justify-content:space-between}
+button,select{font:inherit;font-size:14px;cursor:pointer;background:#102733;color:#d4e5e7;border:1px solid #335361;border-radius:8px;padding:10px 16px;min-height:42px}
+button:hover:not(:disabled),select:hover{border-color:var(--mint);color:white}
+button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+button[aria-pressed=true],#next{background:var(--gold);color:#152535;border-color:var(--gold);font-weight:650}
+button[aria-pressed=true]:hover:not(:disabled),#next:hover{color:#152535;background:#ffe4ae}
+.chart{margin:14px 0;border:1px solid #617467;box-shadow:0 20px 60px #0004,inset 0 0 60px #0006;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse at 53% 55%,#104351 0,#0a2339 50%,#060f20 100%);position:relative}
+svg{display:block;width:100%;max-height:58vh;touch-action:manipulation;user-select:none;cursor:crosshair}
+.star{cursor:pointer;outline:none}
+.star:hover .ring,.star:focus-visible .ring{stroke:white;stroke-width:2}
+.status{background:#0b1c2be8;border-top:1px solid var(--line);padding:14px 18px;gap:10px}
+#note{flex:1;min-width:190px}
+#count{font-variant-numeric:tabular-nums;color:var(--mint);font-size:13px;letter-spacing:.04em}
+#tip{color:var(--dim);margin:14px 0 0;text-align:center;font-size:13px}
+#clear{background:none;color:var(--dim)}
+.win #note{font:normal 23px Georgia,serif;color:var(--gold)}
+.win .status{background:#123a3c}
+.win .star{filter:drop-shadow(0 0 6px #ffe4a0)}
+[hidden]{display:none}
+@media(max-width:600px){main{padding-top:18px}nav,footer{justify-content:center}button,select{padding:9px 12px}.status{padding:12px}#note{min-width:100%}svg{max-height:none}nav .group{width:100%;justify-content:center}small{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="kicker">✧ &nbsp; The Infinite Library &nbsp; ✧</div><h1>The Starmaker’s Desk</h1></header>
+<nav aria-label="Star chart controls">
+<div class="group"><button id="draw">✧ &nbsp;Design</button><button id="play">▷ &nbsp;Trace</button></div>
+<div class="group"><small>Star chart</small><select id="charts" aria-label="Choose a constellation"><option value="0">01 · The Kite</option><option value="1">02 · Twin Wings</option><option value="2">03 · The Lantern</option><option value="3">My constellation</option></select></div>
+</nav>
+<section class="chart" id="panel">
+<svg id="sky" viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" aria-label="Interactive constellation chart">
+<defs>
+<radialGradient id="halo"><stop stop-color="#87f8eb" stop-opacity=".55"/><stop offset="1" stop-color="#49d6e0" stop-opacity="0"/></radialGradient>
+<filter id="light" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs>
+<g id="dust" pointer-events="none"></g>
+<g fill="none" stroke="#88c9c8" opacity=".16" pointer-events="none">
+<circle cx="400" cy="220" r="189" stroke-dasharray="2 7"/><circle cx="400" cy="220" r="177"/><circle cx="400" cy="220" r="118" stroke-dasharray="1 9"/>
+<path d="M400 15V425M42 220H758" stroke-dasharray="3 9"/>
+</g>
+<g stroke="#cbb781" fill="none" opacity=".76" pointer-events="none"><path d="M20 53V20H53M747 20H780V53M20 387V420H53M747 420H780V387"/><path d="M400 12l4 9-4 9-4-9zM400 410l4 9-4 9-4-9z"/></g>
+<g id="links" pointer-events="none"></g><g id="stars"></g>
+</svg>
+<div class="status" role="status"><span id="note"></span><span id="count"></span><button hidden id="next">Next chart →</button></div>
+</section>
+<footer><div class="group"><button id="undo">↶ &nbsp;Undo</button><button id="reset">Reset</button><button id="clear">New chart</button></div><small id="label">One stroke · No repeats</small></footer>
+<p id="tip"></p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const presets=[
+ {p:[[400,62],[248,190],[400,285],[552,190],[474,352],[420,395]],e:[[0,1],[1,2],[2,3],[3,0],[1,3],[2,4],[4,5],[2,5]]},
+ {p:[[400,216],[244,72],[132,180],[242,344],[556,72],[668,180],[558,344]],e:[[0,1],[1,2],[2,3],[3,0],[0,4],[4,5],[5,6],[6,0],[1,3],[4,6],[1,4]]},
+ {p:[[400,45],[260,145],[540,145],[260,293],[540,293],[400,395],[400,219]],e:[[0,1],[0,2],[1,2],[1,3],[2,4],[3,4],[3,5],[4,5],[1,6],[6,4],[2,6],[6,3]]}
+];
+const copy=x=>JSON.parse(JSON.stringify(x));
+let custom={p:[],e:[]},graph,design=false,selected=-1,trail=[],used=[],history=[],origin,chart=0;
+let seed=394;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+$('dust').innerHTML=Array.from({length:320},()=>'<circle cx="'+rand()*800+'" cy="'+rand()*440+'" r="'+(.3+rand()**3*1.35)+'" opacity="'+(.15+rand()*.65)+'" fill="'+(rand()>.82?'#f8d091':'#bde6ef')+'"/>').join('');
+function edge(a,b){return graph.e.findIndex(([i,j])=>i===a&&j===b||i===b&&j===a)}
+function problem(){
+ if(!graph.e.length)return 'Connect at least two stars before tracing.';
+ let degree=graph.p.map(()=>0),seen=new Set([0]);
+ for(const [a,b] of graph.e){degree[a]++;degree[b]++}
+ for(let i=0;i<graph.p.length;i++)for(const [a,b] of graph.e){if(seen.has(a))seen.add(b);if(seen.has(b))seen.add(a)}
+ if(seen.size!==graph.p.length)return 'Join all the stars into one connected chart.';
+ let odd=degree.filter(d=>d%2).length;
+ return odd>2?odd+' stars have odd numbers of lines. Aim for two or zero.':'';
+}
+function render(message=''){
+ const win=!design&&used.length===graph.e.length&&used.length>0;
+ const active=design?selected:trail.at(-1);
+ $('panel').classList.toggle('win',win);
+ $('draw').setAttribute('aria-pressed',design);
+ $('play').setAttribute('aria-pressed',!design);
+ $('next').hidden=!win;
+ $('undo').disabled=design?!history.length:!trail.length;
+ $('label').textContent=design?'Chart workshop':'One stroke · No repeats';
+ $('count').textContent=design?graph.p.length+' stars · '+graph.e.length+' lines':used.length+' / '+graph.e.length+' lines';
+ const stuck=!design&&!win&&trail.length&&!graph.e.some((pair,k)=>!used.includes(k)&&pair.includes(active));
+ $('note').textContent=win?'✦ Constellation complete!':message||(design?(selected<0?'Tap empty sky to add a star, or select an existing star.':'Tap another star to toggle a line, or empty sky to extend.'):(stuck?'Dead end. Undo a step or reset the trail.':trail.length?'Follow an unused line to the next star.':'Choose a starting star. Trace every line exactly once.'));
+ $('tip').textContent=design?'Tap the selected star to end a chain. Choose Trace to play your design.':'You can revisit stars. Crossings only count where a star is marked.';
+ $('links').innerHTML=graph.e.map(([i,j],k)=>{
+ const [x,y]=graph.p[i],[u,v]=graph.p[j],lit=used.includes(k);
+ const path='<path d="M'+x+' '+y+' L'+u+' '+v+'"';
+ return (lit?path+' stroke="#ffca68" opacity=".55" stroke-width="8" filter="url(#light)"/>':'')+path+' stroke="'+(lit?'#ffdc90':'#83cfcf')+'" stroke-width="'+(lit?4:2.4)+'" '+(lit?'':'stroke-dasharray="6 5"')+'/>';
+ }).join('');
+ $('stars').innerHTML=graph.p.map(([x,y],i)=>{
+ const current=active===i,lit=trail.includes(i)||current,c=lit?'#ffe09b':'#9af2e6';
+ return '<g class="star" data-i="'+i+'" role="button" tabindex="0" aria-label="Star '+(i+1)+(current?', selected':'')+'" transform="translate('+x+' '+y+')"><circle r="26" fill="url(#halo)"/><circle class="ring" r="'+(current?17:11)+'" fill="#0b283b" stroke="'+c+'" stroke-width="'+(current?3:1.2)+'"/><path d="M0 -13L3 -3 12 0 3 3 0 13 -3 3 -12 0 -3 -3Z" fill="'+c+'"/><circle r="2.8" fill="white"/><circle r="23" fill="transparent"/></g>';
+ }).join('');
+}
+function restart(){selected=-1;trail=[];used=[];render()}
+function load(i){
+ chart=i;$('charts').value=String(i);design=i===3;
+ graph=copy(design?custom:presets[i]);origin=copy(graph);history=[];restart();
+}
+function save(){custom=copy(graph);chart=3;$('charts').value='3'}
+function remember(){history.push({graph:copy(graph),selected})}
+function choose(i){
+ if(design){
+ if(selected===i){selected=-1;render();return}
+ if(selected>=0){remember();let k=edge(selected,i);if(k<0)graph.e.push([selected,i]);else graph.e.splice(k,1);save()}
+ selected=i;render();return;
+ }
+ if(used.length===graph.e.length)return;
+ if(trail.length){
+ let k=edge(trail.at(-1),i);
+ if(k<0)return render('Choose a star linked to the gold ring.');
+ if(used.includes(k))return render('That line is already traced. Try a dashed line.');
+ used.push(k);
+ }
+ trail.push(i);render();
+}
+$('sky').addEventListener('click',event=>{
+ let target=event.target.closest('.star');
+ if(target)return choose(Number(target.dataset.i));
+ if(!design)return;
+ const pos=new DOMPoint(event.clientX,event.clientY).matrixTransform($('sky').getScreenCTM().inverse());
+ let x=Math.round(pos.x),y=Math.round(pos.y);
+ if(x<26||y<26||x>774||y>414)return render('Place stars inside the chart border.');
+ if(graph.p.some(([u,v])=>Math.hypot(u-x,v-y)<48))return render('Leave a little more space between stars.');
+ remember();let i=graph.p.push([x,y])-1;
+ if(selected>=0)graph.e.push([selected,i]);
+ selected=i;save();render();
+});
+$('stars').addEventListener('keydown',event=>{
+ if(event.key==='Enter'||event.key===' '){event.preventDefault();let i=Number(event.target.dataset.i);choose(i);$('stars').children[i]?.focus()}
+});
+$('draw').onclick=()=>{if(!design){design=true;origin=copy(graph);history=[];restart()}};
+$('play').onclick=()=>{if(!design)return;let error=problem();if(error)return render(error);design=false;restart()};
+$('charts').onchange=e=>load(Number(e.target.value));
+$('undo').onclick=()=>{
+ if(design){let prev=history.pop();if(!prev)return;graph=prev.graph;selected=prev.selected;save()}
+ else{trail.pop();used.pop()}
+ render();
+};
+$('reset').onclick=()=>{if(design){remember();graph=copy(origin);save()}restart()};
+$('clear').onclick=()=>{if(!design){design=true;history=[];origin=copy(graph)}remember();graph={p:[],e:[]};save();restart()};
+$('next').onclick=()=>load((chart+1)%3);
+load(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Negative — Observatory Darkroom</title>
+<meta name="description" content="Move burn and dodge masks across three astronomical plates. Match the densities and discover what the observatory captured.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#ffe6c3;--dim:#c29986;--red:#ff7152;--edge:#69332a;--ink:#180d0e}
+body{margin:0;background:radial-gradient(ellipse at 86% 0,#66170f66,transparent 52%),radial-gradient(ellipse at 18% 44%,#4c1a1599,transparent 62%),repeating-linear-gradient(86deg,#ffffff02 0 1px,transparent 1px 5px),#130c0e;color:var(--paper);font:15px/1.45 system-ui,sans-serif;min-height:100svh}
+button{color:inherit;background:linear-gradient(#3c211f,#281718);border:1px solid var(--edge);box-shadow:inset 0 1px #ffffff0b,0 2px 3px #10070966;border-radius:6px;cursor:pointer;font:inherit;transition:background .15s,border-color .15s;touch-action:manipulation}
+button:hover{border-color:#e48c68}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:2px solid #fff3af;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+button[aria-pressed=true]{color:#ffe7c0;border-color:var(--red);background:linear-gradient(150deg,#813223,#501f19);box-shadow:inset 0 0 12px #fb50311f}
+[hidden]{display:none!important}
+main{width:min(1170px,94vw);margin:auto;padding:clamp(16px,4vh,46px) 0}
+header,.row,.status,.actions,.modes,.masks,.shelf,.brand,.signal,.plateNo{display:flex;align-items:center}
+header,.row,.status,.shelf{justify-content:space-between}
+header{padding-bottom:22px;border-bottom:1px solid var(--edge);margin-bottom:26px}
+.brand{gap:17px}
+.logo{width:63px;height:63px;color:#ed8061}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.04}
+h1{font-size:clamp(34px,4.4vw,55px);letter-spacing:-.045em}
+h2{font-size:clamp(26px,3vw,37px);letter-spacing:-.035em}
+.micro,.status,.actions,.key,.tag,.counter{font:11px/1.4 'SFMono-Regular',Consolas,monospace;text-transform:uppercase;letter-spacing:.13em}
+.micro,.status,.key{color:var(--dim)}
+.brand .micro{color:#e99777;margin-top:5px}
+.signal{gap:11px;color:#ff9177}
+.lamp{width:12px;height:12px;border:1px solid #ffb491;border-radius:50%;background:#ff4d31;box-shadow:0 0 6px red,0 0 22px 6px #ff321788}
+.work{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,31%,366px);gap:clamp(22px,3vw,42px);align-items:start}
+.plateNo{gap:14px}
+.tag{color:#ff9979;letter-spacing:.11em}
+.counter{letter-spacing:.05em;color:#e5b699}
+.shelf{margin:0 0 16px}
+.tray{position:relative;background:linear-gradient(145deg,#66382e,#321a19 50%,#512a23);padding:clamp(12px,2.1vw,25px);border:1px solid #99533d;border-radius:16px;box-shadow:inset 0 2px 1px #ffbd8b45,inset 0 -3px 1px #100709aa,0 12px 30px #04010366}
+.tray:before{content:'';position:absolute;inset:7px;box-shadow:inset 2px 4px 8px #000b,0 1px #ffc39c30;border-radius:10px;background:#1a0c0c}
+#plate{isolation:isolate;display:block;width:100%;height:auto;position:relative;touch-action:none;cursor:crosshair;outline-offset:6px;user-select:none;-webkit-user-select:none;box-shadow:2px 3px 9px #000a}
+#plate.done{cursor:default;touch-action:auto}
+#photo,#wash{transition:opacity .6s,filter .6s}
+#zones rect{transition:fill-opacity .28s}
+#zones text{font:600 19px ui-monospace,monospace;letter-spacing:1px}
+#mask path{stroke-dasharray:8 5;animation:travel 5s linear infinite}
+@keyframes travel{to{stroke-dashoffset:-52}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.paused *{animation-play-state:paused!important}
+.status{margin-top:16px;gap:12px;letter-spacing:.07em}
+#peek{font:inherit;text-transform:uppercase;letter-spacing:.05em;padding:8px 13px}
+#progress{flex:1;display:grid;grid-template-columns:repeat(12,1fr);gap:3px;max-width:180px}
+#progress i{height:5px;background:#542e28;border-radius:1px}
+#progress .lit{background:#ffb985}
+.deck{background:linear-gradient(135deg,#3b211e,#211315 85%);border:1px solid #6b352d;border-radius:12px;box-shadow:0 16px 38px #0003,inset 0 1px #ffdeb615;padding:clamp(17px,2vw,26px)}
+.deck .micro{display:block;margin-bottom:9px}
+.modes,.masks,.actions{gap:8px}
+.modes button,.masks button,.actions button{flex:1;min-width:0}
+.modes button{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 3px;font-weight:600}
+.modes svg{width:27px;height:27px;stroke:currentColor;fill:none;stroke-width:1.5}
+.modes b{font:13px monospace;color:#ffc69b}
+.masks button{padding:10px 0 8px;font-size:13px}
+.masks svg{display:block;width:53px;height:40px;margin:auto auto 6px}
+.group{margin:20px 0}
+.guide{font-size:14px;color:#e4bfb0;line-height:1.52}
+.guide strong{color:var(--paper);font-weight:600}
+.primary{display:flex;align-items:center;justify-content:center;width:100%;gap:12px;padding:14px 10px;background:linear-gradient(#ffab7b,#f17b54);color:#31130f;font-weight:700;border-color:#ffc39a;box-shadow:0 3px 0 #9c3d26,0 2px 24px #e5532826;font-size:16px}
+.primary:hover{background:#ffb388}
+.primary svg{width:23px}
+.actions{margin-top:15px}
+.actions button{font:13px system-ui;padding:9px 0}
+#feedback{margin-top:14px;color:#ffc298;font-size:13px;min-height:2.9em}
+.key{margin:23px 0 0;letter-spacing:.04em;text-align:center;line-height:1.9}
+kbd{font:inherit;color:#ffe1bf}
+#reveal h2{margin:15px 0}
+#reveal .primary{margin:24px 0 14px}
+#seal{width:100px;display:block;margin:10px auto 28px;color:#f68c69}
+#archive{display:flex;gap:8px;margin-top:20px}
+#archive button{flex:1;padding:9px 0}
+@media(min-width:881px) and (max-height:820px){main{padding:15px 0;width:min(1080px,94vw)}header{margin-bottom:16px;padding-bottom:14px}h1{font-size:40px}.logo{width:48px;height:48px}.group{margin:14px 0}.deck{padding:19px}.key{margin-top:12px}.tray{padding:18px}}
+@media(max-width:880px){main{width:min(680px,94vw);padding:15px 0}.work{grid-template-columns:1fr;gap:17px}header{margin-bottom:16px;padding-bottom:14px}.logo{width:44px;height:44px}.brand{gap:9px}.brand .micro,.signal{font-size:9px}.deck{padding:15px}.group{margin:13px 0}.modes button{padding:9px 0}.masks button{padding:6px 0}.masks svg{height:32px;margin-bottom:3px}.key{display:none}.shelf{margin-bottom:11px}.status{margin-top:10px}.guide{font-size:13px}.actions{margin-top:12px}#feedback{min-height:1.45em;margin-top:11px}.tray{padding:14px}#seal{display:none}}
+@media(max-width:510px){.signal span:last-child{display:none}.signal{padding:10px}.plateNo{gap:9px}.tag,.counter,.status{font-size:10px}.status{gap:8px}#peek{padding:7px}.brand .micro{letter-spacing:.1em}h2{font-size:24px}.deck .micro{font-size:10px;margin-bottom:6px}#zones text{font-size:23px}.logo{width:38px}.masks button{font-size:12px}.modes button{font-size:14px}.tray{padding:11px}.tray:before{inset:4px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg class="logo" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<circle cx="36" cy="36" r="34"/><circle cx="36" cy="36" r="29" stroke-dasharray="1 4"/>
+<path d="M12 49h48M17 49v9h38v-9M19 48a17 17 0 0 1 34 0M26 48a19 19 0 0 1 9-16l5 4-5 12M29 33l-8-12 5-3 10 13M19 22l8-6M43 14v16m-8-8h16m-13-5 10 10m0-10L38 27"/>
+</svg>
+<div><h1>The Negative</h1><p class="micro">North Ridge Observatory &nbsp; / &nbsp; Darkroom</p></div>
+</div>
+<div class="signal micro"><span class="lamp"></span><span id="light">Safelight on</span></div>
+</header>
+<div class="work">
+<section>
+<div class="shelf"><div class="plateNo"><span id="number" class="tag"></span><h2 id="name"></h2></div><span class="counter" id="moves"></span></div>
+<div class="tray">
+<svg id="plate" viewBox="0 0 720 504" tabindex="0" role="application" aria-label="Photographic plate, four columns and three rows. Tap or use arrows to position the mask. Space exposes it.">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0d111d"/><stop offset=".58" stop-color="#3b4554"/><stop offset="1" stop-color="#f8d3a5"/></linearGradient>
+<radialGradient id="moon" cx=".35" cy=".29" r=".72"><stop stop-color="#fff6da"/><stop offset=".7" stop-color="#e0c49f"/><stop offset="1" stop-color="#85786c"/></radialGradient>
+<radialGradient id="glow"><stop stop-color="#ffe4bb" stop-opacity=".5"/><stop offset="1" stop-color="#ffe4bb" stop-opacity="0"/></radialGradient>
+<radialGradient id="edge"><stop offset=".53" stop-color="#0a0204" stop-opacity="0"/><stop offset="1" stop-color="#0a0204" stop-opacity=".62"/></radialGradient>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/></filter>
+<filter id="fog"><feTurbulence type="fractalNoise" baseFrequency=".011 .021" numOctaves="4" seed="41" result="cloud"/><feDisplacementMap in="SourceGraphic" in2="cloud" scale="70" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs>
+<rect width="720" height="504" fill="#21131a"/>
+<g id="photo"></g>
+<rect width="720" height="504" filter="url(#grain)" opacity=".15" pointer-events="none"/>
+<rect width="720" height="504" fill="url(#edge)" pointer-events="none"/>
+<rect id="wash" width="720" height="504" fill="#a82613" style="mix-blend-mode:color"/>
+<g id="zones"></g><g id="mask"></g>
+<rect x="3" y="3" width="714" height="498" stroke="#ffe2b7" stroke-width="6" fill="none" opacity=".8" pointer-events="none"/>
+</svg>
+</div>
+<div class="status"><span id="count"></span><div id="progress" aria-hidden="true"></div><button id="peek" aria-pressed="false">View print</button></div>
+</section>
+<aside class="deck">
+<div id="controls">
+<p class="guide"><strong>Match each reading to its target.</strong> Tap or drag to place the mask. Expose all outlined cells together. The number on the right is the target.</p>
+<div class="group"><span class="micro">01 &nbsp; Exposure</span><div class="modes">
+<button id="burn" title="B" aria-pressed="true"><svg viewBox="0 0 32 32"><path d="M2 5h28v8H2zM13 13 5 29m14-16 8 16M16 13v16M6 9h20" /><circle cx="16" cy="9" r="3" fill="currentColor"/></svg>Burn <b>+1</b></button>
+<button id="dodge" title="D" aria-pressed="false"><svg viewBox="0 0 32 32"><ellipse cx="12" cy="12" rx="9" ry="8" transform="rotate(-35 12 12)"/><path d="m18 18 11 11M5 11q5-6 10-6m-6 12 9-9"/></svg>Dodge <b>−1</b></button>
+</div></div>
+<div class="group"><span class="micro">02 &nbsp; Mask shape</span><div class="masks" id="shapes"></div></div>
+<button id="expose" class="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="m9 2 5 9m5-7-6 10m9-5H11m4 13-5-9m-5 7 6-10M2 15h11"/></svg><span id="action">Burn plate +1</span></button>
+<div class="actions"><button id="undo" title="Z">↶ Undo</button><button id="hint" title="H">Hint</button><button id="reset" title="R">Reset</button></div>
+<p id="feedback" aria-live="polite"></p>
+</div>
+<div id="reveal" hidden>
+<svg id="seal" viewBox="0 0 100 100" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="41" stroke-dasharray="2 3"/><path d="M22 50h56M50 22v56M29 29l42 42M29 71l42-42"/><circle cx="50" cy="50" r="21" fill="#321b19"/><path d="m38 50 9 9 16-19" stroke-width="3"/></svg>
+<span class="micro" id="fixed"></span><h2 id="headline"></h2><p class="guide" id="story"></p>
+<button class="primary" id="next"></button><div id="archive"></div>
+</div>
+</aside>
+</div>
+<p class="key"><kbd>↑ ↓ ← →</kbd> Move &nbsp; · &nbsp; <kbd>1–3</kbd> Mask &nbsp; · &nbsp; <kbd>B / D</kbd> Exposure &nbsp; · &nbsp; <kbd>Space</kbd> Expose &nbsp; · &nbsp; <kbd>Z</kbd> Undo &nbsp; · &nbsp; <kbd>H</kbd> Hint &nbsp; · &nbsp; <kbd>R</kbd> Reset</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const shapes=[['Square',2,2],['Row',3,1],['Column',1,3]];
+const plates=[
+ {name:'Moonrise',title:'First light',story:'A clean lunar limb above the west dome. The same faint streak crosses the next negative, taken six hours later.',plan:[[0,0,0,1],[0,1,1,1],[0,2,0,-1]]},
+ {name:'The crossing',title:'A second shadow',story:'The streak resolves into a ring of dust. Its shadow falls toward the star. The last plate was found loose in the camera.',plan:[[1,0,0,1],[2,1,0,-1],[0,2,1,1],[1,1,1,-1],[0,0,1,1]]},
+ {name:'Parallax',title:'The impossible plate',story:'Trace any edge. Each beam passes in front of the next, yet the last passes in front of the first. There is no way to build what the telescope saw.',plan:[[0,1,0,1],[2,0,0,-1],[1,1,2,1],[0,2,1,-1],[2,2,0,1],[1,0,1,-1],[0,0,0,-1]]}
+];
+let index=0,mode=1,shape=0,x=0,y=0,density,target,historyList,done=false,peek=false,solved=0,drag=null;
+const counts=[];
+function cells(s,a,b){
+ const ids=[];
+ for(let j=0;j<shapes[s][2];j++)for(let i=0;i<shapes[s][1];i++)ids.push((b+j)*4+a+i);
+ return ids;
+}
+function apply(arr,[s,a,b,d]){for(const i of cells(s,a,b))arr[i]+=d}
+function clamp(){x=Math.max(0,Math.min(x,4-shapes[shape][1]));y=Math.max(0,Math.min(y,3-shapes[shape][2]))}
+function choose(s,d){shape=s;mode=d;clamp();peek=false;draw()}
+function feedback(t){$('feedback').textContent=t}
+function start(n,view=false){
+ index=n;done=view;peek=false;drag=null;historyList=[];shape=0;mode=1;x=0;y=0;
+ target=Array(12).fill(4);
+ plates[n].plan.forEach(m=>apply(target,m));
+ density=view?target.slice():Array(12).fill(4);
+ $('number').textContent='0'+(n+1)+' / 03';$('name').textContent=plates[n].name;
+ $('photo').innerHTML=art(n);
+ feedback(n===0?'Try burning the upper-left square. Overlapping cells change twice.':'Tap the plate to place a mask. Hint sets up a useful move.');
+ draw();if(view)showPrint();
+}
+function draw(){
+ const good=density.map((v,i)=>v===target[i]),total=good.filter(Boolean).length;
+ $('count').textContent=total+' / 12 matched';
+ $('progress').innerHTML=good.map(b=>'<i class="'+(b?'lit':'')+'"></i>').join('');
+ const moves=done?counts[index]:historyList.length;
+ $('moves').textContent=moves+(moves===1?' move':' moves');
+ $('controls').hidden=done;$('reveal').hidden=!done;$('peek').hidden=done;
+ $('plate').classList.toggle('done',done);
+ $('light').textContent=done?'Plate fixed':'Safelight on';
+ $('wash').style.opacity=done?0:.78;
+ $('photo').style.opacity=done?1:.66+total*.025;
+ $('peek').textContent=peek?'Show mask':'View print';
+ $('peek').setAttribute('aria-pressed',peek);
+ $('undo').disabled=!historyList.length;
+ $('burn').setAttribute('aria-pressed',mode===1);$('dodge').setAttribute('aria-pressed',mode===-1);
+ [...$('shapes').children].forEach((el,i)=>el.setAttribute('aria-pressed',i===shape));
+ $('action').textContent=mode>0?'Burn plate +1':'Dodge plate −1';
+ let zones='';
+ if(!done)for(let i=0;i<12;i++){
+  const a=i%4*180,b=Math.floor(i/4)*168,v=density[i],delta=v-target[i],ok=good[i];
+  zones+='<g transform="translate('+a+' '+b+')"><rect width="180" height="168" fill="'+(delta>0?'#12050b':'#f3af80')+'" fill-opacity="'+Math.min(.86,Math.abs(delta)*.235)+'" stroke="'+(peek?'none':'#ffb48e66')+'"/>';
+  if(!peek)zones+='<rect x="34" y="64" width="112" height="40" rx="5" fill="#180b0bea" stroke="'+(ok?'#ffcd90':'#a35c46')+'"/><text x="90" y="91" text-anchor="middle" fill="'+(ok?'#ffda9d':'#fff4de')+'">'+v+'<tspan fill="#ca8972"> / </tspan>'+target[i]+(ok?' ✓':'')+'</text>';
+  zones+='</g>';
+ }
+ $('zones').innerHTML=zones;
+ const w=shapes[shape][1]*180-10,h=shapes[shape][2]*168-10;
+ $('mask').innerHTML=done||peek?'':'<g transform="translate('+(x*180+5)+' '+(y*168+5)+')" stroke="'+(mode>0?'#ffae79':'#fff7d1')+'"><rect width="'+w+'" height="'+h+'" rx="4" fill="'+(mode>0?'#ff5932':'#fff7db')+'" fill-opacity=".08" stroke-width="3"/><path d="M5 5h'+(w-10)+'v'+(h-10)+'h-'+(w-10)+'Z" fill="none" stroke-width="1.8"/><rect width="49" height="32" fill="#240e0b" rx="3"/><text x="24" y="24" text-anchor="middle" font-size="24" font-weight="bold" fill="#ffdbb0" stroke="none">'+(mode>0?'+1':'−1')+'</text></g>';
+}
+function expose(){
+ if(done||document.hidden)return;
+ if(peek){peek=false;draw();feedback('Mask restored. Expose again to apply the change.');return}
+ const m=[shape,x,y,mode];
+ if(cells(shape,x,y).some(i=>density[i]+mode<0||density[i]+mode>9)){feedback('This exposure would exceed the 0–9 range. Move the mask or undo.');return}
+ historyList.push(m);apply(density,m);
+ feedback('Burn darkens each covered cell. Dodge lightens it.');
+ if(density.every((v,i)=>v===target[i])){done=true;counts[index]=historyList.length;solved=Math.max(solved,index+1);showPrint()}
+ draw();
+}
+function showPrint(){
+ const p=plates[index];$('fixed').textContent='Plate 0'+(index+1)+' fixed';$('headline').textContent=p.title;$('story').textContent=p.story;
+ $('next').textContent=index===2?'Develop again':'Next plate  →';
+ $('archive').innerHTML='';
+ if(solved===3)plates.forEach((v,i)=>{const b=document.createElement('button');b.textContent='Print 0'+(i+1);b.setAttribute('aria-pressed',i===index);b.onclick=()=>start(i,true);$('archive').append(b)});
+}
+function undo(){
+ if(done||!historyList.length)return;
+ const m=historyList.pop();apply(density,[...m.slice(0,3),-m[3]]);[shape,x,y,mode]=m;peek=false;feedback('Last exposure removed.');draw();
+}
+function hint(){
+ if(done)return;
+ const ledger=new Map();
+ function add([s,a,b,d],sign){const k=[s,a,b].join(',');ledger.set(k,(ledger.get(k)||0)+sign*d)}
+ plates[index].plan.forEach(m=>add(m,1));historyList.forEach(m=>add(m,-1));
+ let best=-Infinity,move=null;
+ for(const [k,v] of ledger){
+  if(!v)continue;
+  const pos=k.split(',').map(Number),d=Math.sign(v),ids=cells(...pos);
+  if(ids.some(i=>density[i]+d<0||density[i]+d>9))continue;
+  const score=ids.reduce((sum,i)=>sum+(target[i]-density[i])*d,0);
+  if(score>best){best=score;move=[...pos,d]}
+ }
+ if(!move){feedback('Undo your last exposure to make room for the next correction.');return}
+ [shape,x,y,mode]=move;peek=false;draw();feedback('Mask set. '+(mode>0?'Burn':'Dodge')+' here once, then check the overlaps.');
+}
+shapes.forEach(([label,w,h],i)=>{
+ const btn=document.createElement('button');let diagram='';
+ for(let r=0;r<3;r++)for(let c=0;c<4;c++)diagram+='<rect x="'+(c*13+1)+'" y="'+(r*13+1)+'" width="10" height="10" rx="1" fill="currentColor" opacity="'+(c>=Math.floor((4-w)/2)&&c<Math.floor((4-w)/2)+w&&r>=Math.floor((3-h)/2)&&r<Math.floor((3-h)/2)+h?1:.17)+'"/>';
+ btn.innerHTML='<svg viewBox="0 0 52 39" aria-hidden="true">'+diagram+'</svg>'+label;
+ btn.title=String(i+1);btn.onclick=()=>choose(i,mode);$('shapes').append(btn);
+});
+$('burn').onclick=()=>choose(shape,1);$('dodge').onclick=()=>choose(shape,-1);
+$('expose').onclick=expose;$('undo').onclick=undo;$('reset').onclick=()=>start(index);$('hint').onclick=hint;
+$('peek').onclick=()=>{peek=!peek;draw()};
+$('next').onclick=()=>start((index+1)%3);
+function point(e){
+ const r=$('plate').getBoundingClientRect();
+ return [Math.floor(4*(e.clientX-r.left)/r.width),Math.floor(3*(e.clientY-r.top)/r.height)];
+}
+$('plate').onpointerdown=e=>{
+ if(done||document.hidden||e.button!==0)return;
+ $('plate').setPointerCapture(e.pointerId);const [a,b]=point(e);
+ drag=[a,b];x=a;y=b;clamp();peek=false;draw();
+};
+$('plate').onpointermove=e=>{
+ if(!drag||done||!$('plate').hasPointerCapture(e.pointerId))return;
+ const [a,b]=point(e);x=a;y=b;clamp();draw();
+};
+$('plate').onlostpointercapture=()=>drag=null;
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||document.hidden)return;
+ const k=e.key.toLowerCase();
+ if(done){if(k==='enter'&&e.target.tagName!=='BUTTON')$('next').click();return}
+ if(k==='enter'&&e.target.tagName==='BUTTON')return;
+ if(['arrowup','arrowdown','arrowleft','arrowright'].includes(k)){
+  x+=Number(k==='arrowright')-Number(k==='arrowleft');y+=Number(k==='arrowdown')-Number(k==='arrowup');clamp();peek=false;draw();
+ }else if(['1','2','3'].includes(k))choose(+k-1,mode);
+ else if(k==='b'||k==='d')choose(shape,k==='b'?1:-1);
+ else if(k===' '||k==='enter'){if(!e.repeat)expose()}
+ else if(k==='z')undo();else if(k==='h')hint();else if(k==='r')start(index);else if(k==='escape'){peek=false;draw()}else return;
+ e.preventDefault();
+});
+document.addEventListener('visibilitychange',()=>{document.body.classList.toggle('paused',document.hidden);drag=null});
+function art(n){
+ let seed=50162+n*233;
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const f=v=>v.toFixed(1);
+ let stars='',mist='',craters='',pines='',bands='',dust='',streaks='';
+ for(let i=0;i<640;i++){
+  const a=f(rand()*720),b=f(rand()*465),r=f(.32+rand()**5*1.65);
+  stars+='<circle cx="'+a+'" cy="'+b+'" r="'+r+'" opacity="'+f(.24+rand()*.73)+'"/>';
+  if(i%53===0)stars+='<path transform="translate('+a+' '+b+')" d="M0-12 1-1 8 0 1 1 0 12-1 1-8 0-1-1Z"/>';
+ }
+ for(let i=0;i<50;i++){
+  const a=rand()*850-65,b=350-a*.37+rand()*105-50;
+  mist+='<ellipse cx="'+f(a)+'" cy="'+f(b)+'" rx="'+f(40+rand()*90)+'" ry="'+f(8+rand()*31)+'" fill="url(#glow)" opacity=".32"/>';
+ }
+ const sky='<rect width="720" height="504" fill="url(#sky)"/><rect width="720" height="504" fill="#060815" opacity="'+[.12,.5,.75][n]+'"/><g filter="url(#fog)">'+mist+'</g><g fill="#fff3d4">'+stars+'</g>';
+ for(let i=0;i<138;i++){
+  const a=rand()*294-147,b=rand()*294-147,r=1+rand()**3*16;
+  craters+='<g transform="translate('+f(a)+' '+f(b)+') scale('+f(r*(1-Math.abs(a)/290))+' '+f(r)+')" opacity="'+f(.13+rand()*.27)+'"><circle r="1" fill="#84796b" stroke="#fff9db" stroke-width=".15"/><path d="M-.92.27Q-.91-1.48.54-.68Q-.44-.78-.92.27" fill="#403c3d"/><path d="M-.7.4Q.2 1.42.91-.17Q.4.59-.7.4" fill="#fffada"/></g>';
+ }
+ for(let i=0;i<97;i++){
+  const a=rand()*720,b=460+Math.cos(a*.014)*15-Math.abs(a-350)*.07,k=.4+rand()*.92;
+  pines+='<path transform="translate('+f(a)+' '+f(b)+') scale('+f(k)+')" d="M0-43 -6-25 -3-26 -11-13 -6-15 -15 1 -10-1 -19 13 -2 9 -2 29H2V9L19 13 10-1 15 1 6-15 11-13 3-26 6-25Z"/>';
+ }
+ const ridge=`<path fill="#585151" d="M0 334 54 310 78 322 130 301 161 325 195 314 267 357 294 349 349 373 425 331 441 339 500 302 537 323 584 290 602 311 619 304 720 347V504H0Z"/>
+ <path fill="#f3d9b8" opacity=".8" d="m0 334 54-24 24 12 52-21 31 24 34-11 38 24-37-15-20 13-27-4-7-12-11-8-26 37 4-23-23 13-27-16-16 7 11-15Zm405 12 20-15 16 8 59-37 37 21 47-33 18 21 17-7 52 24-49-12-25 16-14-28-19 31 6-21-26 22-25-3-18-22-17 21 3-13-40 29Z"/>
+ <path fill="#282732" d="M0 358 83 331 137 365 204 344 284 394 363 376 412 398 497 354 526 363 639 322 720 365V504H0Z"/>
+ <path fill="#191a22" d="M0 391 45 374 123 403 183 378 235 390 251 384 319 427 378 418 449 422 544 378 641 364 720 396V504H0Z"/>
+ <g fill="#10121b">${pines}<path d="M0 420Q90 409 175 430T325 433Q397 449 450 421T601 396L720 420V504H0Z"/></g>`;
+ const dome=`<g transform="translate(508 348)" stroke="#0c1019" stroke-width="2">
+ <path fill="#23242a" d="M-39 85V16H113V94ZM-54 16H129V25H-54Z"/>
+ <path d="M-32 15A70 70 0 0 1 108 15Z" fill="#77716b"/>
+ <path d="M-20 15Q-12-48 38-55Q5-40 1 15M38-55Q67-43 70 15M38-55Q95-38 97 15" fill="none" stroke="#38383c"/>
+ <path fill="#171c26" d="M15 14Q16-33 42-54L63-51Q45-26 43 14Z"/>
+ <g transform="translate(40 -19) rotate(34)"><path fill="#414047" d="M-99-9H0V9H-99Z"/><path d="M-85-7H-14" stroke="#d6b897"/><path d="M-101-12H-94V12H-101ZM-42-10H-37V10H-42Z" fill="#161822"/></g>
+ <path fill="#181821" d="M-52 28H128V34H-52ZM122 52H166V91H122Z"/>
+ <path d="M-20 42H-5V56H-20ZM13 42H28V56H13ZM77 42H92V56H77Z" fill="#ffce91"/>
+ <path d="M-13 42V56M20 42V56M84 42V56M-37 65H111" fill="none"/>
+ <path d="M-36 13H106" stroke="#bba78e"/>
+ </g>`;
+ const trail='<path d="M365 198 624 71" stroke="#fff5c7" stroke-width="1.25" opacity=".7"/><path d="M512 126 632 66 579 95Z" fill="#fff8d7"/>';
+ if(n===0)return sky+`<g transform="translate(253 201)">
+ <circle r="260" fill="url(#glow)"/><circle r="143" fill="url(#moon)" stroke="#ffedcc" stroke-width="2"/>
+ <clipPath id="lunar"><circle r="142"/></clipPath><g clip-path="url(#lunar)">
+ <g fill="#6e6964" opacity=".48" filter="url(#fog)">
+ <path d="M-122-82Q-77-120-35-82T34-93Q86-93 54-51T92-28L64 6 14-8-28-33-57 8-87-17-97 36-143 16Z"/>
+ <path d="M-103 41Q-46 9-24 45L-47 75-83 86ZM64 32Q100-9 135 12L103 62Z"/>
+ </g>
+ ${craters}
+ <path d="M-90-127Q66-134 93-23T-36 151L170 166V-174Z" fill="#202331" opacity=".65"/>
+ <g transform="translate(-18 76)" stroke="#fff4d7" opacity=".52"><path d="M-77-36 54 25M-40 54 69-93M-69 25 86-31M-13-79 9 50M-50-71 30 43"/><circle r="9" fill="#777069" stroke-width="3"/></g>
+ </g></g>`+trail+ridge+dome;
+ if(n===1){
+  for(let i=0;i<60;i++){
+   const h=-133+rand()*266;
+   bands+='<path d="M-160 '+f(h)+'q160 38 320 0" fill="none" stroke="'+(i%3?'#5c4c49':'#ffefcc')+'" stroke-width="'+f(1+rand()*7)+'" opacity="'+f(.1+rand()*.35)+'"/>';
+  }
+  let rings='';
+  for(let i=0;i<35;i++){
+   const a=169+i*3.47;
+   if(i>19&&i<23)continue;
+   rings+='<ellipse rx="'+f(a)+'" ry="'+f(a*.241)+'" fill="none" stroke="'+(i%4?'#f7d8ac':'#8c7972')+'" opacity="'+f(.4+rand()*.57)+'" stroke-width="'+f(1.2+rand()*2.9)+'"/>';
+  }
+  return sky+`<g transform="translate(357 238) rotate(-21)">
+   <circle r="239" fill="url(#glow)"/>${rings}
+   <clipPath id="planet"><circle r="134"/></clipPath><clipPath id="forward"><rect x="-310" y="0" width="620" height="90"/></clipPath>
+   <g clip-path="url(#planet)"><circle r="134" fill="url(#moon)"/>${bands}
+   <path fill="#151628" opacity=".78" d="M-33-147Q97-94 72 26T-80 148L170 157V-155Z"/>
+   <path d="M-149 37Q-8 125 149 37" stroke="#241c25" stroke-width="23" opacity=".64" fill="none"/></g>
+   <g clip-path="url(#forward)">${rings}</g>
+   <circle cx="210" cy="-72" r="20" fill="url(#moon)"/><circle cx="216" cy="-68" r="15" fill="#151728"/>
+   <circle cx="-222" cy="91" r="8" fill="#f3d6af"/></g>
+   <g transform="translate(590 266)"><circle r="53" fill="url(#glow)"/><path fill="#fff6d8" d="M0-33 3-3 31 0 3 3 0 33-3 3-31 0-3-3Z"/></g>
+   <g transform="translate(0 96)">${ridge}</g>`;
+ }
+ for(let i=0;i<720;i++){
+  const t=rand()*Math.PI*2,r=155+rand()**2*170;
+  dust+='<circle cx="'+f(360+Math.cos(t)*r)+'" cy="'+f(236+Math.sin(t)*r*.76)+'" r="'+f(.45+rand()*1.5)+'" fill="#ffe1aa" opacity="'+f(.18+rand()*.65)+'"/>';
+ }
+ for(let i=0;i<22;i++){
+  const w=168+rand()*119;
+  streaks+='<ellipse cx="360" cy="238" rx="'+f(w)+'" ry="'+f(w*.74)+'" fill="none" stroke="'+(i%2?'#e7c796':'#b4d2d3')+'" stroke-width="'+f(rand()*12)+'" opacity=".12"/>';
+ }
+ return sky+`<g filter="url(#fog)">${streaks}</g>${dust}
+ <g transform="translate(360 266) scale(1.04)">
+ <circle cy="-20" r="235" fill="url(#glow)"/>
+ <defs><g id="beam" stroke="#312931" stroke-width="1.6" stroke-linejoin="round">
+ <path fill="#fff0c8" d="M-161.66 40H161.66L184.75 80H-184.75Z"/>
+ <path fill="#958070" d="M-184.75 80H184.75L161.66 120H-161.66Z"/>
+ <path stroke="#fff7d9" stroke-width="2" d="M-179 78H180M-159 117H159" opacity=".68"/>
+ <path stroke="#574947" d="M-178 87H178M-173 95H173M-169 103H169M-164 111H164" opacity=".45"/>
+ </g><clipPath id="half"><path d="M0 0H212V151H0Z"/></clipPath></defs>
+ <use href="#beam"/><use href="#beam" transform="rotate(120)"/><use href="#beam" transform="rotate(240)"/><g clip-path="url(#half)"><use href="#beam"/></g>
+ <path d="M0-45 3-18 25-15 3-12 0 17-3-12-25-15-3-18Z" fill="#fff4c6"/>
+ </g><path fill="#0c0d19" d="M0 454 64 441 122 473 178 468 248 501 430 492 573 449 603 456 695 411 720 417V504H0Z"/>`;
+}
+start(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Upper Lock · Merrow Basin, 2087</title>
+<meta name="description" content="Pilot boats through an illustrated canal lock in Merrow Basin. Solve five water-saving puzzles with gates, valves and a reservoir.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163d3c;--paper:#f8f2de;--gold:#ffcc72;--deep:#113736;--sea:#95e0cf}
+body{margin:0;background:#e6e1ca;background-image:radial-gradient(#84663c19 .8px,transparent 1px);background-size:5px 5px;color:var(--ink);font:16px/1.35 system-ui,sans-serif}
+main{width:min(1120px,96%);margin:0 auto;padding:clamp(12px,2.1vw,30px) 0}
+header,.brief,.row,nav,.stats,.feedback,.tools,.stat,footer{display:flex;align-items:center}
+header,.brief,.feedback,footer{justify-content:space-between;gap:14px}
+header{margin:0 3px 17px}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.045em;line-height:1.04}
+h1{font-size:clamp(30px,4.6vw,57px);font-weight:500}
+h2{font-size:clamp(22px,2.6vw,32px)}
+.small,kbd,footer{font:700 11px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em}
+.row{gap:14px}
+.mark{width:63px;height:63px}
+nav{gap:7px}
+button{color:inherit;background:none;font:inherit;font-weight:650;cursor:pointer;border:0;touch-action:manipulation;transition:background .15s,transform .15s}
+button:hover{background:#ffffff33}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid #e57936;outline-offset:3px}
+nav button{font:700 15px monospace;border:1px solid #234a4855;border-radius:50%;width:39px;height:39px}
+nav button[aria-current=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+nav button.done{box-shadow:inset 0 -4px #52b69c}
+.panel{border-radius:20px;overflow:hidden;background:var(--deep);border:2px solid var(--ink);box-shadow:0 5px 0 #10383728,0 12px 30px #34493617}
+.brief{background:var(--paper);padding:17px 24px}
+.brief p{margin-top:5px;font-size:15px}
+.counter{text-align:right;white-space:nowrap}
+.counter b{font:normal 28px Georgia,serif;display:block}
+#scene{width:100%;display:block;background:#b9e4dc;border-block:2px solid #193f3e}
+.deck{color:var(--paper);padding:0 18px 14px}
+.stats{justify-content:space-around;gap:10px;padding:13px 0}
+.stat{gap:9px}
+.stat b{font:600 16px monospace;color:#fff4cf}
+.bar{display:flex;gap:3px}
+.bar i{border-radius:2px;width:19px;height:11px;background:#385d57;border:1px solid #72958b}
+.bar .on{background:var(--sea);border-color:var(--sea)}
+.stat:last-child .on{background:var(--gold);border-color:var(--gold)}
+.actions{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.actions button{border:1px solid #69877b;border-bottom:3px solid #082524;background:#27524e;border-radius:10px;padding:11px 6px;position:relative;display:grid;justify-items:center;gap:2px;font-size:17px}
+.actions button:first-child,.actions button:last-child{background:#365d51}
+.actions button.ready{border-color:#9dd6bc;border-bottom-color:#0a2522}
+.actions button:hover{background:#416c62}
+.actions button.tip,.actions button.tip:hover{background:#ffcf80;color:#163d3c;border-color:#ffe8b0}
+.actions button svg{width:32px;height:32px;color:var(--gold)}
+.actions button.tip svg{color:inherit}
+.actions button span{font-size:12px;opacity:.81;font-weight:500}
+kbd{position:absolute;left:8px;top:8px;opacity:.65;font-size:10px}
+.feedback{border-top:1px solid #59807966;margin-top:12px;padding-top:12px}
+#message{font-size:14px;max-width:680px}
+.tools{flex-shrink:0;gap:5px}
+.tools button,#next{font-size:14px;padding:9px 13px;border:1px solid #71948b;border-radius:8px}
+#next,.tools button:last-child{background:var(--gold);color:var(--deep);border-color:var(--gold)}
+footer{margin:15px 3px;font-size:10px;letter-spacing:.1em;opacity:.8}
+#scene text{font:bold 15px monospace;letter-spacing:1px;fill:#fff4cf}
+#scene .surf{animation:drift 6s linear infinite}
+#scene .bob{animation:bob 3s ease-in-out infinite}
+@keyframes drift{to{transform:translateX(64px)}}
+@keyframes bob{50%{transform:translateY(-2px)}}
+.paused *{animation-play-state:paused!important}
+@media(max-width:760px){
+main{width:96%;padding:12px 0}
+.mark{width:41px;height:41px}.row{gap:7px}header{margin:0 0 12px}
+.small{font-size:10px;letter-spacing:.08em}nav{gap:4px}nav button{width:32px;height:32px;font-size:13px;padding:0}
+.brief{padding:12px 14px;gap:7px}.brief p{font-size:13px}
+.counter b{font-size:23px}.deck{padding:0 10px 11px}.actions{grid-template-columns:repeat(3,1fr);gap:6px}
+.actions button{padding:8px 1px;font-size:15px}.actions button svg{height:25px;width:25px}.actions button span{font-size:11px}
+.feedback{align-items:stretch;flex-direction:column;gap:9px;margin-top:9px;padding-top:9px}
+.tools button{flex:1;padding:10px 6px}#message{min-height:38px;font-size:13px}
+.stat{display:grid;grid-template-columns:auto auto;gap:4px 6px}.stat b{font-size:13px}.bar{grid-column:span 2}.bar i{flex:1;height:6px}.stats{padding:10px 0}
+footer{display:none}kbd{display:none}
+}
+@media(max-width:520px){header{flex-wrap:wrap;gap:8px}nav{width:100%;gap:7px}nav button{flex:1;border-radius:7px;height:32px}.mark{width:45px;height:45px}h1{font-size:34px}.panel{border-radius:14px}#scene{height:clamp(165px,43vw,224px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.actions button:not(.ready):not(.tip){background:#1b4240;border-color:#41655e;border-bottom-color:#0a2726;color:#c0cec1}
+.actions button:not(.ready):not(.tip) svg{color:#8eafa5}
+.actions button.ready::after{content:"";position:absolute;right:9px;top:10px;width:6px;height:6px;border-radius:50%;background:#a1ebbf;box-shadow:0 0 7px #9fffb780}
+.actions button:disabled,.tools button:disabled{opacity:.68;cursor:default}
+#scene .skyline{animation:floatcloud 55s ease-in-out infinite alternate}
+@keyframes floatcloud{to{transform:translateX(54px)}}
+#scene .steam{animation:steam 3s ease-out infinite;transform-origin:20px -68px}
+@keyframes steam{0%{opacity:0;transform:translateY(3px) scale(.5)}35%{opacity:.85}100%{opacity:0;transform:translate(-23px,-26px) scale(1.35)}}
+@media(min-width:761px) and (max-height:850px){
+ main{width:min(1060px,96%,max(820px,calc((100vh - 327px)*2.69)));padding:10px 0}
+ h1{font-size:39px}.mark{width:50px;height:50px}header{margin-bottom:10px}
+ .brief{padding:10px 18px}.brief p{font-size:14px}h2{font-size:25px}
+ .stats{padding:9px 0}.actions button{padding:7px 3px;font-size:15px}.actions button svg{height:26px}
+ .feedback{margin-top:8px;padding-top:8px}.deck{padding-bottom:10px}footer{margin:9px 3px}
+}
+@media(max-width:520px){#scene{height:42vw}.stat .small{letter-spacing:.03em}.stats{gap:4px}.actions button.ready::after{width:5px;height:5px;right:6px;top:7px}}
+@media(max-width:355px){.stat .small{font-size:9px}.stat{gap:4px}.stat b{font-size:12px}.actions button{font-size:13px}.actions button span{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="row"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#163d3c"/><circle cx="32" cy="32" r="27" stroke="#f8f2de" fill="none"/><path d="M18 37V20h6v17m16 0V20h6v17M15 40q4-4 9 0t9 0t9 0t8 0M18 46q4-4 9 0t9 0t9 0" fill="none" stroke="#f8f2de" stroke-width="2.5"/><path d="m32 10 2 9 5 2-5 2-2 9-2-9-5-2 5-2z" fill="#ffcc72"/></svg>
+<div><div class="small">Merrow Basin &nbsp;·&nbsp; 2087</div><h1>The Upper Lock</h1></div></div>
+<nav id="stages" aria-label="Select crossing"></nav>
+</header>
+<section class="panel" aria-label="Lock controls">
+<div class="brief"><div><h2 id="title"></h2><p id="goal"></p></div><div class="counter"><div class="small">Delivered</div><b id="score"></b></div></div>
+<svg id="scene" viewBox="0 0 1100 408" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="visual">
+<title id="visual">Canal lock cross-section</title>
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#98d4d1"/><stop offset="1" stop-color="#ffe4ac"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#56ccbd"/><stop offset=".4" stop-color="#2a9998"/><stop offset="1" stop-color="#126071"/></linearGradient>
+<pattern id="ripples" width="64" height="31" patternUnits="userSpaceOnUse"><path d="M3 5h20m-7 3h16m10 14h18" stroke="#c1fff1" stroke-width="2" opacity=".29" stroke-linecap="round"/></pattern>
+<pattern id="brick" width="68" height="36" patternUnits="userSpaceOnUse"><rect width="68" height="36" fill="#506f68"/><path d="M0 0h68M0 18h68M15 0v18m32 0v18" stroke="#294c49" stroke-width="2"/><path d="M1 3h12m5 0h27M9 21h36" stroke="#fffacc" stroke-opacity=".22" stroke-width="2"/></pattern>
+<pattern id="stripe" width="18" height="18" patternTransform="rotate(35)" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#efb356"/><rect width="9" height="18" fill="#284442"/></pattern>
+<g id="tree"><path d="M0 0v-37" stroke="#365850" stroke-width="5"/><path d="M-10-12Q-29-24-9-60Q0-84 10-56Q29-12-10-12" fill="#488579"/><path d="M0-15Q22-27 4-64Q15-41 0-15" fill="#80ae7b"/></g>
+<g id="wheel" stroke="#153c3c" stroke-width="4" fill="none"><circle r="19" fill="#ecaa4e"/><circle r="13" fill="#f3d48f"/><path d="M-13 0h26M0-13v26M-9-9 9 9m-18 0L9-9"/><circle r="5" fill="#f9edc9"/></g>
+<g id="boat" stroke="#163e40" stroke-width="3" stroke-linejoin="round">
+<g class="steam" fill="#fff5d5" stroke="none"><circle cx="22" cy="-69" r="5"/><circle cx="15" cy="-74" r="4"/><circle cx="11" cy="-79" r="2"/></g>
+<path d="M-29-31v-48" fill="none"/><path d="M-29-77l-31 6 31 8" fill="#ef794b"/>
+<path d="M15-31v-30h14v30" fill="#294947"/><path d="M13-61h18v6H13z" fill="#f6c454"/>
+<path d="M-44-13v-38h49l7 38" fill="#fff1c8"/><path d="M-50-50h60v-7h-60z" fill="currentColor"/>
+<path d="M-37-44h12v14h-12zm19 0h15v14h-15z" fill="#659d9b"/>
+<path d="M-62-23H39l6-6h23L51-3Q44 3 35 3H-48Z" fill="currentColor"/>
+<path d="M-58-15H58L48 0H-48Z" fill="#244844"/><path d="M-54-12H54" stroke="#ffe0a2"/>
+<circle cx="27" cy="-20" r="9" fill="#fff7db"/><circle cx="27" cy="-20" r="4" fill="#d55c3b"/>
+<path d="M-70 2h137m-110 6h30m25 0h32" stroke="#d2fff5" stroke-linecap="round"/>
+</g>
+<g id="pier" stroke="#204544" stroke-width="3">
+<path d="M-26 338V149h52v189" fill="url(#brick)"/><rect x="-32" y="142" width="64" height="13" rx="3" fill="#e1c697"/>
+<rect x="-20" y="163" width="40" height="167" rx="4" fill="#193f40"/>
+<path d="M-15 177v138m30 0V177" stroke="#afbb96" stroke-width="4"/>
+<rect x="-26" y="129" width="52" height="13" fill="url(#stripe)"/>
+<path d="M-21 128v-23h42v23" fill="#c26640"/><path d="M-22 105h44" stroke="#f3cc81" stroke-width="6"/>
+</g>
+</defs>
+<path fill="url(#sky)" d="M0 0h1100v338H0z"/>
+<circle cx="705" cy="78" r="53" fill="#ffedac"/><circle cx="705" cy="78" r="61" fill="none" stroke="#ffedac" stroke-width="2"/>
+<path class="skyline" d="M56 60q8-15 39-12 15-35 48-12 29-8 39 15h40q12 0 12 9zm736-5q10-14 40-12 21-31 47-8 29-5 34 12h32l8 8zM408 92q10-15 33-10 18-21 39-4 28 0 35 14z" fill="#fff7d9" opacity=".8"/>
+<path d="M0 112Q76 59 176 115T358 99Q419 66 532 120T718 108Q792 65 892 102T1100 68V300H0" fill="#91b9a2"/>
+<path d="M0 151Q85 97 241 142L390 117 554 155 760 118 920 143 1100 84V300H0" fill="#6b9b89"/>
+<g id="town"></g>
+<path d="M0 207H305v110H0zM330 164h440v150H330zM790 144h310v71H790z" fill="#749287"/>
+<path d="M0 219h305v100H0zm326-39h447v133H326zM799 149h301v53H799z" fill="url(#brick)" opacity=".8"/>
+<path d="M0 215h308m38-38h410m42-32h302" stroke="#ecd29b" stroke-width="8"/>
+<g stroke="#365d55" fill="none" stroke-width="3">
+<path d="M337 171h426M337 156h426M425 156v15m38-15v15m38-15v15m38-15v15m38-15v15m38-15v15m38-15v15m38-15v15"/>
+<path d="M16 213v-21h133v21M936 143v-18h163M991 125v18m50-18v18"/>
+</g>
+<g id="trees"></g>
+<g transform="translate(95 0)" stroke="#30554c" stroke-linejoin="round" fill="none">
+<path d="M-16 210 1 98l15 112M-13 183l23-30-16-16 10-18" stroke-width="5"/>
+<path d="M-27 106 64 76 8 113z" stroke-width="4" fill="#cd9057"/>
+<path d="M-17 108 1 71 60 78M59 79v51" stroke-width="2"/>
+<path d="M54 130h10l-5 8z" fill="#234941" stroke-width="3"/>
+<path d="M-20 110H7v18h-27z" fill="#f3b35c" stroke-width="3"/>
+</g>
+<g stroke="#264b46" stroke-width="3" stroke-linejoin="round">
+<path d="M176 215V123h81v92z" fill="#f7d494"/><path d="M167 126l17-21h64l18 21z" fill="#c45837"/>
+<path d="M185 134h63v29h-63z" fill="#347270"/><path d="M205 134v29m21 0v-29" stroke="#f5d894"/>
+<path d="M177 171h80m-68 44v-34h23v34m10-26h24" fill="#55867b"/>
+<path d="M228 104V53m0 2 39 10-39 9" fill="#ef7546"/>
+<path d="M267 215v-31h49m-38 0v31m16-31v31m-30-13h50" fill="none"/>
+<path d="M850 145l9-80h22l10 80z" fill="#ffedbd"/><path d="M854 99h31l2 17h-35z" fill="#da6849"/>
+<path d="M854 65V42h31v23zm-6 0h43" fill="#ffcb64"/><path d="M849 42l20-16 21 16z" fill="#284d49"/>
+</g>
+<path d="M466 39q9-2 15 7 6-10 17-9m14 21q7-2 12 5 4-8 12-7m-117 9q6 0 10 6 4-7 12-7" fill="none" stroke="#295951" stroke-width="3" stroke-linecap="round"/>
+<g id="pools"></g>
+<g id="boats"></g>
+<g transform="translate(314 0)"><use href="#pier"/><g id="door0"></g><use class="gatewheel" href="#wheel" y="116"/></g>
+<g transform="translate(786 0)"><use href="#pier"/><g id="door5"></g><use class="gatewheel" href="#wheel" y="116"/></g>
+<g id="transit"></g><g id="gauge"></g>
+<path d="M0 331h1100v77H0z" fill="#284d49"/><path d="M0 332h1100" stroke="#d5b684" stroke-width="8"/>
+<path d="M92 336v36h916v-36M470 336v36m160 0v-36" stroke="#142f30" stroke-width="21" fill="none" stroke-linejoin="round"/>
+<path d="M92 336v36h916v-36M470 336v36m160 0v-36" stroke="#bd8653" stroke-width="12" fill="none" stroke-linejoin="round"/>
+<path d="M96 369h910" stroke="#edbe7c" stroke-width="3"/>
+<g id="flow"></g>
+<use id="wheelL" href="#wheel" x="314" y="372"/><use id="wheelR" href="#wheel" x="786" y="372"/>
+<rect x="416" y="346" width="268" height="51" rx="13" fill="#153631" stroke="#dbba83" stroke-width="4"/>
+<g id="tank"></g>
+<g text-anchor="middle"><rect x="119" y="354" width="138" height="35" rx="6" fill="#143d3b"/><text x="188" y="377">LOWER · 0</text><rect x="843" y="354" width="138" height="35" rx="6" fill="#143d3b"/><text x="912" y="377">UPPER · 3</text></g>
+</svg>
+<div class="deck">
+<div class="stats" id="meters"></div>
+<div class="actions" id="controls"></div>
+<div class="feedback"><p id="message" role="status" aria-live="polite"></p><button id="next" hidden>Next crossing →</button><div class="tools"><button id="undo" aria-keyshortcuts="Z">Undo</button><button id="reset" aria-keyshortcuts="R">Restart</button><button id="hint" aria-keyshortcuts="H">Hint</button></div></div>
+</div>
+</section>
+<footer><span>1–6 &nbsp; Operate &nbsp; / &nbsp; Z &nbsp; Undo &nbsp; / &nbsp; R &nbsp; Restart &nbsp; / &nbsp; H &nbsp; Hint</span><span>Merrow Waterways &nbsp; ◆ &nbsp; Lock 07</span></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const jobs=[
+ ['Morning post','Take one boat upstream. Match the chamber to each gate before opening it.',0,0,3,1,0,3],
+ ['Rain collector','Take one boat downstream and leave all 3 units in the reservoir.',3,0,0,0,1,3,null,3],
+ ['Passing places','Send one boat each way. Finish with 3 units in the reservoir.',1,1,1,1,1,3,null,3],
+ ['Short supply','Send two boats upstream. The reservoir holds only 2 units.',3,0,2,2,0,2],
+ ['Last light','Deliver two upstream and one downstream. Finish at level 1 with 2 stored.',2,1,2,2,1,2,1,2]
+];
+const names=['Lower gate','Drain','Store','Reuse','Fill','Upper gate'];
+const labels=['At level 0','Release 1','Save 1 below','Lift 1 saved','Use 1 fresh','At level 3'];
+const icons=['M5 5v22M27 5v22M5 17h18m-6-6 6 6-6 6','M16 3v18m-7-7 7 7 7-7M4 27q3-3 6 0t6 0 6 0 6 0','M4 16v11h24V16M16 3v17m-6-6 6 6 6-6','M4 16v11h24V16M16 20V3m-6 6 6-6 6 6','M16 3Q6 16 6 20a10 10 0 0 0 20 0Q26 16 16 3ZM12 21q0 3 4 4','M5 5v22M27 5v22M27 17H9m6-6-6 6 6 6'];
+let level=0,j,s,historyList=[],finished=new Set(),motion=null,frame=0,last=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const topOf=h=>288-40*h;
+const total=()=>j[5]+j[6];
+const delivered=t=>total()-t.l-t.u-(t.b?1:0);
+const win=t=>delivered(t)===total()&&(j[8]==null||j[8]===t.h)&&(j[9]==null||j[9]===t.r);
+function step(t,a){
+ const n={...t};
+ if(a===0||a===5){
+  const low=a===0,dir=low?1:-1,key=low?'l':'u';
+  if(t.h!==(low?0:3)||t.b===dir)return;
+  if(t.b)n.b=0;
+  else if(t[key]){n[key]--;n.b=dir}
+  else return;
+ }else if(a===1&&t.h)n.h--;
+ else if(a===2&&t.h&&t.r<j[7]){n.h--;n.r++}
+ else if(a===3&&t.h<3&&t.r){n.h++;n.r--}
+ else if(a===4&&t.h<3&&t.f){n.h++;n.f--}
+ else return;
+ return n
+}
+function solve(){
+ const queue=[[s,[]]],seen=new Set();
+ for(let [state,path] of queue){
+  if(win(state))return path;
+  const key=JSON.stringify(state);
+  if(seen.has(key))continue;
+  seen.add(key);
+  for(const a of [0,5,3,2,4,1]){
+   const n=step(state,a);
+   if(n)queue.push([n,path.concat(a)]);
+  }
+ }
+}
+function draw(h=s.h,move=null,p=0){
+ let html='';
+ for(const [x,w,y] of [[0,314,288],[314,472,topOf(h)],[786,314,168]]){
+  html+='<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+(331-y)+'" overflow="hidden"><rect width="100%" height="100%" fill="url(#water)"/><rect class="surf" x="-64" width="'+(w+64)+'" height="100%" fill="url(#ripples)"/><path d="M0 2H'+w+'" stroke="#d1ffdf" stroke-width="5"/></svg>';
+ }
+ $('pools').innerHTML=html;
+ let boats='';
+ function boat(x,y,d){
+  boats+='<g transform="translate('+x+' '+y+') scale('+d+' 1)" color="'+(d===1?'#e86d40':'#eca935')+'"><use href="#boat" class="bob"/></g>';
+ }
+ const travel=move&&(move.a===0||move.a===5);
+ const before=travel?move.from:s;
+ const active=move?move.a:-1;
+ const spin=360*p;
+ $('wheelL').setAttribute('transform','rotate('+(active===1||active===2?-spin:0)+' 314 372)');
+ $('wheelR').setAttribute('transform','rotate('+(active===3||active===4?spin:0)+' 786 372)');
+ let pipe='';
+ if(active>0&&active<5){
+  const paths=['','M470 336v36H92v-36','M470 336v36','M630 372v-36','M1008 336v36H630v-36'];
+  pipe='<path d="'+paths[active]+'" stroke="#b6ffe5" stroke-width="6" fill="none" stroke-dasharray="14 12" stroke-dashoffset="'+(-p*130)+'" stroke-linecap="round"/>';
+  const y=topOf(h),x=active<=2?470:630;
+  for(let k=0;k<8;k++){
+   let f=(p*1.5+k/8)%1;
+   if(active>=3)f=1-f;
+   pipe+='<circle cx="'+(x+Math.sin(k*5+p*7)*10)+'" cy="'+(y+6+f*(321-y))+'" r="'+(2+k%4)+'" fill="none" stroke="#d7ffec" stroke-width="2" opacity=".8"/>';
+  }
+ }
+ $('flow').innerHTML=pipe;
+ $('transit').innerHTML='';
+ for(let a of [0,5]){
+  const low=a===0,at=low?0:3,dir=low?1:-1;
+  let count=low?s.l:s.u;
+  const moving=travel&&a===move.a;
+  const lift=moving?Math.min(1,p*5,(1-p)*5):0;
+  document.querySelectorAll('.gatewheel')[low?0:1].setAttribute('transform','rotate('+(lift*230)+' 0 116)');
+  $('door'+a).innerHTML='<g transform="translate(0 '+(lift*150)+')"><rect x="-13" y="167" width="26" height="166" fill="#c27148" stroke="#173c39" stroke-width="3"/><path d="M-10 182h20m-20 36h20m-20 36h20m-20 36h20" stroke="#f4b770" stroke-width="6"/></g><circle cy="94" r="8" fill="'+(step(s,a)?'#bbffad':'#485e51')+'" stroke="#203d3b" stroke-width="4"/>';
+  if(count){
+   let x=low?178:922;
+   if(moving&&!before.b)x-=dir*135*(1-p);
+   if(moving&&before.b)x-=dir*270*Math.min(1,p*4,(1-p)*6);
+   boat(x,topOf(at),dir);
+   if(count>1)boats+='<g transform="translate('+(x+dir*56)+' '+(topOf(at)-61)+')"><circle r="20" fill="#183f3b"/><text text-anchor="middle" y="5">×'+count+'</text></g>';
+  }
+ }
+ $('boats').innerHTML=boats;
+ boats='';
+ if(travel){
+  const low=move.a===0;
+  const enter=!before.b;
+  const start=enter?(low?178:922):550,end=enter?550:(low?-85:1185);
+  const t=Math.max(0,Math.min(1,(p-.16)/.68));
+  boat(start+(end-start)*t,topOf(h),before.b||s.b);
+ }else if(s.b)boat(550,topOf(h),s.b);
+ $('transit').innerHTML=boats;
+ $('gauge').innerHTML=[0,1,2,3].map(v=>'<g transform="translate(368 '+topOf(v)+')"><rect x="-14" y="-13" width="30" height="26" rx="6" fill="'+(s.h===v?'#b45432':'#1b4a47')+'"/><text y="5" text-anchor="middle">'+v+'</text><path d="M16 0h17" stroke="#fce8ae" stroke-width="3"/></g>').join('');
+ $('tank').innerHTML=Array.from({length:j[7]},(_,k)=>'<rect x="'+(428+248*k/j[7])+'" y="355" width="'+(248/j[7]-4)+'" height="33" rx="5" fill="'+(k<s.r?'#63cfb8':'#41685f')+'"/>').join('');
+}
+function describe(){
+ if(s.b)return 'Boat aboard. Reach level '+(s.b===1?'3 for the upper':'0 for the lower')+' gate, then open it.';
+ if(!s.l&&!s.u)return 'All boats delivered. Set the final water levels.';
+ return [s.l?s.l+' waiting at the lower gate':'',s.u?s.u+' waiting at the upper gate':''].filter(Boolean).join(' · ')+'. Open a matching gate to board.';
+}
+function update(note=''){
+ const won=win(s),path=solve();
+ if(won)finished.add(level);
+ $('score').textContent=delivered(s)+' / '+total();
+ $('visual').textContent='Chamber level '+s.h+'. '+describe()+' '+s.r+' stored, '+s.f+' fresh.';
+ $('meters').innerHTML=[['Chamber',s.h,3],['Reservoir',s.r,j[7]],['Fresh',s.f,j[4]]].map(([label,v,max])=>'<div class="stat"><span class="small">'+label+'</span><b>'+v+'/'+max+'</b><span class="bar">'+Array.from({length:max},(_,i)=>'<i class="'+(i<v?'on':'')+'"></i>').join('')+'</span></div>').join('');
+ [...$('controls').children].forEach((el,i)=>{el.className=step(s,i)?'ready':'';el.disabled=won});
+ [...$('stages').children].forEach((el,i)=>{el.setAttribute('aria-current',i===level);el.className=finished.has(i)?'done':''});
+ $('message').textContent=won?(finished.size===5?'All five crossings complete. The basin is clear!':'Passage complete! '+s.f+' fresh units left.'):!path?'Too little water left to finish. Undo a move or restart.':note||describe();
+ $('next').hidden=!won;
+ $('next').textContent=finished.size===5?'Play again ↻':'Next crossing →';
+ $('hint').disabled=won;
+}
+function stopMotion(){cancelAnimationFrame(frame);motion=null;last=0}
+function tick(time){
+ if(!motion||document.hidden)return;
+ if(last)motion.elapsed+=Math.min(60,time-last);
+ last=time;
+ const m=motion,p=Math.min(1,m.elapsed/m.duration);
+ draw(m.from.h+(s.h-m.from.h)*p,m,p);
+ if(p<1)frame=requestAnimationFrame(tick);
+ else{stopMotion();draw();update()}
+}
+function act(a){
+ if(document.hidden)return;
+ if(motion){stopMotion();draw();update()}
+ if(win(s))return;
+ const n=step(s,a);
+ if(!n){
+  const gate=a===0||a===5;
+  const why=gate?(s.h!==(a===0?0:3)?'Match level '+(a===0?0:3)+' first.':s.b?'This boat needs the opposite gate.':'No boat waiting on this side.'):
+  a===2&&s.r===j[7]?'Reservoir full.':a===3&&!s.r?'No saved water.':a===4&&!s.f?'No fresh water left.':a<=2?'Chamber already empty.':'Chamber already full.';
+  update(why+' '+describe());return
+ }
+ const from=s;
+ historyList.push(s);s=n;
+ if(reduce.matches){draw();update();return}
+ motion={from,a,elapsed:0,duration:a===0||a===5?960:320};
+ $('message').textContent=names[a]+' · '+['Cycling gate…','Releasing water…','Saving water…','Returning water…','Adding fresh water…','Cycling gate…'][a];
+ frame=requestAnimationFrame(tick);
+}
+function start(i){
+ stopMotion();level=i;j=jobs[i];historyList=[];
+ s={h:j[2],r:j[3],f:j[4],l:j[5],u:j[6],b:0};
+ const colors=[['#99d6d3','#ffe4ac'],['#94bfd0','#e3e7d0'],['#b4d7c7','#ffe1a3'],['#e1bda3','#ffe299'],['#999bc3','#ffbd8b']];
+ document.querySelectorAll('#sky stop').forEach((el,k)=>el.setAttribute('stop-color',colors[i][k]));
+ $('title').textContent=(i+1)+' · '+j[0];$('goal').textContent=j[1];
+ draw();update();
+}
+$('stages').innerHTML=jobs.map((x,i)=>'<button aria-label="Crossing '+(i+1)+': '+x[0]+'" title="'+x[0]+'">'+(i+1)+'</button>').join('');
+[...$('stages').children].forEach((el,i)=>el.onclick=()=>start(i));
+$('controls').innerHTML=names.map((name,i)=>'<button aria-keyshortcuts="'+(i+1)+'"><kbd>'+(i+1)+'</kbd><svg viewBox="0 0 32 32" aria-hidden="true"><path d="'+icons[i]+'" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>'+name+'<span>'+labels[i]+'</span></button>').join('');
+[...$('controls').children].forEach((el,i)=>el.onclick=()=>act(i));
+$('undo').onclick=()=>{if(historyList.length){stopMotion();s=historyList.pop();draw();update()}else update('Already at the starting position. '+describe())};
+$('reset').onclick=()=>start(level);
+$('hint').onclick=()=>{
+ if(motion){stopMotion();draw();update()}
+ if(win(s))return;
+ const path=solve();
+ if(!path){update();return}
+ const a=path[0];
+ update(names[a]+' — '+[s.b?'let the boat out downstream.':'board the upstream boat.','lower the chamber by one unit.','lower the chamber and keep the water.','raise the chamber with saved water.','raise the chamber with fresh water.',s.b?'let the boat out upstream.':'board the downstream boat.'][a]);
+ $('controls').children[a].classList.add('tip');
+};
+$('next').onclick=()=>{if(finished.size===5){finished.clear();start(0)}else{let i=level;do{i=(i+1)%5}while(finished.has(i));start(i)}};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ const key=e.key.toLowerCase(),id={z:'undo',r:'reset',h:'hint'}[key];
+ if(id)$(id).click();else if(/^[1-6]$/.test(key))act(+key-1);else return;
+ e.preventDefault();
+});
+document.addEventListener('visibilitychange',()=>{
+ document.body.classList.toggle('paused',document.hidden);
+ cancelAnimationFrame(frame);last=0;
+ if(!document.hidden&&motion)frame=requestAnimationFrame(tick);
+});
+$('town').innerHTML=Array.from({length:34},(_,i)=>{
+ const x=i*34,y=120+Math.round(17*Math.sin(i*1.7)),c=['#a2b9a1','#c4bc90','#87aa97','#c2b992'][i%4];
+ return '<g transform="translate('+x+' '+y+')"><path d="M0 70V0h31v70" fill="'+c+'"/><path d="M-4 0 15-13 35 0" fill="#697f69"/><path d="M8 8v9m12-9v9m-12 7v9m12-9v9" stroke="#68887e" stroke-width="5"/></g>'
+}).join('');
+$('trees').innerHTML=[ [12,213],[48,213],[81,213],[147,213],[284,211],[362,171],[404,172],[694,170],[727,171],[815,145],[1014,144],[1044,144],[1090,144] ].map(([x,y],i)=>'<use href="#tree" transform="translate('+x+' '+y+') scale('+(0.7+i%4*.19)+')"/>').join('');
+document.body.classList.toggle('paused',document.hidden);
+start(0);
+</script>
+</body>
+</html>

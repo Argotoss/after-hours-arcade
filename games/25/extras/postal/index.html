@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Yard · Mail Car</title>
+<meta name="description" content="Rotate parcels, cushion fragile mail and balance two railway wagons across five offline packing puzzles.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163e35;--pine:#215648;--paper:#faf5e6;--line:#c8c6ad;--orange:#eb662c;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+body{margin:0;color:var(--ink);background:#f2ecda;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,a{color:inherit;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:8px;font-weight:700;padding:10px 15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 2px 0 #183a3021}
+button:disabled{opacity:.42;cursor:default}
+button:not(:disabled):active{transform:translateY(2px);box-shadow:none}
+button:focus-visible,a:focus-visible,#yard:focus-visible{outline:3px solid #e7652b;outline-offset:3px}
+svg{display:block}
+header{background:var(--ink);color:var(--paper);border-bottom:4px solid var(--orange)}
+nav,main{max-width:1260px;margin:auto;padding:0 clamp(16px,4vw,55px)}
+nav,.row,.tools,.title,.score,.brand{display:flex;align-items:center;gap:12px}
+nav{height:66px}
+.brand{text-decoration:none;font-size:19px;font-weight:800;letter-spacing:-.6px}
+.brand svg{color:#ff9657}
+.score{margin-left:auto;border-right:1px solid #ffffff47;padding-right:24px;margin-right:6px}
+.small,.score,.tag,.meter,kbd{font:bold 12px var(--mono);letter-spacing:1.35px;text-transform:uppercase}
+.score b{font-size:21px;color:#ffaf75}
+#help{background:none;color:inherit;border:0;box-shadow:none;padding:8px 0 8px 6px}
+.title{justify-content:space-between;margin:29px 0 22px}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.055em;line-height:1.04}
+h1{font-size:clamp(50px,5.3vw,74px)}
+.title p{margin-top:7px;color:#47675d;font-size:16px}
+.route{min-width:172px;display:grid;gap:9px}
+.route .small{display:flex;justify-content:space-between}
+#track{display:flex;gap:5px}
+#track i{height:7px;flex:1;background:#d7d4be;border-radius:4px}
+#track .done{background:var(--pine)}
+#track .here{background:var(--orange)}
+.layout{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(292px,1fr);align-items:start;gap:22px}
+.work,aside,dialog{background:var(--paper);border:1px solid #b4b8a0;border-radius:16px;box-shadow:0 4px 0 #254e3810}
+.work{overflow:hidden}
+.line{display:flex;align-items:center;justify-content:space-between;padding:15px 19px;gap:7px}
+h2{font-size:25px;letter-spacing:-.035em}
+.tag{color:#a0401b;font-size:11px}
+#yard{display:block;width:100%;touch-action:none;user-select:none;outline-offset:-4px;cursor:crosshair}
+#yard:focus-visible{outline-offset:-4px}
+.message{padding:12px 17px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px;font-size:14px;min-height:53px;background:#fffbed}
+.message:before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:#df632d}
+.message.bad{background:#ffead8;color:#963519}
+.tools{gap:8px;padding:15px;flex-wrap:wrap}
+.tools button{font-size:14px;flex:1;padding:11px 9px}
+.primary{background:var(--pine);color:#fff9e9;border-color:var(--ink);box-shadow:0 2px 0 var(--ink)}
+kbd{font-size:10px;display:inline-block;border:1px solid currentColor;opacity:.72;padding:2px 4px;border-radius:4px}
+aside{padding:17px}
+aside .line{padding:0 0 13px;border-bottom:1px dashed #b3b897}
+#cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}
+.parcel{flex-direction:column;position:relative;min-width:0;padding:9px 7px 7px;gap:5px;user-select:none;touch-action:none;background:#f4eedc;border-color:#d6ceb7}
+.parcel svg{height:67px;width:100%;pointer-events:none}
+.parcel .letter{position:absolute;top:6px;left:8px;font:700 12px var(--mono)}
+.parcel .weight{font:bold 12px var(--mono)}
+.parcel em{font:bold 10px var(--mono);color:#ac411e;text-transform:uppercase}
+.parcel.selected{background:#fff0d6;border-color:var(--orange);box-shadow:0 0 0 2px var(--orange)}
+.parcel.packed{background:#e5e9d8;box-shadow:none;border-style:dashed}
+.packed svg{opacity:.36}
+.legend{display:flex;align-items:center;gap:9px;margin:17px 3px;color:#486359;font-size:13px}
+.legend svg{flex-shrink:0}
+dialog{color:inherit;width:min(460px,94%);padding:24px;max-height:92dvh}
+dialog::backdrop{background:#112e29a6}
+dialog h2{font-size:34px;margin:10px 0 14px}
+dialog p{margin:12px 0}
+dialog button{width:100%;margin-top:12px}
+#plan svg{width:100%;margin:16px 0}
+#float{position:fixed;pointer-events:none;z-index:6;transform:translate(-50%,-50%);filter:drop-shadow(0 5px 3px #142b254d)}
+[hidden]{display:none!important}
+@media(hover:hover){button:not(:disabled):hover{border-color:var(--pine);filter:brightness(.97)}.brand:hover,#help:hover{color:#ffae72}}
+@media(max-width:980px){kbd{display:none}.layout{gap:14px;grid-template-columns:minmax(0,2fr) 266px}aside{padding:13px}.tools{gap:6px;padding:12px}.tools button{padding:10px 5px;font-size:13px}.parcel em{font-size:9px}.parcel svg{height:60px}}
+@media(max-width:800px){nav{height:54px}.brand{font-size:16px;gap:6px}.brand svg{width:34px}.score{gap:6px;margin-right:0;padding-right:12px;font-size:10px}.score b{font-size:16px}#help{font-size:13px;padding:0}.layout{grid-template-columns:1fr;gap:10px}.title{margin:16px 0 12px;flex-wrap:wrap;gap:5px}.title>div:first-child{display:contents}.title p{order:3;width:100%;font-size:14px}.route{min-width:120px}.route .small{font-size:10px}.line{padding:11px 14px}h2{font-size:22px}.message{font-size:13px;padding:8px 12px;min-height:42px}.tools{padding:10px}.legend{margin:10px 2px;font-size:12px}.tools button{gap:5px}.tools svg{width:16px}aside{margin-bottom:20px}#cards{grid-template-columns:repeat(4,1fr);margin-top:10px;gap:8px}aside .line{padding-bottom:8px}.parcel svg{height:50px}.parcel{padding:7px 3px 5px;gap:2px}.parcel .weight{font-size:11px}.parcel .letter{left:5px;top:4px;font-size:10px}}
+@media(max-width:510px){nav,main{padding:0 11px}nav{gap:9px}#cards{grid-template-columns:repeat(3,1fr)}.parcel svg{height:45px}.brand svg{width:28px}.tools button{font-size:12px;padding:9px 2px}.tools{gap:5px;padding:9px 7px}.line .tag{font-size:10px}.legend{line-height:1.3}.title p{font-size:13px}h1{font-size:43px}.score span{display:none}}
+@media(max-width:365px){.tools svg{display:none}.parcel em{display:block}}
+
+.post{display:inline-block;width:1.13em;vertical-align:-.02em;color:#d86028;transform:rotate(-9deg)}
+.parcel.selected:after{content:"";position:absolute;top:7px;right:7px;width:7px;height:7px;background:#d85a25;border-radius:50%}
+@media(min-width:801px){.layout>div{position:sticky;top:12px}}
+@media(max-width:480px){.post{width:.9em}.parcel svg{max-width:83%}}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:arrive .16s ease-out}@keyframes arrive{from{transform:translateY(8px);opacity:.2}}.parcel.selected:after{animation:arrive .13s ease-out}}
+</style>
+</head>
+<body>
+<header><nav>
+<a class="brand" href="../../index.html" aria-label="Back to Signal Yard"><svg width="44" height="32" viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M13 3h26l6 13v7H12m4-15h20l3 7H14M3 9h8M0 16h10M4 23h5M9 29h37"/><circle cx="18" cy="25" r="3"/><circle cx="36" cy="25" r="3"/></svg>Signal Yard</a>
+<div class="score"><span>Score</span><b id="score" aria-label="Score">0000</b></div>
+<button id="help">How to play</button>
+</nav></header>
+<main>
+<div class="title"><div><h1>Mail Car <svg class="post" viewBox="0 0 100 65" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 23h21M0 33h28M12 43h16"/><rect x="34" y="12" width="60" height="42" rx="4"/><path d="m36 15 28 22 28-22m-56 36 20-20m36 20L72 31"/></svg></h1><p>Fit every parcel on board. Keep both wagons within their limits.</p></div>
+<div class="route"><div class="small">Run <span id="level"></span></div><div id="track"></div></div></div>
+<div class="layout"><div>
+<section class="work" aria-label="Loading platform">
+<div class="line"><h2 id="station"></h2><span class="tag" id="status"></span></div>
+<svg id="yard" viewBox="0 0 800 446" tabindex="0" role="application" aria-label="Two mail wagons. Use arrow keys to position a parcel, R to rotate and Enter to load."></svg>
+<div class="message" id="message" role="status" aria-live="polite"></div>
+<div class="tools">
+<button id="rotate" class="primary"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8a7 7 0 1 0 0 5M17 2v6h-6"/></svg>Rotate <kbd>R</kbd></button>
+<button id="undo"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3 2 9l6 6M2 9h10q6 0 6 8"/></svg>Undo <kbd>Z</kbd></button>
+<button id="reset"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9a7 7 0 1 1 2 6M3 3v6h6"/></svg>Reset</button>
+<button id="hint"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 14c0-3-3-3-3-7a6 6 0 1 1 12 0c0 4-3 4-3 7ZM7 17h6"/></svg>Hint</button>
+</div></section>
+<div class="legend"><svg width="26" height="26" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="5" fill="#ffe1ab" stroke="#b94d20" stroke-dasharray="4 2"/><path d="m16 6 10 10-10 10L6 16z" fill="#c45226"/><path d="M16 10v7m0 2v2" stroke="white" stroke-width="2"/></svg>Each fragile parcel must cover an orange cushion. Tap loaded mail to take it back.</div>
+</div>
+<aside aria-label="Parcels"><div class="line"><h2>Sorting tray</h2><span class="small" id="count"></span></div><div id="cards"></div></aside>
+</div>
+</main>
+<dialog id="dialog" aria-labelledby="modalTitle"><div id="info"></div><button id="close" class="primary">Got it</button></dialog>
+<div id="float" hidden></div>
+<script>
+(function game(){
+"use strict";
+const $=id=>document.getElementById(id);
+const runs=[
+  ["Birch Halt",["AAB","ACB","ACB"],["DDE","DEE","DFF"],[4,6,2,7,3,4],"AE"],
+  ["Orchard Lane",["AABB","AACC","DDDC"],["EEEF","EGFF","GGHH"],[6,3,7,4,8,2,4,3],"CF"],
+  ["Harbour Exchange",["AABB","ACCB","DCCB","DDEE"],["FFGG","HFFG","HHHG","IIII"],[6,8,4,7,3,5,7,6,9],"BG"],
+  ["Summit Junction",["AAABB","CADDB","CCDEB","CCDEE"],["FFGGG","HFFIG","HHHII","JJJJI"],[9,7,8,4,3,8,6,7,4,9],"CH"],
+  ["Central Post Office",["AAABB","CAADB","CCDDD","CEEEE"],["FFFGG","HFIGG","HHIIJ","HIIJJ"],[7,4,8,6,9,7,6,9,5,4],"ADGI"]
+];
+const colors=["#eaa44f","#78b09d","#db7e65","#92b6d0","#ceb2d4","#d6bc61","#81b9b8","#dd976c","#a7b970","#dd92a0"];
+const yard=$("yard"),tray=$("cards"),modal=$("dialog");
+let run=0,base=0,w,h,s,parts,limits,pads,placed,selected,history,turns,cursor,drag,finished=false;
+const range=n=>Array.from({length:n},(_,i)=>i);
+const letter=i=>String.fromCharCode(i+65);
+const width=c=>1+Math.max(...c.map(t=>t[0]));
+const height=c=>1+Math.max(...c.map(t=>t[1]));
+const shape=(i,t=turns[i])=>{
+  let c=parts[i].cells;
+  for(let n=0;n<t;n++){const m=height(c)-1;c=c.map(([x,y])=>[m-y,x])}
+  return c;
+};
+const origin=a=>[207+a*386-w*s/2,218-h*s/2];
+const point=(a,x,y)=>[origin(a)[0]+s*x,origin(a)[1]+s*y];
+const at=(a,x,y)=>placed.findIndex((p,i)=>p&&p.a===a&&shape(i).some(([u,v])=>p.x+u===x&&p.y+v===y));
+const load=a=>placed.reduce((sum,p,i)=>sum+(p&&p.a===a?parts[i].kg:0),0);
+const points=()=>placed.filter(Boolean).length*100;
+function start(){
+  const [name,left,right,weights,fragile]=runs[run];
+  w=left[0].length;h=left.length;s=Math.floor(Math.min(330/w,276/h));
+  pads=[];limits=[0,0];
+  parts=weights.map((kg,i)=>{
+    const l=letter(i),a=left.join("").includes(l)?0:1,cells=[];
+    (a?right:left).forEach((row,y)=>[...row].forEach((v,x)=>{if(v===l)cells.push([x,y])}));
+    const x=Math.min(...cells.map(t=>t[0])),y=Math.min(...cells.map(t=>t[1]));
+    const soft=fragile.includes(l);
+    if(soft){const [px,py]=cells[Math.floor(cells.length/2)];pads.push({a,x:px,y:py})}
+    limits[a]+=kg;
+    return {kg,soft,l,home:{a,x,y},cells:cells.map(([u,v])=>[u-x,v-y])}
+  });
+  placed=parts.map(()=>null);turns=parts.map((_,i)=>(i*3+1+run)%4);history=[];
+  selected=0;cursor=null;finished=false;drag=null;$("float").hidden=true;
+  $("station").textContent=name;
+  $("level").textContent=`0${run+1} / 0${runs.length}`;
+  $("track").innerHTML=runs.map((_,i)=>`<i class="${i===run?'here':i<run?'done':''}"></i>`).join("");
+  render();tell("Drag a parcel aboard, or select one and tap the grid.");
+}
+function stamp(x,y,d){
+  return `<g transform="translate(${x} ${y}) scale(${d/32})"><path d="M16 0 32 16 16 32 0 16Z" fill="#b9431d" stroke="#fff1d4" stroke-width="1.5"/><path d="M16 7v11m0 3v4" stroke="#fff7db" stroke-width="3.5"/></g>`;
+}
+function parcel(i,c,d){
+  const color=colors[i],line="#403c30",edge=d*.055;
+  const has=(x,y)=>c.some(([u,v])=>x===u&&y===v);
+  const [bx,by]=c.slice().sort((a,b)=>a[1]-b[1]||a[0]-b[0])[0];
+  let fill="",edges="";
+  for(const [x,y] of c){
+    const u=x*d,v=y*d;
+    fill+=`<rect x="${u}" y="${v}" width="${d}" height="${d}" fill="${color}"/><path d="M${u+d*.74} ${v}v${d}" stroke="#fff3cd" opacity=".37" stroke-width="${d*.16}"/><path d="M${u+d*.7} ${v}v${d}" stroke="#594d39" opacity=".2" stroke-width="${d*.015}"/>`;
+    for(const [dx,dy,x1,y1,x2,y2] of [[0,-1,0,0,1,0],[1,0,1,0,1,1],[0,1,0,1,1,1],[-1,0,0,0,0,1]]){
+      const path=`M${u+x1*d} ${v+y1*d}L${u+x2*d} ${v+y2*d}`;
+      if(!has(x+dx,y+dy)){
+        edges+=`<path d="${path}" transform="translate(${-dx*edge} ${-dy*edge})" stroke="${dx+dy>0?'#472810':'#fff9e6'}" stroke-width="${edge*1.35}" opacity=".28"/><path d="${path}" stroke="${line}" stroke-width="${edge*.8}"/>`;
+      }else if(dx+dy>0)edges+=`<path d="${path}" stroke="#413526" stroke-dasharray="${d*.075} ${d*.055}" opacity=".38" stroke-width="${d*.021}"/>`;
+    }
+  }
+  return `<g stroke-linecap="round">${fill}${edges}<g transform="translate(${bx*d} ${by*d}) scale(${d/64})">
+    <g transform="rotate(-5 26 31)"><rect x="10" y="12" width="32" height="39" rx="3" fill="#fff6dc" stroke="#644e37" stroke-width="1.2"/><text x="26" y="37" text-anchor="middle" fill="#263e35" font-family="monospace" font-size="24" font-weight="bold">${letter(i)}</text><path d="M17 43h17m-17 3h10" stroke="#64583f" stroke-width="1.5"/></g>
+    ${parts[i].soft?stamp(34,30,27):""}</g></g>`;
+}
+function piece(i,p,c=shape(i)){
+  const [x,y]=point(p.a,p.x,p.y);
+  return `<g transform="translate(${x} ${y})">${parcel(i,c,s)}</g>`;
+}
+function scene(){
+  const trees=range(22).map(i=>`<path transform="translate(${i*39} ${186+(i*59)%59}) scale(${.6+i%4*.19})" d="M0 0 -18 40 -10 40 -24 72 -5 72 -5 94 5 94 5 72 24 72 10 40 18 40Z"/>`).join("");
+  return `<defs><pattern id="sleepers" width="51" height="40" patternUnits="userSpaceOnUse"><path d="M5 0h26l8 40H-3Z" fill="#927e64"/></pattern><pattern id="pad" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="13" height="13" fill="#ffe2ad"/><rect width="5" height="13" fill="#f3bd76"/></pattern></defs>
+  <rect width="800" height="446" fill="#c6dcd1"/><circle cx="727" cy="48" r="36" fill="#ffbf74"/>
+  <path d="M0 147Q124 30 302 126T615 97Q720 60 800 101V400H0Z" fill="#98b9a2"/>
+  <g fill="#739782">${trees}</g>
+  <path d="M0 334Q270 310 800 337V446H0Z" fill="#a5af83"/>
+  <path d="M0 383H800V446H0Z" fill="#bdb397"/><rect y="418" width="800" height="28" fill="url(#sleepers)"/>
+  <path d="M0 420H800" stroke="#3a4941" stroke-width="13"/><path d="M0 414H800" stroke="#e1dfc7" stroke-width="4"/>
+  <path d="M0 364H800" stroke="#213c34" stroke-width="14"/>
+  ${[0,1].map(a=>wagon(a)).join("")}
+  ${placed.map((p,i)=>p?piece(i,p):"").join("")}
+  <g id="ghost" pointer-events="none"></g>`;
+}
+function wagon(a){
+  const x=24+386*a,kg=load(a),cap=limits[a],panel=kg===cap?"#fabb70":"#fff7dd";
+  const wheels=[66,126,240,300].map(cx=>`<g transform="translate(${cx} 390)"><circle r="24" fill="#243f38"/><circle r="17" stroke="#809184" stroke-width="4" fill="#42584f"/><circle r="7" stroke="#202f29" stroke-width="3" fill="#c4bca0"/></g>`).join("");
+  let grid="";
+  for(let y=0;y<h;y++)for(let u=0;u<w;u++){
+    const [gx,gy]=point(a,u,y),soft=pads.some(t=>t.a===a&&t.x===u&&t.y===y);
+    grid+=`<rect x="${gx+1}" y="${gy+1}" width="${s-2}" height="${s-2}" rx="3" fill="${soft?"url(#pad)":(u+y)%2?"#f2e7cb":"#f8efd9"}"/>`;
+    if(soft)grid+=stamp(gx+s*.24,gy+s*.24,s*.52);
+    else grid+=`<path d="M${gx+s/2-4} ${gy+s/2}h8m-4-4v8" stroke="#baaf92" stroke-width="2"/>`;
+  }
+  const [gx,gy]=origin(a);
+  return `<g transform="translate(${x} 0)">
+  ${wheels}<rect x="10" y="350" width="346" height="27" rx="5" fill="#1e362f"/>
+  <rect x="0" y="28" width="366" height="339" rx="11" fill="#23614e" stroke="#183e35" stroke-width="5"/>
+  <path d="M0 44Q0 21 20 21H346Q366 21 366 44Z" fill="#377661" stroke="#163e35" stroke-width="4"/>
+  <rect x="6" y="37" width="354" height="35" rx="4" fill="#174538"/>
+  <rect x="198" y="67" width="148" height="3" rx="1.5" fill="#527766"/><rect x="198" y="67" width="${148*kg/cap}" height="3" rx="1.5" fill="#ffad68"/>
+  <g fill="#fff6db" font-family="monospace" font-size="21" font-weight="bold"><text x="19" y="62">WAGON 0${a+1}</text><text x="346" y="62" text-anchor="end" fill="${panel}">${kg} / ${cap} kg</text></g>
+  <path d="M13 358H353" stroke="#ffac59" stroke-width="4"/>
+  ${[10,356].map(cx=>[83,216,348].map(cy=>`<circle cx="${cx}" cy="${cy}" r="3" fill="#ccbb8d"/>`).join("")).join("")}
+  </g><rect x="${gx-3}" y="${gy-3}" width="${s*w+6}" height="${s*h+6}" rx="4" fill="#b7a785" stroke="#143f35" stroke-width="4"/>${grid}`;
+}
+function render(){
+  const left=placed.filter(p=>!p).length;
+  $("count").textContent=`${left} left`;
+  $("status").textContent=left?`${parts.length-left} / ${parts.length} loaded`:"Ready to go";
+  $("score").textContent=String(base+points()).padStart(4,"0");
+  $("score").setAttribute("aria-label",`${base+points()} points`);
+  $("undo").disabled=!history.length;
+  $("rotate").disabled=selected===null;
+  yard.innerHTML=scene();
+  tray.innerHTML=parts.map((part,i)=>{
+    const c=shape(i),d=40;
+    return `<button type="button" class="parcel ${selected===i?'selected':''} ${placed[i]?'packed':''}" data-i="${i}" aria-pressed="${selected===i}" aria-label="Parcel ${part.l}, ${part.kg} kilograms${part.soft?', fragile':''}${placed[i]?', take back from wagon '+(placed[i].a+1):''}"><span class="letter">${part.l}</span>
+    <svg viewBox="-4 -4 ${width(c)*d+8} ${height(c)*d+8}" aria-hidden="true">${parcel(i,c,d)}</svg>
+    <span class="weight">${placed[i]?"✓ W"+(placed[i].a+1):part.kg+" kg"} ${!placed[i]&&part.soft?"<em>Fragile</em>":""}</span></button>`
+  }).join("");
+  showGhost();
+}
+function tell(msg,bad=false){
+  $("message").textContent=msg;$("message").classList.toggle("bad",bad)
+}
+function instructions(){
+  const i=selected;if(i===null)return;
+  tell(`Parcel ${letter(i)} · ${parts[i].kg} kg. ${parts[i].soft?"Cover one orange cushion.":"Tap a free space to load."}`);
+}
+function reason(p,i=selected){
+  if(!p||i===null)return "Choose a parcel and a wagon.";
+  let hits=0;
+  for(const [u,v] of shape(i)){
+    const x=p.x+u,y=p.y+v;
+    if(x<0||y<0||x>=w||y>=h)return "Keep the whole parcel inside one wagon.";
+    if(at(p.a,x,y)!==-1)return "That space is occupied. Try rotating the parcel.";
+    if(pads.some(t=>t.a===p.a&&t.x===x&&t.y===y))hits++;
+  }
+  if(hits&&!parts[i].soft)return "Orange cushions are reserved for fragile mail.";
+  if(parts[i].soft&&hits!==1)return "Fragile mail must cover exactly one cushion.";
+  if(load(p.a)+parts[i].kg>limits[p.a])return `Too heavy for wagon 0${p.a+1}. Try a lighter parcel.`;
+  return "";
+}
+function remember(){
+  history.push({placed:placed.slice(),turns:turns.slice(),selected});
+}
+function take(i){
+  if(placed[i]){remember();placed[i]=null}
+  selected=i;cursor=null;render();instructions();
+}
+function put(p){
+  const error=reason(p);
+  if(error){tell(error,true);return}
+  remember();placed[selected]={...p};
+  const next=placed.indexOf(null);
+  cursor=null;selected=next===-1?null:next;
+  render();
+  if(selected===null){finished=true;tell("All mail loaded. Ready for dispatch!");complete()}
+  else instructions();
+}
+function rotate(){
+  if(selected===null)return;
+  turns[selected]=(turns[selected]+1)%4;
+  if(cursor)cursor=clamp(cursor);
+  render();instructions();
+}
+function undo(){
+  if(!history.length)return;
+  const old=history.pop();
+  placed=old.placed;turns=old.turns;selected=old.selected;cursor=null;finished=false;
+  render();instructions();
+}
+function clamp(p){
+  const c=shape(selected);
+  return {a:p.a,x:Math.max(0,Math.min(w-width(c),p.x)),y:Math.max(0,Math.min(h-height(c),p.y))};
+}
+function showGhost(){
+  const g=$("ghost");if(!g)return;
+  g.innerHTML="";
+  if(!cursor||selected===null)return;
+  const error=reason(cursor);
+  const color=error?"#be4321":"#086744";
+  g.innerHTML=`<g opacity=".64">${piece(selected,cursor)}</g>`+shape(selected).map(([x,y])=>{
+    const [u,v]=point(cursor.a,cursor.x+x,cursor.y+y);
+    return `<rect x="${u+2}" y="${v+2}" width="${s-4}" height="${s-4}" rx="4" fill="${color}" fill-opacity=".09" stroke="${color}" stroke-width="4" ${error?'stroke-dasharray="8 5"':""}/>`
+  }).join("");
+}
+function cell(e){
+  const {x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform(yard.getScreenCTM().inverse());
+  const a=x<400?0:1,[gx,gy]=origin(a);
+  const u=Math.floor((x-gx)/s),v=Math.floor((y-gy)/s);
+  return u<0||u>=w||v<0||v>=h?null:{a,x:u,y:v}
+}
+function target(pos){
+  if(!pos||selected===null)return null;
+  const c=shape(selected);
+  const ordered=c.slice().sort((u,v)=>Math.hypot(u[0]-(width(c)-1)/2,u[1]-(height(c)-1)/2)-Math.hypot(v[0]-(width(c)-1)/2,v[1]-(height(c)-1)/2));
+  const options=ordered.map(([u,v])=>({a:pos.a,x:pos.x-u,y:pos.y-v}));
+  return options.find(p=>!reason(p))||options.find(p=>p.x>=0&&p.y>=0&&p.x+width(c)<=w&&p.y+height(c)<=h)||options[0];
+}
+function begin(e,i,fromBoard){
+  if(!e.isPrimary||e.button!==0||drag||finished)return;
+  if(e.pointerType==="mouse")e.preventDefault();
+  if(i>=0)take(i);
+  if(selected===null)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,fromBoard,picked:i>=0,moved:false};
+  document.body.setPointerCapture(e.pointerId);
+  if(fromBoard&&i<0){cursor=target(cell(e));showGhost()}
+  const c=shape(selected);
+  $("float").innerHTML=`<svg width="${width(c)*34+6}" height="${height(c)*34+6}" viewBox="-3 -3 ${width(c)*34+6} ${height(c)*34+6}">${parcel(selected,c,34)}</svg>`;
+}
+tray.addEventListener("pointerdown",e=>{
+  const b=e.target.closest("[data-i]");if(b)begin(e,Number(b.dataset.i),false);
+});
+tray.addEventListener("click",e=>{
+  const b=e.target.closest("[data-i]");
+  if(b&&e.detail===0){take(Number(b.dataset.i));yard.focus({preventScroll:true})}
+});
+yard.addEventListener("pointerdown",e=>{
+  const p=cell(e);if(!p)return;
+  begin(e,at(p.a,p.x,p.y),true);
+});
+document.addEventListener("pointermove",e=>{
+  if(finished||modal.open)return;
+  if(drag){
+    if(drag.id!==e.pointerId)return;
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5&&!drag.moved)return;
+    drag.moved=true;
+    const f=$("float");
+    f.hidden=!!cell(e);f.style.left=e.clientX+"px";f.style.top=e.clientY+"px";
+  }else if(e.target.closest?.("#yard")!==yard||e.pointerType==="touch")return;
+  cursor=target(cell(e));showGhost();
+});
+yard.addEventListener("pointerleave",()=>{if(!drag){cursor=null;showGhost()}});
+function stop(e){
+  if(!drag||drag.id!==e.pointerId)return;
+  const d=drag;drag=null;$("float").hidden=true;
+  const p=target(cell(e));cursor=null;showGhost();
+  if(e.type==="pointerup"&&p&&(d.moved||(d.fromBoard&&!d.picked)))put(p);
+}
+document.addEventListener("pointerup",stop);
+document.addEventListener("pointercancel",stop);
+document.body.addEventListener("lostpointercapture",e=>{if(e.target===document.body&&drag&&e.pointerId===drag.id)stop(e)});
+window.addEventListener("blur",()=>{drag=null;$("float").hidden=true;cursor=null;showGhost()});
+$("rotate").onclick=rotate;$("undo").onclick=undo;$("reset").onclick=start;
+function popup(tag,title,body,button="Got it",action=null){
+  $("info").innerHTML=`<span class="tag">${tag}</span><h2 id="modalTitle">${title}</h2>${body}`;
+  $("close").textContent=button;
+  $("close").onclick=()=>{modal.close();if(action)action()};
+  modal.showModal();
+}
+$("help").onclick=()=>popup("Porter's guide","How to play",`<p>Pack all five mail runs. Drag a parcel onto a wagon, or select it and tap a cell it should cover. Rotate to change its shape. Tap a loaded parcel to return it to the tray.</p><p><b>Fragile mail</b> needs exactly one orange cushion per parcel. Other parcels must avoid cushions. The weight above each wagon shows its load and limit.</p><p>Each parcel aboard earns 100 points. Taking one back removes its points. Hints are free.</p><p><b>Keyboard</b> · Pick A–J, rotate with R, move with the arrow keys and press Enter to load. Move past the side of a wagon to switch. Z undoes the last load or removal.</p>`);
+$("hint").onclick=()=>{
+  const mini=parts.map((part,i)=>piece(i,part.home,part.cells)).join("");
+  popup("Sorting office","Packing plan",`<p>Here’s one way to arrange the parcels. Match the letters and rotate each piece to fit.</p><div id="plan"><svg viewBox="0 60 800 316" aria-label="One complete packing solution">${mini}</svg></div><p>Wagon 01 · ${limits[0]} kg &nbsp; / &nbsp; Wagon 02 · ${limits[1]} kg</p>`,"Back to loading");
+};
+function complete(){
+  const last=run===runs.length-1;
+  popup(`Run ${run+1} of ${runs.length} · +${points()} points`,last?"All mail delivered!":"All aboard!",`<p>${runs[run][0]} is clear. Both wagons are packed and every fragile parcel is cushioned.</p><p><b>${base+points()} points</b>${last?" across five runs.":` · Next stop, ${runs[run+1][0]}.`}</p>`,last?"Play again":"Dispatch & continue",()=>{
+    if(last){run=0;base=0}else{base+=points();run++}
+    start()
+  });
+}
+modal.addEventListener("cancel",e=>{if(finished)e.preventDefault()});
+document.addEventListener("keydown",e=>{
+  if(modal.open||drag||e.ctrlKey||e.altKey||e.metaKey||finished)return;
+  const k=e.key.toLowerCase();
+  if(k==="r")rotate();
+  else if(k==="z")undo();
+  else if(k.length===1&&k>="a"&&k<="j"&&k.charCodeAt(0)-97<parts.length){
+    take(k.charCodeAt(0)-97);yard.focus({preventScroll:true});
+  }else if(k.startsWith("arrow")){
+    yard.focus({preventScroll:true});
+    const p=cursor?{...cursor}:{a:0,x:0,y:0};
+    const max=w-width(shape(selected));
+    if(k==="arrowleft"){if(p.a===1&&p.x===0){p.a=0;p.x=max}else p.x--}
+    if(k==="arrowright"){if(p.a===0&&p.x===max){p.a=1;p.x=0}else p.x++}
+    if(k==="arrowup")p.y--;
+    if(k==="arrowdown")p.y++;
+    cursor=clamp(p);showGhost();
+    const error=reason(cursor);tell(`Wagon ${cursor.a+1} · Row ${cursor.y+1}, column ${cursor.x+1}. ${error||"Press Enter to load."}`,!!error);
+  }else if((k==="enter"||k===" ")&&document.activeElement?.tagName!=="BUTTON"&&document.activeElement?.tagName!=="A"){
+    if(!cursor){cursor={a:0,x:0,y:0};showGhost()}else put(cursor)
+  }else return;
+  e.preventDefault();
+});
+start();
+})();
+</script>
+</body>
+</html>

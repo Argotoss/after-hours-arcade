@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0a0e22">
+<title>Pulse Alphabet · Meridian Observatory</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#0b0e22;--cream:#fff3dc;--peach:#ffb27b;--muted:#c5c6e0;--faint:#a5a9c5;--line:#c7caff38;--aqua:#9df2d5;--edge:clamp(28px,6.6vw,150px);--mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+html{background:var(--ink);color:var(--cream);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+body,h1,h2,p{margin:0}body{min-width:280px;isolation:isolate}svg{display:block;flex-shrink:0}button{color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .16s,opacity .18s,transform .15s,box-shadow .16s,border-color .16s}
+button:active:enabled{transform:translateY(2px) scale(.978)}button:focus-visible{outline:3px solid #fff4bf;outline-offset:4px}button:disabled{opacity:.42;cursor:default}
+[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}h1:focus,h2:focus{outline:none}
+#sky,.veil{position:fixed;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none}
+.veil{z-index:-2;background:linear-gradient(90deg,rgba(6,10,31,.81),rgba(8,12,32,.56) 33%,transparent 62%),linear-gradient(0deg,#07091bd9,transparent 16%)}
+.play .veil{background:linear-gradient(90deg,#090e23fc,#090e23ef 40%,#090e23ba 54%,transparent 84%),linear-gradient(0deg,#080b20cc,transparent 22%),linear-gradient(#080c25a6,transparent 20%)}
+.shell{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) max(var(--edge),env(safe-area-inset-right)) env(safe-area-inset-bottom) max(var(--edge),env(safe-area-inset-left))}
+header,nav,.brand,.mini,.action,.primary,.foot,.meta,.line,.sample,.solutions,.answer,.row,.keys,.detail{display:flex;align-items:center}
+header{height:clamp(76px,11vh,116px);justify-content:space-between;gap:12px}
+.brand{gap:13px;font:650 13px/1.25 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.brand svg{color:var(--peach);width:39px;height:39px}
+nav{gap:10px}.mini,.action{gap:8px;justify-content:center;min-height:40px;font-size:14px;font-weight:550;white-space:nowrap}
+.mini{padding:0 15px;border:1px solid var(--line);border-radius:24px;background:#10142d73;color:#f5eef2}
+.icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#restart{width:42px;padding:0}
+main{flex:1;display:flex;align-items:center;position:relative}
+#intro{width:min(45vw,750px);margin:38px 0 58px}
+.meta,.tiny,.foot{font:600 12px/1.5 var(--mono);color:var(--peach);text-transform:uppercase;letter-spacing:.15em}
+.meta{gap:12px}.meta:before{content:'';height:2px;width:34px;background:var(--peach)}
+#wordmark{width:100%;margin:23px 0 26px;overflow:visible}
+#intro p{max-width:23em;letter-spacing:.002em;font-size:clamp(17px,1.42vw,23px);line-height:1.55;color:#e5e3ef;text-wrap:pretty}
+.row{gap:18px;flex-wrap:wrap}
+#intro .row{margin-top:34px}
+.primary{gap:28px;min-height:51px;justify-content:center;padding:0 23px;border-radius:8px;background:linear-gradient(165deg,#ffc08b,#ff996b);color:#28162a;box-shadow:inset 0 1px #ffe2bd,0 3px 0 #b45449,0 8px 26px #e75a3930;font-weight:700;letter-spacing:.005em}
+.primary .icon{width:22px;height:22px;stroke-width:2}
+#start{min-height:58px;padding:0 28px;font-size:18px;gap:32px}
+.shortcut{font:12px var(--mono);color:var(--muted);letter-spacing:.03em}
+kbd,.num{font:12px/1 var(--mono);border:1px solid #c9caff4a;border-radius:5px;color:var(--muted);padding:4px 6px}
+.foot{height:clamp(70px,10vh,106px);gap:17px;font-size:11px;color:#d9dbef;letter-spacing:.14em}
+.dot{display:inline-block;width:7px;height:7px;background:var(--aqua);border-radius:50%;box-shadow:0 0 12px #9df2d599;animation:glow 2.7s ease infinite}
+.foot svg{width:160px;height:38px;color:#ffc293}.foot .rule{height:1px;flex:1;background:linear-gradient(90deg,#bcb3d35c,#bcb3d323 50%,#bcb3d362)}
+.foot .freq{white-space:nowrap}
+@keyframes glow{50%{opacity:.5}}
+@keyframes enter{from{opacity:0;transform:translateY(9px)}}
+@keyframes pop{from{opacity:.3;transform:scale(.7)}}
+@keyframes wrong{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.fresh{animation:enter .29s ease-out}
+.play .foot{display:none}.play header{height:clamp(64px,9vh,94px)}
+#console{width:min(650px,58vw);margin:22px 0 48px}
+.line{justify-content:space-between;gap:10px}
+.track{display:flex;gap:6px;flex:1;max-width:150px}.track i{height:3px;border-radius:2px;flex:1;background:#ffffff30}.track .on{background:var(--peach)}
+h2{font-size:clamp(29px,3.3vw,54px);line-height:1.12;letter-spacing:-.04em;margin:12px 0 9px;font-weight:650;text-wrap:balance}
+.lead{font-size:clamp(16px,1.28vw,20px);color:#e0e0ee;line-height:1.48;text-wrap:pretty}
+.panel{margin:21px 0 18px;background:linear-gradient(115deg,#161e3df5,#232344f5);border:1px solid #9095c157;border-radius:15px;box-shadow:0 12px 28px #06081d33;overflow:hidden}
+.panel .line{padding:9px 18px 0}
+.action{color:#ebebfd;padding:0 5px;border-radius:6px;font-size:14px}
+.action .icon{width:17px;height:17px}
+.panel .action{min-height:34px}
+.tiny{font-size:11px;letter-spacing:.14em}
+.signals{display:flex;align-items:center;justify-content:center;gap:clamp(7px,1.4vw,25px);padding:8px 12px 21px;position:relative;min-height:92px}
+.signals:before,.signals:after{content:'';height:1px;background:linear-gradient(90deg,transparent,#fbc8a45e);flex:1;max-width:120px}.signals:after{transform:scaleX(-1)}
+.glyph{display:block;width:1em;height:1em;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2.65;stroke-linecap:round;stroke-linejoin:round}
+.signals .glyph{color:var(--peach);font-size:min(4.5vw,57px);transition:color .2s,transform .22s}
+.signals .lit,.signals .new{color:#fffce3;filter:drop-shadow(0 0 8px #ffc17a);transform:scale(1.13)}
+.signals .new{animation:pop .21s ease-out}
+.panel .tiny{color:var(--peach)}.note{padding:10px 15px 11px;background:#10142a99;text-align:center;border-top:1px solid var(--line);font-size:17px;font-weight:550}
+.blank{border-radius:7px;border:1px dashed #b6bbe382;background:#080e2385;color:#a6accf;display:grid;place-items:center;width:1em;height:1em;font-size:min(4.5vw,57px)}
+.blank b{font:500 .47em var(--mono)}.blank.next{border:2px solid var(--peach);color:var(--peach)}
+.ref{margin:12px 0 16px}
+.ref .tiny,.prompt .tiny{color:#b0b6d6}
+.sample{min-height:42px;gap:20px;border-bottom:1px solid #9fa4cc2f;font-size:16px;justify-content:space-between;color:#efeff6}
+.small{display:flex;align-items:center;gap:10px;font-size:26px;color:#b9d1ff}
+.prompt{margin:10px 0}.prompt .action{color:var(--peach);min-height:33px}
+.solutions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.answer,.pad,.secondary{padding:11px 15px;min-height:54px;gap:11px;border:1px solid #abb8f04d;background:#1a213fed;border-radius:9px;text-align:left;color:#f6f1f0;font-weight:550;line-height:1.3}
+.num{font-size:11px;display:inline-grid;place-items:center;width:21px;height:22px;flex-shrink:0}
+.answer.bad{background:#462532;border-color:#ee997d;color:#ffe1d4;animation:wrong .25s ease}.answer.bad:disabled{opacity:.85}
+#feedback,#hint{color:#ffd2af;font-size:15px;line-height:1.42;margin-top:12px}
+#hint{color:#d9ddf7;background:#1c233fcc;padding:10px 14px;border-radius:8px}
+.keys{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:8px}
+.pad{display:flex;position:relative;justify-content:center;align-items:center;flex-direction:column;min-height:68px;gap:4px;padding:10px 2px 6px;text-align:center}
+.pad .glyph{font-size:32px;color:#ffd2a9}.pad small{position:absolute;top:6px;left:8px;color:#bdc1de;font:11px var(--mono)}
+.pad span{color:#eeedfd;font-size:13px}.pad:disabled{opacity:.46}
+.buttons{margin-top:16px;gap:12px;display:flex;align-items:center;justify-content:flex-end}
+.buttons .primary{min-height:46px;font-size:15px}.buttons .action{margin-right:auto;min-width:58px}
+.detail{margin:22px 0 0;gap:10px;color:var(--aqua)}
+.detail .tiny{color:inherit}
+.story{margin:16px 0 26px;font:normal clamp(20px,1.85vw,27px)/1.44 Georgia,serif;color:#fff4e8;text-wrap:pretty}
+.grammar{color:var(--muted);font-size:16px;line-height:1.5}
+.ending .sample{padding:12px 0;flex-wrap:wrap;gap:10px}.ending .story{font-size:clamp(19px,1.65vw,24px)}
+#compose .panel{margin-bottom:12px}
+#compose .signals{gap:clamp(4px,1vw,14px)}
+#compose .signals .glyph,#compose .blank{font-size:clamp(28px,3.4vw,47px)}
+#compose .keys{grid-template-columns:repeat(5,minmax(0,1fr))}
+#compose .pad:last-child{grid-column:span 2}
+#compose .grammar{margin:10px 0;font-size:15px;min-height:44px}
+dialog{background:linear-gradient(135deg,#182041,#11162c);color:var(--cream);border:1px solid #474f77;border-radius:18px;width:min(470px,calc(100% - 32px));padding:26px;box-shadow:0 50px 90px #0406148a}
+dialog::backdrop{background:#06081bc9}dialog h2{font-size:28px;margin:0}dialog p{margin:15px 0;color:#e1e3f3}dialog .primary{font-size:15px;min-height:45px}dialog .row{margin-top:22px;justify-content:flex-end}
+dialog .line{margin-bottom:20px}dialog .mini{width:40px;padding:0}.lexicon{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;font-size:14px}.lexicon .row{gap:7px}.lexicon .small{font-size:23px}dialog kbd{display:inline-block}.guidekey{color:var(--muted);font-size:14px}
+@media (hover:hover){.primary:enabled:hover{box-shadow:0 4px 0 #bf6154,0 7px 32px #ffa06e57;transform:translateY(-2px);background:#ffc490}.answer:enabled:hover,.pad:enabled:hover,.mini:hover,.secondary:hover{border-color:#f8bc92;background:#303354;transform:translateY(-2px)}.action:enabled:hover{color:#ffca91;background:#d3d9ff14}}
+@media(max-height:780px) and (min-width:761px){
+.play header{height:65px}#console{margin:8px 0 24px}#intro{margin:20px 0 35px}
+h2{font-size:clamp(31px,3.3vw,41px);margin:7px 0}.panel{margin:14px 0}.signals{min-height:74px;padding:4px 12px 15px}.sample{min-height:38px}.ref{margin:10px 0}.prompt{margin:6px 0}.answer{min-height:48px}.buttons{margin-top:11px}.pad{min-height:65px}.lead{font-size:16px}
+}
+@media(max-width:1050px){
+:root{--edge:5vw}.brand{font-size:12px}#intro{width:51vw}#console{width:min(650px,67vw)}.play .veil{background:linear-gradient(90deg,#090d23fa,#090e23e8 51%,#090e239c 70%,#090e2330)}
+.signals .glyph,.blank{font-size:5.5vw}.small{gap:7px;font-size:24px}.pad small{left:5px;font-size:10px}.mini{padding:0 12px}
+}
+@media(max-width:760px){
+:root{--edge:6vw}header,.play header{height:70px}.brand{font-size:10px;gap:8px;letter-spacing:.12em}.brand svg{width:32px;height:32px}.brand span{max-width:105px}nav{gap:6px}.mini,#restart{padding:0;width:40px;height:40px;background:#11162aba}.mini span{display:none}
+#sky{position:absolute;height:clamp(325px,47svh,500px)}
+.veil{background:linear-gradient(#080e2359,transparent 80px,transparent 29svh,#0b0e2244 38svh,#0b0e22 46svh)}
+.play .veil{background:linear-gradient(#0b0e2275,#0b0e22e3 145px,#0b0e22 360px)}
+main{align-items:flex-start}#intro{margin:calc(clamp(325px,47svh,500px) - 78px) 0 26px;width:100%}#wordmark{margin:14px 0 16px;width:min(100%,480px)}#intro p{font-size:17px;max-width:26em}#intro .row{margin-top:23px}
+#start{min-height:53px;padding:0 23px;font-size:17px}.shortcut{display:none}.meta{font-size:10px;letter-spacing:.12em;gap:9px}.meta:before{width:24px}
+.foot{height:65px;gap:10px;font-size:10px}.foot svg{flex:1;width:90px;max-width:180px}.foot .rule{display:none}
+#console{width:100%;min-width:0;margin:14px 0 34px}h2{font-size:clamp(29px,7vw,39px);margin:9px 0}.lead{font-size:16px}.tiny{font-size:10px}.track{max-width:100px;gap:4px}.panel{margin:15px 0}
+.panel .line{padding:7px 12px 0}.signals{padding:5px 8px 15px;min-height:72px;gap:2vw}.signals .glyph,.blank{font-size:min(9.4vw,48px)}
+.sample{font-size:15px;gap:8px}.sample>span:last-child{text-align:right}.small{gap:1.35vw;font-size:min(5.65vw,26px)}.note{font-size:16px}
+.solutions{grid-template-columns:1fr;gap:8px}.answer{font-size:15px;min-height:48px;padding:11px 13px}.ref{margin:11px 0}.prompt{margin:6px 0}.buttons{margin-top:12px}
+#compose .signals .glyph,#compose .blank{font-size:min(7.7vw,44px)}
+.keys{gap:6px}.pad{padding:9px 0;min-height:57px}.pad small{display:none}.pad .glyph{font-size:min(7.4vw,32px)}.pad span{font-size:12px}
+}
+@media(max-width:360px){:root{--edge:4vw}.brand{gap:5px;font-size:9px}.brand svg{width:27px}.mini,#restart{width:36px;min-height:36px;height:36px}.sample{font-size:14px}.pad span{font-size:11px}#compose .keys{grid-template-columns:repeat(3,minmax(0,1fr))}#compose .pad:last-child{grid-column:auto}.buttons{gap:6px}.buttons .primary{padding:0 16px;gap:12px}.tiny{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}.signals .lit,.signals .new{transform:none}}
+#skyMap{position:fixed;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none;color:#fff4bb}
+#coordinates path{stroke-dasharray:1;stroke-dashoffset:0;animation:draw 1.9s ease-out}
+@keyframes draw{from{stroke-dashoffset:1}}
+#coordinates use{animation:enter .6s ease-out both}
+#trace{min-height:33px;color:#c5cfee;font-weight:450;font-size:13px}
+#trace .icon{width:16px;height:16px}
+#trace.active{color:var(--aqua)}
+.comparing .sample .glyph,.comparing .signals .glyph{cursor:pointer}
+.comparing .glyph.traced{outline:1.5px solid var(--aqua);outline-offset:3px;border-radius:20%;color:var(--aqua);background:#8fffe715}
+.comparing .signals .lit.traced{color:#fffce3}
+@media(max-width:420px){#trace{font-size:12px}.comparing .glyph.traced{outline-offset:1px}#compose .pad span{font-size:11px}}
+.paused *{animation-play-state:paused!important}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<svg id="skyMap" aria-hidden="true" hidden>
+<defs><path id="mapStar" d="M0 -8Q.65 -.6 5 0Q.65 .6 0 8Q-.65 .6 -5 0Q-.65 -.6 0 -8" fill="currentColor"/></defs>
+<g id="coordinates"></g></svg><div class="veil"></div>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<path id="traceIcon" d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6m5-3a4 4 0 1 1 8 0 4 4 0 1 1-8 0"/>
+<path id="arrow" d="M4 12h16m-7-7 7 7-7 7"/>
+<path id="refresh" d="M3 11a9 9 0 1 1 2.6 7.4M3 4v7h7"/>
+<path id="help" d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2.2c-1 .9-2 1.1-2 2.8m0 3h.01"/>
+<path id="undo" d="m9 4-6 6 6 6M3 10h11q7 0 7 6v3"/>
+<path id="close" d="m5 5 14 14m0-14L5 19"/>
+<path id="check" d="m4 12 5 5L20 6"/>
+<path id="hintIcon" d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9Zm1 4h4"/>
+<path id="mute" d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/>
+<path id="loud" d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q6 7 0 14"/>
+<g id="g-o"><circle cx="18" cy="18" r="13"/><circle cx="18" cy="18" r="3" fill="currentColor" stroke="none"/></g>
+<path id="g-s" d="M18 3Q19 17 33 18Q19 19 18 33Q17 19 3 18Q17 17 18 3Z"/>
+<path id="g-h" d="M4 12q5 6 0 12M12 7q9 11 0 22M21 3q13 15 0 30"/>
+<path id="g-r" d="m18 3 14 15-14 15L4 18ZM12 18l6-6 6 6-6 6Z"/>
+<path id="g-d" d="M3 24 18 5l15 19ZM9 30h18"/>
+<path id="g-n" d="M7 7l22 22M7 29 29 7"/>
+<path id="g-p" d="M17 6 5 18l12 12M30 6 18 18l12 12"/>
+<path id="g-f" d="m6 6 12 12L6 30M19 6l12 12-12 12"/>
+<path id="g-q" d="M5 8v7c0 16 26 16 26 0V8M18 25v7M18 5v8"/>
+</defs></svg>
+<div class="shell">
+<header>
+<div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="21" cy="21" r="14"/><ellipse cx="21" cy="21" rx="21" ry="6" transform="rotate(-32 21 21)"/><path fill="currentColor" stroke="none" d="M21 0Q22 20 34 21Q22 22 21 42Q20 22 8 21Q20 20 21 0"/></svg><span>Meridian Observatory</span></div>
+<nav aria-label="Game controls">
+<button class="mini" id="guide" title="How to play" aria-label="How to play"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#help"/></svg><span>How to play</span></button>
+<button class="mini" id="sound" title="Sound off" aria-label="Sound" aria-pressed="false"></button>
+<button class="mini" id="restart" title="Restart" aria-label="Restart" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#refresh"/></svg></button>
+</nav>
+</header>
+<main>
+<section id="intro">
+<div class="meta">A first contact puzzle</div>
+<h1 tabindex="-1" aria-label="Pulse Alphabet">
+<svg id="wordmark" aria-hidden="true" viewBox="0 0 636 190" fill="currentColor" fill-rule="evenodd">
+<defs>
+<path id="P" d="M0 88V1H43Q72 1 72 29V36Q72 63 43 63H21V88ZM21 45H40Q51 45 51 35V29Q51 19 40 19H21Z"/>
+<path id="U" d="M0 1H21V53Q21 71 37 71Q53 71 53 53V1H74V54Q74 90 37 90Q0 90 0 54Z"/>
+<path id="L" d="M0 1H21V69H61V88H0Z"/>
+<path id="S" d="M69 27H49Q48 18 33 18Q21 18 21 25C21 41 71 25 71 61Q71 90 35 90Q0 90 0 61H20Q21 72 36 72Q50 72 50 64C50 47 1 64 1 27Q1 0 35 0Q69 0 69 27Z"/>
+<path id="E" d="M0 1H64V19H21V35H59V52H21V70H64V88H0Z"/>
+<path id="A" d="M0 88 30 1H56L86 88H64L59 72H27L22 88ZM33 54H53L43 22Z"/>
+<path id="H" d="M0 1H21V35H52V1H73V88H52V54H21V88H0Z"/>
+<path id="B" d="M0 1H43Q71 1 71 24Q71 38 59 43Q74 48 74 64Q74 88 46 88H0ZM21 36H42Q50 36 50 27Q50 18 41 18H21ZM21 71H43Q53 71 53 61Q53 52 43 52H21Z"/>
+<path id="T" d="M0 1H72V20H47V88H26V20H0Z"/>
+</defs>
+<g transform="scale(1.065 1)"><use href="#P" x="4"/><use href="#U" x="85"/><use href="#L" x="172"/><use href="#S" x="238"/><use href="#E" x="319"/></g>
+<g transform="translate(0 101)"><use href="#A"/><use href="#L" x="92"/><use href="#P" x="161"/><use href="#H" x="242"/><use href="#A" x="321"/><use href="#B" x="413"/><use href="#E" x="496"/><use href="#T" x="564"/></g>
+<g id="waveLogo" stroke="#ffac7e" stroke-width="6.3" stroke-linecap="round"></g>
+</svg></h1>
+<p>A voice is calling from a distant moon. Learn its language and decide what to say back.</p>
+<div class="row"><button id="start" class="primary">Start listening <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg></button><span class="shortcut">or press <kbd>Enter</kbd></span></div>
+</section>
+<section id="console" hidden aria-label="Transmission console"></section>
+</main>
+<footer class="foot"><i class="dot"></i><span>Signal locked</span><svg id="carrier" aria-hidden="true" viewBox="0 0 176 38"></svg><div class="rule"></div><span class="freq">417.6 MHz</span></footer>
+</div>
+<dialog id="dialog" aria-labelledby="modalHeading"></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const scene=$('sky'), c=scene.getContext('2d',{alpha:false});
+const TAU=Math.PI*2;
+function randomStream(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)}
+function path(points,fill,stroke,width=1){
+ c.beginPath();for(const [x,y] of points)c.lineTo(x,y);
+ if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}
+}
+function dot(x,y,r,color){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=color;c.fill()}
+function gradient(g,stops){for(let [pos,color] of stops)g.addColorStop(pos,color);return g}
+function glow(x,y,r,color){dot(x,y,r,gradient(c.createRadialGradient(x,y,0,x,y,r),[[0,color],[1,'transparent']]))}
+function star(x,y,r,color){
+ glow(x,y,5*r,color+'3e');dot(x,y,r*.34,color);
+ path([[x-r,y],[x-r*.14,y-r*.14],[x,y-r*1.6],[x+r*.14,y-r*.14],[x+r,y],[x+r*.14,y+r*.14],[x,y+r*1.6],[x-r*.14,y+r*.14]],color)
+}
+function world(x,y,r){
+ const rand=randomStream(141);
+ c.save();c.translate(x,y);c.rotate(-.295);c.scale(r/150,r/150);
+ glow(0,-12,304,'#ef755c80');glow(-18,-35,217,'#ffb96f5e');
+ function rings(front){
+  c.save();
+  const arc=(a,b,color,width)=>{
+   c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.ellipse(0,0,a,b,0,front?0:Math.PI,front?Math.PI:TAU);c.stroke()
+  };
+  arc(268,47,'#ffa67a38',21);
+  for(let i=0;i<122;i++){
+   let a=180+i*1.036;
+   if(i>82&&i<88||i>24&&i<30)continue;
+   c.globalAlpha=(.04+rand()*.41)*(i>98?.42:1);
+   arc(a,a*.171,i%7===0?'#47264d':i%3===0?'#f68c70':'#ffce94',rand()*1.5+.45)
+  }
+  c.globalAlpha=1;
+  for(let a of [171,207,236,266,280,306,330])arc(a,a*.171,a===266?'#fff5cdcc':'#ffdba47a',a===266?1.7:.65);
+  c.restore()
+ }
+ rings(false);
+ c.save();c.beginPath();c.arc(0,0,150,0,TAU);c.clip();
+ c.fillStyle=gradient(c.createLinearGradient(-40,-140,55,140),[[0,'#ffdc9b'],[.15,'#ffae79'],[.43,'#eb745d'],[.66,'#b54e60'],[1,'#472d52']]);c.fillRect(-151,-151,302,302);
+ // Fine, irregular cloud belts bend toward the limb.
+ for(let i=-174;i<168;i+=.72){
+  const k=Math.sin(i*.18)+.6*Math.sin(i*.05)+.3*Math.sin(i*.67);
+  let pts=[],w=1+rand()*2.2;
+  for(let j=-155;j<=160;j+=4){
+   let a=i+Math.cos(j*.009)*(25-6*Math.cos(i*.021))+1.2*Math.sin(j*.065+i*.12)+.4*Math.cos(j*.154+i*.27)+.35*rand();
+   pts.push([j,a])
+  }
+  c.globalAlpha=.018+rand()*.09+.025*Math.abs(k);
+  path(pts,null,k>.3?'#fff3af':'#6a3157',w)
+ }
+ c.globalAlpha=1;
+ c.fillStyle=gradient(c.createRadialGradient(-100,-121,35,-112,-135,285),[[0,'#ffeca666'],[.42,'#ed774605'],[.66,'#53245440'],[.83,'#251637a8'],[1,'#161937ed']]);c.fillRect(-151,-151,302,302);
+ c.fillStyle=gradient(c.createRadialGradient(0,0,123,0,0,150),[[0,'#ffc17700'],[.88,'#ffae7e12'],[1,'#ffbe8480']]);c.fillRect(-151,-151,302,302);
+ c.restore();
+ c.beginPath();c.arc(0,0,150,Math.PI*.93,Math.PI*1.77);c.lineWidth=1.6;c.strokeStyle='#ffe9ae';c.stroke();
+ rings(true);
+ c.restore()
+}
+function receiver(x,y,r,tilt,lit){
+ c.save();c.translate(x,y);c.scale(r/100,r/100);
+ const black='#0a0d21', steel='#171b33', edge='#4e3b52';
+ // The mount and the open lattice supporting the azimuth drive.
+ path([[-35,117],[-14,44],[14,44],[37,117]],black);
+ for(let side of [-1,1]){
+  path([[0,44],[47*side,117],[34*side,117]],null,black,4);
+  for(let j=0;j<5;j++)path([[side*(10+5*j),55+12*j],[side*(11+7*j),61+12*j],[side*(12+5*j),67+12*j]],null,black,1.8);
+ }
+ path([[-35,75],[35,75]],null,black,4);
+ path([[-29,73],[-29,67],[27,67],[27,73]],null,black,1);
+ for(let j=-27;j<30;j+=6)path([[j,67],[j,75]],null,black,.7);
+ path([[-15,33],[-23,58],[27,58],[19,31]],steel);
+ dot(-4,42,18,black);dot(-4,42,11,edge);dot(-4,42,8,steel);
+ path([[-22,95],[-14,65],[-9,65],[-16,99]],'#312237');
+ c.rotate(tilt);
+ const bottom=t=>44*(1-t*t/10000);
+ for(let j=-100;j<100;j+=10){
+  path([[j,bottom(j)],[j+6,bottom(j+6)+7],[j+10,bottom(j+10)]],null,black,1.8);
+  path([[j,bottom(j)+6],[j+10,bottom(j+10)+6]],null,black,1.5);
+ }
+ path([[-96,5],[-40,47],[40,47],[96,5]],null,black,2);
+ for(let j=-80;j<=80;j+=20)path([[j,bottom(j)+6],[0,42]],null,black,1.3);
+ c.beginPath();c.moveTo(-100,0);c.quadraticCurveTo(0,92,100,0);c.fillStyle=black;c.fill();
+ for(let j=-95;j<=95;j+=12){
+  c.beginPath();c.moveTo(j,0);c.quadraticCurveTo(j*.75,40,j*.13,46);c.lineWidth=.85;c.strokeStyle='#343045';c.stroke()
+ }
+ c.beginPath();c.ellipse(0,0,100,15,0,0,TAU);
+ c.fillStyle=gradient(c.createLinearGradient(0,-15,0,15),[[0,'#2d2941'],[.4,'#1c1c37'],[1,'#101327']]);c.fill();
+ c.strokeStyle=black;c.lineWidth=2.1;c.stroke();
+ for(let j=-90;j<91;j+=9){let h=Math.sqrt(1-j*j/10000)*14;path([[j,-h],[j*.61,6],[j,h]],null,'#58506b80',.55)}
+ c.beginPath();c.ellipse(0,0,100,15,0,Math.PI,TAU);c.strokeStyle='#f0a08d';c.lineWidth=.65;c.stroke();
+ for(let j of [-85,-44,27,84])path([[j, j===27||j===-85?5:-5],[0,-78]],null,black,j===-44||j===84?2.1:1);
+ path([[-53,-3],[0,-78],[53,-3]],null,black,1);
+ path([[-12,-74],[12,-74],[6,-82],[-6,-82]],black);
+ path([[-6,-82],[-6,-88],[5,-88],[5,-82]],steel);
+ path([[0,-88],[0,-94]],null,black,1.7);
+ for(let j of [-1,1])path([[j*20,-50],[j*29,-50]],null,black,1.2);
+ if(lit){glow(0,-94,8,'#ff7249');dot(0,-94,1.3,'#ffdfb6');glow(-99,0,6,'#ff7053');dot(-99,0,1.1,'#ffe7b0')}
+ c.restore()
+}
+function landscape(){
+ let w=scene.clientWidth,h=scene.clientHeight,scale=Math.min(window.devicePixelRatio||1,2,2150/w);
+ scene.width=Math.round(w*scale);scene.height=Math.round(h*scale);c.scale(scene.width/w,scene.height/h);
+ const rand=randomStream(69208),narrow=w<=760;
+ let sky=gradient(c.createLinearGradient(0,0,0,h),[[0,'#070d26'],[.28,'#151c44'],[.52,'#322e62'],[.685,'#814d79'],[.78,'#ed8c7d'],[.835,'#ffc386'],[1,'#483451']]);
+ c.fillStyle=sky;c.fillRect(0,0,w,h);
+ glow(w*.78,h*.58,h*.63,'#82458678');glow(w*.57,h*.32,h*.47,'#344e9b55');glow(w*.82,h*.83,h*.31,'#ff8864b5');
+ // Sparse painted stardust, with a denser band across the sky.
+ for(let i=0;i<w*h/296;i++){
+  const x=rand()*w,y=rand()*h*.76,k=y/h+x/w*.43;
+  c.globalAlpha=rand()*(k>.62&&k<.82?.87:.66)*Math.min(1,(.76-y/h)*5);
+  dot(x,y,rand()**3*.89+.18,rand()>.79?'#ffd4c2':'#d9e3ff')
+ }
+ c.globalAlpha=1;
+ for(let [x,y,r] of [[.33,.16,2.1],[.55,.29,3.8],[.9,.46,4],[.944,.233,2],[.52,.605,2],[.665,.09,2.1],[.595,.46,1.7],[.128,.223,3],[.25,.573,5.1],[.962,.574,2.7]])star(x*w,h*y,r,'#ffe6c8');
+ const px=w*(narrow?.407:.756),py=h*(narrow?.375:.31),rad=narrow?Math.min(w*.158,h*.166):Math.min(w*.122,h*.17);
+ world(px,py,rad);
+ let mx=px+1.39*rad,my=py-.78*rad;
+ glow(mx,my,rad*.21,'#ffd7af4d');dot(mx,my,rad*.071,gradient(c.createLinearGradient(mx-rad*.05,my-rad*.05,mx+rad*.04,my+rad*.05),[[0,'#ffdcad'],[.37,'#e19789'],[1,'#542d60']]));
+ for(let i=0;i<57;i++){
+  const x=rand()*w,y=(.61+rand()*.212)*h,len=rand()*w*.22;
+  c.globalAlpha=rand()*.22;path([[x-len,y],[x,y-rand()*3],[x+len*.48,y],[x-len*.1,y+rand()*2]],'#ffc297')
+ }
+ c.globalAlpha=1;
+ const ridge=(heights,detail,fill,highlight)=>{
+  let pts=[],step=w/(heights.length-1);
+  function divide(x1,y1,x2,y2,amp){
+   if(x2-x1<3){pts.push([x1,y1]);return}
+   let mid=(y1+y2)/2+(rand()-.5)*amp;
+   divide(x1,y1,(x1+x2)/2,mid,amp*.61);divide((x1+x2)/2,mid,x2,y2,amp*.61)
+  }
+  for(let i=1;i<heights.length;i++)divide((i-1)*step,heights[i-1]*h,i*step,heights[i]*h,detail*h);
+  pts.push([w,heights.at(-1)*h]);
+  path([...pts,[w,h],[0,h]],fill);
+  if(highlight){
+   for(let i=1;i<pts.length;i+=3){
+    let [x,y]=pts[i];if(pts[i-1][1]>y)path([pts[i-1],[x,y],[x-rand()*w*.033,y+rand()*h*.06]],highlight)
+   }
+  }
+ };
+ ridge([.7,.74,.72,.68,.77,.744,.76,.71,.769,.8,.754,.78,.72,.7,.76,.693,.72],.054,'#8e526d','#f69c7e38');
+ ridge([.77,.75,.7,.742,.785,.751,.818,.803,.785,.812,.755,.799,.764,.724,.69],.048,'#53385b','#e9969225');
+ ridge([.75,.79,.766,.84,.795,.809,.861,.811,.845,.83,.8,.855,.804,.744],.043,'#302542','#b5758b23');
+ const rx=w*(narrow?.728:.806),ry=h*(narrow?.646:.682),rr=narrow?Math.min(w*.16,h*.18):Math.min(w*.132,h*.183);
+ const ground=ry+rr*1.13;
+ function building(x,y,s){
+  c.fillStyle='#0c1026';c.fillRect(x-s*.56,y-s*.29,s*1.12,h-y+s*.31);
+  c.fillRect(x-s*.34,y-s*.38,s*.42,s*.2);
+  for(let j=0;j<6;j++){
+   c.fillStyle=j%3===0?'#964454':'#ffbb7a';c.fillRect(x+s*(j*.16-.46),y-s*.2,s*.075,s*.048)
+  }
+  path([[x+s*.2,y-s*.29],[x+s*.2,y-s*.8]],null,'#151327',1.8);
+  path([[x+s*.12,y-s*.62],[x+s*.28,y-s*.62]],null,'#151327',1.1);
+  glow(x+s*.2,y-s*.8,6,'#ff5d52');dot(x+s*.2,y-s*.8,1,'#fff1c0')
+ }
+ path([[-3.4,.51],[-2.58,.23],[-2.03,.095],[-1.95,.09],[-1.75,.11],[-1.48,.065],[-1.15,.016],[-.96,.008],[-.68,.04],[-.36,-.01],[.55,.007],[1.16,.06],[1.3,1],[-3.4,1]].map(([x,y])=>[rx+rr*x,ground+rr*y]),'#0b0e22');
+ receiver(rx-rr*1.24,ground-rr*.34,rr*.37,-.58,false);
+ receiver(rx-rr*1.94,ground-rr*.15,rr*.246,-.52,false);
+ building(rx-rr*.68,ground+.034*h,rr*.57);
+ building(rx+rr*.74,ground,rr*.69);
+ receiver(rx,ry,rr,-.46,true);
+ ridge([.765,.796,.85,.872,.91,.916,.935,.928,ground/h+.05,ground/h+.01,ground/h-.006,ground/h+.013,ground/h-.03],.031,'#0b0e22','#39314862');
+ for(let i=0;i<19;i++){let x=rx+rr*(rand()*3.8-2.2),y=ground+(rand()*.025+.035)*h;dot(x,y,.5+rand()*.55,'#ffb071');glow(x,y,4,'#ff8b4055')}
+}
+// Each reply draws two halves of a constellation from the notes sent and received.
+function mapReply(){
+ const w=innerWidth,h=innerHeight,stream=entry+reply.answer;
+ const points=[...stream].map((k,i)=>{
+  const fraction=i/(stream.length-1), angle=(.91+1.285*fraction)*Math.PI;
+  const radius=1+(alphabet[k][2]-340)/1400;
+  const x=w*(.758+.185*radius*Math.cos(angle)),y=h*(.387+.243*radius*Math.sin(angle));
+  return [x.toFixed(1),y.toFixed(1)]
+ });
+ $('coordinates').innerHTML='<path fill="none" stroke="#ffe0a18a" stroke-width="1" pathLength="1" d="M'+points.join(' L')+'"/>'+points.map(([x,y],i)=>'<use href="#mapStar" x="'+x+'" y="'+y+'" style="animation-delay:'+(.12*i)+'s;color:'+(i<entry.length?'#fff5b7':'#96ffec')+'"/>').join('');
+ $('skyMap').removeAttribute('hidden')
+}
+const logoHeights=[2,4,10,22,9,4,12,30,44,28,12,4,15,24,10,4,2];
+$('waveLogo').innerHTML=logoHeights.map((a,i)=>'<path d="M'+(431+i*12.5)+' '+(46-a*.91)+'v'+(a*1.82)+'"/>').join('');
+$('carrier').innerHTML='<path fill="none" stroke="currentColor" stroke-width="1.25" d="'+Array.from({length:89},(_,i)=>'M'+(i*2)+' 19 v'+(Math.sin(i*1.74)*(.6+15*(.5+.5*Math.sin(i*.22))**4))).join('')+'"/>';
+landscape();
+let resizeTimer;
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{landscape();if(phase==='end')mapReply()},110)});
+let phase='intro';
+
+const panel=$('console'),dialog=$('dialog');
+const icon=id=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><use href="#'+id+'"/></svg>';
+const alphabet={
+ o:['Ring','I / me',293.66], s:['Star','You',440], h:['Waves','Hear',329.63],
+ r:['Diamond','Remember',392], d:['Peak','Home',246.94], n:['Cross','Not',220],
+ p:['Left arrows','Past',261.63], f:['Right arrows','Future',493.88], q:['Fork','Ask',587.33]
+};
+const glyph=k=>'<svg data-mark="'+k+'" role="img" aria-label="'+alphabet[k][0]+'" viewBox="0 0 36 36" class="glyph"><use href="#g-'+k+'"/></svg>';
+const small=code=>'<span class="small">'+[...code].map(glyph).join('')+'</span>';
+const primary=(id,label)=>'<button class="primary" id="'+id+'">'+label+icon('arrow')+'</button>';
+const action=(id,label,image,tip='')=>'<button class="action" id="'+id+'" title="'+(tip||label)+'">'+icon(image)+label+'</button>';
+const escCap=s=>s[0].toUpperCase()+s.slice(1);
+// A single grammar generates the reference readings, accepted replies and their translations.
+const language=new Map(),nextLetters=new Map();
+for(const time of ['','p','f'])for(const subject of ['o','oo','s'])for(const neg of ['','n'])
+for(const verb of ['h','r'])for(const object of ['o','oo','s','d'])for(const query of ['','q']){
+ if((subject==='o'&&object==='oo')||(subject==='oo'&&object==='o'))continue;
+ const who={o:'I',oo:'we',s:'you'}[subject];
+ const what=subject===object?{o:'myself',oo:'ourselves',s:'yourself'}[object]:{o:'me',oo:'us',s:'you',d:'home'}[object];
+ const aux=time==='p'?'did':time==='f'?'will':'do';
+ const act=time==='p'&&!neg&&!query?(verb==='h'?'heard':'remembered'):(verb==='h'?'hear':'remember');
+ let words=[query&&aux,who,!query&&(neg||time==='f')&&aux,neg&&'not',act,what].filter(Boolean);
+ const code=time+subject+neg+verb+object+query;
+ language.set(code,{time,subject,neg,verb,object,query,text:escCap(words.join(' '))+(query?'?':'.')});
+ for(let i=0;i<code.length;i++){
+  const prefix=code.slice(0,i);
+  if(!nextLetters.has(prefix))nextLetters.set(prefix,new Set());
+  nextLetters.get(prefix).add(code[i])
+ }
+}
+const read=code=>language.get(code).text;
+const chapters=[
+ {
+  title:'First contact',lead:'The array has two translations on file. What does the new signal say?',
+  code:'ohs',examples:['oho','sho'],choices:['sho','ohs','shs','oho'],
+  hint:'Only the first pulse changes between the examples. Which person is speaking when the line begins with a ring?',
+  clue:['Look at the first pulse. A star would put “you” first.','','The speaker and listener have different marks here.','The last pulse is a star. The speaker is addressing someone else.'],
+  lesson:'A ring means “I” or “me.” A star means “you.” The waves between them mean “hear.”',
+  story:'You touch the dial. The transmission stops. When you let go, it starts again. Someone is listening.',
+  learned:'osh'
+ },{
+  title:'Two missing beats',lead:'Static erased two pulses. Use the surviving translation to restore them in order.',
+  code:'oors',template:'_o_s',examples:['shoo','sro','ohs'],keys:'shro',submit:'Check signal',
+  hint:'In “You hear us,” the ring appears twice. Keep that pair together when “us” becomes “we.” Then look for the mark that changes “hear” to “remember.”',
+  clue:{0:'Compare “me” with “us.” A group of speakers needs a pair of the same pulse.',2:'The waves mean “hear.” Which mark stands between “you” and “me” in the second example?'},
+  lesson:'Two rings together mean “we” or “us.” The diamond carries a memory.',
+  story:'“We remember you.” The words arrive on a frequency your observatory abandoned eighty years ago.',
+  learned:'r'
+ },{
+  title:'The quiet world',lead:'A second voice rises through the static. What is the choir trying to tell you?',
+  code:'oonhd',examples:['poohd','onrs','oord'],choices:['poonhd','oonrd','oohd','oonhd'],
+  hint:'The left arrows move a sentence into the past. The cross reverses the action that follows it. Look for each mark separately.',
+  clue:['The past needs left arrows. This signal begins with two rings.','The diamond marks a memory. Look at the shape directly after the cross.','The cross changes the meaning of the waves.',''],
+  lesson:'The peak means “home.” A cross before the action means “not.” Left arrows at the start place the whole message in the past.',
+  story:'Under the voices, a relay clicks. You have found a machine on an empty moon, keeping a choir of vanished voices alive.',
+  learned:'dnp'
+ },{
+  title:'Across the years',lead:'Ask about our earliest broadcast. Build the question below, one pulse at a time.',
+  code:'pshooq',template:'______',examples:['pohs','sroq','shoo'],keys:'oshprq',submit:'Send question',
+  hint:'Start with the time mark from the first line. Keep the entire third line in the middle. Close with the question mark from the second.',
+  clue:['“Did” puts your question in the past. Start with the left arrows.','Who are you asking? The listener is marked by a star.','Use the waves for “hear.”','The word “us” takes a pair of rings.','One ring means “me.” Add a second to speak for everyone.','The fork at the end of the second example turns a statement into a question.'],
+  lesson:'The fork at the end asks a question. Time stays at the beginning, even when you ask.',
+  story:'The archive answers with the first six notes of a lullaby. You know the rest. It was the first song our world sent into space.',
+  learned:'q'
+ },{
+  title:'One last question',lead:'The scattered voices fall into step. For the first time, the whole choir speaks as one.',
+  code:'fsrooq',examples:['fohs','pshooq','oord'],choices:['foorsq','psrooq','fsrooq','fsrdq'],
+  hint:'The arrows point forward. Look at the sign directly after them, then the pair before the question mark. Who is being asked to remember whom?',
+  clue:['The star comes first. The choir is asking you about them.','Compare the direction of the arrows with the second example.','','Home would be a peak. Two rings at the end mean “us.”'],
+  lesson:'Right arrows put a message in the future. The choir is asking for a promise.',
+  story:'The machine leaves a space after the lullaby. It has been waiting eighty years for someone to sing back.',
+  learned:'f'
+ }
+];
+let chapter=0,entry='',traceMark='',sound=false,audioCtx=null,lastCode='',playing=null,timer=0,reply=null;
+const cur=()=>chapters[chapter];
+const suspended=()=>document.hidden||dialog.open;
+function soundUI(){
+ const label=sound?'Sound on':'Sound off';
+ $('sound').innerHTML=icon(sound?'loud':'mute')+'<span>'+label+'</span>';
+ $('sound').title=label;$('sound').setAttribute('aria-pressed',String(sound))
+}
+function soundFail(){
+ sound=false;soundUI();$('sound').title='Audio unavailable';$('sound').setAttribute('aria-label','Audio unavailable');$('sound').disabled=true
+}
+function ping(k){
+ if(!sound||!audioCtx||suspended()||!alphabet[k])return;
+ const t=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ osc.frequency.value=alphabet[k][2];osc.type='sine';gain.gain.setValueAtTime(0,t);
+ gain.gain.linearRampToValueAtTime(.068,t+.018);gain.gain.exponentialRampToValueAtTime(.0001,t+.34);
+ osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+.36)
+}
+$('sound').onclick=async()=>{
+ if(sound){
+  sound=false;soundUI();await audioCtx.suspend().catch(()=>{});return
+ }
+ try{
+  audioCtx??=new AudioContext();await audioCtx.resume();
+  sound=true;soundUI();ping('s')
+ }catch{soundFail()}
+};
+soundUI();
+function silence(){
+ clearTimeout(timer);playing=null;
+ panel.querySelectorAll('.lit').forEach(el=>el.classList.remove('lit'))
+}
+function beat(){
+ if(!playing||suspended())return;
+ const track=panel.querySelectorAll('.signals .glyph');
+ track.forEach(el=>el.classList.remove('lit'));
+ if(playing.at>=playing.code.length){silence();return}
+ const i=playing.at++;track[i]?.classList.add('lit');ping(playing.code[i]);
+ timer=setTimeout(beat,430)
+}
+function play(code){
+ silence();lastCode=code;playing={code,at:0};beat()
+}
+function pause(){
+ document.body.classList.toggle('paused',suspended());clearTimeout(timer);
+ if(suspended()){if(audioCtx&&sound)audioCtx.suspend().catch(()=>{})}
+ else{
+  if(audioCtx&&sound)audioCtx.resume().catch(soundFail);
+  if(playing)timer=setTimeout(beat,230)
+ }
+}
+document.addEventListener('visibilitychange',pause);
+window.addEventListener('pagehide',()=>{clearTimeout(timer);if(audioCtx)audioCtx.suspend().catch(()=>{})});
+window.addEventListener('pageshow',pause);
+function head(label,title,lead=''){
+ let count=chapter+(phase==='solved'||phase==='compose'||phase==='end'?1:0);
+ return '<div class="line"><div class="meta">'+label+'</div><div class="track" aria-hidden="true">'+chapters.map((_,i)=>'<i class="'+(i<count?'on':'')+'"></i>').join('')+'</div></div><h2 tabindex="-1">'+title+'</h2>'+(lead?'<p class="lead">'+lead+'</p>':'')
+}
+function signal(label,code,translation='',writing=false){
+ const tool=writing?action('undoKey','Undo','undo','Undo last pulse (Backspace)'):action('replay','Replay','refresh','Replay pulses (R)');
+ return '<div class="panel"><div class="line"><span class="tiny">'+label+'</span>'+tool+'</div><div class="signals" id="sequence">'+[...code].map(glyph).join('')+'</div><div id="reading" class="note" '+(!translation?'hidden':'')+'>'+translation+'</div></div>'
+}
+function match(code){
+ return '<div class="sample">'+small(code)+'<span>'+read(code)+'</span></div>'
+}
+function palette(keys,labels=false){
+ return '<div class="keys" style="--count:'+keys.length+'">'+[...keys].map((k,i)=>'<button class="pad" aria-label="'+(i+1)+', '+alphabet[k][0]+(labels?', '+alphabet[k][1]:'')+'" data-key="'+k+'" title="'+alphabet[k][0]+' ('+(i+1)+')"><small aria-hidden="true">'+(i+1)+'</small>'+glyph(k)+(labels?'<span>'+alphabet[k][1]+'</span>':'')+'</button>').join('')+'</div>'
+}
+function show(html){
+ silence();lastCode='';traceMark='';panel.innerHTML=html;panel.hidden=false;
+ panel.classList.toggle('comparing',phase==='puzzle');
+ $('intro').hidden=true;$('restart').hidden=false;document.body.classList.add('play');
+ panel.classList.remove('fresh');void panel.offsetWidth;panel.classList.add('fresh');
+ panel.querySelector('h2').focus({preventScroll:true});window.scrollTo(0,0)
+}
+const chapterLabel=()=>'Signal 0'+(chapter+1)+' / 05';
+function question(){
+ phase='puzzle';entry='';
+ const item=cur(),building=!!item.keys;
+ const label=building?(chapter===1?'Damaged signal':'Outgoing question'):'Incoming signal';
+ const prompt=building?(chapter===1?'Fill the gaps':'Choose pulses'):'Choose a translation';
+ const answers=building?palette(item.keys)+'<div class="buttons">'+action('clear','Clear','close')+primary('submit',item.submit)+'</div>':
+ '<div class="solutions">'+item.choices.map((code,i)=>'<button data-answer="'+i+'" class="answer"><span class="num">'+(i+1)+'</span>'+read(code)+'</button>').join('')+'</div>';
+ show(head(chapterLabel(),item.title,item.lead)+signal(label,building?'':item.code,building?read(item.code):'',building)+
+ '<div class="ref"><div class="line"><div class="tiny">Known translations</div>'+action('trace','Trace a pulse','traceIcon','Highlight matching shapes (← or →)')+'</div>'+item.examples.map(match).join('')+'</div>'+
+ '<div class="line prompt"><span class="tiny">'+prompt+'</span>'+action('hintBtn','Hint','hintIcon','Show a hint (H)')+'</div>'+
+ '<div id="hint" hidden>'+item.hint+'</div>'+answers+'<div id="feedback" aria-live="polite"></div>');
+ $('hintBtn').setAttribute('aria-controls','hint');$('hintBtn').setAttribute('aria-expanded','false');
+ if(building)drawEntry();else play(item.code)
+}
+function solved(){
+ phase='solved';const item=cur();
+ show(head(chapterLabel(),item.title)+signal(chapter===3?'Question sent':'Translation confirmed',item.code,read(item.code))+
+ '<div class="detail">'+icon('check')+'<span class="tiny">Pattern learned</span></div>'+
+ '<p class="grammar">'+item.lesson+'</p><p class="story">'+item.story+'</p>'+
+ '<div class="row">'+primary('next',chapter===4?'Write a reply':'Next signal')+'<span class="shortcut"><kbd>Enter</kbd></span></div>');
+ play(item.code)
+}
+function feedback(message){
+ const box=$('feedback');box.textContent=message;
+ if(message)box.scrollIntoView({block:'nearest'})
+}
+function guess(button){
+ if(phase!=='puzzle'||button.disabled)return;
+ const i=Number(button.dataset.answer);
+ if(cur().choices[i]===cur().code){solved();return}
+ button.classList.add('bad');button.disabled=true;feedback(cur().clue[i]);ping('n')
+}
+function setHint(){
+ const opened=$('hint').hidden;
+ $('hint').hidden=!opened;$('hintBtn').setAttribute('aria-expanded',String(opened));
+ $('hintBtn').innerHTML=icon('hintIcon')+(opened?'Hide hint':'Hint');
+ if(opened)$('hint').scrollIntoView({block:'nearest'})
+}
+function trace(k){
+ traceMark=k;
+ for(const mark of panel.querySelectorAll('.sample .glyph,.signals .glyph'))mark.classList.toggle('traced',mark.dataset.mark===k);
+ const count=panel.querySelectorAll('.traced').length;
+ $('trace').classList.toggle('active',!!k);
+ $('trace').innerHTML=icon('traceIcon')+(k?alphabet[k][0]+' × '+count:'Trace a pulse');
+ $('trace').setAttribute('aria-label',(k?alphabet[k][0]+', '+count+' matches. ':'')+'Trace next pulse');
+}
+function cycleTrace(step=1){
+ const marks=['',...new Set([...panel.querySelectorAll('.sample .glyph,.signals .glyph')].map(g=>g.dataset.mark))];
+ trace(marks[(marks.indexOf(traceMark)+step+marks.length)%marks.length])
+}
+function rebuild(){
+ let pos=0;
+ return cur().template.replace(/_/g,()=>entry[pos++]||'_')
+}
+function previewWords(code){
+ if(!code)return 'Your translation will appear here';
+ const [,t,who,n,v]=code.match(/^([pf]?)(oo|o|s)?(n?)([hr]?)(o?)$/)||[];
+ if(!who)return t==='f'?'Future …':'Past …';
+ const act=v?(t==='p'&&!n?(v==='h'?'heard':'remembered'):v==='h'?'hear':'remember'):'';
+ return [{o:'I',oo:'We',s:'You'}[who],t==='f'?'will':n?t==='p'?'did':'do':'',n&&'not',act].filter(Boolean).join(' ')+' …'
+}
+function drawEntry(newKey=false){
+ const free=phase==='compose',possible=nextLetters.get(entry)||new Set(),ready=free?language.has(entry):!rebuild().includes('_');
+ let code=free?entry+(!ready?'_':''):rebuild();
+ let gaps=0,lastPosition=entry.length-1;
+ if(!free)lastPosition=[...cur().template].flatMap((a,i)=>a==='_'?[i]:[])[lastPosition];
+ $('sequence').innerHTML=[...code].map(k=>k==='_'?'<span role="img" aria-label="Blank" class="blank '+(!gaps++?'next':'')+'"><b>·</b></span>':glyph(k)).join('');
+ if(newKey)$('sequence').children[lastPosition]?.classList.add('new');
+ if(traceMark)trace(traceMark);
+ $('undoKey').disabled=$('clear').disabled=!entry;
+ $('submit').disabled=!ready;
+ panel.querySelectorAll('.pad').forEach(button=>button.disabled=free?!possible.has(button.dataset.key):ready);
+ if(free){
+  let guide;
+  if(!entry)guide='Begin with a time mark or a speaker. Two rings together mean “we” or “us.”';
+  else if(ready)guide='Your line is complete.'+(possible.has('o')?' Add a second ring for “us.”':'')+(possible.has('q')?' End with the fork to ask a question.':'');
+  else if(possible.has('s')&&!possible.has('d'))guide='Choose the speaker. One ring means “I,” two mean “we,” and a star means “you.”';
+  else if(possible.has('h'))guide=(possible.has('o')?'Repeat the ring for “we,” or choose an action. ':'Choose “hear” or “remember.” ')+(possible.has('n')?'A cross before an action means “not.”':'');
+  else if(possible.size===1&&possible.has('o'))guide='Add the second ring to complete “ourselves,” or undo to change the ending.';
+  else guide='Choose who or what the action reaches. You can also choose home.';
+  $('reading').textContent=ready?read(entry):previewWords(entry);
+  $('grammar').textContent=guide
+ }
+}
+function add(k){
+ const key=panel.querySelector('[data-key="'+k+'"]');
+ if(!key||key.disabled)return;
+ entry+=k;ping(k);if($('feedback'))feedback('');drawEntry(true)
+}
+function erase(all=false){
+ if(!entry)return;
+ entry=all?'':entry.slice(0,-1);if($('feedback'))feedback('');drawEntry()
+}
+function submit(){
+ if($('submit').disabled)return;
+ if(phase==='compose'){finish();return}
+ const built=rebuild(),item=cur();
+ if(built===item.code){solved();return}
+ const wrong=[...built].findIndex((k,i)=>k!==item.code[i]);
+ const kept=item.template.slice(0,wrong).split('_').length-1;
+ entry=entry.slice(0,kept);drawEntry();ping('n');
+ feedback((kept?'Kept your correct start. ':'')+item.clue[wrong])
+}
+const freeKeys='oshrdnpfq';
+function compose(){
+ $('skyMap').setAttribute('hidden','');
+ phase='compose';entry='';
+ show('<div id="compose">'+head('Open channel','Your reply','“Will you remember us?” Answer for yourself, speak for your world, or ask a question of your own.')+
+ signal('Outgoing signal','',' ',true)+'<p class="grammar" id="grammar" aria-live="polite"></p>'+
+ palette(freeKeys,true)+'<div class="buttons">'+action('clear','Clear','close')+primary('submit','Send reply')+'</div></div>');
+ $('reading').setAttribute('aria-live','polite');drawEntry()
+}
+// Interpret roles from the other end of the channel. The archive answers as “we.”
+function respond(code){
+ const {subject,object,verb,time,neg,query}=language.get(code);
+ const memory=verb==='r',past=time==='p',future=time==='f',them=subject==='s';
+ const result=(answer,title,story)=>({answer,title,story});
+ if(object==='d'){
+  if(memory){
+   if(them||query)return result(time+'oord','The view from home','An image resolves between the pulses. Two children stand in a field, holding a sheet up to the wind. For a moment you can see the sky they grew up under.');
+   if(neg)return result('oord','Borrowed light','The archive offers you a memory of its own. A kitchen window fogged by rain. Someone drawing a ring on the glass.');
+   return result('oord','Two horizons','They trace a horizon in the signal, then leave room for yours. For all the distance between you, the same small peak means home.')
+  }
+  if(them||query){
+   if(past)return result('poohd','The last morning','They share the last thing their world sent. A train is running late, someone explains. Everyone on the platform is laughing.');
+   return result(future?'foonhd':'oonhd','An empty frequency','They tune the relay toward the place their world once filled. It holds a long silence. Then the dish turns back to you.')
+  }
+  if(neg)return result('oohs','A voice in the dark','They make a little space on their frequency and mark it with your star. There is room here for another voice.');
+  return result('oohdq','Through your window','They turn the fork toward you. What does home sound like where you are? Outside the observatory, rain starts to tap the roof.')
+ }
+ if(them&&object==='s'){
+  return memory
+   ?result(time+'ooroo','A roll of names','For the first time, the choir separates into individual voices. One by one, each gives a name. The relay has kept them all.')
+   :result(time+'oohoo','Inside the echo','The archive opens its oldest loop. You see the voices go around once, twice, then break their circle to let your signal in.')
+ }
+ if(them){
+  if(memory){
+   if(future)return result('foors','A promise returned','A new entry opens in the archive. Beside your first three pulses the choir writes a single star. They have made a place for you in their future.');
+   if(past)return result('poors','The first song','The relay finds the lullaby in its oldest record. Beneath the melody you catch the breath of the person who sang it.');
+   return result('oors','On the record',neg?'A gentle correction follows. They play back the exact rhythm of your first signal. They have been keeping it safe.':'The choir sends back the lullaby, complete this time. For every note from Earth there is a second note, just above it.')
+  }
+  if(future)return result('foohs','A listening post','A new sequence repeats at the edge of the band. It marks the hour when the dish will turn toward your world again.');
+  return result(time+'oohs',past?'Eight decades':'Both ways',past?'They send the time of your first broadcast, then the time it reached them. Between the two dates lies a childhood.':'They match each interval in your call, down to the little pause before the end. You have their full attention.')
+ }
+ if(subject===object){
+  return memory
+   ?result('oors','A second copy','The archive sends your first line back to you. Whatever memories you keep of this night, there is another copy among the stars.')
+   :result('oohs','A second voice','Your signal comes back with an extra pair of rings tucked into it. Somewhere inside your echo, the choir is singing along.')
+ }
+ if(query){
+  if(past)return result('ps'+verb+'oo','Proof of contact','The relay returns a fragment of your own transmission, stamped with the moment you first answered. The two signals fit together exactly.');
+  if(future)return result('foors','The keeper','The choir cannot tell you what your future holds. It offers the only promise it can make, to carry a memory of you into its own.');
+  return result('oohs','In this moment','The choir leaves your question open. A pulse from the other end lands exactly between two of yours. For now you share a rhythm.')
+ }
+ if(memory){
+  if(neg&&future)return result('foors','A gift freely given','The relay releases you from the promise. Your star stays on its chart. They will carry the memory for both of you.');
+  if(neg)return result('oors','A place to start','They send the lullaby again, slowly this time. After the last note comes a voice you have never heard, beginning the story of a blue world.');
+  if(future)return result('foors','A promise returned',subject==='oo'?'The choir answers your world with a map. A thin line joins two points of light. Below it they draw a peak at each end. Two homes, now keeping one another alive.':'They trust you with a sky full of names. A new light joins them at the edge of their map. It carries the shape of your first reply.');
+  return result('oors','The missing verse',past?'The archive finds the missing verse of the song. For seventy-nine years, the choir had been writing an answer of its own.':'The final bar of the lullaby returns. This time, woven between the old voices, you recognize the rhythm of your own reply.')
+ }
+ if(neg)return result('oohs','A patient signal','They strip the transmission down to its strongest pulses and slow the gaps between them. The choir is willing to try again.');
+ if(future)return result('foohs','Tomorrow, then','The relay sends you the time of the next moonrise. In the margin it draws two rings beside a star. A meeting, written in light.');
+ return result(time+'oohs','Across the silence',past?'They uncover a record of two voices, a lifetime apart. Yours is the first that ever answered.':'Two rings. Three waves. A star. The simplest message in the archive now travels both ways.')
+}
+function finish(){
+ phase='end';reply=respond(entry);mapReply();
+ show('<div class="ending">'+head('Contact made',reply.title)+
+ '<div class="ref"><div class="tiny">You sent</div>'+match(entry)+'</div>'+
+ signal('The choir replies',reply.answer,read(reply.answer))+
+ '<p class="story">'+reply.story+'</p><div class="row">'+primary('again','Write another')+
+ action('return','Start over','refresh')+'</div></div>');
+ play(reply.answer)
+}
+function home(){
+ $('skyMap').setAttribute('hidden','');
+ silence();phase='intro';chapter=0;entry='';reply=null;lastCode='';
+ panel.hidden=true;panel.innerHTML='';$('restart').hidden=true;$('intro').hidden=false;
+ document.body.classList.remove('play');document.querySelector('h1').focus({preventScroll:true});window.scrollTo(0,0)
+}
+function guide(restarting=false){
+ const count=phase==='intro'?0:chapter+(phase==='puzzle'?0:1);
+ const known=chapters.slice(0,count).map(ch=>ch.learned).join('');
+ const glossary=known?'<p class="tiny">Your field notes</p><div class="lexicon">'+[...known].map(k=>'<div class="row">'+small(k)+alphabet[k][1]+'</div>').join('')+'</div>'+
+ '<p class="guidekey">'+(count>=2?'Two rings mean “we” or “us.” ':'')+(count>=4?'Use time, speaker, optional cross, action, object, then an optional question mark.':'')+'</p>':'';
+ let title=restarting?'Start over?':'How to play';
+ let inside=restarting?
+ '<p>Return to the title screen and clear this conversation? You can also keep playing from here.</p><div class="row"><button id="cancel" class="secondary">Keep playing</button>'+primary('confirm','Start over')+'</div>':
+ '<p>Read the pulses from left to right. Compare matching shapes in the known translations to work out what changes.</p><p>Choose a translation or tap the shapes to build a signal. You can use the same shape twice. Undo removes the last pulse. You can try as often as you like.</p><p>Tap a pulse in a reading to highlight its matches. Use the left and right arrow keys to cycle through shapes.</p>'+glossary+
+ '<p class="guidekey">Press a number to choose. Use <kbd>R</kbd> to replay, <kbd>H</kbd> for a hint, <kbd>Backspace</kbd> to undo, and <kbd>Enter</kbd> to continue or send.</p><p class="guidekey">There’s no timer. Sound is optional. Your conversation lasts until you restart or close the page.</p><div class="row"><button id="cancel" class="primary">Got it</button></div>';
+ dialog.innerHTML='<div class="line"><h2 id="modalHeading">'+title+'</h2><button class="mini" aria-label="Close dialog" id="dismiss">'+icon('close')+'</button></div>'+inside;
+ $('dismiss').onclick=$('cancel').onclick=()=>dialog.close();
+ if(restarting)$('confirm').onclick=()=>{dialog.close();home()};
+ dialog.showModal();pause();$('cancel').focus({preventScroll:true});dialog.scrollTop=0
+}
+dialog.addEventListener('close',pause);
+$('guide').onclick=()=>guide();$('restart').onclick=()=>guide(true);
+$('start').onclick=()=>{chapter=0;question()};
+function advance(){if(chapter===chapters.length-1)compose();else{chapter++;question()}}
+panel.addEventListener('click',event=>{
+ const mark=event.target.closest('.signals .glyph,.sample .glyph');
+ if(mark&&phase==='puzzle'){trace(traceMark===mark.dataset.mark?'':mark.dataset.mark);return}
+ const button=event.target.closest('button');
+ if(!button||button.disabled||suspended())return;
+ if(button.dataset.answer!=null){guess(button);return}
+ if(button.dataset.key){add(button.dataset.key);return}
+ switch(button.id){
+  case 'next':advance();break;
+  case 'replay':play(lastCode);break;
+  case 'hintBtn':setHint();break;
+  case 'trace':cycleTrace();break;
+  case 'undoKey':erase();break;
+  case 'clear':erase(true);break;
+  case 'submit':submit();break;
+  case 'again':compose();break;
+  case 'return':guide(true);break
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||suspended()||e.isComposing)return;
+ const key=e.key.toLowerCase();
+ if(e.repeat&&key!=='backspace'){if(key==='enter'||key===' ')e.preventDefault();return}
+ if(key==='enter'&&e.target.closest('button'))return;
+ const choose=/^[1-9]$/.test(key);
+ if(choose&&['puzzle','compose'].includes(phase)){
+  e.preventDefault();
+  const choice=panel.querySelectorAll('.answer,.pad')[Number(key)-1];
+  if(choice&&!choice.disabled){panel.querySelector('h2').focus({preventScroll:true});choice.click()}
+ }else if(key==='backspace'&&$('undoKey')){e.preventDefault();erase()}
+ else if((key==='arrowright'||key==='arrowleft')&&$('trace')){e.preventDefault();cycleTrace(key==='arrowright'?1:-1)}
+ else if(key==='escape'&&traceMark&&$('trace'))trace('');
+ else if(key==='r'&&lastCode)play(lastCode);
+ else if(key==='h'&&$('hintBtn'))setHint();
+ else if(key==='enter'){
+  e.preventDefault();
+  if(phase==='intro')question();
+  else if(phase==='solved')advance();
+  else if($('submit'))submit();
+  else if(phase==='end')compose()
+ }
+});
+</script>
+</body>
+</html>

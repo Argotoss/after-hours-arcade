@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1120">
+<title>Tidal Lock · A twilight survival game</title>
+<meta name="description" content="Guide settlements around a turning world. Gather sunlight, store heat and grow in the twilight across four handcrafted orbital puzzles.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f7efdf;--dim:#a6b2c7;--mint:#8fe5cb;--gold:#ffbf78;--ice:#b3baff;--edge:#98abc52f;--red:#ff978d;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 30% 48%,#1a2a3e,transparent 58%),linear-gradient(125deg,#101827,#0a0e1b 80%);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;min-height:100svh}
+button{color:inherit;background:transparent;border:0;cursor:pointer;font:inherit;border-radius:10px;padding:0;touch-action:manipulation;transition:background .16s,color .16s,border-color .16s}
+button:hover:enabled{background-color:#b0d1ff14}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+svg{display:block}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+header,main{width:min(1200px,93%);margin:auto}
+header{height:88px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--edge)}
+.brand,.tools,.row,.level,.stat,.actions,.stepper,.tip,.guideRow{display:flex;align-items:center;gap:12px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.08;letter-spacing:-.04em}
+h1{font-size:34px}
+h2{font-size:clamp(32px,3vw,42px)}
+h3{font-size:32px}
+.brand svg{width:46px;color:var(--gold)}
+.tools{gap:20px}
+.tools button,.mini{padding:9px 10px;display:inline-flex;gap:7px;align-items:center;justify-content:center;color:#c6d0df;font-size:14px}
+.tools button{border:1px solid var(--edge);padding-inline:15px}
+.ico{width:19px;height:19px;flex-shrink:0;display:inline-block;vertical-align:middle}
+.eyebrow,.small{font:500 11px/1.5 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+main{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(340px,1fr);align-items:center;gap:clamp(16px,4vw,70px);min-height:calc(100svh - 88px);padding:24px 0 32px}
+.map{min-width:0;position:relative}
+#world{width:100%;max-height:min(75vh,700px);overflow:visible;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#world text{font-family:var(--mono)}
+#world [role=button]{cursor:pointer;outline:none}
+.tile{transition:fill .16s,stroke .16s}
+#world [role=button]:hover .tile,#world [role=button]:focus-visible .tile{stroke:white;stroke-width:2.5;filter:brightness(1.25)}
+#world .selected .tile{stroke:var(--ink);stroke-width:2.5}
+#world .target .tile{stroke:var(--mint);stroke-width:1.6;stroke-dasharray:5 4}
+#fleet,#moves,#trail{pointer-events:none}
+#fleet,#clouds{transform-origin:320px 320px}
+.legend{display:flex;justify-content:center;gap:clamp(12px,2.1vw,35px);margin-top:5px}
+.legend div{display:grid;grid-template-columns:auto 1fr;gap:0 9px;align-items:center;font-size:14px}
+.legend .ico{width:24px;height:24px;grid-row:span 2}
+.legend span{font-size:13px;color:var(--dim)}
+.mint{color:var(--mint)}.gold{color:var(--gold)}.ice{color:var(--ice)}.danger{color:var(--red)!important}
+aside{min-width:0;width:100%;max-width:444px;justify-self:center}
+.row,.level{justify-content:space-between}
+.level{margin-bottom:13px}
+.level .eyebrow{color:var(--gold)}
+#chapters{display:flex;gap:5px}
+#chapters button{font:13px var(--mono);border:1px solid var(--edge);width:35px;height:32px;border-radius:7px;color:var(--dim)}
+#chapters [aria-current=true]{background:var(--ink);color:#182033}
+#chapters .won{border-color:var(--mint);color:var(--mint)}
+#mission{margin:9px 0 20px;font-size:15px;color:#c6d0df}
+.panel{padding:20px 22px;background:linear-gradient(130deg,#1d2b40eb,#151c2dea);border:1px solid #aac3ed30;border-radius:19px;box-shadow:0 20px 55px #04081635}
+.stat{gap:8px;font-size:15px;font-weight:500}
+.stat .ico{width:22px;height:22px}
+.value{font:500 19px var(--mono);color:var(--ink);letter-spacing:-.045em}
+.value small{color:var(--dim);font-size:14px}
+.delta{font:12px var(--mono);padding:3px 6px;border-radius:5px;background:#ffffff0b}
+.meter{display:flex;gap:3px;margin:9px 0 18px;height:7px}
+.meter i{background:#ffffff15;flex:1;border-radius:2px}
+.meter .full{background:currentColor}
+.meter .gain{background:currentColor;opacity:.38}
+.meter .spent{background:repeating-linear-gradient(120deg,currentColor 0 2px,transparent 2px 4px);opacity:.7}
+#spins{display:flex;gap:5px;margin:9px 0 0}
+#spins span{display:flex;align-items:center;justify-content:center;flex:1;border-radius:6px;color:#a6b2c7;background:#ffffff08;height:32px;font:12px var(--mono)}
+#spins .active{color:var(--gold);outline:1px solid #ffc88385;background:#ffb05a12}
+#spins .done{opacity:.46}
+#spins .ico{height:16px;width:16px}
+#control{margin:20px 0 12px}
+#control .row{gap:8px}
+#settlers{display:flex;gap:6px}
+#settlers button,.stepper button{border-radius:9px;background:#ffffff06;border:1px solid var(--edge);min-width:41px;height:42px;font:14px var(--mono)}
+#settlers [aria-pressed=true]{background:var(--ink);color:#102031;border-color:var(--ink)}
+#settlers button:hover:enabled,.stepper button:hover:enabled{border-color:var(--ink)}
+.stepper{gap:6px}
+.stepper button .ico{width:21px;height:21px}
+#helptext{color:#bdc9dc;min-height:42px;font-size:14px;margin:9px 0 0}
+.primary{border-radius:12px;background:var(--mint);color:#0b2830;font-weight:650;min-height:54px;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px}
+.primary:hover:enabled{background-color:#b0f6e1}
+.primary .ico{width:22px;height:22px}
+.actions{justify-content:space-between;margin-top:6px}
+#forecast{font:11px var(--mono);letter-spacing:.05em;color:var(--dim)}
+dialog{background:linear-gradient(135deg,#1e3047,#111827);border:1px solid #aebfe04d;margin:auto;color:var(--ink);width:min(440px,93vw);padding:29px;border-radius:22px;box-shadow:0 40px 90px #05080c99;max-height:90svh}
+dialog::backdrop{background:#020613b8;backdrop-filter:blur(6px)}
+dialog p{margin:13px 0;color:#d4deed}
+dialog .primary{margin-top:23px}
+dialog .eyebrow{margin-bottom:10px}
+.guideRow{margin:11px 0;font-size:14px}
+.guideRow .ico{width:24px;height:24px}
+kbd{font:12px var(--mono);padding:2px 5px;background:#ffffff12;border:1px solid var(--edge);border-radius:4px}
+.keys{font-size:13px;color:var(--dim);line-height:1.9}
+#secondary{margin-top:10px;width:100%}
+[hidden]{display:none!important}
+.paused *{animation-play-state:paused!important;transition:none!important}
+@media(min-width:801px) and (max-height:780px){
+header{height:67px}main{min-height:calc(100svh - 67px);padding:12px 0 14px}
+#world{max-height:calc(100svh - 151px)}.level{margin-bottom:6px}#mission{margin:7px 0 14px}.panel{padding:15px 19px}.meter{margin:7px 0 14px}#control{margin:14px 0 9px}
+}
+@media(max-width:800px){
+header,main{width:min(94%,520px)}header{height:62px}h1{font-size:27px}.brand{gap:8px}.brand svg{width:36px}.tools button{padding:7px 10px;font-size:13px}.tools .eyebrow{display:none}
+main{grid-template-columns:1fr;grid-template-areas:"intro" "map" "panel" "control" "buttons";padding:14px 0 25px;gap:13px;min-height:0}
+aside{display:contents}.intro{grid-area:intro}.map{grid-area:map}.panel{grid-area:panel}#control{grid-area:control}.buttons{grid-area:buttons}
+.level{float:right;margin:0 0 3px 8px}.level .eyebrow{display:none}#chapters button{width:31px;height:31px}h2{font-size:28px}#mission{font-size:13px;margin:7px 0 0;clear:both}
+#world{height:auto;max-height:49svh;min-height:282px}.legend{margin-top:0;gap:18px}.legend div{font-size:12px;gap:0 6px}.legend .ico{width:20px;height:20px}.legend span{font-size:11px}
+.panel{display:grid;grid-template-columns:1fr 1fr;gap:0 15px;padding:13px 15px;border-radius:14px}.stat{gap:5px;font-size:13px}.stat .ico{width:17px;height:17px}.value{font-size:16px}.value small{font-size:12px}.delta{font-size:11px;padding:2px 3px}.meter{margin:6px 0 12px;height:6px;gap:2px}
+.phase{grid-column:span 2;display:flex;align-items:center;gap:10px}.phase .row{gap:8px}#spins{margin:0;flex:1;gap:3px}#spins span{height:25px}#spins .ico{width:14px}.phase .small{display:none}
+#control{margin:0}#helptext{margin:6px 0 0;min-height:0;font-size:13px}.primary{min-height:48px}.actions{margin-top:2px}
+}
+@media(max-width:390px){.panel{gap:0 10px;padding:12px 10px}.stat{font-size:12px}.stat .ico{display:none}.legend{gap:12px}#spins span{font-size:11px}.phase .eyebrow{letter-spacing:.03em}#forecast{font-size:10px}.mini{padding-inline:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3" fill="currentColor"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.5 15.1A9 9 0 0 1 8.9 3.5a9.1 9.1 0 1 0 11.6 11.6Z"/><path d="M17 3v6m-3-3h6"/></symbol>
+<symbol id="dusk" viewBox="0 0 24 24"><path d="M2 15h20M6 19h12M6 15a6 6 0 0 1 12 0M12 3v3M3.5 7l2 2m13 0 2-2"/></symbol>
+<symbol id="leaf" viewBox="0 0 24 24"><path d="M5 18C1 7 11 5 21 3c0 11-3 17-13 16M3 22 15 10"/></symbol>
+<symbol id="fire" viewBox="0 0 24 24"><path d="M12 2c1 6-7 8-7 13a7 7 0 0 0 14 0c0-4-1-6-3-8l-1 4c0-4-1-7-3-9Z"/><path d="M12 14c-6 7 5 10 2 3Z"/></symbol>
+<symbol id="cw" viewBox="0 0 24 24"><path d="M20 6v6h-6M20 12a8 8 0 1 0-2.6 6"/></symbol>
+<symbol id="ccw" viewBox="0 0 24 24"><path d="M4 6v6h6M4 12a8 8 0 1 1 2.6 6"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="m8 5-5 5 5 5M3 10h11q7 0 7 6v3"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2M12 17v.1"/></symbol>
+</defs>
+</svg>
+<svg id="sky" viewBox="0 0 1500 950" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+<header>
+<div class="brand"><svg viewBox="0 0 50 50" fill="none" aria-hidden="true"><circle cx="25" cy="25" r="15" stroke="currentColor" stroke-width="1.5"/><path d="M25 10a15 15 0 0 1 0 30c9-8 9-22 0-30" fill="currentColor"/><ellipse cx="25" cy="25" rx="24" ry="7" transform="rotate(-32 25 25)" stroke="currentColor" stroke-width="1.5"/><circle cx="11" cy="31" r="3" fill="#a5efdb"/></svg><h1>Tidal Lock</h1></div>
+<div class="tools"><span class="eyebrow" id="cleared">0 / 4 worlds saved</span><button id="guide"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><use href="#help"/></svg>How to play</button></div>
+</header>
+<main>
+<section class="map" aria-label="Orbital map">
+<svg id="world" viewBox="0 0 640 640" role="group" aria-label="Twelve orbital tiles. Select a settlement and a nearby destination.">
+<defs>
+<clipPath id="sphere"><circle cx="320" cy="320" r="152"/></clipPath>
+<linearGradient id="rim"><stop stop-color="#7e8ffc"/><stop offset=".44" stop-color="#8fdcca"/><stop offset=".64" stop-color="#f8d3a1"/><stop offset="1" stop-color="#ffac59"/></linearGradient>
+<radialGradient id="air"><stop offset=".77" stop-color="#9cedf0" stop-opacity="0"/><stop offset=".96" stop-color="#99e2eb" stop-opacity=".12"/><stop offset="1" stop-color="#aeeeff" stop-opacity=".45"/></radialGradient>
+<radialGradient id="flare"><stop stop-color="#ffdea1" stop-opacity=".7"/><stop offset="1" stop-color="#ff9940" stop-opacity="0"/></radialGradient>
+<linearGradient id="shade"><stop stop-color="#0b0f29" stop-opacity=".6"/><stop offset=".34" stop-color="#111933" stop-opacity=".5"/><stop offset=".58" stop-color="#2f909f" stop-opacity="0"/><stop offset="1" stop-color="#fec47c" stop-opacity=".53"/></linearGradient>
+</defs>
+<g id="back"></g>
+<circle cx="320" cy="320" r="152" fill="#23536b"/>
+<g clip-path="url(#sphere)">
+<g id="terrain"></g>
+<g id="clouds"></g>
+<circle cx="320" cy="320" r="152" fill="url(#shade)"/>
+<g id="cities"></g>
+<circle cx="320" cy="320" r="152" fill="url(#air)"/>
+<circle cx="475" cy="284" r="105" fill="url(#flare)"/>
+</g>
+<circle cx="320" cy="320" r="152" fill="none" stroke="url(#rim)" stroke-width="2.5"/>
+<g id="tiles"></g><g id="trail"></g><g id="moves"></g><g id="fleet"></g>
+</svg>
+<div class="legend">
+<div class="ice"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#moon"/></svg>Night<span>−2 heat</span></div>
+<div class="mint"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#dusk"/></svg>Twilight<span>+1 growth</span></div>
+<div class="gold"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.7"><use href="#sun"/></svg>Sunlight<span>+2 heat</span></div>
+</div>
+</section>
+<aside>
+<div class="intro">
+<div class="level"><span class="eyebrow" id="chapter"></span><nav aria-label="Choose a world" id="chapters"></nav></div>
+<h2 id="name"></h2><p id="mission"></p>
+</div>
+<div class="panel">
+<div class="mint"><div class="row"><div class="stat"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#leaf"/></svg>Growth <span class="delta" id="growDelta"></span></div><div class="value" id="growth"></div></div><div id="growMeter" class="meter"></div></div>
+<div class="gold"><div class="row"><div class="stat"><svg class="ico" fill="none" stroke="currentColor" stroke-width="1.8"><use href="#fire"/></svg>Heat <span class="delta" id="heatDelta"></span></div><div class="value" id="heat"></div></div><div id="heatMeter" class="meter"></div></div>
+<div class="phase"><div class="row"><span class="eyebrow" id="turn"></span><span class="small">Orbit path</span></div><div id="spins"></div></div>
+</div>
+<div id="control">
+<div class="row"><div id="settlers" aria-label="Select settlement"></div><div class="stepper"><button id="left" aria-label="Migrate counterclockwise"></button><button id="right" aria-label="Migrate clockwise"></button></div></div>
+<p id="helptext" aria-live="polite"></p>
+</div>
+<div class="buttons">
+<button id="go" class="primary"></button>
+<div class="actions"><button id="backward" class="mini"></button><span id="forecast">Changes after rotation</span><button id="restart" class="mini"></button></div>
+</div>
+</aside>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><div id="content"></div><button id="primary" class="primary"></button><button id="secondary" class="mini" hidden></button></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const worlds=[
+ {name:'First Light',goal:11,heat:3,start:[0,3,7],path:[1,1,1,1,1,1]},
+ {name:'Long Meridian',goal:10,heat:3,start:[1,4,8],path:[1,1,2,1,1,1]},
+ {name:'The Reversal',goal:21,heat:2,start:[0,3,6,9],path:[1,1,-1,-1,1,1,-1,-1]},
+ {name:'Last Horizon',goal:20,heat:3,start:[1,4,7,10],path:[1,2,1,-1,1,2,1,1]}
+];
+const wrap=i=>(i+12)%12,zone=i=>i>=2&&i<=4?1:i>=8&&i<=10?2:0;
+const zones=['Twilight','Sunlight','Night'],colors=['#86e1ca','#ffbf72','#b2b9ff'],marks=['dusk','sun','moon'];
+const letter=i=>'ABCD'[i],direction=n=>n>0?'clockwise':'counterclockwise';
+const icon=n=>'<svg class="ico" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#'+n+'"/></svg>';
+const at=(i,r)=>[320+r*Math.sin(i*Math.PI/6),320-r*Math.cos(i*Math.PI/6)].map(n=>+n.toFixed(2));
+const arc=(a,b,r)=>'M'+at(a,r)+' A'+r+' '+r+' 0 0 1 '+at(b,r);
+const sector=(i,r,R,w=.477)=>arc(i-w,i+w,R)+' L'+at(i+w,r)+' A'+r+' '+r+' 0 0 0 '+at(i-w,r)+'Z';
+let seed=2179;
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function scenery(){
+ let sky='',back='',land='',lights='',clouds='';
+ for(let i=0;i<380;i++){
+  const x=random()*1500,y=random()*950,r=random()**3*1.35+.25;
+  sky+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(1)+'" fill="#e1edff" opacity="'+(.15+random()*.55).toFixed(2)+'"/>';
+ }
+ $('sky').innerHTML=sky;
+ back+='<circle cx="494" cy="319" r="155" fill="url(#flare)" opacity=".37"/><circle cx="320" cy="320" r="162" fill="none" stroke="url(#rim)" stroke-opacity=".33"/>';
+ for(let i=0;i<144;i++)back+='<path d="M'+at(i/12,277)+' L'+at(i/12,i%6?280:285)+'" stroke="'+colors[zone(wrap(Math.round(i/12)))]+'" opacity=".4"/>';
+ for(let i=0;i<12;i++){
+  back+='<path d="'+arc(i-.46,i+.46,272)+'" fill="none" stroke="'+colors[zone(i)]+'" stroke-width="2" opacity=".8"/>';
+ }
+ for(const [i,t] of [[0,'TWILIGHT'],[3,'SUNLIGHT'],[6,'TWILIGHT'],[9,'NIGHT']]){
+  back+='<text transform="translate('+at(i,301)+') rotate('+(i===6?0:i*30)+')" fill="'+colors[zone(i)]+'" text-anchor="middle" dominant-baseline="central" font-size="13" letter-spacing="3">'+t+'</text>';
+ }
+ $('back').innerHTML=back;
+ const rows=[],grid=22;
+ for(let j=0;j<=16;j++){
+  const row=[];
+  for(let i=0;i<=17;i++)row.push([Math.round(134+(i+(j%2)*.5)*grid+random()*15),Math.round(146+j*grid+random()*15)]);
+  rows.push(row);
+ }
+ const terrain=(x,y)=>Math.sin(x*.035+y*.019)+.7*Math.cos(y*.055-x*.011)+.6*Math.sin(x*.069-y*.04)+.27*Math.cos(y*.1+x*.073);
+ const edge=y=>315-47*Math.sqrt(Math.max(0,1-((y-320)/153)**2))+.13*(y-320);
+ function face(a,b,c){
+  const x=(a[0]+b[0]+c[0])/3,y=(a[1]+b[1]+c[1])/3,v=terrain(x,y),dark=x<edge(y),island=v>.18;
+  const pal=dark?(island?['#334067','#3c5180','#334b75','#425986']:['#14223e','#192940','#202e52','#21345c']):island?(v>1.3?['#dcc086','#b8bd87','#eac98d']:['#79b09d','#91b99d','#6a9c8b','#abc9a2']):['#347c8c','#438c9d','#4e9e9a','#377b8e','#316a84'];
+  const color=pal[Math.floor(random()*pal.length)];
+  land+='<polygon points="'+a+' '+b+' '+c+'" fill="'+color+'" stroke="'+color+'" stroke-width=".8"/>';
+  if(dark&&island)for(let k=0;k<6;k++)lights+='<circle cx="'+(x+random()*21-10).toFixed(1)+'" cy="'+(y+random()*15-7).toFixed(1)+'" r="'+(random()*1.25+.35).toFixed(1)+'" fill="#ffd58d"/>';
+ }
+ for(let j=1;j<rows.length;j++)for(let i=1;i<rows[j].length;i++){
+  let a=rows[j-1][i-1],b=rows[j-1][i],c=rows[j][i-1],d=rows[j][i];
+  if(j%2){face(a,b,c);face(b,c,d)}else{face(a,b,d);face(a,c,d)}
+ }
+ for(let i=0;i<34;i++){
+  let x=157+random()*289,y=174+random()*290;
+  clouds+='<path d="M'+x+' '+y+'l'+(15+random()*32)+' -7 16 3 -32 7Z" fill="#fffae5" opacity=".26"/>';
+ }
+ $('clouds').innerHTML=clouds;
+ $('terrain').innerHTML=land;
+ $('cities').innerHTML=lights;
+}
+let index,level,s,selected,history,busy=false,anim=null,cloudAnim=null,won=new Set(),end=false;
+const angle=()=>level.path.slice(0,s.turn).reduce((sum,n)=>sum+30*n,0);
+function reset(i=index){
+ if(busy)return;
+ index=i;level=worlds[i];s={p:[...level.start],turn:0,heat:level.heat,grow:0,move:null};
+ selected=0;history=[];end=false;render();
+}
+function predict(){
+ const n=level.path[s.turn]||0,now=s.p.map(i=>wrap(i+n));
+ let heat=s.heat,grow=s.grow;
+ for(let i of now){if(zone(i)===0)grow++;else heat+=zone(i)===1?2:-2}
+ return {heat:Math.min(10,heat),grow,p:now,turn:s.turn+1,move:null};
+}
+function cost(d){return Math.max(0,Math.abs(d)-1)}
+function valid(d){
+ if(end||busy||Math.abs(d)>2)return false;
+ const a=s.move?s.move.who:selected;
+ if(s.move&&a!==selected)return false;
+ const from=s.move?s.move.from:s.p[a],to=wrap(from+d);
+ return !s.p.some((p,i)=>p===to&&i!==a)&&cost(d)<=s.heat+(s.move?cost(s.move.d):0);
+}
+function choose(a){
+ if(busy||end)return;
+ if(s.move&&s.move.who!==a){$('helptext').textContent='One migration per turn. Undo the move to switch settlements.';return}
+ selected=a;render();
+}
+function migrate(d){
+ if(!valid(d))return;
+ history.push({s,selected});
+ const p=s.p.slice(),from=s.move?s.move.from:p[selected];
+ p[selected]=wrap(from+d);
+ s={...s,p,heat:s.heat+(s.move?cost(s.move.d):0)-cost(d),move:d?{who:selected,from,d}:null};render();
+}
+function nextStep(dir){
+ const start=s.move?s.move.d:0;
+ for(let d=start+dir;Math.abs(d)<=2;d+=dir)if(valid(d))return d;
+ return null;
+}
+function step(dir){const d=nextStep(dir);if(d!==null)migrate(d)}
+function undo(){
+ if(!history.length||busy)return;
+ ({s,selected}=history.pop());end=false;render();
+}
+function habitat(i,a){
+ const [x,y]=at(i,213),hi=a===selected;
+ return '<g transform="translate('+x+' '+y+')" fill="'+(hi?'#fff5dc':'#d6e5f4')+'"><ellipse cy="17" rx="30" ry="7" fill="#071325" opacity=".52"/><path d="M-25 11h50l-5 7h-40Z" fill="#7999b0" stroke="#122638" stroke-width="2"/><path d="M-21 11V-1l6-6h5V5h20V-9h6l6 7v13Z" stroke="#102033" stroke-width="2"/><path d="M-14 11V-4a14 14 0 0 1 28 0v15Z" stroke="#11283a" stroke-width="2"/><path d="M0-18v-9l10 3-10 3" stroke="'+(hi?'#fff5dc':'#d6e5f4')+'" stroke-width="1.8" fill="'+colors[zone(i)]+'"/><text text-anchor="middle" font-size="19" font-weight="700" y="6" fill="#122638">'+letter(a)+'</text></g>';
+}
+function board(){
+ let tiles='',fleet='',moves='',trail='';
+ const origin=s.move?s.move.from:s.p[selected],spin=level.path[s.turn]||0;
+ for(let i=0;i<12;i++){
+  const a=s.p.indexOf(i),z=zone(i),c=colors[z],d=wrap(i-origin+6)-6,ok=a<0&&valid(d),isSel=a===selected;
+  const label=(a>=0?'Settlement '+letter(a):ok?'Move '+letter(selected)+' here':'Empty')+', '+zones[z]+', tile '+(i+1);
+  tiles+='<g data-tile="'+i+'" '+(a>=0||ok?'role="button" tabindex="0"':'role="img"')+' aria-label="'+label+'" class="'+(isSel?'selected':ok?'target':'')+'"><title>'+label+'</title><path class="tile" d="'+sector(i,175,265)+'" fill="'+c+'" fill-opacity="'+(isSel?.32:ok?.22:.115)+'" stroke="'+c+'" stroke-opacity="'+(isSel||ok?1:.52)+'"/><g transform="translate('+at(i,248)+')" color="'+c+'"><use href="#'+marks[z]+'" x="-12" y="-12" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></g></g>';
+  if(ok){
+   moves+='<g transform="translate('+at(i,208)+')" text-anchor="middle"><circle r="16" stroke="#9de9d2" fill="#112834"/><text y="6" font-size="19" fill="#a4ebd6">'+(d===0?'↶':d>0?'↻':'↺')+'</text>'+(cost(d)?'<text y="32" fill="#ffcc84" font-size="14">−1</text>':'')+'</g>';
+  }
+ }
+ s.p.forEach((p,a)=>{
+  fleet+=habitat(p,a);
+  if(spin){
+   let target=wrap(p+spin),col=colors[zone(target)];
+   trail+='<g transform="translate('+at(target,166)+')"><circle r="10" stroke="'+col+'" fill="#0c1a29"/><text y="4.5" text-anchor="middle" fill="'+col+'" font-size="13" font-weight="700">'+letter(a)+'</text></g>';
+  }
+ });
+ $('tiles').innerHTML=tiles;$('moves').innerHTML=moves;$('fleet').innerHTML=fleet;$('trail').innerHTML=trail;
+}
+function meter(id,value,next,total){
+ $(id).innerHTML=Array.from({length:total},(_,i)=>'<i class="'+(i<value?(i<next?'full':'spent'):i<next?'gain':'')+'"></i>').join('');
+}
+function render(){
+ $('clouds').style.transform='rotate('+angle()+'deg)';
+ board();
+ const f=predict(),n=level.path[s.turn]||0;
+ $('name').textContent=level.name;$('chapter').textContent='World 0'+(index+1)+' / 04';
+ $('cleared').textContent=won.size+' / 4 worlds saved';
+ $('chapters').innerHTML=worlds.map((w,i)=>'<button data-level="'+i+'" class="'+(won.has(i)?'won':'')+'" aria-current="'+(index===i)+'" aria-label="World '+(i+1)+', '+w.name+'">'+(won.has(i)&&i!==index?'✓':i+1)+'</button>').join('');
+ $('mission').textContent='Reach '+level.goal+' growth in '+level.path.length+' turns. Keep heat at or above zero.';
+ for(let [key,id,max] of [['grow','growth',level.goal],['heat','heat',10]]){
+  const delta=end?0:f[key]-s[key];
+  $(id).innerHTML=s[key]+'<small> / '+max+'</small>';
+  $(key+'Delta').textContent=(delta>=0?'+':'−')+Math.abs(delta);
+  $(key+'Delta').classList.toggle('danger',delta<0);
+  meter(key+'Meter',s[key],end?s[key]:f[key],max);
+ }
+ $('turn').textContent='Turn '+Math.min(s.turn+1,level.path.length)+' / '+level.path.length;
+ $('spins').innerHTML=level.path.map((v,i)=>'<span class="'+(i<s.turn?'done':i===s.turn?'active':'')+'" title="Turn '+(i+1)+': '+Math.abs(v)+' '+direction(v)+'">'+(i<s.turn?'✓':icon(v>0?'cw':'ccw')+Math.abs(v))+'</span>').join('');
+ $('settlers').innerHTML=s.p.map((p,a)=>'<button data-who="'+a+'" aria-label="Settlement '+letter(a)+', '+zones[zone(p)]+'" aria-pressed="'+(a===selected)+'" '+(s.move&&a!==selected?'disabled':'')+'>'+letter(a)+'</button>').join('');
+ $('left').disabled=nextStep(-1)===null;$('right').disabled=nextStep(1)===null;
+ $('helptext').classList.toggle('danger',!end&&f.heat<0);
+ const landing=letter(selected)+' lands in '+zones[zone(f.p[selected])].toLowerCase()+'. ';
+ $('helptext').textContent=end?'Orbit complete.':f.heat<0?'Heat will fall below zero. Change your move before rotating.':s.move?landing+cost(s.move.d)+' heat spent. Small letters mark the landing tiles.':landing+'Move one settlement 1 tile free or 2 for 1 heat, then rotate.';
+ $('go').innerHTML=end?'View result':icon(n>0?'cw':'ccw')+'Rotate '+Math.abs(n)+' '+(Math.abs(n)===1?'tile':'tiles')+' '+direction(n);
+ $('backward').disabled=!history.length;
+}
+async function advance(){
+ if(busy)return;
+ if(end){result();return}
+ busy=true;
+ const n=level.path[s.turn],next=predict();
+ history.push({s,selected});
+ if(!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&$('fleet').animate){
+  $('moves').innerHTML='';
+  const timing={duration:420,easing:'cubic-bezier(.3,.05,.22,1)'};
+  cloudAnim=$('clouds').animate([{transform:'rotate('+angle()+'deg)'},{transform:'rotate('+(angle()+n*30)+'deg)'}],timing);
+  anim=$('fleet').animate([{transform:'rotate(0deg)'},{transform:'rotate('+n*30+'deg)'}],timing);
+  try{await anim.finished}catch{}
+  anim=null;cloudAnim=null;
+ }
+ s=next;busy=false;
+ end=s.heat<0||s.turn===level.path.length;
+ if(end&&s.heat>=0&&s.grow>=level.goal)won.add(index);
+ render();if(end)result();
+}
+function popup(html,label,action,alt,action2){
+ $('content').innerHTML=html;
+ $('primary').textContent=label;$('primary').onclick=()=>{$('modal').close();action?.()};
+ $('secondary').hidden=!alt;$('secondary').textContent=alt||'';$('secondary').onclick=()=>{$('modal').close();action2?.()};
+ $('modal').showModal();
+}
+function result(){
+ const win=s.heat>=0&&s.grow>=level.goal;
+ const title=win?won.size===4?'All worlds saved':'A living world':s.heat<0?'The last ember':'A short season';
+ const message=win?'Your settlements survived with '+s.grow+' growth and '+s.heat+' heat.':s.heat<0?'Night drew '+(-s.heat)+' more heat than you had. Move toward sunlight or leave the night side sooner.':'You grew '+s.grow+' of '+level.goal+'. Keep more settlements in twilight after each rotation.';
+ const next=worlds.findIndex((w,i)=>!won.has(i));
+ popup('<div class="eyebrow">'+level.name+'</div><h3 id="modalTitle">'+title+'</h3><p>'+message+'</p>',win?next===-1?'Play again':'Next world · '+worlds[next].name:'Undo last rotation',()=>win?reset(next===-1?0:next):undo(),'Restart world',()=>reset());
+}
+function guide(){
+ if(busy)return;
+ popup('<div class="eyebrow">Field guide</div><h3 id="modalTitle">Follow the twilight</h3><p>Choose a settlement, then tap a marked tile. Only one settlement can migrate per turn. Move one tile for free or jump two for 1 heat. You may pass over a neighbor.</p><p>Rotate to move every settlement along the highlighted arrow. Small letters on the inner rim show where each will land.</p><div class="guideRow mint">'+icon('dusk')+'Twilight grows 1 life per settlement.</div><div class="guideRow gold">'+icon('sun')+'Sunlight banks 2 heat per settlement.</div><div class="guideRow ice">'+icon('moon')+'Night uses 2 heat per settlement.</div><p>Heat is shared. Gains and losses apply together, up to 10 heat. Below zero ends the round. Meet the growth goal and survive the final turn.</p><p class="keys"><kbd>A</kbd>–<kbd>D</kbd> select · <kbd>←</kbd> <kbd>→</kbd> migrate<br><kbd>Space</kbd> rotate · <kbd>U</kbd> undo · <kbd>R</kbd> restart</p>','Got it');
+}
+$('left').innerHTML=icon('ccw');$('right').innerHTML=icon('cw');
+$('backward').innerHTML=icon('undo')+'Undo';$('restart').innerHTML=icon('ccw')+'Restart';
+$('guide').onclick=guide;$('go').onclick=advance;$('restart').onclick=()=>reset();$('backward').onclick=undo;
+$('left').onclick=()=>step(-1);$('right').onclick=()=>step(1);
+$('chapters').onclick=e=>{let b=e.target.closest('[data-level]');if(b&&+b.dataset.level!==index)reset(+b.dataset.level)};
+$('settlers').onclick=e=>{let b=e.target.closest('[data-who]');if(b)choose(+b.dataset.who)};
+$('tiles').onclick=e=>{
+ const b=e.target.closest('[data-tile]');if(!b||busy||end)return;
+ const i=+b.dataset.tile,a=s.p.indexOf(i);
+ if(a>=0)choose(a);else migrate(wrap(i-(s.move?s.move.from:s.p[selected])+6)-6);
+};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||busy||$('modal').open)return;
+ const k=e.key.toLowerCase(),a='abcd'.indexOf(k);
+ if((k==='enter'||k===' ')&&e.target.closest('[data-tile]')){
+  e.preventDefault();e.target.closest('[data-tile]').dispatchEvent(new MouseEvent('click',{bubbles:true}));return;
+ }
+ if(k===' '&&e.target.closest('button')&&e.target.matches(':focus-visible'))return;
+ if(a>=0&&a<s.p.length)choose(a);
+ else if(k==='arrowleft'||k==='arrowright')step(k==='arrowleft'?-1:1);
+ else if(k===' ')advance();else if(k==='u'||k==='z')undo();else if(k==='r')reset();else if(k==='?')guide();else return;
+ e.preventDefault();
+});
+document.addEventListener('visibilitychange',()=>{
+ document.body.classList.toggle('paused',document.hidden);
+ for(const a of [anim,cloudAnim])if(a){if(document.hidden)a.pause();else a.play()}
+});
+scenery();reset(0);
+</script>
+</body>
+</html>

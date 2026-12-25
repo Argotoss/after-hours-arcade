@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A turn-based stellar evacuation puzzle. Split alien archives across a fading network of stars and outrun a supernova in four handcrafted sectors.">
+<title>The Last Relay • A stellar evacuation puzzle</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#080f19;--line:#273846;--muted:#99aebe;--ink:#f4f3e9;--green:#8ce6cb;--gold:#ffac75;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace;--panel:#101d2b}
+body{margin:0;color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 70% 22%,#142434 0,transparent 65%),var(--bg)}
+button{cursor:pointer;background:none;color:inherit;font:inherit;border:0;padding:0;touch-action:manipulation;transition:background .16s,border-color .16s,color .16s}
+button:disabled{cursor:default;opacity:.38}button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+svg{vertical-align:middle;flex-shrink:0;overflow:visible}
+i{font-style:normal}b,strong{font-weight:650}h1,h2,h3,p{margin:0}small,.micro{display:block;color:var(--muted);font:600 10px/1.45 var(--mono);letter-spacing:1.55px;text-transform:uppercase}
+#app{max-width:1840px;margin:auto;min-height: min(100svh,1200px);height:100dvh;max-height:1250px;display:grid;grid-template-rows:74px minmax(505px,1fr) 92px;gap:14px;padding:0 clamp(14px,2.1vw,38px) 20px}
+header,.row,.btn,.brand,.zone,.tools,.stat,.steps,.control,.control>div,.route,.launch,.time,.tick,.chip,.hint,.packet,.legend,.info{display:flex;align-items:center}
+header{gap:26px;border-bottom:1px solid #203040}
+.brand{gap:12px;white-space:nowrap}h1{font-size:clamp(18px,1.77vw,30px);text-transform:uppercase;font-weight:900;letter-spacing:-.045em;transform:skew(-7deg);line-height:1}
+.brand svg{width:46px;height:46px}
+.zone{border-left:1px solid #324150;padding:0 12px 0 25px;gap:18px;text-align:left;font-size:15px;line-height:1.6}
+.zone small{color:var(--gold)}.zone:hover,.btn:hover:enabled{color:var(--green)}
+.tools{margin-left:auto;gap:6px}.btn{gap:8px;justify-content:center;padding:10px 13px;border-radius:9px;font-weight:550;font-size:13px;color:#cad6df}
+.btn:hover:enabled{background:#ffffff09}.outline{border:1px solid #364756}.btn svg{width:17px;height:17px}.tools .outline{margin-left:7px}
+main{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(326px,27vw,400px);gap:14px}
+.map,aside,footer,dialog{border-radius:17px;border:1px solid #2a3d4d;box-shadow:0 10px 28px #0002,inset 0 1px #ffffff03}
+.map{position:relative;overflow:hidden;background:#0a1827;isolation:isolate;container-type:inline-size}
+canvas,#lanes,#ships,#stars,.space,.map:after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.map:after{content:'';box-shadow:inset 0 0 75px #03091880;z-index:-1}
+#sky{z-index:-4}#burn{inset:0 auto auto 0;z-index:-3;transition:transform .65s cubic-bezier(.27,.75,.23,1)}
+.space{inset:68px 0 85px;height:auto;--node:clamp(40px,6.1cqw,65px)}
+#lanes{overflow:visible}
+#stars{pointer-events:none}
+.hud{position:absolute;left:16px;right:16px;top:15px;display:flex;align-items:center;justify-content:space-between;gap:5px}
+.stats,.glass,.hint{background:#0b1725ea;backdrop-filter:blur(12px);border:1px solid #7899ae45;border-radius:12px;box-shadow:0 6px 21px #01081140}
+.stats{display:flex;align-items:center;padding:10px 0}.stat{gap:10px;padding:0 18px;font:600 17px/1.15 var(--mono);text-align:left}.stat small{letter-spacing:1px;font-size:9px;margin-bottom:3px}.stat+.stat{border-left:1px solid #314356}
+.stat svg{width:22px;height:22px}.stat em{font-size:12px;font-style:normal;color:var(--muted)}.good{color:var(--green)}.bad{color:var(--gold)}.muted{color:var(--muted)}
+.star{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);width:var(--node);height:var(--node);display:grid;place-items:center;isolation:isolate;z-index:2;border-radius:50%;--c:#99c9ff}
+.star .orb{width:100%;height:100%;display:block;position:absolute;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--c) 27%,transparent));transition:transform .2s}
+.star:hover .orb{transform:scale(1.09)}.star .name{display:flex;align-items:center;justify-content:center;position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;gap:5px;font-weight:650;font-size:clamp(12px,1.63cqw,16px);text-shadow:0 1px 5px #020916,0 1px 3px #020916,0 0 8px #000}
+.fall{color:#ffc49c;font:600 10px var(--mono);padding:3px 4px;background:#321f22d9;border:1px solid #bc796066;border-radius:5px;letter-spacing:0;text-shadow:none}
+.urgent .fall{background:#fa8856;color:#241318}
+.star.selected:before,.star.dest:before{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid #fff4d9;box-shadow:0 0 18px #ffdc8040}
+.star.dest:before{border:1px dashed var(--green)}
+.star.selected .name{color:#fff3cd}.star.safe .name{color:var(--green);letter-spacing:1px;font-family:var(--mono);text-transform:uppercase;font-weight:850;font-size:13px}
+.star.dead{opacity:.55}.star.dead .name{color:#ffd4b7}.star.dead .orb{filter:grayscale(1)}
+.cargoes{position:absolute;bottom:calc(100% + 11px);display:flex;justify-content:center;gap:3px;white-space:nowrap}
+.chip{color:var(--color);border:1px solid color-mix(in srgb,var(--color) 65%,transparent);background:#091728;border-radius:7px;padding:3px 6px;gap:4px;font:700 12px var(--mono);box-shadow:0 2px 6px #0004}
+.chip svg{width:16px;height:16px}
+.packet{position:absolute;z-index:3;transform:translate(-50%,-50%);gap:2px;background:#092328;color:var(--green);border:1px solid #76ccbd;border-radius:9px;padding:3px 5px;font:700 11px var(--mono);box-shadow:0 0 14px #76ccbd47;pointer-events:auto}
+.packet svg{width:14px;height:14px}
+.hint{position:absolute;left:16px;right:16px;bottom:15px;gap:12px;min-height:66px;padding:12px 15px;text-align:left;background:linear-gradient(108deg,#112636f5,#0b1725f5)}
+.hint .mark{color:var(--green);border:1px solid #74d8c330;background:#74d8c310;border-radius:9px;padding:7px}
+.hint small{color:var(--green);margin-bottom:3px;letter-spacing:1.35px}.hint p{font-size:13px;color:#dee7e9}.hint button{margin-left:auto;flex-shrink:0}
+aside{min-height:0;background:linear-gradient(150deg,#142535,#0c1724 80%);display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;scrollbar-color:#385060 transparent}
+#dispatch{display:flex;flex-direction:column;flex:1;padding:clamp(15px,1.6vw,25px);gap:clamp(12px,2.3vh,26px)}
+.row{justify-content:space-between;gap:8px}
+.location{padding-bottom:16px;border-bottom:1px solid var(--line)}
+.location h2{font-size:30px;letter-spacing:-1.3px;line-height:1.12;margin:5px 0 7px}.location p{color:#b4c5cf;font-size:12px}.location .orb{width:58px;height:58px}
+.section{display:grid;gap:10px}.steps{font-size:14px;font-weight:650;gap:8px}.steps i{font:600 11px var(--mono);color:#89a2b3}
+.slots{display:flex;align-items:center;gap:4px;color:#afbfcb;font:11px var(--mono)}.slots span{margin-right:4px}.slots i{width:15px;height:9px;border-radius:2px;background:#354655}.slots .filled{background:var(--green)}
+.control,.route,.empty,.info{background:#0a1623ba;border:1px solid #304251;border-radius:11px;padding:12px;gap:10px;text-align:left}
+.control{position:relative;min-height:71px}.control .art{width:42px;height:42px;color:var(--color);border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--color) 10%,#0a1421)}
+.art svg{width:32px;height:32px}.control b{font-size:14px;color:var(--color)}
+.detail{display:block;color:#a6bbc9;font-size:12px;margin-top:3px;line-height:1.42}
+.adjust{margin-left:auto;gap:7px;font:700 14px var(--mono)}.adjust button,.close{width:28px;height:30px;border-radius:7px;border:1px solid #3d5263;color:#dbe8ed;display:grid;place-items:center;font:18px/1 var(--mono)}
+.adjust button:hover:enabled,.close:hover{background:#354958}
+.rules{font-size:12px;color:#a8bccc;line-height:1.5}
+.route{width:100%;gap:10px;min-height:51px;padding:10px 12px}
+.route .radio{width:15px;height:15px;border:1px solid #6c8495;border-radius:50%;flex:none}
+.route.selected{border-color:#77d8bc;background:#183338}.route.selected .radio{border:4px solid #173438;background:var(--green);box-shadow:0 0 0 1px var(--green)}
+.route:hover:enabled{border-color:var(--green)}.route .arrival{margin-left:auto;text-align:right;font-size:12px;font-family:var(--mono)}.arrival span{display:block;font:11px/1.5 -apple-system,BlinkMacSystemFont,sans-serif}
+.action{margin-top:auto;display:grid;gap:10px}
+.launch,.advance{justify-content:center;gap:10px;display:flex;align-items:center;background:var(--green);color:#0a2624;font-weight:750;border-radius:11px;height:49px;letter-spacing:-.15px;padding:0 12px;font-size:15px;box-shadow:inset 0 1px #ffffff55,0 3px 10px #0002}
+.launch:hover:enabled,.advance:hover:enabled{filter:brightness(1.09)}.launch:active:enabled,.advance:active{transform:translateY(1px)}
+kbd{font:600 11px var(--mono);border:1px solid currentColor;border-radius:5px;padding:3px 6px;opacity:.62}
+.action .rules{text-align:center}.info{font-size:13px;color:#bdcdd5;line-height:1.55}
+footer{display:flex;align-items:center;gap:clamp(14px,1.7vw,32px);padding:12px 18px;background:linear-gradient(125deg,#142331,#101d29)}
+.time{gap:12px;flex-shrink:0}.time svg{color:var(--gold)}.time strong{font:650 27px/1.1 var(--mono)}.time small{color:var(--gold);margin-bottom:3px}
+#schedule{flex:1;display:grid;gap:4px;min-width:0}.tick{border-radius:8px;flex-direction:column;justify-content:center;gap:3px;min-width:0;padding:7px 0;border:1px solid #30415166;background:#1a2938;color:#8da5b7;font:11px var(--mono)}
+.tick b{font:550 12px -apple-system,BlinkMacSystemFont,sans-serif;color:#d3dfe4}.tick.now{background:#3a2825;color:#ffb882;border-color:#dc8d61}.tick.now b{color:#ffb882}.tick.past{opacity:.42}.tick:hover{border-color:#aec6cf}
+.advance{background:#ffad75;color:#301c15;min-width:189px;height:55px;gap:12px}
+dialog{background:linear-gradient(145deg,#172b3b,#0d1926 76%);color:var(--ink);width:min(510px,94vw);max-height:89dvh;padding:25px;box-shadow:0 20px 100px #0009}
+dialog::backdrop{background:#030813ba;backdrop-filter:blur(5px)}
+dialog h2{font-size:26px;letter-spacing:-.8px;line-height:1.15;margin:6px 0 14px}dialog h3{margin:17px 0 5px;font-size:15px}dialog p{color:#bdced9;font-size:14px;line-height:1.58;margin:6px 0 10px}dialog .launch{width:100%;margin-top:16px}dialog .close{flex:none}dialog .route{margin:10px 0;padding:14px}
+.entry{border-top:1px solid var(--line);padding:13px 0}.entry .art{display:flex;align-items:center;gap:9px;font-size:15px}
+.entry p{font-size:13px;margin:6px 0}.entry .detail{font-family:var(--mono);font-size:11px}.entry:last-of-type{padding-bottom:0}
+#toast{display:none;position:absolute;z-index:6;left:50%;transform:translateX(-50%);top:80px;text-align:center;padding:10px 15px;border-radius:9px;background:#1e3843;border:1px solid #699f9a;box-shadow:0 5px 20px #0004;color:#ecfffa;font-size:13px;pointer-events:none;width:max-content;max-width:92%}
+@media(min-height:900px) and (min-width:1050px){#app{grid-template-rows:85px 1fr 104px;gap:18px}main{gap:18px}.section{gap:14px}.route{min-height:61px}.control{padding:16px 13px}.space{inset:72px 0 95px}.hint{min-height:74px}.hint p{font-size:14px}.stat{padding:0 22px}.stats{padding:13px 0}}
+@media(max-height:790px) and (min-width:801px){#app{grid-template-rows:63px minmax(486px,1fr) 77px;padding-bottom:11px;gap:10px}#dispatch{padding:15px 17px;gap:12px}.section{gap:8px}.route{min-height:44px;padding:8px 11px}.location{padding-bottom:11px}.location h2{font-size:26px}.control{min-height:62px;padding:9px 10px}.launch{height:44px}.space{inset:61px 0 77px}.hint{bottom:11px;min-height:60px;padding:9px 13px}.hud{top:11px}.stats{padding:8px 0}}
+@media(max-width:1050px){.stat{padding:0 12px;gap:6px}.stat svg{display:none}.brand{gap:6px}header{gap:15px}.zone{padding:0 6px 0 16px}.tools{gap:0}.tools .btn{padding:10px}.tools .btn span{display:none}.hint{gap:9px}.hint .mark{display:none}footer{gap:12px;padding:12px}.advance{min-width:150px}.advance kbd{display:none}.time svg{display:none}}
+@media(max-width:800px){#app{height:auto;max-height:none;grid-template-rows:auto auto auto;gap:10px;padding:0 10px 10px}header{min-height:61px;gap:10px}.brand svg{width:34px;height:34px}main{display:flex;flex-direction:column;gap:10px}.map{height:clamp(432px,65svh,640px)}.space{inset:58px 0 79px}.zone{font-size:13px;gap:5px}.zone small{font-size:9px}.btn{font-size:12px}.hud{left:10px;right:10px;top:10px}.hint{left:9px;right:9px;bottom:9px;padding:10px 12px}.hint p{font-size:12px}.stat{font-size:15px}.stats{padding:8px 0}#dispatch{padding:15px;gap:14px}.location{padding:0 0 10px}.location .orb{width:45px;height:45px}.location h2{font-size:23px;margin:2px 0}.location small{font-size:9px}.section{gap:7px}.control{min-height:62px;padding:9px 11px}.route{min-height:46px;padding:9px 12px}.adjust button{width:35px;height:35px}footer{position:sticky;bottom:6px;z-index:10;box-shadow:0 0 24px #020710ad}kbd{display:none}.time strong{font-size:23px}.hint small{font-size:9px}.star .name{gap:3px}.chip{padding:2px 4px}.chip svg{width:13px;height:13px}.fall{font-size:9px}.hint .btn{padding:8px}}
+@media(max-width:600px){header{flex-wrap:wrap;justify-content:space-between;padding:8px 1px;gap:5px}.brand{order:1}h1{font-size:17px}.zone{order:3;flex:1 0 100%;border:0;padding:1px 3px}.zone div{display:flex;align-items:center;gap:10px}.zone small{letter-spacing:.8px}.tools{order:2}.tools .btn{padding:8px 9px}.tools .outline{margin-left:2px}.map{height:clamp(412px,56svh,540px)}.space{--node:34px;inset:60px 0 91px}.star .name{font-size:11px;top:calc(100% + 5px)}.star.safe .name{font-size:11px}.fall{font-size:9px;padding:2px 3px}.stat{padding:0 9px;font-size:13px}.stat small{font-size:8px;letter-spacing:.55px}.stat em{font-size:10px}.hud .btn{padding:10px}.hud .btn span{display:none}.hint{min-height:67px}.hint p{font-size:12px;line-height:1.34}.hint .btn{display:none}footer{display:grid;padding:9px;grid-template-columns:1fr 1.6fr;gap:7px 12px;border-radius:13px}#schedule{grid-column:1/-1;grid-row:1;gap:2px}.tick{font-size:9px;padding:4px 0;gap:1px;border-radius:5px}.tick b{font-size:10px}.time{justify-content:center}.time div{display:flex;align-items:center;gap:8px}.time strong{font-size:20px}.time small{margin:0}.advance{height:39px;font-size:14px}.action{gap:6px}.location h2{font-size:22px}.packet{font-size:9px;padding:2px}.packet svg{width:11px;height:11px}aside{overflow:visible}dialog{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<div class="brand"><svg viewBox="0 0 52 52" fill="none" aria-hidden="true"><g transform="rotate(-32 26 26)" stroke="#ffaf78" stroke-width="3.6"><path d="M5 25A21 21 0 0 1 47 25M11 25A15 15 0 0 1 41 25M17 25A9 9 0 0 1 35 25"/><path d="M5 29A21 21 0 0 0 47 29" stroke="#f8f2de"/></g><path fill="#fff5df" d="M27 13l2.4 11L40 27l-10.6 2.4L27 40l-2.6-10.6L14 27l10.4-3z"/></svg><h1>The Last Relay</h1></div>
+<button class="zone" id="zone" data-act="sectors"></button>
+<div class="tools" id="tools"></div>
+</header>
+<main>
+<section class="map" aria-label="Stellar chart">
+<canvas id="sky" aria-hidden="true"></canvas><canvas id="burn" aria-hidden="true"></canvas>
+<div class="space" id="space"><svg id="lanes" aria-hidden="true"></svg><div id="stars"></div><div id="ships"></div></div>
+<div class="hud" id="hud"></div>
+<div class="hint" id="hint"></div><div id="toast" role="status"></div>
+</section>
+<aside aria-label="Relay orders"><div id="dispatch"></div></aside>
+</main>
+<footer><div class="time" id="time"></div><div id="schedule"></div><button class="advance" data-act="next" id="next"></button></footer>
+</div>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0'), clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
+const paths={
+ undo:'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',restart:'M3 4v6h6M3 10a9 9 0 1 1 1 7',
+ guide:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
+ down:'m6 9 6 6 6-6',manifest:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4',
+ safe:'M12 2 3 7v10l9 5 9-5V7zM8 12l3 3 5-6',ship:'m3 12 18-9-6 18-4-7zM11 14 21 3',
+ lost:'M4 4l16 16M5 19l14-14M12 2v3M2 12h3M19 12h3M12 19v3',
+ spark:'M12 2q0 10 10 10-10 0-10 10 0-10-10-10Q12 12 12 2Z',arrow:'M3 12h17m-7-7 7 7-7 7',wave:'M3 3q15 9 0 18M10 3q15 9 0 18M17 3q10 9 0 18',
+ choir:'m4 8 4 2v7l-4-2zm6-4 4 2v15l-4-2zm6 3 4-2v10l-4 2z',
+ seed:'M12 2Q-4 15 12 22 28 15 12 2ZM12 21V10m0 7 4-4m-4 2-3-3',
+ echo:'M2 12h3l2-6 3 12 3-15 3 17 2-8h4',
+ pair:'M11 6 6 3 1 12l5 9 5-3zm2 0 5-3 5 9-5 9-5-3z',
+ lock:'M6 10V7a6 6 0 0 1 12 0v3M4 10h16v11H4z',check:'m4 12 5 5L20 6'
+};
+const icon=(name,size=20)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[name]+'"/></svg>';
+function random(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+function paint(){
+ const map=$('sky').parentElement,w=map.clientWidth,h=map.clientHeight,r=random(1842),tau=Math.PI*2;
+ if(!w||!h)return;
+ const setup=(id,width)=>{let el=$(id),d=Math.min(1.7,devicePixelRatio||1);el.width=width*d;el.height=h*d;el.style.width=width+'px';let c=el.getContext('2d');c.scale(d,d);return c};
+ let c=setup('sky',w);
+ const glow=(x,y,radius,clr,end='#00000000')=>{let g=c.createRadialGradient(x,y,0,x,y,radius);g.addColorStop(0,clr);g.addColorStop(1,end);c.fillStyle=g;c.fillRect(x-radius,y-radius,2*radius,2*radius)};
+ c.fillStyle='#061320';c.fillRect(0,0,w,h);
+ glow(w*.65,h*.44,w*.67,'#193d56');glow(w*.37,h*.9,w*.52,'#23243d');
+ let n=Array.from({length:65536},r);
+ const noise=(x,y)=>{let a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b;u*=u*(3-2*u);v*=v*(3-2*v);let j=(a+b*256)&65535;return (n[j]*(1-u)+n[(j+1)&65535]*u)*(1-v)+(n[(j+256)&65535]*(1-u)+n[(j+257)&65535]*u)*v};
+ const temp=document.createElement('canvas'),tw=temp.width=Math.min(850,w),th=temp.height=Math.round(h*tw/w),tc=temp.getContext('2d'),im=tc.createImageData(tw,th);
+ for(let y=0;y<th;y++)for(let x=0;x<tw;x++){
+  let u=x/tw,v=y/th,k=(x+y*tw)*4,s=0,a=.55,f=3;
+  for(let j=0;j<6;j++){s+=noise(u*f+100,v*f+41)*a;f*=2.13;a*=.53}
+  let l=Math.max(0,1-2.1*Math.abs(v-.97+.99*u+.6*(s-.58))),d=Math.pow(s,3)*l;
+  im.data[k]=120-80*u;im.data[k+1]=78+91*u;im.data[k+2]=148+58*u;im.data[k+3]=Math.min(135,230*d+r()*10)
+ }
+ tc.putImageData(im,0,0);c.drawImage(temp,0,0,w,h);
+ c.strokeStyle='#7faac811';c.lineWidth=.8;
+ for(let i=0;i<Math.max(w,h);i+=55){c.beginPath();c.moveTo(i,0);c.lineTo(i,h);c.moveTo(0,i);c.lineTo(w,i);c.stroke()}
+ for(let j=0;j<Math.ceil(w*h/135);j++){
+  let x=r()*w,y=r()*h,size=.24+Math.pow(r(),9)*1.12;
+  c.fillStyle='rgba(200,225,249,'+(.15+r()*.75)+')';c.beginPath();c.arc(x,y,size,0,tau);c.fill();
+  if(size>1.3&&r()>.6){glow(x,y,10,'#89dafa66');c.fillRect(x-4,y-.3,8,.6);c.fillRect(x-.3,y-5,.6,10)}
+ }
+ let rad=Math.min(w,h)*.085;
+ c.save();c.translate(.876*w,h*.232);c.rotate(-.43);
+ glow(0,0,rad*1.6,'#6fb9d84a');c.beginPath();c.arc(0,0,rad,0,tau);
+ let planet=c.createRadialGradient(rad*.4,rad*.4,rad*.6,rad*.4,rad*.4,rad*1.55);
+ planet.addColorStop(0,'#0c1829');planet.addColorStop(.76,'#192e48');planet.addColorStop(.96,'#526982');planet.addColorStop(1,'#acc4c4');c.fillStyle=planet;c.fill();
+ for(let j=0;j<30;j++){let radius=rad*(1.3+r()*.82);c.strokeStyle='rgba(157,186,197,'+r()*.24+')';c.beginPath();c.ellipse(0,0,radius,radius*.14,0,-.96,Math.PI+.96);c.stroke()}
+ c.restore();
+ const ext=Math.max(120,w*.19);
+ c=setup('burn',w+ext);const curve=y=>w-((y-h*.49)/h)**2*Math.min(w*.33,h*.55);
+ for(let y=0;y<h+1;y++){
+  let x=curve(y)+noise(20,y/42)*7+noise(4,y/7)*4+r()*2-7;
+  let g=c.createLinearGradient(x-Math.min(w*.5,430),0,x+ext,0),pivot=Math.min(w*.5,430)/(Math.min(w*.5,430)+ext);
+  for(let [t,col] of [[0,'#360d1cf7'],[.56,'#731b22f5'],[.82,'#b92c20fb'],[.95,'#f96129'],[.994,'#ffb85e'],[1,'#fff6bb']])g.addColorStop(t*pivot,col);
+  for(let [t,col] of [[.016,'#ffc56c'],[.046,'#ff7129cc'],[.19,'#ff4c2080'],[.53,'#ff642327'],[1,'#fb643400']])g.addColorStop(pivot+(1-pivot)*t,col);
+  c.fillStyle=g;c.fillRect(0,y,w+ext,1.1)
+ }
+ c.globalCompositeOperation='lighter';
+ for(let j=0;j<480;j++){
+  let y=r()*h,len=6+r()**3*135,x=curve(y)-r()**2*140;
+  c.lineWidth=.4+r()*1.1;c.strokeStyle='rgba(255,123,45,'+(.03+r()*.17)+')';c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+len*.5,y-len*.38,x+len*.45,y+len*.75,curve(y+len)-r()*50,y+len);c.stroke()
+ }
+ for(let j=0;j<3200;j++){let y=r()*h,x=curve(y)+(r()-.47)*r()*ext*1.7;c.fillStyle='rgba(255,166,81,'+r()*.75+')';c.fillRect(x,y,.4+r()**5*5,.4+r()*1.25)}
+ c.globalCompositeOperation='source-over';positionWave();
+}
+const types={
+ choir:{name:'Glass Choir',color:'#94defe',weight:1,value:1,rule:'Split freely. Each fragment saves 1 point. Complete the choir for 2 more.',story:'The tidal hymns of an ocean with two moons.'},
+ seed:{name:'Sunseed',color:'#ffbe71',weight:2,value:3,rule:'A whole living forest. Each seed fills both slots and saves 3 points.',story:'An extinct canopy sleeps inside each husk.'},
+ echo:{name:'Echo Scroll',color:'#d2acff',weight:1,value:2,rule:'Saves 2 points each. Its signal survives only 1-turn lanes.',story:'The last voices of a city built inside a storm.'},
+ pair:{name:'Twin Script',color:'#ff9ba5',weight:1,value:0,rule:'Both halves must reach Haven for 6 points. They can travel separately.',story:'Two alphabets that can only be read together.'}
+};
+const scenarios=[
+ {title:'The Glass Shoal',goal:5,story:'A distress signal rises from Oris. Carry the songs and a sleeping forest to Haven.',names:['Oris','Silex','Vela','Mero','Lyra'],links:['021','032','131','231','241','341','352','451'],loads:[{choir:3},{seed:1}]},
+ {title:'The Silent Belt',goal:13,story:'Echoes cannot cross the long lanes. The fast corridor is already crowded.',names:['Orr','Tellus','Ione','Sora','Kite'],links:['021','032','121','132','241','231','341','352','451'],loads:[{echo:2,choir:1},{seed:2},{choir:2}]},
+ {title:'Divided Tongues',goal:15,story:'The two halves of a lost language are light-years apart. Save both or neither can be read.',names:['Nim','Asta','Ceres','Leto','Veil'],links:['021','032','131','232','241','341','451'],loads:[{pair:1,choir:3},{pair:1,seed:1},{echo:2},{seed:1}]},
+ {title:'The Last Dawn',goal:19,story:'The network narrows to a single final crossing. Decide which worlds will speak again.',names:['Lune','Beryl','Ossa','Reef','Halo'],links:['021','032','121','131','231','241','341','451'],loads:[{seed:1,choir:3},{echo:3,pair:1},{pair:1,seed:1},{choir:2},{echo:1}]}
+];
+const coords=[[.205,.38],[.313,.79],[.446,.19],[.536,.612],[.684,.312],[.87,.595]], colors=['#ffc491','#d9adff','#95daff','#96aae9','#f7da99','#83f4d0'];
+let sector=0,level,g,selected=0,dest=-1,load={},historyStack=[],toastHandle,records={};
+try{records=JSON.parse(localStorage.getItem('lastRelay.best.1'))||{}}catch{}
+const count=o=>Object.values(o).reduce((a,b)=>a+b,0),weight=o=>Object.keys(o).reduce((a,k)=>a+o[k]*types[k].weight,0),nameOf=i=>i===5?'Haven':level.names[i],falls=i=>i===5?9:i+3,alive=i=>falls(i)>g.turn;
+function add(a,b,m=1){for(let k in b){a[k]=(a[k]||0)+b[k]*m;if(!a[k])delete a[k]}return a}
+function value(k,num){return k==='pair'?(num===2?6:0):num*types[k].value+(k==='choir'&&num===g.total[k]?2:0)}
+function score(o){return Object.keys(o).reduce((a,k)=>a+value(k,o[k]),0)}
+function allShips(){return g.ships.reduce((a,s)=>add(a,s.load),{})}
+function start(i){
+ sector=i;level=scenarios[i];historyStack=[];
+ g={turn:1,store:Array.from({length:6},(_,j)=>({...level.loads[j]})),ships:[],spent:[],lost:{},total:{},log:[],ended:false};
+ g.store.forEach(o=>add(g.total,o));pick(0);render();
+}
+function routes(i=selected){return level.links.filter(l=>+l[0]===i).map(l=>({to:+l[1],cost:+l[2]}))}
+function blocked(r,cargo=load,t=g.turn){if(t+r.cost>=falls(r.to))return 'Too late';if(cargo.echo&&r.cost>1)return 'Echo limit';return ''}
+function choose(){let a=routes().filter(r=>!blocked(r));if(!a.some(r=>r.to===dest))dest=a[0]?.to??-1}
+function pick(i){selected=i;load={};dest=-1;if(i>=0&&i<5&&alive(i)&&!g.spent.includes(i)){for(let k in g.store[i]){let n=Math.min(g.store[i][k],Math.floor((2-weight(load))/types[k].weight));if(n)load[k]=n}}choose()}
+function checkpoint(){historyStack.push(JSON.stringify({g,selected,dest,load}))}
+function undo(){if(!historyStack.length)return;({g,selected,dest,load}=JSON.parse(historyStack.pop()));render()}
+function ready(i){return i<5&&alive(i)&&count(g.store[i])&&!g.spent.includes(i)&&Object.keys(g.store[i]).some(k=>routes(i).some(r=>!blocked(r,{[k]:1})))}
+function nextReady(){return [0,1,2,3,4].find(ready)}
+function notify(s){clearTimeout(toastHandle);$('toast').textContent=s;$('toast').style.display='block';toastHandle=setTimeout(()=>$('toast').style.display='none',2600)}
+function launch(){
+ const r=routes().find(a=>a.to===dest);if(!r||!count(load)||blocked(r)||!ready(selected)||g.ended)return;
+ checkpoint();let s={from:selected,to:dest,load:{...load},turn:g.turn,arrival:g.turn+r.cost};
+ g.ships.push(s);add(g.store[selected],load,-1);g.spent.push(selected);
+ g.log.unshift('T'+g.turn+' · '+nameOf(selected)+' → '+nameOf(dest)+' · '+describe(load));
+ pick(nextReady()??selected);render();notify('Launched to '+nameOf(s.to)+' · Arrives T'+s.arrival);
+}
+function advance(){
+ if(g.ended)return;
+ checkpoint();g.turn++;g.spent=[];
+ for(let s of g.ships)if(s.arrival===g.turn)add(g.store[s.to],s.load);
+ g.ships=g.ships.filter(s=>s.arrival>g.turn);
+ for(let i=0;i<5;i++)if(!alive(i)&&count(g.store[i])){
+ let note=nameOf(i)+' lost '+describe(g.store[i]);notify(note);g.log.unshift('T'+g.turn+' · '+note);add(g.lost,g.store[i]);g.store[i]={}
+ }
+ if(!g.ships.length&&g.store.slice(0,5).every(o=>!count(o))){
+ g.ended=true;records[sector]=Math.max(records[sector]||0,score(g.store[5]));try{localStorage.setItem('lastRelay.best.1',JSON.stringify(records))}catch{}
+ }
+ pick(nextReady()??g.store.findIndex((o,i)=>count(o)&&i<5));
+ if(selected<0)pick(5);render();if(g.ended)outcome()
+}
+function describe(o){return Object.keys(o).map(k=>o[k]+' × '+types[k].name).join(', ')}
+function orb(i,id){
+ const col=colors[i],safe=i===5,dead=!alive(i),key='orb'+id;
+ let lines='';
+ for(let j=0;j<20;j++){
+ let a=j*Math.PI/10,x=Math.cos(a),y=Math.sin(a),l=j%5?32:35;
+ lines+='<path d="M'+(36+x*29)+' '+(36+y*29)+'L'+(36+x*l)+' '+(36+y*l)+'" stroke="'+col+'" opacity="'+(j%5?.4:.9)+'"/>'
+ }
+ let body=safe?'<path d="M36 5 63 20v32L36 67 9 52V20Z" fill="#103433" stroke="#90eed5" stroke-width="2"/><path d="M36 13 56 24V48L36 59 16 48V24Z" fill="#163a3c" stroke="#90eed5" stroke-dasharray="3 3"/><path d="m36 17 13 19-13 19-13-19z" fill="#95f5d6"/><path d="m36 25 7 11-7 11-7-11z" fill="#123131"/><circle cx="36" cy="36" r="3" fill="white"/>':
+ '<circle cx="36" cy="36" r="29" fill="#081725" stroke="'+col+'" stroke-opacity=".7"/>'+lines+
+ '<circle cx="36" cy="36" r="25" fill="url(#'+key+'g)"/><circle cx="36" cy="36" r="15" fill="url(#'+key+'p)"/>'+
+ '<g clip-path="url(#'+key+'c)" transform="rotate('+(i*29-22)+' 36 36)"><path d="M17 25q20 13 38 6M16 43q18 5 40-3M16 37q21 8 40-2" stroke="white" opacity=".22" stroke-width="2" fill="none"/></g>'+
+ '<path d="M36 9l2 20 9 7-9 4-2 23-2-22-9-5 9-6Z" fill="white" opacity=".38"/><path d="m12 36 23-2 24 2-23 2z" fill="#fff" opacity=".6"/><circle cx="31" cy="31" r="3.2" fill="white" opacity=".75"/>'+
+ '<ellipse cx="36" cy="36" rx="26" ry="7" stroke="'+col+'" fill="none" stroke-width="1.3" opacity=".8" transform="rotate('+(i%2?34:-32)+' 36 36)"/>';
+ if(dead)body='<circle cx="36" cy="36" r="24" fill="#210f19" stroke="#ffcebd" stroke-width="1.5" stroke-dasharray="4 5"/><path d="m25 25 22 22m0-22L25 47" stroke="#ffd6bc" stroke-width="3"/>';
+ return '<svg class="orb" viewBox="0 0 72 72" aria-hidden="true"><defs><radialGradient id="'+key+'g"><stop stop-color="'+col+'"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></radialGradient><radialGradient id="'+key+'p" cx=".28" cy=".29" r=".75"><stop stop-color="#fff"/><stop offset=".44" stop-color="'+col+'"/><stop offset=".8" stop-color="'+col+'" stop-opacity=".82"/><stop offset="1" stop-color="#11263d"/></radialGradient><clipPath id="'+key+'c"><circle cx="36" cy="36" r="15"/></clipPath></defs>'+body+'</svg>'
+}
+function xy(i){const [x,y]=coords[i];return [x*$('space').clientWidth,y*$('space').clientHeight]}
+function waveAt(t){
+ const w=$('space').clientWidth,h=$('sky').clientHeight;
+ if(t<3)return w*(t===1?.101:.154);
+ if(t>7)return w*(t===8?.805:.93);
+ const [x,y]=xy(t-3);
+ return x+((y+$('space').offsetTop-h*.49)/h)**2*Math.min(w*.33,h*.55)
+}
+function positionWave(){if(g)$('burn').style.transform='translate3d('+(waveAt(g.turn)-$('space').clientWidth)+'px,0,0)'}
+function chart(){
+ let nodeText='',edges='',ships='',w=$('space').clientWidth,h=$('space').clientHeight,compact=w<530;
+ const wave=waveAt(g.turn+1),H=$('sky').clientHeight;
+ let pth='';
+ for(let y=-15;y<=h+25;y+=4){let x=wave-((y+$('space').offsetTop-H*.49)/H)**2*Math.min(w*.33,H*.55);pth+=(pth?' L':'M')+x+' '+y}
+ if(!g.ended)edges+='<path d="'+pth+'" stroke="#ffab70" stroke-width="1.35" opacity=".68" stroke-dasharray="3 6" fill="none"/><text x="'+(wave-4)+'" y="'+(h-3)+'" font-size="10" font-family="monospace" text-anchor="end" fill="#ffb57d">T'+(g.turn+1)+'</text>';
+ for(let line of level.links){
+ let a=+line[0],b=+line[1],cost=+line[2],[x,y]=xy(a),[X,Y]=xy(b),dx=X-x,dy=Y-y,angle=Math.atan2(dy,dx)*180/Math.PI;
+ let traffic=g.ships.filter(s=>s.from===a&&s.to===b),hot=a===selected&&dest===b&&alive(a)&&!g.spent.includes(a)&&count(load),lit=a===selected&&alive(a)&&!g.spent.includes(a),dead=!alive(a)&&!traffic.length;
+ let mid=a===1&&b===2?.29:.5;
+ let color=hot?'#94f4d0':traffic.length?'#7bdfdc':lit?'#accce1':'#7894ae',mx=x+dx*mid,my=y+dy*mid;
+ let rr=compact?9:12;
+ edges+='<g opacity="'+(dead?.17:1)+'"><path d="M'+x+' '+y+' L'+X+' '+Y+'" fill="none" stroke="#05101c" opacity=".45" stroke-width="'+(hot?7:4)+'"/><path d="M'+x+' '+y+' L'+X+' '+Y+'" fill="none" stroke="'+color+'" stroke-width="'+(hot?2.7:1.55)+'" '+(cost===2?'stroke-dasharray="6 5"':'')+'/>';
+ if(hot)edges+='<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="'+color+'" opacity=".12" stroke-width="10"/>';
+ if(!traffic.length){
+ edges+='<g transform="translate('+mx+' '+my+')"><circle r="'+rr+'" fill="'+(hot?'#193e40':'#0e2031')+'" stroke="'+color+'" stroke-width="1.2"/><text x="0" y=".35em" text-anchor="middle" fill="'+(hot?'#adffe1':'#d7e7f1')+'" font-family="monospace" font-weight="600" font-size="'+(compact?10:12)+'">'+cost+'</text><path transform="rotate('+angle+')" d="M'+(rr+3)+' -4l6 4-6 4Z" fill="'+color+'"/></g>';
+ }
+ edges+='</g>';
+ traffic.forEach((s,j)=>{
+ let f=cost===1?mid:(s.turn===g.turn?.31:.69);
+ let ico=Object.keys(s.load).map(k=>'<span style="color:'+types[k].color+'">'+icon(k)+'</span>').join('');
+ ships+='<button data-act="manifest" class="packet" style="left:'+(x+dx*f)+'px;top:'+(y+dy*f)+'px" title="'+describe(s.load)+' → '+nameOf(b)+' on T'+s.arrival+'" aria-label="View shipment to '+nameOf(b)+'">'+ico+' T'+s.arrival+'</button>'
+ })
+ }
+ coords.forEach(([x,y],i)=>{
+ let o=g.store[i],safe=i===5,dead=!alive(i),picked=i===selected,urgent=falls(i)===g.turn+1;
+ let cargo=safe?(count(o)?'<span class="chip" style="--color:#98f5ce">'+icon('safe')+score(o)+'</span>':''):Object.keys(o).map(k=>'<span class="chip" style="--color:'+types[k].color+'">'+icon(k)+o[k]+'</span>').join('');
+ if(g.spent.includes(i)&&!dead)cargo+='<span class="chip" style="--color:#94dbbe">'+icon('check')+'</span>';
+ let title=nameOf(i)+(dead?' · Lost':safe?' · Sanctuary':' · Falls T'+falls(i))+(count(o)?' · '+describe(o):'');
+ nodeText+='<button class="star '+(safe?'safe ':'')+(picked?'selected ':'')+(dead?'dead ':'')+(urgent?'urgent ':'')+(i===dest&&count(load)?'dest':'')+'" style="left:'+(x*100)+'%;top:'+(y*100)+'%;--c:'+colors[i]+'" data-act="star" data-i="'+i+'" title="'+title+'" aria-label="'+title+'" aria-pressed="'+picked+'">'+orb(i,i)+'<span class="cargoes">'+cargo+'</span><span class="name">'+nameOf(i)+(safe?'':dead?'':'<span class="fall">T'+falls(i)+'</span>')+'</span></button>'
+ });
+ $('lanes').innerHTML=edges;$('stars').innerHTML=nodeText;$('ships').innerHTML=ships;positionWave()
+}
+function tip(){
+ let title='Relay signal',text='',n=nextReady(),a=selected;
+ let risk=g.store.findIndex((o,i)=>i<5&&falls(i)===g.turn+1&&count(o));
+ if(g.ended){title='Transmission complete';text='The last signal has left this sector. Open the report or undo to try another route.'}
+ else if(risk>=0){title='Final departure · '+nameOf(risk);text=describe(g.store[risk])+' will be lost on the next turn. '+(ready(risk)?'Launch now to save it.':'Undo to change an earlier order.')}
+ else if(g.turn===1&&!g.spent.length&&sector===0){title='Flight school   /   01';text=selected===0?'Launch two Glass Choir fragments to Vela. The third stays on Oris. Each star sends one ship per turn.':'Select Oris to send the choir, or Silex to send the Sunseed. Each star can launch once before you advance.'}
+ else if(g.turn===1&&sector===0&&n!==undefined){title='Flight school   /   02';text='Send the other ship too. A Sunseed fills both slots. When your orders are set, advance the turn.'}
+ else if(n===undefined){title='Orders complete';text='Advance the turn to move all ships one step. The dotted orange line shows where the wave reaches next.'}
+ else if(sector===0&&g.turn===2){title='Flight school   /   03';text='Forward the new arrivals toward Haven, then launch what remains. A lane number gives its travel time.'}
+ else if(sector===0){title='Flight school   /   04';text='Only archives that reach Haven score. A complete Glass Choir earns two extra points. Select a star to reroute.'}
+ else if(g.turn===1){title='Sector directive   /   '+level.goal+' points';text=level.story}
+ else {title='Wave forecast   /   T'+(g.turn+1);text='Orange tags mark the turn each star falls. '+(g.turn>=2&&g.turn<7?nameOf(g.turn-2)+' falls next. ':'')+'Select a star to inspect its cargo and incoming ships.'}
+ $('hint').innerHTML='<div class="mark">'+icon(risk>=0?'wave':'spark',21)+'</div><div><small class="'+(risk>=0?'bad':'')+'">'+title+'</small><p>'+text+'</p></div><button class="btn" aria-label="Open field guide" data-act="guide">'+icon('guide',18)+'</button>'
+}
+function dispatch(){
+ let i=selected,o=g.store[i],safe=i===5,dead=!alive(i),used=g.spent.includes(i),busy=g.ships.filter(s=>s.to===i),r=routes().find(r=>r.to===dest);
+ let status=safe?'Protected beyond the wave':dead?'Signal lost on T'+falls(i):'Falls on T'+falls(i)+' &nbsp;·&nbsp; '+(used?'Launched this turn':falls(i)===g.turn+1?'<span class="bad">Last launch</span>':'1 launch available');
+ let html='<div class="location row"><div><small>'+(safe?'Archive sanctuary':'Relay station  /  '+pad(i+1))+'</small><h2>'+nameOf(i)+'</h2><p>'+status+'</p></div>'+orb(i,'panel')+'</div>';
+ if(g.ended||safe){
+ html+='<div class="section"><h3>'+score(g.store[5])+' points preserved</h3><p class="rules">The rescue target is '+level.goal+' points. Cargo is safe as soon as it lands here.</p>'+Object.keys(g.store[5]).map(k=>'<div class="info" style="color:'+types[k].color+'">'+icon(k)+describe({[k]:g.store[5][k]})+'</div>').join('')+'</div>';
+ }else if(!dead&&!used&&count(o)){
+ let controls='';
+ for(let k in o){
+ const t=types[k],num=load[k]||0;
+ controls+='<div class="control" style="--color:'+t.color+'"><div class="art">'+icon(k)+'</div><div><b>'+t.name+'</b><span class="detail">'+o[k]+' here · '+t.weight+' slot'+(t.weight===1?'':'s')+' each</span></div><div class="adjust"><button aria-label="Unload '+t.name+'" data-act="less" data-k="'+k+'" '+(!num?'disabled':'')+'>−</button>'+num+'<button aria-label="Load '+t.name+'" data-act="more" data-k="'+k+'" '+(num>=o[k]||weight(load)+t.weight>2?'disabled':'')+'>+</button></div></div>'
+ }
+ html+='<div class="section"><div class="row"><div class="steps"><i>01</i> Load cargo</div><div class="slots"><span>'+weight(load)+' / 2 slots</span><i class="'+(weight(load)>0?'filled':'')+'"></i><i class="'+(weight(load)>1?'filled':'')+'"></i></div></div>'+controls+'<p class="rules">'+Object.keys(o).map(k=>types[k].rule).join(' ')+'</p></div>';
+ html+='<div class="section"><div class="steps"><i>02</i> Choose destination</div>';
+ for(let q of routes()){
+ let invalid=blocked(q),arrival=g.turn+q.cost,last=arrival===falls(q.to)-1;
+ html+='<button class="route '+(dest===q.to?'selected':'')+'" data-act="route" data-i="'+q.to+'" aria-pressed="'+(dest===q.to)+'" '+(invalid?'disabled':'')+'><span class="radio"></span><div><b>'+nameOf(q.to)+'</b><span class="detail">'+q.cost+' turn'+(q.cost===1?'':'s')+'</span></div><div class="arrival '+(invalid||last?'bad':dest===q.to?'good':'')+'">'+(invalid||'Arrives T'+arrival)+'<span class="'+(last?'bad':'muted')+'">'+(q.to===5?'Safe harbor':last?'Last departure':'Falls T'+falls(q.to))+'</span></div></button>'
+ }
+ html+='</div>';
+ }else{
+ let t=dead?'This station has fallen.':used?'Ship launched':'No cargo stored';
+ html+='<div class="section"><h3>'+t+'</h3><p class="rules">'+(dead?'All archives left here were consumed by the wave.':used?(count(o)?describe(o)+' remains here. ':'')+'The launch bay resets next turn if this star survives.':'Select a star with cargo to begin a transfer. Archives can wait here until T'+(falls(i)-1)+'.')+'</p></div>';
+ }
+ if(busy.length)html+='<div class="section"><small>Incoming</small>'+busy.map(s=>'<div class="info">'+icon('ship',16)+'<div>'+describe(s.load)+'<span class="detail">From '+nameOf(s.from)+' · T'+s.arrival+'</span></div></div>').join('')+'</div>';
+ html+='<div class="action">';
+ if(g.ended)html+='<button class="launch" data-act="outcome">View rescue report '+icon('arrow')+'</button>';
+ else if(!safe&&!dead&&!used&&count(o))html+='<button class="launch" data-act="launch" '+(!count(load)||!r?'disabled':'')+'>'+icon('ship')+(r?'Launch to '+nameOf(dest):'No viable lane')+' <kbd>↵</kbd></button><p class="rules">'+(r&&count(load)?(count(o)-count(load)?(count(o)-count(load))+' left in storage on '+nameOf(i):'All local cargo aboard'):'Use − and + to change your shipment.')+'</p>';
+ else {
+ let n=nextReady();
+ html+='<button class="launch" data-act="'+(n===undefined?'next':'focus')+'">'+(n===undefined?'Advance turn':'Go to '+nameOf(n))+' '+icon('arrow')+'</button><button class="btn" data-act="manifest">'+icon('manifest')+' Archive manifest</button>'
+ }
+ $('dispatch').innerHTML=html+'</div>'
+}
+function render(){
+ let focus=document.activeElement,was=focus?.dataset?.act,original=focus?.dataset?.i,key=focus?.dataset?.k;
+ $('zone').innerHTML='<div><small>Sector '+pad(sector+1)+' / 04</small><b>'+level.title+'</b></div>'+icon('down',16);
+ $('tools').innerHTML='<button data-act="undo" aria-label="Undo" title="Undo (Z)" class="btn" '+(historyStack.length?'':'disabled')+'>'+icon('undo')+'<span>Undo</span></button><button data-act="restart" title="Restart (R)" aria-label="Restart" class="btn">'+icon('restart')+'<span>Restart</span></button><button data-act="guide" title="Field guide (?)" aria-label="Field guide" class="btn outline">'+icon('guide')+'<span>Field guide</span></button>';
+ const stat=(ic,label,num,col)=>'<div class="stat '+col+'">'+icon(ic)+'<div><small>'+label+'</small>'+num+'</div></div>';
+ $('hud').innerHTML='<button data-act="manifest" class="stats" aria-label="Open rescue statistics">'+stat('safe','Saved points',score(g.store[5])+'<em> / '+level.goal+'</em>','good')+stat('ship','In flight',count(allShips()),'')+stat('lost','Lost',count(g.lost),'bad')+'</button><button data-act="manifest" class="btn glass" aria-label="View archive manifest">'+icon('manifest')+'<span>Manifest</span></button>';
+ $('time').innerHTML=icon('wave',26)+'<div><small>Turn</small><strong>'+pad(g.turn)+'</strong></div>';
+ let ticks='';
+ for(let t=1;t<=7;t++){
+ let title=t===1?'Start':t===2?'Clear':nameOf(t-3);
+ ticks+='<button class="tick '+(g.turn===t?'now':g.turn>t?'past':'')+'" data-act="forecast" data-i="'+t+'" title="'+(t>=3&&t<8?title+' falls on turn '+t:'Turn '+t)+'">T'+pad(t)+'<b>'+title+'</b></button>'
+ }
+ $('schedule').style.gridTemplateColumns='repeat(7,1fr)';$('schedule').innerHTML=ticks;
+ $('next').innerHTML=g.ended?'Rescue report '+icon('arrow'):'Advance turn '+icon('arrow',18)+' <kbd>Space</kbd>';
+ chart();tip();dispatch();
+ if(was&&focus!==document.activeElement&&!$('modal').open){
+ let target=[...document.querySelectorAll('#app [data-act]')].find(el=>el.dataset.act===was&&el.dataset.i===original&&el.dataset.k===key&&!el.disabled);
+ target?.focus({preventScroll:true})
+ }
+}
+function modal(eyebrow,title,body){
+ $('modal').innerHTML='<div class="row"><small class="good">'+eyebrow+'</small><button aria-label="Close dialog" data-act="close" class="close">×</button></div><h2 id="modalTitle">'+title+'</h2>'+body;
+ if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0
+}
+function guide(){
+ modal('Field guide  /  Station operations','Outrun the wave',
+ '<p>Preserve <b class="good">'+level.goal+' points</b> at Haven in this sector. Time moves only when you advance a turn.</p><h3>1. Load a ship</h3><p>Choose any star with cargo. Adjust the automatically loaded shipment with − and +. Each star launches once per turn, with two slots. Anything left stays in storage.</p><h3>2. Follow the arrows</h3><p>Choose a destination in the orders panel. Lane numbers give travel time in turns. Ships already in flight survive the loss of their origin. Arrivals can launch again immediately.</p><h3>3. Watch the orange tags</h3><p>A star marked T3 is gone at the start of turn 3. Depart by turn 2. The dotted curve forecasts the next wave. The timeline names the next stars to fall. Haven is always safe.</p><h3>4. Save what matters</h3>'+Object.keys(types).map(k=>'<p><b style="color:'+types[k].color+'">'+icon(k,17)+' '+types[k].name+'</b> · '+types[k].rule+'</p>').join('')+
+ '<h3>Keyboard</h3><p>1–6 select stations in wave order. ← and → choose routes. Enter launches from the chart or activates a focused button. Space advances. Z undoes, R restarts and ? opens this guide. Esc closes dialogs.</p><button class="launch" data-act="close">Return to the chart</button>')
+}
+function manifest(){
+ let body='<p>Preserve '+level.goal+' points to meet the rescue target. This sector contains '+score(g.total)+' possible archive points.</p>';
+ for(let k in g.total){
+ let t=types[k],n=g.store[5][k]||0;
+ body+='<div class="entry"><div class="row"><b class="art" style="color:'+t.color+'">'+icon(k)+' '+t.name+'</b><b>'+n+' / '+g.total[k]+' safe</b></div><p>'+t.story+' '+t.rule+'</p><div class="detail">'+value(k,n)+' points · '+(allShips()[k]||0)+' in flight · '+(g.lost[k]||0)+' lost</div></div>'
+ }
+ if(g.ships.length)body+='<h3>Ships in transit</h3>'+g.ships.map(s=>'<p>'+nameOf(s.from)+' → '+nameOf(s.to)+' · T'+s.arrival+'<br>'+describe(s.load)+'</p>').join('');
+ if(g.log.length)body+='<h3>Flight log</h3>'+g.log.map(l=>'<p>'+l+'</p>').join('');
+ modal('Archive manifest  /  '+level.title,score(g.store[5])+' points saved',body)
+}
+function sectors(){
+ modal('Sector atlas','Choose a rescue','<p>Starting another sector replaces the current run. Your best scores stay on this device when storage is available.</p>'+scenarios.map((q,i)=>'<button data-act="'+(i===sector?'close':'start')+'" data-i="'+i+'" class="route '+(i===sector?'selected':'')+'"><span class="micro">'+pad(i+1)+'</span><div><b>'+q.title+'</b><span class="detail">'+['Guided rescue','Tight corridors','Paired archives','Final triage'][i]+' · Target '+q.goal+'</span></div><span class="arrival">'+(i===sector?'Active':records[i]!=null?'Best '+records[i]:icon('arrow',17))+'</span></button>').join(''))
+}
+function forecast(t){
+ let i=t-3,star=i>=0&&i<5;
+ let body=star?'<p>'+nameOf(i)+' falls at the start of turn '+t+'. Last departure is T'+(t-1)+'.</p><p>'+(count(g.store[i])?'Stored now · '+describe(g.store[i]):'The station has no stored archives.')+'</p>':'<p>'+(t===8?'The final ships arrive. All five relay stations have fallen.': 'All relay stars are intact. The wave is approaching the first station.')+'</p>';
+ let arriving=g.ships.filter(s=>s.arrival===t);
+ if(arriving.length)body+='<h3>Scheduled arrivals</h3>'+arriving.map(s=>'<p>'+describe(s.load)+' → '+nameOf(s.to)+'</p>').join('');
+ if(star&&alive(i))body+='<button class="launch" data-act="star" data-i="'+i+'">Inspect '+nameOf(i)+'</button>';
+ modal('Wave schedule  /  T'+pad(t),star?nameOf(i)+' goes dark':t===8?'The last light':'Clear skies',body)
+}
+function outcome(){
+ const n=score(g.store[5]),max=score(g.total),ok=n>=level.goal,perfect=n===max;
+ let title=perfect?'Every voice survives':ok?'A light carries on':'An unfinished sky';
+ let text=perfect?'When the wave goes quiet, the receiver is still singing. Not a single thread of the old worlds has been broken.':ok?'The new sky is missing stars. At Haven, someone begins to give them their old names.':'The last relay goes silent. A curator at Haven keeps listening, long after the appointed hour.';
+ let body='<p>'+text+'</p><h3 class="'+(ok?'good':'bad')+'">'+n+' points saved · Target '+level.goal+' · '+count(g.lost)+' lost</h3>';
+ const ends={choir:['The ocean sings in harmony again.','The tide returns with gaps in its melody.'],seed:['The first roots are already uncurling.','A forest remains a memory.'],echo:['The storm city speaks through the glass.','Some voices never reach the receiver.'],pair:['The two scripts unlock each other.','The translation is beyond reach.']};
+ for(let k in g.total){let num=g.store[5][k]||0;body+='<div class="entry"><b style="color:'+types[k].color+'">'+icon(k,18)+' '+types[k].name+' · '+num+'/'+g.total[k]+'</b><p>'+ends[k][num===g.total[k]?0:1]+'</p></div>'}
+ body+='<button class="launch" data-act="'+(ok?(sector===3?'sectors':'start'):'again')+'" data-i="'+(sector+1)+'">'+(ok?(sector===3?'View sector atlas':'Next sector'):'Try again')+' '+icon('arrow')+'</button><div class="row"><button class="btn" data-act="undo">'+icon('undo')+' Undo turn</button><button class="btn" data-act="again">'+icon('restart')+' Replay sector</button></div>';
+ modal('Rescue report  /  '+level.title,title,body)
+}
+function next(){
+ if(g.ended)return outcome();
+ let i=g.store.findIndex((o,j)=>j<5&&falls(j)===g.turn+1&&count(o));
+ if(i>=0)return modal('Wave warning  /  T'+(g.turn+1),nameOf(i)+' is about to fall','<p>The next wave will consume <b class="bad">'+describe(g.store[i])+'</b>. '+(ready(i)?'This station still has a launch available.':'You can undo your last order to change course.')+'</p><button class="launch" data-act="star" data-i="'+i+'">Review '+nameOf(i)+'</button><button class="btn" data-act="confirm" style="width:100%;margin-top:8px">Advance and accept loss</button>');
+ advance()
+}
+function action(a,i,k){
+ if($('modal').open)$('modal').close();
+ $('toast').style.display='none';
+ switch(a){
+ case 'close':return;
+ case 'guide':return guide();
+ case 'manifest':return manifest();
+ case 'sectors':return sectors();
+ case 'forecast':return forecast(i);
+ case 'outcome':return outcome();
+ case 'start':return start(i);
+ case 'again':return start(sector);
+ case 'restart':return modal('Restart sector',level.title,'<p>Clear this run and return all archives to their starting stations? Your best score will stay saved.</p><button class="launch" data-act="again">Restart sector</button><button class="btn" style="width:100%;margin-top:8px" data-act="close">Keep playing</button>');
+ case 'undo':return undo();
+ case 'launch':return launch();
+ case 'next':return next();
+ case 'confirm':return advance();
+ case 'star':pick(i);break;
+ case 'focus':pick(nextReady()??5);break;
+ case 'less':case 'more':{
+ let num=(load[k]||0)+(a==='less'?-1:1);
+ if(num<0||num>g.store[selected][k]||a==='more'&&weight(load)+types[k].weight>2)return;
+ if(num)load[k]=num;else delete load[k];choose();break}
+ case 'route':dest=i;break;
+ }
+ render();
+ if(a==='star'||a==='focus')$('dispatch').parentElement.scrollTop=0
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('button[data-act]');
+ if(button){action(button.dataset.act,Number(button.dataset.i),button.dataset.k)}
+ else if(e.target===$('modal')){let b=$('modal').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('modal').close()}
+});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||document.hidden||$('modal').open)return;
+ let key=e.key.toLowerCase(),a=null,i;
+ if(key===' ')a='next';
+ else if(key==='?')a='guide';
+ else if(key==='z')a='undo';
+ else if(key==='r')a='restart';
+ else if(/^[1-6]$/.test(key)){a='star';i=Number(key)-1}
+ else if(key==='enter'&&(!e.target.closest('button')||e.target.closest('.star,.route')))a='launch';
+ else if(key==='arrowleft'||key==='arrowright'){
+ let choices=routes().filter(q=>!blocked(q)).map(q=>q.to);
+ if(!choices.length)return;
+ a='route';i=choices[(choices.indexOf(dest)+(key==='arrowleft'?-1:1)+choices.length)%choices.length]
+ }
+ if(a){e.preventDefault();if(!e.repeat){
+  if(a==='star'||a==='route')document.activeElement?.blur();
+  action(a,i)
+ }}
+});
+let pending;
+function resize(){clearTimeout(pending);pending=setTimeout(()=>{if(!document.hidden){paint();chart()}},100)}
+new ResizeObserver(resize).observe($('space'));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resize();else{clearTimeout(pending);clearTimeout(toastHandle);$('toast').style.display='none'}});
+start(0);paint();
+</script>
+</body>
+</html>

@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#143747">
+<title>The Stevedore’s Table · Salt &amp; Silk</title>
+<meta name="description" content="Pack four merchant ships in Bellhaven, 1487. Rotate cargo, protect fragile glass and balance your hold before sailing the Sable Sea.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172f39;--gold:#ab7637;--line:#b7a37e;--paper:#f6ecd2;--sea:#103544;--red:#983d28;--green:#226553}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% 12%,#fbf2da 5%,#f0e2c2 67%,#d1ba8f 135%);font:16px Georgia,'Times New Roman',serif;min-height:100vh}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;opacity:.095;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0H170V170H0z'/%3E%3C/svg%3E")}
+button,select{color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+button:not(:disabled):active{transform:translateY(1px)}
+button:focus-visible,select:focus-visible,#hold:focus-visible{outline:3px solid #bc632b;outline-offset:3px;z-index:5}
+svg{display:block;flex-shrink:0}
+main{width:min(1280px,94%);margin:auto;padding:clamp(16px,3.8vh,48px) 0}
+header,.flex,.bar,.actions,.meter,.controls,.head,.title,.tools,.manifestHead,footer{display:flex;align-items:center}
+header,.bar,.actions,.head,.manifestHead,footer{justify-content:space-between}
+header{margin-bottom:20px;padding:0 2px 19px;border-bottom:3px double var(--line);gap:12px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,3.65vw,54px);letter-spacing:-.043em;font-weight:500;line-height:1.04}
+.title,.tools{gap:16px}
+.compass{width:76px;color:#966121}
+.kicker,.sub,.meta,.label,.tag,.counter,.index,.key,footer{font:bold 11px/1.35 'Trebuchet MS',Arial,sans-serif;letter-spacing:.145em;text-transform:uppercase}
+.kicker{color:#8e422c;margin-bottom:5px}
+.kicker span{color:#916e43;margin:0 7px}
+.tools{gap:11px}
+.btn,.icon,.primary{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:40px;padding:7px 15px;border:1px solid #ad9772;border-radius:4px;background:linear-gradient(#fff9e355,#d1ad6920);box-shadow:0 1px 2px #4c331315,inset 0 0 0 2px #fff9e344;font-weight:bold;font-size:15px}
+.btn:hover:not(:disabled),.icon:hover,.card:hover{background:#fffae7}
+.icon{padding:7px 10px}
+.btn svg,.icon svg,.primary svg{width:19px;height:19px}
+.best{margin-right:8px;text-align:right}
+.best strong{font-size:22px;font-weight:normal}
+.sub{font-size:10px;color:#775b39}
+.game{display:grid;grid-template-columns:minmax(0,1.86fr) minmax(345px,1fr);align-items:start;gap:clamp(14px,1.9vw,30px)}
+.chart{color:#f8eaca;background:var(--sea);padding:7px;border-radius:6px;box-shadow:0 7px 13px #39290d29,0 1px 2px #3a2a12,inset 0 0 0 2px #20353b}
+.inside{border:1px solid #aa9157;position:relative;background:radial-gradient(ellipse at 50% 48%,#285362,#092a3b 84%)}
+.bar{margin:0 19px;padding:15px 0 12px;border-bottom:1px solid #dcbf802f;gap:5px}
+.selectWrap{position:relative;display:flex;align-items:center;gap:12px}
+.index{color:#f0d091;padding:6px 9px;border:1px solid #b3935488;border-radius:2px;letter-spacing:.07em}
+select{appearance:none;-webkit-appearance:none;font-size:clamp(20px,2vw,28px);padding-right:23px}
+.selectWrap:after{content:"";pointer-events:none;position:absolute;right:2px;width:7px;height:7px;transform:rotate(45deg);border-right:2px solid #e6c992;border-bottom:2px solid #e6c992;top:calc(50% - 6px)}
+option{color:var(--ink);background:var(--paper)}
+.counter{font-size:11px;color:#ecd198}
+#scene{position:relative;aspect-ratio:900/510;user-select:none;-webkit-user-select:none}
+#ship,#hold,#tiles,#aim{position:absolute;inset:0;width:100%;height:100%}
+#hold{outline:none;cursor:crosshair;touch-action:none}
+#hold:focus-visible{outline-color:#ffde8a}
+#tiles,#aim{pointer-events:none}
+.tile,.shadowTile{position:absolute;display:grid;place-items:center;box-sizing:border-box;border:1.5px solid #332a21;background:linear-gradient(145deg,#fff5c72c,transparent 37%,#28090034),repeating-linear-gradient(5deg,transparent 0 6px,#2813040d 7px 8px),var(--c);box-shadow:inset 0 0 0 2px #fff2aa62,inset 0 0 0 4px #4926135c,inset 0 -7px 0 #230f0f33,0 3px 4px #1e0e0e59;border-radius:5px}
+.tile svg{width:88%;height:88%;filter:drop-shadow(0 2px 1px #3516096e)}
+.tile.active{outline:2px solid #ffd678;outline-offset:-4px}
+.shadowTile{background:#9df4c263;border:2px dashed #fff3ac;box-shadow:inset 0 0 13px #eeffdc55}
+.shadowTile.bad{background:repeating-linear-gradient(45deg,#a0222280 0 6px,#e845487a 6px 12px);border-color:#ffd4b1}
+.shadowTile svg{width:75%;height:75%;opacity:.8}
+.meter{margin:0 19px;gap:18px;border-top:1px solid #dcbf802f;padding:15px 0 17px}
+.trim{min-width:115px}
+.label{color:#dec390;font-size:10px}
+#balance{font-size:20px;margin-top:3px}
+#balance.warn{color:#ffb58d}
+.scale{flex:1}
+.track{height:10px;position:relative;border:1px solid #b59c64;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 1px),#edc68899 calc(5% - 1px) 5%),#814939;border-radius:2px;margin:6px 2px 9px}
+#zone{position:absolute;top:0;bottom:0;background:#569d83;border-inline:1px solid #f1e4a4}
+#needle{position:absolute;top:50%;width:11px;height:19px;transform:translate(-50%,-50%);background:#ffd686;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);transition:left .28s}
+.ends{display:flex;justify-content:space-between;letter-spacing:.085em;font:11px 'Trebuchet MS',Arial,sans-serif;text-transform:uppercase;color:#fbebc8}
+#limit{color:#abcdba}
+.actions{margin-top:15px;gap:9px}
+.controls{gap:8px}
+.primary{padding:11px 22px;min-height:45px;color:#fff4d5;background:#15473e;border:1px solid #143b35;box-shadow:inset 0 0 0 3px #15473e,inset 0 0 0 4px #daba75}
+.primary:not(:disabled):hover{background:#206356}
+.primary:disabled{background:#344a4f;opacity:.62;box-shadow:inset 0 0 0 3px #344a4f,inset 0 0 0 4px #cdb579}
+.paper{position:relative;padding:19px 21px 17px;background:linear-gradient(105deg,#d9bc8023,transparent 20%,#fff8dd4d),#f9efd6;box-shadow:0 5px 12px #50351725,inset 0 0 25px #a6763220;outline:1px solid #bea775;border:4px solid transparent}
+.paper:before{content:"";position:absolute;inset:2px;border:1px solid #a87b421f;pointer-events:none}
+.manifestHead{border-bottom:3px double #b59764;padding-bottom:12px;gap:10px}
+h2{font-size:clamp(25px,2.1vw,32px);font-weight:500;letter-spacing:-.03em}
+.value{text-align:right}
+#worth{font-size:20px;color:#804223;font-weight:bold;white-space:nowrap}
+#order{margin:10px 0 12px;line-height:1.35;color:#584832;font-size:15px}
+#list{display:grid;gap:6px}
+.card{position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:5px 10px 5px 6px;min-height:clamp(59px,7.7vh,77px);text-align:left;border:1px solid #c6ad7c80;border-radius:4px;background:#ead9af3d;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.card.chosen{background:#fffae8;border:1px solid #a57732;box-shadow:inset 4px 0 var(--c),0 2px 4px #6b48171f}
+.card.stored:not(.chosen){background:#d6e0c65e;border-color:#8494757a}
+.card.stored .art{opacity:.75}
+.art{width:clamp(48px,4.4vw,62px);height:52px;filter:drop-shadow(0 2px 1px #73370f38)}
+.name{font-weight:bold;font-size:clamp(16px,1.4vw,20px);line-height:1.1;letter-spacing:-.024em}
+.details{flex:1;min-width:0}
+.meta{margin-top:5px;text-transform:none;font-weight:400;font-size:12px;letter-spacing:0;color:#6b563b}
+.tag{color:#923e30;font-size:9px;letter-spacing:.06em}
+.mini{width:57px;height:44px}
+.stamp{color:var(--green);font:700 11px 'Trebuchet MS',sans-serif;letter-spacing:.06em;text-transform:uppercase;transform:rotate(-5deg);border:1px solid;border-radius:3px;padding:4px}
+.dense .card{min-height:51px;padding-block:2px}
+.dense .art{height:46px}
+.dense #list{gap:4px}
+.dense .name{font-size:17px}
+.dense .meta{margin-top:3px}
+.head{gap:6px;margin-top:14px}
+.head .btn{flex:1}
+#rotate{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+#rotate:hover{background:#254f59}
+#tip{display:flex;align-items:center;margin-top:13px;gap:9px;min-height:43px;line-height:1.35;font-size:15px}
+#tip svg{color:#8a602d;width:23px;height:23px}
+#tip.error{color:#973222}
+footer{margin-top:21px;padding:12px 0;border-top:1px solid #b19d78;color:#725c39;font-size:10px;letter-spacing:.11em;gap:6px;flex-wrap:wrap}
+.key{font-size:10px;letter-spacing:.04em}
+#ghost{position:fixed;pointer-events:none;z-index:8;width:72px;height:72px;transform:translate(-50%,-80%);filter:drop-shadow(2px 4px 4px #0005)}
+#ghost svg{width:100%;height:100%}
+dialog{max-width:min(475px,92vw);padding:28px;border:5px double #ae8b53;background:var(--paper);box-shadow:0 25px 70px #100f0d59;color:var(--ink)}
+dialog::backdrop{background:#051f2bd6}
+dialog p{margin:13px 0;line-height:1.45}
+dialog .actions{flex-wrap:wrap}
+dialog h2{font-size:32px}
+@media(min-width:1450px){main{padding-top:5vh}}
+@media(max-width:1050px){.paper{padding:13px}.game{grid-template-columns:minmax(0,1.67fr) minmax(320px,1fr)}.btn{padding:7px 10px}.card{min-height:53px;gap:6px}.art{height:47px}.meter{gap:10px}.tools{gap:6px}.best{display:none}.actions .btn{font-size:14px}.primary{padding:10px 16px}.controls{gap:5px}}
+@media(max-width:830px){main{width:min(95%,710px);padding:12px 0}.game{grid-template-columns:1fr}.compass{width:52px}.title{gap:8px}header{margin-bottom:12px;padding-bottom:11px}.kicker{font-size:9px}#list{grid-template-columns:1fr 1fr}.card .mini{width:42px}.paper{padding:12px 14px}#order{margin:6px 0 10px}#tip{min-height:24px;margin-top:8px}.head{margin-top:10px}.actions{margin-top:10px}footer{margin-top:15px}.key{display:none}.meter{padding:10px 0}.bar{padding:11px 0}.game{gap:13px}.card{touch-action:manipulation}.manifestHead{padding-bottom:7px}.tools .btn span{display:none}}
+@media(max-width:590px){.compass{display:none}.tools .btn,.icon{min-height:34px;padding:6px 7px}h1{font-size:clamp(21px,5.95vw,33px)}.kicker{letter-spacing:.105em;font-size:8px}.kicker span{margin:0 2px}.chart{padding:4px}.bar,.meter{margin:0 10px}.bar{padding:8px 0}.index{padding:4px 5px;font-size:9px}.selectWrap{gap:7px}select{font-size:19px}.counter{font-size:9px;letter-spacing:.06em}.trim{min-width:84px}#balance{font-size:15px}.label,.ends{font-size:9px}.meter{padding:7px 0 9px}.controls{gap:5px}.actions .btn,.actions .primary,.head .btn{padding:7px 10px;gap:4px;min-height:36px;font-size:14px}.btn svg,.primary svg{width:16px;height:16px}.paper{padding:9px}.manifestHead h2{font-size:23px}.value .sub{display:none}#worth{font-size:17px}.card,.dense .card{gap:4px;min-height:65px;padding:5px 3px;display:grid;grid-template-columns:36px 1fr}.card .art,.dense .card .art{width:36px;height:40px}.name,.dense .name{font-size:15px}.card .mini,.stamp{position:absolute;right:4px;bottom:3px;width:30px;height:21px}.stamp{font-size:0;border:0;text-align:center;padding:0}.stamp:after{content:'✓';font-size:16px}.meta{font-size:11px;max-width:calc(100% - 24px);margin-top:3px}.tag{display:block;font-size:8px}#tip,#order{font-size:14px}#list{gap:4px}.head{gap:4px}#sound{display:none}}
+@media(max-width:380px){.card .art{display:none}.card,.dense .card{display:block;padding:6px 5px 6px 9px}.controls .btn{padding:6px}.controls svg{display:none}.ends{font-size:8px}.card .meta{max-width:calc(100% - 26px)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="rose" viewBox="0 0 100 100">
+<g fill="none" stroke="currentColor"><circle cx="50" cy="50" r="39"/><circle cx="50" cy="50" r="36" stroke-dasharray="1 3.71" stroke-width="5"/><circle cx="50" cy="50" r="31"/><path d="M20 20L54 45L80 20L55 52L80 80L48 55L20 80L45 48Z" fill="#c5934c"/></g>
+<path d="M50 0L58 42L100 50L58 58L50 100L42 58L0 50L42 42Z" fill="#faf0ce" stroke="#1b3640"/>
+<path d="M50 0V50L42 42ZM100 50H50L58 42ZM50 100V50L58 58ZM0 50H50L42 58Z" fill="#193948"/>
+<circle cx="50" cy="50" r="7" stroke="#142f3a" fill="#bd7939"/><circle cx="50" cy="50" r="3" fill="#ffdb83"/>
+</symbol>
+<symbol id="rotateIcon" viewBox="0 0 24 24"><path d="M21 10a9 9 0 1 0-1 7M21 3v7h-7"/></symbol>
+<symbol id="undoIcon" viewBox="0 0 24 24"><path d="M3 9h11a7 7 0 0 1 0 14H9M9 3L3 9l6 6"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15"/></symbol>
+<symbol id="sail" viewBox="0 0 24 24"><path d="M2 17h20l-4 5H6ZM12 2v12H4ZM15 5l6 9h-6Z"/></symbol>
+<symbol id="bulb" viewBox="0 0 24 24"><path d="M9 18C9 13 5 14 5 9a7 7 0 0 1 14 0c0 5-4 4-4 9ZM9 21h6M10 23h4"/></symbol>
+<symbol id="note" viewBox="0 0 24 24"><path d="M9 18V5l12-3v14M9 9l12-3"/><ellipse cx="5.5" cy="18" rx="3.5" ry="3"/><ellipse cx="17.5" cy="16" rx="3.5" ry="3"/></symbol>
+<symbol id="anchor" viewBox="0 0 24 24"><circle cx="12" cy="4" r="3"/><path d="M12 7v15M6 10h12M2 14q10 16 20 0M2 19v-5l4 1m16 4v-5l-4 1"/></symbol>
+<symbol id="R" viewBox="0 0 80 70">
+<path fill="#8f2734" d="M6 47L16 30 55 15 75 38 60 59 23 64Z"/><path fill="#d74f47" d="M5 43L46 24Q59 21 63 34L22 56Q9 59 5 43Z"/><path fill="#ffb476" d="M9 44L54 25 58 30 13 51Z"/>
+<path fill="#b53934" d="M12 26L45 7Q56 2 66 16L74 28Q76 35 66 39L31 52Q17 52 12 26Z"/><path fill="#ed6f55" d="M12 26L45 7Q53 3 59 10L23 31Z"/><path fill="#ebaf51" d="M32 15Q48 16 51 44L43 47Q42 29 24 19Z"/>
+<ellipse cx="21" cy="37" rx="11" ry="16" transform="rotate(-35 21 37)" fill="#f3bc75"/><path d="M27 44Q14 46 15 33T25 36Q27 42 21 39L20 35M32 53l29-11M42 54l17-7" fill="none"/>
+</symbol>
+<symbol id="A" viewBox="0 0 80 70">
+<path fill="#ae8952" d="M23 27L18 9 29 12 35 4 46 10 60 6 55 29Q78 59 58 64Q31 72 13 60Q3 53 23 27Z"/>
+<path fill="#e2bb79" d="M24 24Q6 10 35 12Q58 8 59 19L50 28Q64 51 49 61Q18 69 11 51Q12 39 24 24Z"/>
+<path fill="#fff9dc" d="M15 20L21 12 27 13 34 5 41 10 48 9 57 20Q35 31 15 20Z"/>
+<path d="M13 21Q34 34 58 20L55 26Q33 40 17 26ZM25 31L17 43M51 31L56 46M30 33l-4 6" fill="#b28950"/>
+<path fill="#457793" d="M25 47L35 37 45 47 35 57Z"/><path fill="#fffde7" d="M49 61L56 51 64 54 68 48 76 61 62 65Z"/>
+</symbol>
+<symbol id="G" viewBox="0 0 80 70">
+<path fill="#398a89" d="M48 9H62L60 23Q78 31 70 54Q61 63 45 58L37 29 49 22Z"/>
+<path fill="#95deca" d="M24 7H41L39 26Q62 35 55 55Q50 68 23 64Q4 62 8 42Q10 32 25 26Z"/>
+<path fill="#399691" d="M12 44Q30 49 54 39Q65 67 28 64Q8 62 12 44Z"/><path d="M12 51Q35 60 55 48L52 55Q32 65 14 55Z" fill="#e7b45b"/>
+<path fill="#cf954b" d="M21 6H44V14H21ZM47 6H64V12H47Z"/>
+<path fill="none" stroke="#fffacc" stroke-width="4" d="M29 18V28L19 37 17 43M65 34L66 42"/>
+</symbol>
+<symbol id="C" viewBox="0 0 80 70">
+<path fill="#477648" d="M36 29Q3 32 5 6Q26 7 36 29Q47 5 70 9Q64 29 36 29Z"/>
+<path d="M17 15L37 29 56 15" fill="none"/>
+<g fill="#e48522"><circle cx="23" cy="39" r="17"/><circle cx="53" cy="33" r="18"/><circle cx="44" cy="49" r="16" fill="#ffb039"/></g>
+<path stroke="#ffd574" stroke-width="4" d="M13 36l5-7M41 27l7-5M35 46l6-6"/><path d="M19 48l4 1m31-9l5-2M46 59l5-2M49 47l3-1" fill="none"/>
+<path d="M45 31Q25 37 22 17Q42 17 45 31Z" fill="#6a973e"/>
+</symbol>
+<symbol id="I" viewBox="0 0 80 70">
+<path fill="#65717d" d="M4 35L42 15 75 34 74 47 36 66 4 48Z"/><path fill="#bbc0b5" d="M4 35L42 15 75 34 36 53Z"/><path fill="#4a525f" d="M36 53V66L52 58V46ZM21 45V55L25 57V48Z"/>
+<path fill="#727e86" d="M12 22L49 4 66 14 65 29 28 48 12 37Z"/><path fill="#d0d5c8" d="M12 22L49 4 66 14 28 34Z"/><path fill="#48515e" d="M28 34L66 14 65 29 28 48Z"/>
+<path fill="#d0a45c" d="M27 15L44 25 44 38 49 35 50 22 33 12Z"/><path d="M17 26l8 5m15 17l26-13M7 39l7 4" stroke="#eff4db"/>
+</symbol>
+<symbol id="B" viewBox="0 0 80 70">
+<path fill="#6b405e" d="M10 14Q41 3 69 16Q78 43 63 59Q36 69 12 57Q2 36 10 14Z"/>
+<ellipse cx="39" cy="15" rx="30" ry="8" fill="#af7556"/><path d="M17 23Q11 39 19 58M59 22Q66 39 56 60M24 11L43 20M38 9L55 18M10 26Q40 38 70 26M9 49Q41 60 68 49" fill="none"/>
+<path fill="#e7c384" d="M26 39C22 23 55 23 51 39L46 44V50H32V44Z"/><path fill="#332631" d="M31 36h4v4h-4Zm11 0h4v4h-4Z"/>
+</symbol>
+<symbol id="S" viewBox="0 0 80 70">
+<path fill="#a96038" d="M9 31L31 17 55 22 71 33 61 60 24 64 7 50Z"/>
+<path fill="#e3a34d" d="M9 30L66 29 54 57 22 63 7 51Z"/><path fill="#c64c24" d="M8 32L19 19 33 13 40 4 51 17 69 32Q39 46 8 32Z"/>
+<path fill="none" stroke="#fdd675" d="M19 28l16-10m-9 13l16-9m4 8l7-4M36 16l5-5"/>
+<path d="M8 31Q34 46 69 31L65 40Q35 52 10 39ZM18 45l3 11m6-10l4 13m26-15l-5 10" fill="#b78644"/>
+</symbol>
+</defs>
+</svg>
+<main>
+<header>
+<div class="title"><svg class="compass" viewBox="0 0 100 100" aria-hidden="true"><use href="#rose"/></svg><div>
+<div class="kicker">Salt &amp; Silk <span>✦</span> Bellhaven, 1487</div>
+<h1>The Stevedore’s Table</h1></div></div>
+<div class="tools"><div class="best"><div class="sub">Best haul</div><strong id="best">—</strong></div><button id="sound" class="icon" aria-label="Toggle sound" title="Toggle sound"></button><button id="help" class="btn" aria-label="How to play"><span>How to play</span></button></div>
+</header>
+<div class="game">
+<section aria-label="Ship and controls">
+<div class="chart"><div class="inside">
+<div class="bar"><div class="selectWrap"><span class="index" id="number"></span><select id="level" aria-label="Choose a ship"></select></div><div class="counter" id="count"></div></div>
+<div id="scene">
+<svg id="ship" viewBox="0 0 900 510" aria-hidden="true"></svg>
+<div id="hold" tabindex="0" role="application" aria-label="Cargo hold. Use arrow keys to move, Enter to place, R to rotate and Escape to clear."><div id="tiles"></div><div id="aim"></div></div>
+</div>
+<div class="meter"><div class="trim"><div class="label">Ship’s trim</div><div id="balance"></div></div>
+<div class="scale"><div class="track"><div id="zone"></div><div id="needle"></div></div><div class="ends"><span id="port"></span><span id="limit"></span><span id="star"></span></div></div></div>
+</div></div>
+<div class="actions"><div class="controls"><button class="btn" id="undo">Undo</button><button class="btn" id="reset">Reset</button><button class="btn" id="hint">Hint</button></div><button id="sailBtn" class="primary">Cast off</button></div>
+<div id="tip"><span id="tipIcon"></span><span id="message" role="status" aria-live="polite"></span></div>
+</section>
+<section class="paper" aria-label="Cargo manifest">
+<div class="manifestHead"><h2>Cargo manifest</h2><div class="value"><div class="sub">Stowed value</div><div id="worth"></div></div></div>
+<p id="order"></p><div id="list"></div>
+<div class="head"><button id="rotate" class="btn">Rotate</button><button id="unload" class="btn">Unload</button></div>
+</section>
+</div>
+<footer><span>Port of Bellhaven &nbsp; ✦ &nbsp; The Sable Sea</span><span class="key">R &nbsp; Rotate &nbsp; · &nbsp; Z &nbsp; Undo &nbsp; · &nbsp; Arrows &nbsp; Move &nbsp; · &nbsp; Enter &nbsp; Stow</span></footer>
+</main>
+<div id="ghost" hidden></div><dialog id="dialog" aria-labelledby="modalTitle"></dialog>
+<script>
+
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const icon=(id)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#${id}"/></svg>`;
+const art=id=>`<svg class="art" viewBox="0 0 80 70" stroke="#382719" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><use href="#${id}"/></svg>`;
+const goods={
+ R:{name:'Royal silk',color:'#b0443c',weight:2,price:160,tag:'Crown'},
+ A:{name:'Sea salt',color:'#5986a1',weight:2,price:80},
+ C:{name:'Citrus',color:'#ce812e',weight:2,price:110},
+ G:{name:'Blown glass',color:'#238983',weight:1,price:220,tag:'Fragile'},
+ I:{name:'Iron bars',color:'#596273',weight:3,price:100,tag:'Heavy'},
+ B:{name:'Black rum',color:'#774966',weight:1,price:260,tag:'Illicit'},
+ S:{name:'Saffron',color:'#a55826',weight:1,price:190}
+};
+// Each pilot chart describes the hull fittings and a complete, balanced packing.
+const voyages=[
+ {name:'The Linnet',limit:5,rows:['R.AAGG','RRAA#G','IIICC.','..#.CC']},
+ {name:'Copper Gull',limit:3,rows:['R.AA#GG','RR.AA.G','IIICC.#','BBB#CC.']},
+ {name:'Marigold',limit:2,rows:['.CC#BBB','.CC#III','G#AASSR','GGAASRR']},
+ {name:'Night Heron',limit:1,rows:['RRRGG#II','R##GSS#I','AA#CCSBI','AA##CCBB']}
+];
+
+const board=$('hold'),tray=$('list'),dialog=$('dialog');
+let level=0,voyage,n,size,left,topY,ids,plan,pieces,loaded,chosen,cursor,history,drag;
+let best={},sound=false,context;
+try{best=JSON.parse(localStorage.getItem('salt-silk-stevedore-v1')||'{}')||{}}catch{}
+const all=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const sum=(list,fn)=>list.reduce((v,k)=>v+fn(k),0);
+const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+const coords=p=>p.cells.map(([x,y])=>[p.x+x,p.y+y]);
+const key=([x,y])=>x+','+y;
+const signature=p=>coords(p).map(key).sort().join(';');
+const width=c=>1+Math.max(...c.map(t=>t[0]));
+const height=c=>1+Math.max(...c.map(t=>t[1]));
+const turn=c=>c.map(([x,y])=>[height(c)-1-y,x]);
+function tone(type){
+ if(!sound)return;
+ try{
+  context=context||new (window.AudioContext||window.webkitAudioContext)();
+  const freqs={ok:[220,330],pick:[390],rotate:[310,414],bad:[132,101],win:[262,330,392,523],undo:[277,220]}[type];
+  freqs.forEach((f,i)=>{
+   const a=context.createOscillator(),g=context.createGain(),t=context.currentTime+i*(type==='win'?.15:.06);
+   a.type='triangle';a.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.095,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.23);
+   a.connect(g);g.connect(context.destination);a.start(t);a.stop(t+.25);
+  });
+ }catch{}
+}
+function tell(msg,error=false){$('message').textContent=msg;$('tip').classList.toggle('error',error)}
+function mini(id,c){
+ const w=width(c),h=height(c),u=Math.min(17,54/w,42/h);
+ return `<svg class="mini" viewBox="0 0 57 44" aria-hidden="true"><g transform="translate(${(57-w*u)/2} ${(44-h*u)/2})">${c.map(([x,y])=>`<rect x="${x*u+1}" y="${y*u+1}" width="${u-2}" height="${u-2}" rx="1.5" fill="${goods[id].color}" stroke="#422b1f" stroke-width=".8"/><path d="M${x*u+3} ${y*u+u-3}v-${u-6}h${u-6}" fill="none" stroke="#fff1bc" opacity=".55"/>`).join('')}</g></svg>`;
+}
+function drawShip(){
+ const l=left,r=900-l,t=topY,b=510-t;
+ const hull=`M53 255 Q51 ${t+48} ${l-34} ${t-9} Q${l+16} ${t-40} 435 ${t-39} Q${r+48} ${t-39} ${r+63} ${t+28} Q840 143 873 255 Q840 367 ${r+63} ${b-28} Q${r+48} ${b+39} 435 ${b+39} Q${l+16} ${b+40} ${l-34} ${b+9} Q51 ${b-48} 53 255Z`;
+ const bolt=(x,y,rad=4)=>`<circle cx="${x}" cy="${y}" r="${rad}" fill="#dba95d" stroke="#422816" stroke-width="2"/><circle cx="${x-1}" cy="${y-1}" r="1" fill="#fff3ac"/>`;
+ const hatch=(x,y,i)=>{
+  const radius=size*.355;
+  return `<g transform="translate(${x} ${y})"><rect x="${-size/2+1}" y="${-size/2+1}" width="${size-2}" height="${size-2}" fill="#543823" stroke="#281d17" stroke-width="3"/>${i%2?
+   `<rect x="-${radius}" y="-${radius}" width="${radius*2}" height="${radius*2}" rx="3" fill="url(#grille)" stroke="#bb8548" stroke-width="5"/>${[-1,1].map(a=>[-1,1].map(d=>bolt(a*radius,d*radius,3)).join('')).join('')}`:
+   `<circle r="${radius}" fill="#816037" stroke="#291d18" stroke-width="4"/><circle r="${radius-5}" fill="none" stroke="#d3a865" stroke-width="6" stroke-dasharray="3 1"/><circle r="${radius-11}" fill="#44352c" stroke="#201d19" stroke-width="3"/>${all(8,j=>`<path d="M0 -6V-${radius-10}" transform="rotate(${45*j})" stroke="#b5884b" stroke-width="4"/>`)}${bolt(0,0,9)}`}</g>`;
+ };
+ let cells='',fitting=0;
+ for(let y=0;y<4;y++)for(let x=0;x<n;x++){
+  const a=l+x*size,d=t+y*size;
+  if(voyage.rows[y][x]==='#'){cells+=hatch(a+size/2,d+size/2,fitting++);continue}
+  cells+=`<g transform="translate(${a} ${d})"><rect width="${size}" height="${size}" fill="url(#floor)" stroke="#39291d" stroke-width="2.5"/><rect x="3" y="3" width="${size-6}" height="${size-6}" fill="none" stroke="#f9d991" opacity=".48"/><path d="M8 8h10M8 8v10M${size-8} ${size-8}h-10m10 0v-10" fill="none" stroke="#79502d" stroke-width="2"/><path d="M${size/2-5} ${size/2}h10m-5-5v10" stroke="#714b2d" stroke-width="2" opacity=".58"/></g>`;
+ }
+ const tackle=all(2,i=>`<g transform="translate(0 ${i?510:0}) scale(1 ${i?-1:1})">
+ <path d="M${l-28} ${t+12}Q435 ${t-32} ${r+28} ${t+12}" fill="none" stroke="#654227" stroke-width="7"/>
+ ${all(13,j=>bolt(l+j*(r-l)/12,t-8-14*Math.sin(Math.PI*j/12)))}
+ <path d="M69 238 Q76 149 ${l-17} ${t+11}M${r+17} ${t+11} Q833 167 858 247" stroke="#f6c477" stroke-width="5" fill="none" stroke-dasharray="4 3"/>
+ <path d="M${l-13} ${t+40}L87 194L${l-10} 222M${r+15} ${t+46}L814 207L${r+15} 234" stroke="#482913" stroke-width="5" fill="none"/>
+ <path d="M${l-13} ${t+40}L87 194L${l-10} 222M${r+15} ${t+46}L814 207L${r+15} 234" stroke="#dac491" stroke-width="2.8" fill="none" stroke-dasharray="5 1"/>
+ <path d="M26 205Q20 122 107 52M19 157Q38 89 92 65M733 35Q823 58 873 170M795 52Q859 100 885 177M372 21h-82m238 0h82" fill="none" stroke="#d3d9bb" opacity=".4" stroke-width="1.4"/>
+ </g>`);
+ $('ship').innerHTML=`<defs>
+ <pattern id="waves" width="75" height="41" patternUnits="userSpaceOnUse"><path d="M-12 9q13 6 25 0t25 0t25 0t25 0M6 17q8-2 17 0t16 0M36 28q8-5 18-1t17-2M-3 32q9 5 18 2" fill="none" stroke="#a2c6bd" stroke-width="1.2" opacity=".23"/></pattern>
+ <pattern id="timber" width="146" height="23" patternUnits="userSpaceOnUse"><rect width="146" height="23" fill="#a96c37"/><path d="M0 22H146M14 0V22M0 4h146" stroke="#55351f" stroke-width="2"/><path d="M15 7q28 4 57 1t55 1M63 16q17 4 42-1t41 0M0 12h38" stroke="#ebac5c" stroke-width="1.8" fill="none"/></pattern>
+ <pattern id="floor" width="${size}" height="${size}" x="${l}" y="${t}" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="#ddb371"/>${all(4,i=>`<g transform="translate(0 ${i*size/4})"><path d="M0 0H100" stroke="#ac7c47" stroke-width="1.8"/><path d="M0 3H100M2 9Q29 5 42 9T96 8M18 15Q42 11 67 15" stroke="#f6d290" fill="none" stroke-width="1.4"/><path d="M${8+i*12} 12h21" stroke="#916039" opacity=".33"/></g>`)}</pattern>
+ <pattern id="grille" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#2b271f"/><path d="M1 0V10M0 1H10" stroke="#876440" stroke-width="3"/></pattern>
+ </defs>
+ <rect width="900" height="510" fill="url(#waves)"/>
+ <g opacity=".32" color="#e2bb75"><use href="#rose" x="758" y="16" width="117" height="117"/><path d="M0 433L816 74L429 510M817 75L0 28" stroke="#ecda9f" stroke-dasharray="6 7" fill="none"/></g>
+ <path d="M27 243H100V267H27L9 255Z" fill="#905b34" stroke="#211918" stroke-width="4"/>
+ <path d="${hull}" fill="#011d2b" stroke="#0a2227" stroke-width="23" transform="translate(0 6)"/>
+ <path d="${hull}" fill="url(#timber)" stroke="#d1a462" stroke-width="16"/>
+ <path d="${hull}" fill="none" stroke="#422719" stroke-width="12"/>
+ <path d="${hull}" fill="none" stroke="#b9773d" stroke-width="6"/>
+ <path d="${hull}" fill="none" stroke="#ffe0a6" stroke-width="1.6"/>
+ ${tackle}
+ <path d="M${r+6} 255H888" stroke="#392416" stroke-width="18"/><path d="M${r+6} 253H888" stroke="#cc8c40" stroke-width="9"/>
+ ${all(5,i=>`<path d="M${844+i*5} 245v20" stroke="#ead7a6" stroke-width="3"/>`)}
+ <g transform="translate(${(l+57)/2} 255)"><circle r="35" fill="#513421" stroke="#352316" stroke-width="3"/>${all(4,i=>`<circle r="${12+6*i}" stroke="#e1b976" stroke-dasharray="4 1" stroke-width="5" fill="none"/>`)}${bolt(0,0,8)}</g>
+ <g transform="translate(${r+40} 255)"><circle r="28" fill="#823625" stroke="#44241c" stroke-width="4"/><circle r="24" fill="none" stroke="#e3b15e" stroke-width="2"/><use href="#anchor" x="-17" y="-17" width="34" height="34" fill="none" stroke="#f9db95" stroke-width="1.6"/></g>
+ <rect x="${l-7}" y="${t-7}" width="${n*size+14}" height="${4*size+14}" rx="4" fill="#54331f" stroke="#261d16" stroke-width="4"/>
+ ${cells}
+ <path d="M${l-10} 255H${r+10}" stroke="#fbecbd" stroke-width="2" stroke-dasharray="9 6" opacity=".68"/>
+ <g fill="#e1c896" font-family="Georgia,serif" text-anchor="middle" font-size="16" font-weight="bold" letter-spacing="4"><text x="450" y="26">PORT</text><text x="450" y="499">STARBOARD</text></g>`;
+ Object.assign(board.style,{left:left/9+'%',top:topY/5.1+'%',width:n*size/9+'%',height:4*size/5.1+'%'});
+}
+function occupancy(except){
+ const map={};
+ for(const [id,p] of Object.entries(loaded))if(id!==except)for(const c of coords(p))map[key(c)]=id;
+ return map;
+}
+function reason(id,p){
+ const map=occupancy(id);
+ for(const [x,y] of coords(p)){
+  if(x<0||x>=n||y<0||y>=4)return 'The whole lot must fit inside the hold.';
+  if(voyage.rows[y][x]==='#')return 'Leave the capstan and hatches clear.';
+  if(map[key([x,y])])return 'That space is occupied. Try another berth.';
+  for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const other=map[key([x+a,y+b])];
+   if(!other)continue;
+   if(['GI','IG'].includes(id+other))return 'Fragile glass cannot share an edge with iron.';
+   if(['BR','RB'].includes(id+other))return 'Keep illicit rum away from royal silk. No shared edges.';
+  }
+ }
+ return '';
+}
+function calc(){
+ let port=0,star=0;
+ for(const id of Object.keys(loaded))for(const [,y] of coords(loaded[id])){if(y<2)port+=goods[id].weight;else star+=goods[id].weight}
+ const diff=Math.abs(port-star),count=Object.keys(loaded).length,value=sum(Object.keys(loaded),id=>goods[id].price),full=count===ids.length;
+ return {port,star,diff,count,value,full,ready:full&&diff<=voyage.limit};
+}
+function tile(id,x,y,mode,bad=false){
+ return `<div class="${mode}${bad?' bad':''}" style="--c:${goods[id].color};left:${100*x/n}%;top:${25*y}%;width:${100/n}%;height:25%">${art(id)}</div>`;
+}
+function aim(){
+ const p=cursor&&chosen?{...cursor,cells:pieces[chosen]}:null;
+ const bad=p&&reason(chosen,p);
+ $('aim').innerHTML=p?coords(p).map(([x,y])=>tile(chosen,x,y,'shadowTile',bad)).join(''):'';
+ board.setAttribute('aria-label',p?`${goods[chosen].name} at column ${p.x+1}, row ${p.y+1}. ${bad||'Clear to stow.'} Arrows move, R rotates, Enter places.`:'Cargo hold. Use arrows to move and Enter to select or place cargo.');
+}
+function render(){
+ const existing=document.activeElement?.dataset?.id;
+ const m=calc();
+ $('count').textContent=`${m.count} / ${ids.length} stowed`;
+ $('worth').textContent=m.value+' ducats';
+ $('balance').textContent=m.diff===0?'Even keel':(m.port>m.star?'Port +':'Stbd +')+m.diff;
+ $('balance').classList.toggle('warn',m.diff>voyage.limit);
+ $('port').textContent='Port '+m.port;$('star').textContent=m.star+' Starboard';
+ $('limit').textContent='Limit ±'+voyage.limit;
+ $('zone').style.left=(50-voyage.limit*3.1)+'%';$('zone').style.width=voyage.limit*6.2+'%';
+ $('needle').style.left=clamp(50+(m.star-m.port)*3.1,1,99)+'%';
+ $('sailBtn').disabled=!m.ready;$('undo').disabled=!history.length;
+ $('rotate').disabled=!chosen;$('unload').disabled=!loaded[chosen];
+ $('reset').disabled=!history.length&&!m.count;
+ $('best').textContent=best[level]?best[level]+' ducats':'—';
+ tray.innerHTML=ids.map(id=>{
+  const g=goods[id],p=pieces[id],on=!!loaded[id];
+  return `<button type="button" class="card${chosen===id?' chosen':''}${on?' stored':''}" style="--c:${g.color}" aria-pressed="${chosen===id}" data-id="${id}" aria-label="${g.name}, ${g.price} ducats, ${p.length} squares at ${g.weight} weight each, ${on?'stowed':'on dock'}"><span>${art(id)}</span><div class="details"><div class="name">${g.name}</div><div class="meta">${g.price} d · ${g.weight} wt/sq ${g.tag?`<span class="tag">${g.tag}</span>`:''}</div></div>${on&&chosen!==id?'<span class="stamp">Stowed</span>':mini(id,p)}</button>`;
+ }).join('');
+ if(existing)tray.querySelector('[data-id="'+existing+'"]')?.focus({preventScroll:true});
+ $('tiles').innerHTML=Object.entries(loaded).map(([id,p])=>coords(p).map(([x,y])=>tile(id,x,y,'tile'+(id===chosen?' active':''))).join('')).join('');
+ aim();
+}
+function snapshot(){
+ history.push(JSON.stringify({pieces,loaded,chosen,cursor}));
+ if(history.length>150)history.shift();
+}
+function fresh(){
+ loaded={};pieces={};
+ ids.forEach((id,i)=>{
+  let c=plan[id].cells;
+  for(let j=0;j<(i===0?0:(level+i)%4);j++)c=turn(c);
+  pieces[id]=c;
+ });
+ chosen=ids[0];cursor={x:plan[chosen].x,y:plan[chosen].y};
+ render();tell('Royal silk is selected. Tap the glowing squares to stow it, or drag a lot aboard.');
+}
+function start(i){
+ level=i;voyage=voyages[i];n=voyage.rows[0].length;size=88-(n-6)*5;left=(900-n*size)/2;topY=255-2*size;
+ history=[];plan={};ids=Object.keys(goods).filter(k=>voyage.rows.join('').includes(k));
+ ids.forEach(id=>{
+  let squares=[];
+  voyage.rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch===id)squares.push([x,y])}));
+  const x=Math.min(...squares.map(a=>a[0])),y=Math.min(...squares.map(a=>a[1]));
+  plan[id]={x,y,cells:squares.map(([a,b])=>[a-x,b-y])};
+ });
+ $('number').textContent='Hold '+(i+1)+' / 4';$('level').value=i;
+ $('order').textContent='Stow every lot. Keep glass clear of iron'+(i?' and rum clear of royal silk':'')+'. Corners may touch.';
+ document.querySelector('.paper').classList.toggle('dense',ids.length>5);
+ drawShip();fresh();
+}
+function fit(x,y,c=pieces[chosen]){
+ return {x:clamp(x,0,n-width(c)),y:clamp(y,0,4-height(c))};
+}
+function suggested(id){
+ const c=pieces[id];
+ for(let y=0;y<=4-height(c);y++)for(let x=0;x<=n-width(c);x++)if(!reason(id,{x,y,cells:c}))return {x,y};
+ return fit(0,0,c);
+}
+function pick(id){
+ chosen=id;cursor=loaded[id]?null:suggested(id);render();tone('pick');
+ tell(goods[id].name+' selected. '+(loaded[id]?'Tap an open berth to move it, rotate or unload.':'Tap a berth to stow it. Rotate to change its shape.'));
+}
+function after(msg){
+ const m=calc();
+ if(m.ready)tell('All lots secured. The trim is safe. Cast off when ready!');
+ else if(m.full)tell(`The hold leans ${m.port>m.star?'to port':'to starboard'} by ${m.diff}. Move cargo until the difference is ${voyage.limit} or less.`,true);
+ else tell(msg);
+}
+function stow(at){
+ if(!chosen||!at)return;
+ const id=chosen,p={...at,cells:pieces[id]},bad=reason(id,p);
+ if(bad){cursor=at;aim();tell(bad,true);tone('bad');return}
+ if(loaded[id]&&signature(p)===signature(loaded[id])){cursor=null;render();tell(goods[id].name+' is already there. Choose another berth.');return}
+ snapshot();loaded[id]=p;chosen=ids.find(k=>!loaded[k])||null;cursor=null;
+ render();tone('ok');
+ after(goods[id].name+' stowed.'+(chosen?' Next up, '+goods[chosen].name.toLowerCase()+'. Tap a berth or rotate the lot.':''));
+}
+function rotate(){
+ if(!chosen)return;
+ const old=cursor||loaded[chosen]||suggested(chosen);
+ snapshot();pieces[chosen]=turn(pieces[chosen]);cursor=fit(old.x,old.y);aim();render();tone('rotate');
+ const issue=reason(chosen,{...cursor,cells:pieces[chosen]});
+ tell(issue||'Rotated a quarter turn. Tap the highlighted berth or press Enter to confirm.',!!issue);
+}
+function unload(){
+ if(!loaded[chosen])return;
+ snapshot();const p=loaded[chosen];delete loaded[chosen];cursor=fit(p.x,p.y);render();tone('undo');
+ tell(goods[chosen].name+' returned to the quay. Select a different lot or stow it again.');
+}
+function undo(){
+ if(!history.length)return;
+ ({pieces,loaded,chosen,cursor}=JSON.parse(history.pop()));
+ render();tone('undo');after('Last action undone.');
+}
+function hint(){
+ const wrong=ids.find(id=>loaded[id]&&signature(loaded[id])!==signature(plan[id]));
+ if(calc().ready){tell('The ship is ready. Cast off to collect your fee.');return}
+ if(wrong){pick(wrong);tell('For the pilot’s layout, unload '+goods[wrong].name.toLowerCase()+' first, then ask for another hint.');return}
+ chosen=ids.find(id=>!loaded[id]);if(!chosen)return;
+ const p=plan[chosen];pieces[chosen]=p.cells;cursor={x:p.x,y:p.y};render();
+ tell('The pilot recommends this berth for '+goods[chosen].name.toLowerCase()+'. Tap the glow or press Enter.');
+}
+function cell(e){
+ const r=board.getBoundingClientRect();
+ const x=Math.floor((e.clientX-r.left)*n/r.width),y=Math.floor((e.clientY-r.top)*4/r.height);
+ return x>=0&&x<n&&y>=0&&y<4?{x,y}:null;
+}
+function anchorAt(c,grab){
+ const p=pieces[chosen],a=grab||p.find(([x,y])=>!x&&!y)||p[0];
+ return fit(c.x-a[0],c.y-a[1]);
+}
+function down(e){
+ if(!e.isPrimary||e.button!==0||drag)return;
+ const card=e.target.closest('.card'),c=cell(e),id=card?.dataset.id||(c&&occupancy()[key([c.x,c.y])]);
+ if(!id&&!c)return;
+ if(e.pointerType==='mouse')e.preventDefault();
+ drag={id,card:!!card,x:e.clientX,y:e.clientY,start:c,active:false,was:cursor};
+}
+function move(e){
+ if(!e.isPrimary)return;
+ const c=cell(e);
+ if(!drag){
+  if(e.pointerType==='mouse'&&c&&chosen&&!loaded[chosen]){
+   const at=anchorAt(c);
+   if(!cursor||at.x!==cursor.x||at.y!==cursor.y){cursor=at;aim()}
+  }
+  return;
+ }
+ if(!drag.active&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){
+  if(!drag.id&&!chosen)return;
+  drag.active=true;
+  const id=drag.id||chosen;
+  if(!drag.card&&loaded[id]&&drag.start){
+   pieces[id]=loaded[id].cells;
+   drag.grab=[drag.start.x-loaded[id].x,drag.start.y-loaded[id].y];
+  }
+  chosen=id;cursor=null;render();
+  $('ghost').innerHTML=art(chosen);
+ }
+ if(!drag.active)return;
+ cursor=c?anchorAt(c,drag.grab):null;aim();
+ const ghost=$('ghost');ghost.hidden=!!c;ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
+ if(e.cancelable)e.preventDefault();
+}
+function up(e){
+ if(!drag||!e.isPrimary)return;
+ const d=drag,c=cell(e);drag=null;$('ghost').hidden=true;
+ if(d.active){
+  if(c)stow(anchorAt(c,d.grab));
+  else if(loaded[chosen]&&document.elementFromPoint(e.clientX,e.clientY)?.closest('#list'))unload();
+  else{cursor=null;render();tell('Drop the lot inside the hold.')}
+  return;
+ }
+ if(d.card){pick(d.id);return}
+ if(!c)return;
+ const inGlow=chosen&&d.was&&coords({...d.was,cells:pieces[chosen]}).some(([x,y])=>x===c.x&&y===c.y);
+ if(inGlow&&!reason(chosen,{...d.was,cells:pieces[chosen]})){stow(d.was);return}
+ if(d.id){pick(d.id);return}
+ if(!chosen){tell('Choose a stowed lot to move it.');return}
+ stow(anchorAt(c));
+}
+function cancelDrag(){if(drag){drag=null;$('ghost').hidden=true;cursor=null;render()}}
+tray.addEventListener('pointerdown',down);board.addEventListener('pointerdown',down);
+tray.addEventListener('click',e=>{const b=e.target.closest('.card');if(b&&e.detail===0)pick(b.dataset.id)});
+document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',up);
+document.addEventListener('pointercancel',cancelDrag);window.addEventListener('blur',cancelDrag);
+function modal(title,text,buttons){
+ dialog.innerHTML=`<div class="kicker">Salt &amp; Silk &nbsp; ✦ &nbsp; Bellhaven</div><h2 id="modalTitle">${title}</h2>${text}<div class="actions"></div>`;
+ buttons.forEach(([label,action,primary])=>{
+  const b=document.createElement('button');b.textContent=label;b.className=primary?'primary':'btn';
+  b.onclick=()=>{dialog.close();action?.()};dialog.querySelector('.actions').append(b);
+ });
+ dialog.showModal();
+}
+function sail(){
+ const m=calc();if(!m.ready)return;
+ const bonus=120-20*m.diff,score=m.value+bonus;
+ best[level]=Math.max(best[level]||0,score);
+ try{localStorage.setItem('salt-silk-stevedore-v1',JSON.stringify(best))}catch{}
+ render();tone('win');
+ const last=level===voyages.length-1,completed=voyages.filter((_,i)=>best[i]).length;
+ modal('Fair winds!',`<p>${voyage.name} sails from Bellhaven with all ${m.count} lots secure. ${m.diff?'The hold is within the trim limit.':'A perfect balance, down to the last weight.'}</p><p>Cargo &nbsp; ${m.value} d &nbsp; + &nbsp; Trim bonus &nbsp; ${bonus} d</p><h2>${score} ducats</h2><p>Best for this ship &nbsp; ${best[level]} d<br>Ships cleared &nbsp; ${completed} of 4</p>`,[
+  ['Replay',()=>start(level)],[last?'First ship':'Next ship',()=>start((level+1)%voyages.length),true]
+ ]);
+}
+function help(){
+ modal('How to load a ship',`<p>Stow every lot, then cast off while the brass pointer is inside the green band. Pick a ship from the name above the hold.</p>
+ <p><b>Handling.</b> Drag a lot aboard, or select it and tap its berth. Rotate turns the whole shape. Select a loaded lot to move or unload it. The round capstans and square hatches must stay clear.</p>
+ <p><b>Keep apart.</b> Iron damages fragile glass. Customs checks royal silk, so keep illicit rum away. Neither pair may share an edge. Diagonal corners are fine.</p>
+ <p><b>Trim.</b> Each square adds its listed weight to port (top) or starboard (bottom). Each point of imbalance subtracts 20 from the 120-ducat bonus. Undo and hints are free.</p>
+ <p><b>Keyboard.</b> Tab to a lot and press Enter. Arrow keys move the outline. R rotates, Enter places, Z undoes and Delete unloads. Escape clears a selection.</p>`,[['Back to the quay',null,true]]);
+}
+document.addEventListener('keydown',e=>{
+ if(dialog.open||e.altKey||e.metaKey||e.ctrlKey||e.target.tagName==='SELECT'||drag)return;
+ const k=e.key.toLowerCase();
+ if(k==='r'){e.preventDefault();rotate();return}
+ if(k==='z'){e.preventDefault();undo();return}
+ if(k==='delete'||k==='backspace'){e.preventDefault();unload();return}
+ if(k==='escape'){chosen=null;cursor=null;render();tell('Select a lot from the manifest.');return}
+ if(k.startsWith('arrow')){
+  e.preventDefault();if(!chosen)chosen=ids.find(id=>!loaded[id])||ids[0];
+  const p=cursor||loaded[chosen]||suggested(chosen);
+  cursor=fit(p.x+(k==='arrowright')-(k==='arrowleft'),p.y+(k==='arrowdown')-(k==='arrowup'));
+  render();board.focus({preventScroll:true});
+  const bad=reason(chosen,{...cursor,cells:pieces[chosen]});
+  tell(goods[chosen].name+', column '+(cursor.x+1)+', row '+(cursor.y+1)+'. '+(bad||'Press Enter to stow.'),!!bad);
+  return;
+ }
+ if((k==='enter'||k===' ')&&e.target.tagName!=='BUTTON'&&chosen){
+  e.preventDefault();stow(cursor||suggested(chosen));
+ }
+});
+function soundButton(){
+ $('sound').innerHTML=icon('note');$('sound').style.opacity=sound?'1':'.6';$('sound').setAttribute('aria-pressed',String(sound));$('sound').title=sound?'Mute sounds':'Enable sounds';
+}
+$('level').innerHTML=voyages.map((v,i)=>`<option value="${i}">${v.name}</option>`).join('');
+$('level').onchange=e=>{start(Number(e.target.value));board.focus({preventScroll:true})};
+$('sound').onclick=()=>{sound=!sound;soundButton();tone('pick')};
+for(const [id,glyph,fn] of [
+ ['help','book',help],['undo','undoIcon',undo],['reset','rotateIcon',()=>{snapshot();fresh();tone('undo');tell('The hold is clear. Undo restores the previous arrangement.')}],
+ ['hint','bulb',hint],['sailBtn','sail',sail],['rotate','rotateIcon',rotate],['unload','anchor',unload]
+]){
+ $(id).insertAdjacentHTML('afterbegin',icon(glyph));$(id).onclick=fn;
+}
+$('tipIcon').innerHTML=icon('anchor');soundButton();start(0);
+})();
+</script>
+</body>
+</html>
+

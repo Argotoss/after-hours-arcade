@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghost Lines · Everything</title>
+<meta name="description" content="Identify the two hidden signatures in each fictional starlight spectrum by aligning bands of absorption.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffda8f;--line:#a9cce441}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 0%,#132e45,transparent 58%),#040c17;color:#fbf5e6;font:16px/1.5 system-ui,sans-serif}
+main{width:min(920px,91vw);margin:auto;padding:5vh 0}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font:normal clamp(48px,7vw,72px)/1.1 Georgia,serif;letter-spacing:-.05em;margin:28px 0 12px}
+p{color:#c3d3de;max-width:60ch;margin:6px 0 22px}
+small,.cap{font:12px/1.5 monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--gold)}
+header{border-bottom:1px solid var(--line);padding-bottom:18px}
+button{color:inherit;font:inherit;background:#0d1b29;border:1px solid var(--line);padding:11px 18px;border-radius:32px;cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--gold);outline:1px solid var(--gold);outline-offset:3px}
+#display{position:relative;padding:16px 0 0}
+#spectrum{display:block;width:100%;margin:12px 0 0;overflow:visible}
+#library{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 22px}
+.strip{display:block;text-align:left;border-radius:12px;padding:13px 15px 10px;overflow:hidden}
+.strip svg{width:100%;display:block;margin:10px 0 2px}
+.strip[aria-pressed=true]{border-color:#ffdc93;color:var(--gold);background:#352b25}
+.strip[aria-pressed=true] small:after{content:" ✓"}
+.strip span{font-size:17px}
+#submit{background:var(--gold);color:#111827;border-color:transparent;font-weight:600;white-space:nowrap;min-width:132px}
+#status{color:#dbe9f5;flex:1}
+footer{padding-top:18px;border-top:1px solid var(--line)}
+#score{font-variant-numeric:tabular-nums}
+#explain{margin-top:32px;font-size:13px;color:#95a9bf}
+@media(max-width:620px){main{padding-top:22px}#library{grid-template-columns:1fr 1fr;gap:8px}.strip{padding:10px}footer{align-items:flex-start;flex-wrap:wrap}#status{flex-basis:100%}#reset{font-size:14px}small,.cap{font-size:11px}h1{margin-top:18px}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="cap">✧ Everything · Spectroscopy</span><button id="reset">Restart</button></header>
+<h1>Ghost Lines</h1>
+<p>Two gases left their fingerprints in this starlight. Select two samples whose lines cover all the dark bands. Each star gives you three attempts.</p>
+<section id="display" aria-label="Incoming light">
+<div class="row cap"><span id="star"></span><span id="score"></span></div>
+<svg id="spectrum" viewBox="0 0 820 176" role="img"></svg>
+</section>
+<div class="row"><span class="cap">Reference samples</span><small id="selection">0 / 2</small></div>
+<section id="library" aria-label="Gas samples"></section>
+<footer><span id="status" role="status"></span><button id="hint">Clue</button><button id="submit">Identify</button></footer>
+<p id="explain">The six sample names and line patterns are fictional. Real atoms absorb specific wavelengths of light. Astronomers look for sets of dark lines to identify atoms in a star’s atmosphere. Use 1–6 to toggle samples and Enter to check.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const names=['Vesper','Amber','Lapis','Frost','Sable','Iris'];
+const lines=[[418,468,562,632],[451,499,575,663],[418,534,581,686],[443,491,562,613],[433,499,618,675],[409,529,575,641]];
+let pairs,round,score,guesses,picked,done;
+const bands=ids=>[...new Set(ids.flatMap(i=>lines[i]))].sort((a,b)=>a-b);
+function draw(){
+ const target=bands(pairs[round]), current=bands(picked);
+ $('star').textContent='Star '+(round+1)+' / 5';
+ $('score').textContent=score+' points';
+ $('selection').textContent=picked.length+' / 2';
+ const pos=n=>20+2.6*(n-400);
+ const spectrum=$('spectrum');
+ spectrum.setAttribute('aria-label','Dark lines at '+target.join(', ')+' nanometers');
+ let art='<defs><linearGradient id="rainbow">'+['#986aea','#506dff','#3ed9fc','#41e08c','#d7ec46','#ffbd43','#fe703a','#ea3438'].map((col,i)=>'<stop offset="'+i/7+'" stop-color="'+col+'"/>').join('')+'</linearGradient></defs>';
+ art+='<rect x="20" y="12" width="780" height="72" rx="6" fill="url(#rainbow)"/>';
+ for(const n of target)art+='<rect x="'+(pos(n)-3)+'" y="12" width="6" height="72" fill="#060911"/>';
+ for(const n of current)art+='<path d="M'+pos(n)+' 88l-7 12h14z" fill="'+(target.includes(n)?'#97ffdd':'#ff8777')+'"/>';
+ for(let n=400;n<=700;n+=10){
+   const x=pos(n);art+='<path d="M'+x+' 107v'+(n%50?5:12)+'" stroke="#92a8c0"/>';
+   if(!(n%50))art+='<text x="'+x+'" y="145" font-size="21" fill="#b9cddd" text-anchor="middle" font-family="monospace">'+n+'</text>';
+ }
+ spectrum.innerHTML=art;
+ [...$('library').children].forEach((el,i)=>el.setAttribute('aria-pressed',String(picked.includes(i))));
+ $('submit').textContent=done?(round===4?'Play again':'Next star'):'Identify';
+ $('hint').hidden=done;
+}
+function toggle(i){
+ if(done)return;
+ if(picked.includes(i))picked=picked.filter(n=>n!==i);
+ else if(picked.length===2){$('status').textContent='Remove one sample before adding another.';return;}
+ else picked.push(i);
+ $('status').textContent='Mint triangles match. Coral triangles miss.';
+ draw();
+}
+names.forEach((name,i)=>{
+ const b=document.createElement('button');b.className='strip';b.title=lines[i].join(', ')+' nm';
+ b.setAttribute('aria-label',name+', lines at '+b.title);
+ b.innerHTML='<div class="row"><span>'+name+'</span><small>0'+(i+1)+'</small></div><svg viewBox="0 0 300 38"><rect width="300" height="38" rx="4" fill="#030911"/>'+lines[i].map(n=>'<path d="M'+(n-400)+' 3v32" stroke="#ffe0a6" stroke-width="3"/>').join('')+'</svg>';
+ b.onclick=()=>toggle(i);$('library').append(b);
+});
+function start(){
+ guesses=0;picked=[];done=false;
+ $('status').textContent='Match the line patterns. Three attempts left.';draw();
+}
+function reset(){
+ const pool=names.flatMap((_,i)=>names.map((_,j)=>[i,j]).filter(p=>p[0]<p[1]));
+ pairs=Array.from({length:5},()=>pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+ score=round=0;start();
+}
+$('submit').onclick=()=>{
+ if(done){if(round===4)reset();else{round++;start();}return;}
+ if(picked.length!==2){$('status').textContent='Choose two samples first.';return;}
+ const correct=picked.every(i=>pairs[round].includes(i));
+ if(correct||++guesses>=3){
+   const gain=correct?3-guesses:0;score+=gain;done=true;picked=[...pairs[round]];
+   $('status').textContent=(correct?'Identified! +'+gain+' · ':'It was ')+picked.map(i=>names[i]).join(' and ')+(round===4?' · Final score '+score+' / 15':'');
+ }else $('status').textContent='A line is out of place. Attempts left: '+(3-guesses)+'.';
+ draw();
+};
+$('hint').onclick=()=>{$('status').textContent='One signature belongs to '+names[pairs[round][0]]+'. Look for the remaining bands.';};
+$('reset').onclick=reset;
+addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ if(/^[1-6]$/.test(e.key))toggle(+e.key-1);
+ if(e.key==='Enter'&&document.activeElement.tagName!=='BUTTON')$('submit').click();
+});
+reset();
+</script>
+</body>
+</html>

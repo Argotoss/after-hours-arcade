@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mending Day · Merrow Basin, 2087</title>
+<meta name="description" content="Weave three small patterns on a seaside loom in Merrow Basin, 2087. A quiet, offline puzzle about warp, weft and repair.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#123b3b;--cream:#fff2cf;--gold:#ffcc77;--muted:#bad2c3}
+body{margin:0;background:#0d3437;color:var(--cream);font:16px/1.45 system-ui,-apple-system,sans-serif;min-height:100svh}
+button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;border:0;background:none;padding:0;transition:background .16s,transform .16s,opacity .16s}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+button:not(:disabled):active{transform:translateY(2px)}
+svg{display:block;width:100%;height:auto}
+.back{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 42% 34%,#28605b,#113e41 65%,#0a3035)}
+.back svg{position:absolute;bottom:0;left:0;width:100%;height:100%}
+main{width:min(100% - 48px,1010px);margin:auto;padding:clamp(20px,4.7vh,65px) 0 22px}
+header,.brand,.tools,.stage,.line,.actions,.swatches,.choose,footer{display:flex;align-items:center}
+header,footer,.line,.stage{justify-content:space-between}
+.brand{gap:17px}
+.emblem{width:63px;color:#ffca80;transform:rotate(-8deg)}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:normal;line-height:1.04;letter-spacing:-.043em}
+h1{font-size:clamp(36px,5.3vw,62px)}
+.micro{font-size:11px;font-weight:700;letter-spacing:.17em;text-transform:uppercase}
+.place{color:#ffd492;margin:0 0 4px 3px}
+.tools{gap:8px}
+.tools button{display:flex;gap:7px;align-items:center;justify-content:center;min-height:42px;padding:0 15px;border:1px solid #cde2cc50;border-radius:22px;font-size:14px}
+.tools svg{width:18px}
+.tools button:not(:disabled):hover,.level:hover{background:#ffffff17}
+.game{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(295px,1fr);column-gap:clamp(25px,5vw,63px);row-gap:22px;align-items:center;margin:clamp(25px,4vh,52px) 0 25px}
+.work{grid-row:1/3;min-width:0}
+.stage{padding:0 5%;color:#d8e6d3}
+.stage b{color:var(--gold)}
+.levels{display:flex;gap:4px}
+.level{width:36px;height:36px;border-radius:50%;font:italic 18px Georgia,serif;border:1px solid #bfdccd55;color:#dbecda}
+.level[aria-current=true]{background:var(--gold);color:var(--ink);border-color:transparent}
+.level.solved:not([aria-current=true]){color:#9eebca;border-color:#9eebca}
+.loom{position:relative;isolation:isolate;filter:drop-shadow(0 13px 10px #021d2255)}
+.keys{position:absolute;display:grid;grid-template-columns:repeat(6,1fr);left:14%;width:72%;top:80%;height:13%;gap:1.2%}
+.key{position:relative;display:grid;place-items:center;border-radius:9px 9px 14px 14px;background:linear-gradient(#fbdb9a,#e5af6f);color:#583221;box-shadow:0 5px #895337,0 7px 3px #24170d77,inset 0 2px #fff1bd;font:bold 19px Georgia,serif}
+.key:before{content:"";position:absolute;top:8%;width:30%;height:4px;border-radius:6px;background:#a77445}
+.key[aria-pressed=true]{background:linear-gradient(#fff9e2,#ffedba);transform:translateY(-13%);box-shadow:0 5px #b58b51,0 7px 8px #13281e99,inset 0 0 0 2px #fffce9}
+.key[aria-pressed=true]:before{background:#22867a}
+.key:not(:disabled):hover{filter:brightness(1.09)}
+.tip{min-height:44px;text-align:center;color:#d9e7d5;font-size:14px;padding:0 5px}
+.tip strong{color:var(--gold);font-weight:600}
+.paper{position:relative;background:repeating-linear-gradient(90deg,#85552106 0 1px,transparent 1px 4px),#f6e8c6;color:var(--ink);border-radius:5px 16px 6px 12px;padding:25px 28px 22px;box-shadow:0 5px 0 #c6ad83,0 14px 23px #001f2240;transform:rotate(1deg)}
+.paper:before{content:"";position:absolute;left:36%;top:-10px;width:28%;height:23px;background:repeating-linear-gradient(45deg,#e8ba72ae 0 4px,#efcc90bb 4px 8px);transform:rotate(-4deg);clip-path:polygon(0 0,100% 0,98% 20%,100% 40%,98% 60%,100% 80%,98% 100%,0 100%,2% 80%,0 60%,2% 40%,0 20%)}
+.paper .micro{color:#8e533a;letter-spacing:.14em}
+h2{font-size:clamp(30px,3.8vw,42px);margin:7px 0 6px}
+.story{font:italic 16px/1.35 Georgia,serif;color:#506054}
+.pattern{width:100%;max-width:291px;margin:12px auto 0}
+.control{align-self:start;padding:4px 0}
+.choose{justify-content:space-between;gap:12px;margin:0 0 16px}
+.label{color:var(--muted)}
+#colorName{font:23px Georgia,serif;margin-top:3px}
+.swatches{gap:10px}
+.swatch{width:51px;height:51px;border-radius:50%;padding:4px;position:relative;border:2px solid transparent}
+.swatch[aria-pressed=true]{border-color:#ffe8b7}
+.swatch:hover{background:#ffffff1a}
+.swatch[aria-pressed=true]:after{content:"";position:absolute;inset:36% 33% 40% 35%;border-left:3px solid #143c3b;border-bottom:3px solid #143c3b;transform:rotate(-45deg)}
+#throw{display:flex;justify-content:center;align-items:center;gap:12px;width:100%;background:#ffcb7c;color:#173c39;font-weight:750;font-size:17px;border-radius:11px;min-height:56px;box-shadow:0 4px #b07742}
+#throw:hover{background:#ffdc97}
+#throw svg{width:45px}
+#throw.done{background:#a7e4c4;box-shadow:0 4px #568f77}
+footer{padding-top:15px;border-top:1px solid #c8dcca40;font-size:12px;color:#abc9c0;gap:15px}
+kbd{font:inherit;color:#f6e8c6;border:1px solid #b5caba60;padding:2px 6px;border-radius:5px}
+.shortcuts{display:flex;gap:16px}
+#shuttle{transform-box:fill-box;transform-origin:center}
+@keyframes sail{from{transform:translateX(var(--from))}to{transform:translateX(0)}}
+.moving{animation:sail .36s cubic-bezier(.2,.8,.2,1)}
+@keyframes nudge{25%{transform:translateX(-4px)}70%{transform:translateX(4px)}}
+.nudge{animation:nudge .24s ease}
+@media(max-width:760px){
+main{width:min(100% - 28px,500px);padding:16px 0}
+.emblem{width:40px}.brand{gap:8px}.place{font-size:9px;letter-spacing:.12em;margin:0 0 3px}
+h1{font-size:35px}.tools button{padding:0;width:40px;min-height:40px}.tools span{display:none}.tools{gap:5px}
+.game{display:flex;flex-direction:column;gap:12px;margin:19px 0 12px}
+.work,.paper,.control{width:100%}.paper{order:-1;display:grid;grid-template-columns:1fr 48%;align-items:center;padding:13px 12px 12px 17px;gap:5px;transform:rotate(.4deg)}
+.paper:before{height:15px;top:-7px;left:15%}.story{font-size:14px}.paper .micro{font-size:9px}
+h2{font-size:27px;margin:5px 0}.pattern{margin:0}
+.stage{padding:0 3%;height:34px}.level{width:32px;height:32px}.micro{font-size:10px}
+.loom{margin:-3px 0 0}.keys{gap:1.4%}.key{font-size:16px;border-radius:6px 6px 10px 10px}
+.tip{min-height:35px;font-size:13px}.control{padding:0 5px}.choose{margin-bottom:10px}.swatch{width:46px;height:46px}#colorName{font-size:21px}
+#throw{min-height:49px}.shortcuts{display:none}footer{justify-content:center;padding-top:12px;margin-top:20px}
+}
+@media(max-width:360px){.emblem{display:none}.story{font-size:13px}h2{font-size:24px}.swatches{gap:5px}.paper{padding-left:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="back" aria-hidden="true">
+<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+<defs>
+<pattern id="water" width="144" height="43" patternUnits="userSpaceOnUse"><path d="M3 5q16 4 33 0m32 18q23-4 44 0m10 11h10" stroke="#90c6ac" fill="none" stroke-width="2" opacity=".14"/></pattern>
+<linearGradient id="tide" x2="0" y2="1"><stop stop-color="#285958"/><stop offset="1" stop-color="#0b3038"/></linearGradient>
+</defs>
+<circle cx="1302" cy="324" r="87" fill="#ffc177" opacity=".16"/>
+<g fill="none" stroke="#abd2bd" stroke-width="3" opacity=".27"><path d="M1170 191q15-8 28 4 10-17 28-16m-81 38q9-6 18 2 7-11 18-10M62 258q10-6 19 3 7-12 17-11"/><path d="M0 356q117-58 233-33t236-15m558 84q114-55 252-10t197-5" opacity=".4"/></g>
+<path fill="#123d41" d="M0 393q75-24 154 30t146 9q278-147 562 22l319 4q95-44 133-34t126-41v300H0Z"/>
+<g fill="#0d3338"><path d="M0 482l60-18v-42l36-20 38 20v58l65 15v80H0zm1267 34 31-23v-49l29-21 27 21v44l86-14v108h-173Z"/><path d="M1368 478l9-136h20l8 136zm2-136v-6l17-12 17 12v6Z"/></g>
+<path fill="#ffda91" opacity=".6" d="M1380 346h14v11h-14zM77 431h8v13h-8zm28 0h8v13h-8zm1212 27h10v13h-10z"/>
+<path fill="url(#tide)" d="M0 521h1440v379H0z"/><path fill="url(#water)" d="M0 521h1440v379H0z"/>
+<g stroke="#0a3035" stroke-width="7" fill="none"><path d="M-20 618q88 54 212 0m1068-53q90 49 201 1M-35 644h222m1081-48h223"/><path stroke-width="19" d="M35 581v152m115-145v145m1171-203v145m89-157v154"/></g>
+<g fill="#092b32"><path id="reed" d="M0 900V685q50 77 52 157-3-122 26-195-18 126-7 196 6-84 72-140-43 62-52 176 36-92 115-115-63 56-77 136z"/><use href="#reed" transform="translate(1440 0) scale(-1 1)"/></g>
+</svg></div>
+<main>
+<header>
+<div class="brand">
+<svg class="emblem" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10h34v6H15zM15 46h34v6H15zM20 16v30m24-30v30M20 20l24 7-24 7 24 7M44 19L20 27l24 7-24 8M9 55q6 6 13 0t14 0 14 0 12-1M32 10V4"/><path d="M43 32q17-3 15 9t-6 3q-2-3 5-7"/></svg>
+<div><div class="micro place">Merrow Basin · 2087</div><h1>Mending Day</h1></div>
+</div>
+<div class="tools">
+<button id="undo" aria-label="Undo last row" title="Undo last row (U)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 3 11l6 6M3 11h11q7 0 7 8"/></svg><span>Undo</span></button>
+<button id="reset" aria-label="Reset this pattern" title="Reset this pattern (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg><span>Reset</span></button>
+</div>
+</header>
+<section class="game" aria-label="Weaving puzzle">
+<div class="work">
+<div class="stage"><div class="micro" id="row"></div><nav class="levels" aria-label="Choose a pattern"></nav></div>
+<div class="loom">
+<svg viewBox="0 0 500 418" role="img" aria-label="Wooden loom with six adjustable cream warp threads">
+<defs>
+<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#f8c484"/><stop offset=".23" stop-color="#dc9359"/><stop offset=".8" stop-color="#bd693e"/><stop offset="1" stop-color="#81432c"/></linearGradient>
+<linearGradient id="oak"><stop stop-color="#7d402c"/><stop offset=".17" stop-color="#c57848"/><stop offset=".76" stop-color="#d88a51"/><stop offset="1" stop-color="#90492d"/></linearGradient>
+<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff5bb"/><stop offset=".45" stop-color="#eeb461"/><stop offset="1" stop-color="#915530"/></linearGradient>
+<pattern id="fiber" patternUnits="userSpaceOnUse" width="6" height="6"><path d="M0 1h6M0 4h6" stroke="#563422" stroke-opacity=".16"/><path d="M0 2h6" stroke="white" stroke-opacity=".25"/></pattern>
+<g id="post">
+<rect x="25" y="12" width="39" height="361" rx="14" fill="url(#oak)" stroke="#673b2a" stroke-width="3"/>
+<path d="M36 21q-6 76 1 132t-1 178m16-260q-9 64 0 137t-1 120" stroke="#743e29" stroke-width="2" opacity=".38" fill="none"/>
+<path d="M39 146q-8 39 3 54t-3-54Z" fill="none" stroke="#85482e" opacity=".5"/>
+<rect x="20" y="305" width="49" height="30" rx="6" fill="url(#metal)"/>
+<path d="M25 312h39m-39 15h39" stroke="#955932" stroke-width="2"/>
+</g>
+<g id="peg"><circle r="11" fill="#733d27"/><circle cy="-2" r="8" fill="url(#metal)"/><path d="M-4 1l8-6" stroke="#81502f" stroke-width="2"/></g>
+</defs>
+<rect x="51" y="50" width="398" height="264" rx="8" fill="#0a2b30"/>
+<use href="#post"/><use href="#post" transform="translate(500 0) scale(-1 1)"/>
+<rect x="6" y="36" width="488" height="20" rx="9" fill="url(#metal)"/>
+<rect x="17" y="24" width="466" height="44" rx="10" fill="url(#wood)" stroke="#6b3b29" stroke-width="2"/>
+<path d="M26 31q170 5 258 0t185 0M22 56q112-7 232 0t219-1" stroke="#7b4028" opacity=".45" stroke-width="2" fill="none"/>
+<g id="warp"></g>
+<use href="#peg" x="44" y="47"/><use href="#peg" x="456" y="47"/>
+<rect x="16" y="286" width="468" height="42" rx="8" fill="url(#wood)" stroke="#6b3b29" stroke-width="2"/>
+<path d="M25 295h450m-424 20q101-5 236 0t157 0" fill="none" stroke="#79442a" opacity=".55"/>
+<use href="#peg" x="44" y="307"/><use href="#peg" x="456" y="307"/>
+<rect x="37" y="326" width="426" height="74" rx="16" fill="url(#wood)" stroke="#633926" stroke-width="3"/>
+<rect x="61" y="331" width="378" height="63" rx="12" fill="#603521"/>
+<g id="weave"></g><g id="boat"></g>
+</svg>
+<div class="keys" role="group" aria-label="Toggle warp threads"></div>
+</div>
+<p class="tip" role="status" id="tip"></p>
+</div>
+<article class="paper">
+<div><div class="micro" id="tag"></div><h2 id="name"></h2><p class="story" id="story"></p></div>
+<svg class="pattern" id="pattern" viewBox="0 0 268 155" role="img" aria-label="Target pattern"></svg>
+</article>
+<div class="control">
+<div class="choose"><div><div class="micro label">Shuttle yarn</div><p id="colorName"></p></div><div class="swatches" role="group" aria-label="Choose a yarn color"></div></div>
+<button id="throw"><span id="action">Throw shuttle</span><svg viewBox="0 0 60 22" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.2" aria-hidden="true"><path d="M2 11Q29-8 58 11 29 30 2 11Z"/><rect x="18" y="7" width="24" height="8" rx="4"/><path d="M25 7v8m5-8v8m5-8v8"/></svg></button>
+</div>
+</section>
+<footer><span>Merrow Basin &nbsp; / &nbsp; Repair workshop</span><div class="shortcuts"><span><kbd>1–6</kbd> Warp</span><span><kbd>C</kbd> Yarn</span><span><kbd>Space</kbd> Throw</span><span><kbd>U</kbd> Undo</span><span><kbd>R</kbd> Reset</span></div></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const levels=[
+ {title:'Low tide',story:'Patch the ferry keeper’s scarf.',rows:['011110','110011','001100','011110']},
+ {title:'Beacon',story:'Mend the lantern tender’s flag.',rows:['201100','210010','111111','210010','201100']},
+ {title:'Sea glass',story:'Reweave the sail of the last skiff.',rows:['300110','201101','110000','300000','110000','201101']}
+];
+const yarn=['#f9eac5','#ee7860','#f4be49','#55c4b3'],names=['Linen','Coral','Marigold','Seafoam'];
+let level=0,completed=new Set();
+const fresh=()=>({history:[],mask:0,color:1});
+let states=levels.map(fresh);
+const state=()=>states[level], data=()=>levels[level], index=()=>state().history.length;
+const done=()=>index()===data().rows.length;
+const maskOf=row=>[...row.slice(1)].reduce((m,v,i)=>m|(+v<<i),0);
+const rect=(x,y,w,h,r,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>';
+const buttons=(where,count,fn)=>Array.from({length:count},(_,i)=>{
+ const b=document.createElement('button');document.querySelector(where).append(b);b.onclick=()=>fn(i);return b;
+});
+const nav=buttons('.levels',3,i=>{level=i;draw()});
+const keys=buttons('.keys',6,i=>{if(!done()){state().mask^=1<<i;draw()}});
+keys.forEach((b,i)=>{b.textContent=i+1;b.setAttribute('aria-label','Raise thread '+(i+1)+' to show linen')});
+const colors=buttons('.swatches',3,i=>{if(!done()){state().color=i+1;draw()}});
+colors.forEach((b,i)=>{
+ b.title=names[i+1];b.setAttribute('aria-label',b.title);
+ b.innerHTML='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="'+yarn[i+1]+'"/><g stroke="#442e25" stroke-opacity=".22" fill="none" stroke-width="1.5"><path d="M2 12Q18 19 30 3M1 17Q21 23 34 7M2 23Q25 27 37 12M6 32Q28 33 39 17M11 37Q30 37 39 24M11 3L4 13M18 1 8 15M25 1 14 14M2 23l10 15M7 25l12 15"/></g></svg>';
+});
+let warp='';
+for(let i=0;i<6;i++){
+ const x=70+i*60;
+ for(let j=0;j<7;j++){
+ let a=x+6+j*8;
+ warp+=rect(a,24,5.6,262,2.8,'#b19b76')+rect(a,24,3.3,262,1.6,'#eddbad');
+ }
+ warp+=rect(x+1,23,58,44,5,yarn[0])+rect(x+1,23,58,44,5,'url(#fiber)');
+}
+$('warp').innerHTML=warp;
+function draw(message='',move=false){
+ let s=state(),d=data(),r=index(),finished=done(),h=202/d.rows.length;
+ $('name').textContent=d.title;$('story').textContent=d.story;
+ $('tag').textContent='Pattern 0'+(level+1)+' / 03';
+ $('row').innerHTML=finished?'<b>✓ Mended</b>':'Row <b>0'+(r+1)+'</b> / 0'+d.rows.length;
+ nav.forEach((b,i)=>{b.textContent=completed.has(i)?'✓':i+1;b.classList.toggle('solved',completed.has(i));b.setAttribute('aria-current',i===level);b.setAttribute('aria-label',levels[i].title+(completed.has(i)?', complete':''))});
+ keys.forEach((b,i)=>{b.disabled=finished;b.setAttribute('aria-pressed',!!(s.mask&(1<<i)))});
+ colors.forEach((b,i)=>{b.disabled=finished;b.setAttribute('aria-pressed',i+1===s.color)});
+ $('colorName').textContent=names[s.color];$('undo').disabled=!r;
+ $('throw').classList.toggle('done',finished);
+ $('action').textContent=finished?(completed.size===3?'Weave again':'Next pattern'):'Throw shuttle';
+ let cloth='',card='',accessible=[],ch=144/d.rows.length;
+ for(let j=0;j<d.rows.length;j++){
+ const row=d.rows[j],mask=maskOf(row),cy=5+j*ch,ly=73+j*h;
+ if(j===r){
+ card+=rect(15,cy,239,ch,5,'#204d48')+'<path d="M0 '+(cy+ch/2-6)+'l10 6-10 6Z" fill="#a24e32"/>';
+ cloth+=rect(65,ly-2,370,h+4,6,'#ffc86a');
+ }
+ if(j<r)card+='<path d="M2 '+(cy+ch/2)+'l4 4 7-9" fill="none" stroke="#237666" stroke-width="2.6"/>';
+ let linen=[];
+ for(let i=0;i<6;i++){
+ const raised=!!(mask&(1<<i)),x=70+i*60,tx=19+i*39;
+ if(raised)linen.push(i+1);
+ card+=rect(tx,cy+3,36,ch-6,3,raised?'#c9b797':'#805b3d')+rect(tx+1,cy+4,34,ch-8,2,raised?'#fff9e7':yarn[+row[0]]);
+ if(raised)card+=rect(tx+16,cy+6,3,ch-12,1,'#dfceac');
+ if(j>r)continue;
+ const up=j===r?!!(s.mask&(1<<i)):raised,c=up?yarn[0]:yarn[j===r?s.color:+row[0]];
+ cloth+=rect(x,ly,60,h,2,'#674834')+rect(x+1,ly+1,58,h-2,3,c);
+ cloth+='<g transform="translate('+(x+30)+' '+(ly+h/2)+') rotate('+(up?90:0)+')">'+rect(up?1-h/2:-29,up?-29:1-h/2,up?h-2:58,up?58:h-2,3,'url(#fiber)')+'</g>';
+ if(up)cloth+=rect(x+5,ly+2,3,h-4,1,'#fff9e6');
+ }
+ accessible.push('Row '+(j+1)+', '+names[+row[0]]+', linen on '+(linen.join(', ')||'none'));
+ }
+ $('pattern').innerHTML=card;$('pattern').setAttribute('aria-label',accessible.join('. '));
+ $('weave').innerHTML=cloth;
+ let x=r%2?7:383,y=finished?297:73+(r+.5)*h-13;
+ $('boat').innerHTML='<g transform="translate('+x+' '+y+')"><g id="shuttle" style="--from:'+(r%2?376:-376)+'px" class="'+(move?'moving':'')+'"><path d="M0 13Q55-17 110 13Q55 43 0 13Z" stroke="#633e2a" stroke-width="2" fill="url(#metal)"/>'+rect(28,5,54,16,8,'#54342a')+rect(33,7,44,12,6,yarn[s.color])+rect(33,7,44,12,6,'url(#fiber)')+'</g></g>';
+ $('tip').innerHTML=message||(finished?(completed.size===3?'<strong>All three pieces mended.</strong> The fleet sails at dawn.':'<strong>Beautifully mended.</strong> Ready for another?'):'Match the marked row. Tap <strong>1–6</strong> to turn threads cream, then choose yarn and throw.');
+}
+function toss(){
+ let s=state();
+ if(done()){
+ if(completed.size===3){states=levels.map(fresh);completed.clear();level=0}
+ else{do{level=(level+1)%3}while(completed.has(level))}
+ draw();return;
+ }
+ const row=data().rows[index()],diff=maskOf(row)^s.mask;
+ if(s.color!==+row[0]||diff){
+ let msg=s.color!==+row[0]?'Try <strong>'+names[+row[0]]+'</strong> yarn for this row.':'Toggle thread'+(diff&(diff-1)?'s ':' ')+'<strong>'+keys.map((_,i)=>diff&(1<<i)?i+1:0).filter(Boolean).join(', ')+'</strong> to match the cream squares.';
+ draw(msg);const el=$('weave');el.classList.remove('nudge');void el.getBoundingClientRect();el.classList.add('nudge');return;
+ }
+ s.history.push({mask:s.mask,color:s.color});
+ if(done())completed.add(level);
+ draw('',true);
+}
+function undo(){
+ const s=state(),prior=s.history.pop();if(!prior)return;
+ Object.assign(s,prior);completed.delete(level);draw('Last row undone. Adjust the threads and throw again.');
+}
+function reset(){states[level]=fresh();completed.delete(level);draw()}
+$('undo').onclick=undo;$('reset').onclick=reset;$('throw').onclick=toss;
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ const k=e.key.toLowerCase();
+ if(/^[1-6]$/.test(k))keys[+k-1].click();
+ else if(k==='c')colors[state().color%3].click();
+ else if(k==='u')undo();
+ else if(k==='r')reset();
+ else if(k===' '){e.preventDefault();toss()}
+ else if(k==='enter'&&document.activeElement===document.body)toss();
+});
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Post for a Smaller House</title><meta name="description" content="Guide a brass parcel through size-changing doors in five little architectural puzzles. Play offline by touch, mouse or keyboard.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8efd9;color:#153f40;text-align:center;font:16px system-ui}main{max-width:640px;margin:auto;padding:16px}h1{font:normal clamp(27px,6vw,43px) Georgia;margin:6px 0}small{letter-spacing:3px;font-weight:bold;color:#995023}p{margin:8px 0}svg{display:block;width:100%;max-height:58vh;margin:auto}button{background:#164f50;color:#fff4da;border:0;border-radius:6px;padding:12px 18px;font:inherit;cursor:pointer;margin:3px}button:disabled{opacity:.42;cursor:default}.gate{cursor:pointer;outline:none}.gate:hover use,.gate:focus use{stroke:#ffcf66;stroke-width:6}text{font:bold 23px Georgia;fill:#fff2cf;text-anchor:middle}#status{font-weight:bold;min-height:24px}#hint{font-size:14px}footer{margin-top:8px;font-size:13px}
+</style><main><small id="count"></small><h1>Post for a Smaller House</h1><p>Climb one door at a time. Match the top arch exactly.</p>
+<svg viewBox="0 0 480 490" xmlns="http://www.w3.org/2000/svg" aria-label="Three terraces of size-changing doors">
+<defs><pattern id="wall" width="80" height="44" patternUnits="userSpaceOnUse"><path fill="#eacba0" d="M0 0H80V44H0Z"/><path d="M0 0H80M0 22H80M40 0V22M0 22V44" stroke="#d3ac82" fill="none"/></pattern>
+<path id="door" d="M-39 0V-43a39 39 0 0 1 78 0V0Z" fill="#125657" stroke="#fff0ca" stroke-width="5"/>
+<g id="parcel" stroke="#79441d" stroke-width="2" stroke-linejoin="round"><path fill="#bc7129" d="M-23 0V-31L0-41 23-31V0Z"/><path fill="#f3b641" d="M-23-31H23V0H-23Z"/><path fill="#ffe193" d="M-5-31H5V0H-5Z"/><circle cy="-15" r="6" fill="#ab472c"/></g></defs>
+<rect width="480" height="490" rx="18" fill="#91c5ba"/><circle cx="385" cy="68" r="37" fill="#ffe3a2"/>
+<path d="M10 490V323H39V209H69V99H165V47L240 7 315 47V99H411V209H441V323H470V490Z" fill="url(#wall)"/>
+<path d="M165 48L240 7 315 48M61 100H419M31 210H449M4 324H476M4 438H476" stroke="#a66643" stroke-width="9" fill="none"/>
+<path d="M240 435V108" stroke="#bd865f" stroke-width="39" stroke-dasharray="4 7"/>
+<use href="#door" transform="translate(240 99) scale(.66)"/><text id="goal" x="240" y="85"></text><g id="scene"></g></svg>
+<p id="status" aria-live="polite"></p><button id="undo">↶ Undo</button><button id="restart">Restart</button><button id="next" hidden>Next house →</button><footer id="hint">Tap a lit door or use ← → · U to undo · R to restart</footer></main>
+<script>
+const $=id=>document.getElementById(id),houses=[[8,1,'÷2 +2','−1 ÷2','−1 +3'],[12,2,'÷3 −2','÷2 +4','×2 −3'],[7,1,'−2 +5','+1 ÷3','−3 ×2'],[15,2,'−3 +1','−2 ÷2','÷3 −1'],[9,3,'−3 ×2','−6 +2','÷2 ÷4']];
+let level=0,path=[],size;
+function calc(s,o){let n=+o.slice(1);return {'÷':s/n,'×':s*n,'−':s-n,'+':s+n}[o[0]]}
+function draw(){
+let [start,target,...rows]=houses[level],d=path.length,html='',x=240,y=484;
+size=start;$('count').textContent='HOUSE 0'+(level+1)+' / 05';$('goal').textContent=target;
+rows.forEach((row,i)=>{
+let yy=432-i*114;
+row.split(' ').forEach((op,j)=>{
+let xx=j?345:135,active=i===d,chosen=path[i]===j;
+html+='<g transform="translate('+xx+' '+yy+')" opacity="'+(active||chosen?1:.52)+'" '+(active?'class="gate" tabindex="0" role="button" aria-label="'+op+'" onclick="go('+j+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();go('+j+')} "':'')+'><use href="#door"/><text y="-29">'+op+'</text>'+(active?'<circle cy="-62" r="5" fill="#ffce65"/>':'')+'</g>';
+if(chosen){size=calc(size,op);x=xx;y=yy+6}
+})});
+let win=d===3&&size===target;
+if(win){x=240;y=103}
+$('scene').innerHTML=html+'<use href="#parcel" transform="translate('+x+' '+y+') scale('+Math.min(1.35,.45+size/12)+')"/>';
+$('status').textContent=win?(level===4?'All five parcels delivered!':'Delivered! A perfect fit.'):'Parcel '+size+' · Arch '+target+(d===3?' · Too '+(size>target?'large':'small')+' — undo a door.':'');
+$('undo').disabled=!d;$('next').hidden=!win;$('next').textContent=level===4?'Play again':'Next house →';
+}
+function go(j){if(path.length===3)return;let n=calc(size,houses[level][2+path.length].split(' ')[j]);if(n<=0||!Number.isInteger(n)){$('status').textContent='Choose a door that gives a positive whole size.';return}path.push(j);draw()}
+$('undo').onclick=()=>{path.pop();draw()};$('restart').onclick=()=>{path=[];draw()};$('next').onclick=()=>{level=(level+1)%5;path=[];draw()};
+document.addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;let k=e.key.toLowerCase();if(k==='arrowleft'||k==='arrowright'){e.preventDefault();go(+(k==='arrowright'))}if(k==='u')$('undo').click();if(k==='r')$('restart').click();if(k==='enter'&&!$('next').hidden&&e.target===document.body)$('next').click()});draw()
+</script></html>

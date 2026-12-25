@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assembly Line — The Company • Factory Floor</title>
+<meta name="description" content="Build conveyor routes, assemble retro computers and meet six factory deadlines in this offline, turn-based puzzle game.">
+<style>
+*{box-sizing:border-box} :root{--ink:#192739;--paper:#fff6da;--gold:#ffbf40;--mint:#66dec0;--shadow:#b9ab89}
+body{margin:0;color:var(--ink);background-color:#e4dcc0;background-image:radial-gradient(#a99d774d .9px,transparent 1px);background-size:6px 6px;font:15px/1.35 'Courier New',monospace;font-weight:bold}
+button,select{font:inherit;font-weight:bold;color:inherit;cursor:pointer;touch-action:manipulation}
+button{border:2px solid var(--ink);background:var(--paper);box-shadow:0 3px var(--ink);border-radius:5px;padding:8px 11px;transition:background .1s}
+button:hover{background:#ffdf87}button:active{transform:translateY(2px);box-shadow:0 1px var(--ink)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #e86c36;outline-offset:3px}
+main{width:min(1160px,96%);margin:18px auto 28px}
+header{background:#172438;isolation:isolate;position:relative;overflow:hidden;padding:15px 22px 18px;border:3px solid var(--ink);border-radius:10px 10px 3px 3px;color:#ffefc3;box-shadow:0 4px var(--ink)}
+canvas{display:block;image-rendering:pixelated}
+#sky{height:100%;width:auto;position:absolute;right:0;top:0;z-index:-1}
+.brand{font-size:13px;letter-spacing:2px;display:flex;align-items:center;gap:12px;margin-bottom:9px}
+.brand b{color:#172438;background:var(--gold);padding:2px 6px;letter-spacing:1px}
+h1{margin:0}#title{width:min(54%,535px);height:auto}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 324px;gap:16px;margin-top:18px;align-items:start}
+.panel{background:var(--paper);border:3px solid;border-radius:8px;box-shadow:0 4px var(--ink);overflow:hidden}
+.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bar{background:var(--ink);color:var(--paper);padding:10px 14px;letter-spacing:1px;font-size:13px}
+.bar span:first-child{color:var(--gold)}
+#floor{background:#29394a;position:relative;cursor:crosshair;touch-action:manipulation}
+#board{width:100%;aspect-ratio:9/6}
+#grid{display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(6,1fr);position:absolute;inset:0}
+#grid button{background:transparent;box-shadow:none;border:0;border-radius:0;padding:0;position:relative}
+#grid button:hover,#grid button:focus-visible{outline:2px solid #ffe695;outline-offset:-3px;background:#ffe69520}
+#grid button:hover:after,#grid button:focus-visible:after{content:attr(data-pos);position:absolute;left:2px;bottom:2px;background:#172438;color:#fff4ce;font-size:11px;padding:0 3px}
+.tools{padding:10px;display:grid;gap:7px;grid-template-columns:repeat(5,1fr) 1.12fr;background:#e8daba}
+.tools button{font-size:13px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;white-space:nowrap;min-width:0;padding:5px 0}
+.tools canvas{width:35px;height:35px}.tools .picked{background:var(--gold);box-shadow:inset 0 -3px #ce7b29,0 3px var(--ink)}
+.tools small{font-size:11px}.tools #rotate{background:#c9d6d2;font-size:14px}.tools #rotate strong{font:900 29px/1 sans-serif}
+aside{display:grid;gap:14px}
+.order{padding:13px 15px 15px}
+select{max-width:100%;width:100%;background:#ffe5a0;border:2px solid var(--ink);border-radius:4px;padding:8px;font-size:16px}
+.label{font-size:12px;letter-spacing:1.6px;color:#655f53;text-transform:uppercase}
+.metrics{display:flex;gap:14px;margin:14px 0 11px}
+.metrics>div{flex:1}
+.big{font-size:26px;line-height:1.2}.big small{font-size:16px;color:#6b655a}
+meter{width:100%;height:10px;display:block;margin-top:3px;appearance:none;background:#d7cdb2;border:0;border-radius:0}
+meter::-webkit-meter-bar{background:#d7cdb2;border:0;border-radius:0}meter::-webkit-meter-optimum-value{background:#298a82}meter::-moz-meter-bar{background:#298a82}
+#orders{border-block:2px dashed #c5b999;padding:5px 0;margin:6px 0 11px}
+.dock{display:flex;align-items:center;gap:8px;font-size:14px;margin:4px 0}.dock canvas{width:31px}.dock b{margin-left:auto;font-size:17px}
+.actions{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;margin:10px 0 12px}.actions button{padding:10px 3px}
+#run,.go{background:var(--mint)}#run:hover,.go:hover{background:#99f5d6}
+.sub{display:flex;gap:7px}.sub button{flex:1;padding:6px 2px;font-size:13px}
+#guide{padding:12px 14px 15px;background:#fff0c1}
+#guide p{margin:5px 0 10px;font:600 15px/1.42 system-ui,sans-serif}
+#guide .row button{flex:1;padding:6px 3px;font-size:13px}
+#status{padding:8px 12px;font-size:13px;color:#fff5d5;background:#192739;min-height:34px}
+#status:before{content:'◆ ';color:var(--gold)}
+.link{background:none;color:inherit;border:0;box-shadow:none;padding:0;text-decoration:underline;text-underline-offset:3px}
+.link:hover{background:none;color:var(--gold)}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:12px;margin-top:14px;color:#534f45;gap:5px}
+dialog{background:var(--paper);color:var(--ink);width:min(485px,94%);border:3px solid;border-radius:7px;box-shadow:0 6px var(--ink);padding:20px;max-height:92dvh}
+dialog::backdrop{background:#10182bd4}dialog h2{margin:0 0 12px;font-size:24px}dialog p{font:500 15px/1.45 system-ui,sans-serif;margin:10px 0 13px}
+.recipe{background:#26374b;color:white;display:flex;padding:12px;gap:7px;align-items:center;justify-content:space-evenly}.recipe canvas{width:15%}
+@media(min-width:950px) and (max-height:840px){main{width:min(96%,calc(150vh - 106px));margin-top:10px}header{padding:10px 16px 13px}#title{width:min(48%,440px)}.layout{margin-top:14px}.tools canvas{width:30px;height:30px}.tools{padding:8px}.order{padding:10px 13px 14px}}
+@media(max-width:950px){.layout{grid-template-columns:minmax(0,1fr) 280px;gap:10px}.tools button,.tools #rotate{font-size:11px}.tools{padding:7px;gap:4px}.tools small{display:none}.brand{font-size:11px}.order{padding:10px}#sky{right:-70px}}
+@media(max-width:800px){main{max-width:650px;margin:8px auto 16px}.layout{display:flex;flex-direction:column;gap:10px;margin-top:12px}.panel,aside{width:100%}aside{display:contents}header{padding:10px 9px 13px}#sky{right:-18px;height:100%}#title{width:63%}.brand{font-size:10px;gap:5px;letter-spacing:0;margin-bottom:7px}.brand b{letter-spacing:0}.tools small{display:inline}.tools canvas{width:29px;height:29px}.bar{padding:6px 9px;font-size:11px}.order{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:12px;padding:8px 10px 12px}.order select{grid-column:1/-1;font-size:14px;padding:4px}.metrics{margin:8px 0;gap:7px}.big{font-size:20px}.big small{font-size:14px}.label{font-size:10px;letter-spacing:1px}#orders{border:none;margin:3px 0;padding:0}.dock{font-size:12px;margin:0;gap:3px}.dock canvas{width:21px}.dock b{font-size:13px}.actions{margin:0;gap:5px}.actions button,.sub button{font-size:12px;padding:7px 1px}.sub{gap:4px}#guide{padding:9px 11px 12px}#guide p{font-size:14px}#status{font-size:12px;min-height:29px;padding:6px 8px}footer{display:none}}
+@media(max-width:500px){#sky{right:-23px;max-width:68%}#title{width:65%}.brand{font-size:9px}.tools{gap:3px;padding:5px 4px 8px}.tools button,.tools #rotate{font-size:10px}.tools small{display:none}.tools canvas{width:27px;height:27px}.tools #rotate strong{font-size:22px}.order{column-gap:7px}.sub button{font-size:11px}.dock{font-size:11px}.dock b{font-size:12px}.bar{letter-spacing:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<canvas id="sky" width="370" height="66" aria-hidden="true"></canvas>
+<div class="brand"><b>THE COMPANY</b> FACTORY DIVISION</div>
+<h1 aria-label="Assembly Line"><canvas id="title" width="159" height="14"></canvas></h1>
+</header>
+<div class="layout">
+<section class="panel" aria-label="Production floor">
+<div class="bar"><span id="floorName">FLOOR 01</span><span id="stock"></span><button class="link" id="manual">How to play</button></div>
+<div id="floor"><canvas id="board" width="432" height="288"></canvas><div id="grid" role="group" aria-label="Build cells"></div></div>
+<div class="tools" id="tools"></div>
+<div id="status" role="status"></div>
+</section>
+<aside>
+<section class="panel">
+<div class="bar"><span>WORK ORDER</span><span id="complete"></span></div>
+<div class="order">
+<select id="level" aria-label="Choose work order"></select>
+<div class="metrics">
+<div><div class="label">Turn</div><div class="big" id="turn"></div><meter id="clock" aria-label="Turns used"></meter></div>
+<div><div class="label">Cost</div><div class="big" id="cost"></div><meter id="cash" aria-label="Budget used"></meter></div>
+</div>
+<div id="orders"></div>
+<div class="actions"><button id="run">▶ Run</button><button id="step">Step ▸</button></div>
+<div class="sub"><button id="rewind">Rewind</button><button id="undo">Undo</button><button id="reset">Reset</button></div>
+</div>
+</section>
+<section class="panel">
+<div class="bar"><span>SHIFT NOTES</span><button class="link" id="speed">Speed ×1</button></div>
+<div id="guide"><div class="label" id="topic"></div><p id="notes"></p><div class="row"><button id="hint">Place hint</button><button id="solution">Solution</button></div></div>
+</section>
+</aside>
+</div>
+<footer><span>1–5 Tools &nbsp; R Rotate &nbsp; Right-click Erase &nbsp; Z Undo</span><span>Space Run / Pause &nbsp; Enter Step</span></footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), ctx=id=>$(id).getContext('2d');
+const ink='#142033',steel='#66859a',light='#b1c9cc',cream='#fff0c6',gold='#ffc148',green='#62e2b1',purple='#c599ff',red='#ff805c';
+let c=ctx('sky');
+function r(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+function box(x,y,w,h,color,b=1){r(x,y,w,h,ink);r(x+b,y+b,w-b*2,h-b*2,color)}
+function computer(x,y,on){
+ c.save();c.translate(x,y);
+ r(3,14,13,3,ink);box(0,0,18,15,'#cbad81');r(1,1,15,12,cream);
+ box(2,2,13,10,'#38566a');r(4,4,9,6,on?'#2cb491':'#263449');r(4,4,6,1,on?'#aeffd3':'#4a6072');
+ if(on){r(5,6,1,2,cream);r(6,7,1,1,cream);r(8,8,3,1,cream)}
+ r(14,12,2,1,on?'#13b489':'#b6824b');box(-1,16,20,5,cream);r(2,18,5,1,steel);r(11,18,5,1,ink);c.restore()
+}
+function pcb(x,y){box(x,y,18,14,'#218c75');r(x+1,y+1,15,1,green);for(let n=0;n<6;n++)r(x+2+n*2,y+11,1,2,gold);r(x+2,y+4,11,1,green);r(x+11,y+4,1,5,green);box(x+4,y+3,6,7,'#40556d');r(x+14,y+3,2,2,cream);r(x+13,y+8,3,2,gold)}
+function skyline(){
+ r(0,0,370,66,'#172438');
+ for(let i=0;i<60;i++)r(56+i*47%313,(i*17)%40,1,1,i%4?steel:cream);
+ for(let i=-9;i<=9;i++){let d=Math.round(Math.sqrt(86-i*i));r(291-d,14+i,d*2,1,'#ffdb7b')}
+ for(let i=0;i<24;i++){let x=54+i*14,y=25+i*13%20;r(x,y,15,60,'#2c4157');r(x+2,y-3,6,3,'#2c4157');for(let j=0;j<4;j++)r(x+2+j*3,y+3,1,3,i%2?steel:gold)}
+ for(let i=0;i<3;i++){let x=116+i*94;box(x,11+i*3,11,40,'#9b5250');r(x+1,13+i*3,3,30,'#ce7054');for(let n=0;n<2;n++)r(x+1,16+i*3+n*9,9,4,'#e5b47b');r(x-1,10+i*3,13,3,ink);for(let j=0;j<6;j++)r(x+3+j*5,6+i*3-j*2,8+j,3,'#42556b')}
+ for(let i=0;i<5;i++){let x=72+i*64;box(x,36,64,33,'#385168');r(x+2,37,60,2,steel);for(let j=0;j<9;j++)box(x+3+j*7,41,6,10,j%3?'#dc8853':'#ffd675')}
+ r(98,52,272,14,ink);r(100,53,270,2,steel);r(108,56,262,1,light);
+ for(let i=0;i<27;i++){let x=109+i*10;box(x,58,8,7,'#415670');r(x+2,59,4,1,light);r(x+3,61,2,2,ink)}
+ for(let x of [131,178,225,272,319])computer(x,31,x>210);
+ for(let x of [155,253,351]){r(x,0,2,8,steel);box(x-5,7,12,4,gold);r(x-8,10,18,2,ink);r(x-6,12,14,2,cream);for(let j=0;j<38;j++){let w=7+(j>>2);r(x+1-w,14+j,2*w,1,'#ffdd731b')}}
+ for(let x=0;x<116;x++)r(x,0,1,66,'rgba(23,36,56,'+Math.min(1,(116-x)/50)+')')
+}
+skyline();
+const font={A:'0e11111f111111',S:'0f10100e01011e',E:'1f10101e10101f',M:'111b1515111111',B:'1e11111e11111e',L:'1010101010101f',Y:'11110a04040404',I:'1f04040404041f',N:'11191915131311'};
+c=ctx('title');
+for(let [n,ch] of [...'ASSEMBLY LINE'].entries()){if(ch===' ')continue;for(let j=0;j<7;j++)for(let i=0;i<5;i++)if(parseInt(font[ch].slice(j*2,j*2+2),16)&(16>>i))r(n*12+i*2,2*j,2,2,n<8?cream:gold)}
+const levels=[
+['First shift','A3','I3:4','C1 G1 B5 H5',16,14,'B3b0 C3a0 D3b0 E3b0 F3q0 G3b0 H3b0','B3 D3 E3 G3 H3','Build your first PC','Place Assemble at C3 and Test at F3, both facing right. Press Run to ship four green-screen PCs.'],
+['The dogleg','A5','I2:5','B2 D2 D4 D5 E5 F3 F4 G5 H1',20,15,'B5b0 C5b3 C4a3 C3b0 D3b0 E3b3 E2b0 F2b0 G2q0 H2b0','B5 H2','Turn the corners','Route up from A5 to I2. Rotate the selected tool before placing. Every machine sends parts along its arrow, even at a corner.'],
+['Double duty','A3','I1:3 I5:3','B1 B5 E3 F3 G3 H3 F2 F4',20,22,'B3a0 C3q0 D3s0 D2b3 D1b0 E1b0 F1b0 G1b0 H1b0 D4b1 D5b0 E5b0 F5b0 G5b0 H5b0','B3 C3','Share the line','Split tested PCs between two docks. A right-facing splitter sends the first PC up, the next down, then repeats. Its white dot marks the next exit.'],
+['Factory seconds','A4','I2:3 I5:3u','C2 C3 E3 E4 F4 G4 G6 H1 B5',19,21,'B4a0 C4b0 D4s0 D3b3 D2b0 E2b0 F2q0 G2b0 H2b0 D5b0 E5b0 F5b0 G5b0 H5b0','B4','Two specifications','I5 wants assembled PCs with dark screens. I2 needs tested PCs. Split after assembly and test only the upper branch.'],
+['Three contracts','A3','I1:4 I3:2 I5:2','C1 C5 E2 E3 E5 G2 G4 H6 B2',24,27,'B3a0 C3q0 D3s0 D2b3 D1b0 E1b0 F1b0 G1b0 H1b0 D4b0 E4b0 F4s0 F3b0 G3b0 H3b0 F5b0 G5b0 H5b0','','Balance the output','Send half of all finished computers north. Split the remaining half again for the two smaller orders. Each splitter keeps its own rhythm.'],
+['Night shift','A4','I1:2u I3:2 I6:4','B2 B5 D3 D4 E1 E4 F4 G2 G5 H4',24,32,'B4a0 C4s0 C3b3 C2b0 D2b0 E2b0 F2s0 F1b0 G1b0 H1b0 F3b0 G3q0 H3b0 C5b1 C6b0 D6b0 E6b0 F6q0 G6b0 H6b0','','The final dispatch','Four tested PCs go south. Divide the northern route between two more docks. The top dock accepts dark screens only. Use both testers downstream.']
+];
+const prices={b:1,a:4,q:3,s:3,x:0},labels={b:'Belt',a:'Assemble',q:'Test',s:'Split',x:'Erase'},directions=['right','down','left','up'],arrows=['→','↓','←','↑'],dx=[1,0,-1,0],dy=[0,1,0,-1];
+let index=0,level,feed,docks,blocks,plan,layout,initial,historyStack=[],turn=0,cargo={},switches={},tool='a',dir=0,timer=null,speed=1,ended=false,record={},lastIssue='',focused='';
+const positions=Array.from({length:54},(_,i)=>'ABCDEFGHI'[i%9]+(1+Math.floor(i/9)));
+const sum=map=>Object.values(map).reduce((a,t)=>a+prices[t[0]],0);
+const pad=n=>String(n).padStart(2,'0');
+function neighbor(p,d){return String.fromCharCode(p.charCodeAt(0)+dx[d])+(+p[1]+dy[d])}
+function save(){try{localStorage.setItem('company.assembly.v1',JSON.stringify({index,record,layout,tool,dir}))}catch{}}
+function dot(x,y,color){r(x-1,y-1,3,3,ink);r(x,y,1,1,color)}
+function rotate(d){c.translate(24,24);c.rotate(d*Math.PI/2);c.translate(-24,-24)}
+function arrow(x,y,color){r(x-4,y-1,6,3,color);for(let n=0;n<5;n++)r(x+n,y-4+n,1,9-2*n,color)}
+function textAt(s,x,y,color,size=8){c.font='bold '+size+'px monospace';c.textAlign='center';c.fillStyle=color;c.fillText(s,x,y)}
+function surface(i){
+ r(0,0,48,48,'#182736');r(1,1,46,46,i%2?'#384f60':'#344959');r(1,1,46,1,'#506777');r(1,2,1,44,'#435f70');r(2,46,45,1,'#273949');
+ for(let x of [4,43])for(let y of [4,43]){r(x,y,2,2,'#263847');r(x,y,2,1,'#637888')}
+ r(22,24,5,1,'#536879');r(24,22,1,5,'#536879')
+}
+function crate(i){
+ r(4,7,41,39,'#1c2a38');box(4,3,40,40,'#b07547',2);
+ for(let y=7;y<40;y+=7){r(7,y,34,6,'#82513b');r(7,y,34,1,'#995f41')}
+ for(let a=0;a<27;a++){r(7+a,34-a,6,5,'#cf8c4f');r(7+a,7+a,6,5,'#d79854');r(7+a,7+a,5,1,'#edb36f')}
+ for(let x of [5,38]){r(x,5,5,36,'#df9f5d');r(x,5,1,36,'#ffc177');dot(x+2,8,light);dot(x+2,37,light)}
+ r(16,16,16,14,'#694633');r(17,17,14,12,'#e6bb7c');for(let x of [20,26]){r(x,21,2,6,ink);r(x-1,21,4,1,ink);r(x,20,2,1,ink)}r(19,26,10,1,ink)
+}
+function conveyor(d){
+ c.save();rotate(d);
+ r(0,9,48,33,ink);r(0,10,48,28,'#718797');r(0,10,48,2,light);r(0,14,48,20,ink);
+ for(let x=0;x<48;x+=8){r(x+1,15,7,18,'#394d61');r(x+1,15,1,18,'#4d6877');r(x+2,16,4,1,steel);r(x+2,31,4,1,'#2a394b');r(x+3,35,3,2,'#334557')}
+ for(let x of [8,23,38])for(let j=0;j<6;j++){r(x+j,18+j,3,2,'#ffcb55');r(x+j,29-j,3,2,'#ffcb55')}
+ c.restore()
+}
+function machine(type,d,flip=false){
+ if(type==='b'){conveyor(d);return}
+ if(type==='x'){c.save();rotate(0);c.translate(24,23);c.rotate(-Math.PI/4);box(-16,-9,32,18,red,2);r(-14,-7,11,14,cream);r(-3,-7,2,14,ink);r(0,-6,12,2,'#ffba94');c.restore();r(21,39,21,3,ink);return}
+ let color=type==='a'?gold:type==='q'?green:purple;
+ r(3,6,42,40,ink);box(3,2,42,40,color,2);r(6,4,36,2,cream);r(5,37,38,3,type==='a'?'#d57f35':type==='q'?'#288a81':'#8456ab');
+ for(let x of [7,40])for(let y of [8,35])dot(x,y,light);
+ if(type==='s'){
+  c.save();rotate(d);r(0,19,29,10,ink);r(19,0,10,48,ink);r(2,22,25,4,purple);r(22,5,4,38,purple);
+  for(let n of [1,3]){c.save();rotate(n);arrow(40,24,n===(flip?1:3)?cream:purple);c.restore()}
+  r(20,flip?30:12,8,6,ink);r(22,flip?31:13,4,4,'white');c.restore();return
+ }
+ box(10,9,28,25,'#25394a',2);
+ if(type==='a'){
+  pcb(15,18);r(13,11,21,3,'#da9a54');r(19,12,8,5,steel);r(20,12,4,6,light);r(18,16,12,3,cream);r(18,18,2,4,cream);r(28,18,2,4,cream)
+ }else{
+  box(13,12,22,18,'#106651');for(let i=0;i<5;i++)r(16+i,19+i,3,3,green);for(let i=0;i<10;i++)r(20+i,23-i,3,3,green);
+ }
+ c.save();rotate(d);r(35,16,13,16,ink);arrow(41,24,color);c.restore()
+}
+function port(p){
+ let entry=p===feed,dk=docks[p],col=entry?'#ff9762':dk.stage===2?green:gold;
+ box(1,3,46,42,col,2);r(4,5,40,2,cream);box(5,9,38,32,'#22364a',2);
+ for(let x=5;x<42;x+=8){r(x,6,4,2,ink);r(x,40,4,2,ink)}
+ if(entry){pcb(9,16);arrow(37,23,col);textAt('IN',20,38,col)}
+ else{computer(21,11,dk.stage===2);arrow(11,23,col);textAt(dk.done>=dk.goal?'OK':dk.done+'/'+dk.goal,24,39,col)}
+}
+function draw(){
+ c=ctx('board');
+ positions.forEach((p,i)=>{
+  c.save();c.translate(i%9*48,Math.floor(i/9)*48);surface(i);
+  let title='Empty floor',t=layout[p],piece=cargo[p];
+  if(p===feed||docks[p]){port(p);title=p===feed?'Board supply':'Shipping dock'}
+  else if(blocks.has(p)){crate(i);title='Fixed crate'}
+  else if(t){machine(t[0],+t[1],switches[p]);title=labels[t[0]]+' facing '+directions[t[1]]}
+  else if(index===0&&['C3','F3'].includes(p)){
+   let color=p==='C3'?gold:green;
+   for(let j=3;j<44;j+=7){r(j,3,4,2,color);r(j,43,4,2,color);r(3,j,2,4,color);r(43,j,2,4,color)}
+   textAt(p,24,24,color,13);textAt(p==='C3'?'BUILD':'TEST',24,35,color,8)
+  }else if(!t){textAt(p,11,14,'#97abba',7)}
+  if(piece!==undefined){
+   r(10,10,28,28,ink);r(11,11,26,26,'#ffefd1');r(12,12,24,24,'#526377');
+   if(piece===0)pcb(15,17);else computer(15,13,piece===2);
+   title+=', '+['circuit board','assembled PC','tested PC'][piece]
+  }
+  c.restore();let b=$('grid').children[i];b.title=p+' · '+title;b.setAttribute('aria-label',p+' '+title)
+ });
+}
+function tools(){
+ for(let type in labels){
+  const b=$('tool'+type);b.classList.toggle('picked',type===tool);b.setAttribute('aria-pressed',type===tool);
+  c=b.querySelector('canvas').getContext('2d');c.clearRect(0,0,48,48);machine(type,dir)
+ }
+ $('rotate').innerHTML='<strong>'+arrows[dir]+' ↻</strong>Rotate';
+ $('rotate').setAttribute('aria-label','Rotate clockwise. Facing '+directions[dir]);
+ $('stock').textContent=labels[tool]+(tool==='x'?'':' '+arrows[dir]+' · $'+prices[tool]);
+}
+function message(s){$('status').textContent=s}
+function showNumbers(){
+ $('turn').innerHTML=pad(turn)+'<small> / '+level[4]+'</small>';
+ $('cost').innerHTML='$'+sum(layout)+'<small> / '+level[5]+'</small>';
+ $('clock').max=level[4];$('clock').value=turn;$('cash').max=level[5];$('cash').value=sum(layout);
+ for(let [p,d] of Object.entries(docks))$('counter'+p).textContent=d.done+'/'+d.goal;
+ $('undo').disabled=!historyStack.length;
+ $('run').textContent=timer?'Ⅱ Pause':ended?'↻ Replay':'▶ Run';
+ $('step').disabled=ended;
+ $('complete').textContent=Object.keys(record).length+' / '+levels.length+' DONE';
+ draw()
+}
+function menu(){
+ $('level').innerHTML=levels.map((a,i)=>'<option value="'+i+'">'+pad(i+1)+' · '+a[0]+(record[i]?' ✓':'')+'</option>').join('');
+ $('level').value=index
+}
+function halt(){clearInterval(timer);timer=null;$('run').textContent=ended?'↻ Replay':'▶ Run'}
+function rewind(){
+ halt();turn=0;cargo={};switches={};ended=false;lastIssue='';
+ Object.values(docks).forEach(d=>d.done=0);
+ showNumbers();message(index===0&&!layout.C3?'Select Assemble, then tap C3.':'Ready. Parts enter every other turn.')
+}
+function load(n,resume){
+ index=n;level=levels[n];feed=level[1];blocks=new Set(level[3].split(' '));plan={};initial={};docks={};historyStack=[];
+ for(let part of level[6].split(' '))plan[part.slice(0,2)]=part.slice(2);
+ for(let p of level[7].split(' '))if(p)initial[p]=plan[p];
+ layout={...initial};tool=index===0?'a':index===2?'s':'b';dir=0;
+ if(resume&&resume.layout&&Object.keys(resume.layout).every(p=>positions.includes(p)&&/^[baqs][0-3]$/.test(resume.layout[p]))){layout=resume.layout;dir=resume.dir||0;tool=resume.tool||tool}
+ $('orders').innerHTML='';
+ for(let order of level[2].split(' ')){
+  const [p,count]=order.split(':'),stage=count.endsWith('u')?1:2;
+  docks[p]={stage,goal:parseInt(count),done:0};
+  $('orders').insertAdjacentHTML('beforeend','<div class="dock"><canvas width="24" height="24" id="icon'+p+'"></canvas>'+p+' '+(stage===2?'Tested':'Untested')+'<b id="counter'+p+'"></b></div>');
+  c=ctx('icon'+p);computer(3,1,stage===2)
+ }
+ $('floorName').textContent='FLOOR '+pad(index+1);
+ $('topic').textContent=level[8];$('notes').textContent=level[9];
+ menu();tools();rewind();save()
+}
+function change(next){
+ if(sum(next)>level[5]){message('Over budget. Erase a piece to refund its full cost.');return}
+ historyStack.push({...layout});if(historyStack.length>100)historyStack.shift();
+ layout=next;let wasRunning=turn>0;rewind();save();
+ if(wasRunning)message('Line changed. The clock and deliveries have reset.')
+}
+function build(p,erase=false){
+ if(p===feed){message(p+' feeds a circuit board to the right on odd turns.');return}
+ if(docks[p]){message(p+' accepts only '+(docks[p].stage===2?'tested PCs with green screens.':'untested PCs with dark screens.'));return}
+ if(blocks.has(p)){message(p+' is a fixed crate. Route around it.');return}
+ let next={...layout};
+ if(erase||tool==='x'){if(!next[p])return;delete next[p]}
+ else{let t=tool+dir;if(next[p]===t){dir=(dir+1)%4;tools();t=tool+dir}next[p]=t}
+ if(sum(next)>level[5]){message('Over budget. Erase a piece for a full refund.');return}
+ change(next);
+ if(index===0){
+ if(layout.C3==='a0'&&!layout.F3){tool='q';dir=0;tools();message('Test selected. Tap F3 to finish the line.')}
+ else if(layout.F3==='q0'&&layout.C3==='a0')message('Machines in place. Press Run or take one Step.')
+ }
+ save()
+}
+function dialog(title,content,buttons){
+ halt();
+ const modal=$('modal');modal.innerHTML='<h2 id="modalTitle">'+title+'</h2>'+content+'<div class="row" id="buttons"></div>';
+ for(let [label,action,style] of buttons){let b=document.createElement('button');b.textContent=label;b.className=style||'';b.onclick=()=>{modal.close();if(action)action()};$('buttons').append(b)}
+ modal.showModal()
+}
+function finish(success){
+ ended=true;halt();showNumbers();
+ if(success){
+ let score=sum(layout),best=record[index];
+ if(!best||turn<best.turn||turn===best.turn&&score<best.cost)record[index]={turn,cost:score};
+ menu();save();showNumbers();
+ let next=levels.findIndex((_,i)=>!record[i]&&i>index);if(next<0)next=levels.findIndex((_,i)=>!record[i]);
+ message('Order fulfilled in '+turn+' turns for $'+score+'.');
+ dialog(next<0?'All six orders filled!':'Order fulfilled!', '<p>'+level[0]+' shipped in <b>'+turn+' turns</b> for <b>$'+score+'</b>. '+(level[4]-turn)+' turns and $'+(level[5]-score)+' left.</p><p>Best for this order · '+record[index].turn+' turns · $'+record[index].cost+'</p>'+(next<0?'<p>Every contract is complete. Revisit any floor to improve your best time or trim its cost.</p>':''),[['Inspect'],[next<0?'Play again':'Next order →',()=>load(next<0?0:next),'go']])
+ }else{
+ message('Deadline reached. Rewind to try the same layout.');
+ let missing=Object.entries(docks).filter(([p,d])=>d.done<d.goal).map(([p,d])=>p+' needs '+(d.goal-d.done)+' more').join(' · ');
+ dialog('Deadline reached','<p>'+missing+'.</p><p>'+(lastIssue||'Check the arrows and shorten the route. Each tile takes one turn.')+'</p>',[['Inspect'],['Rewind',rewind,'go']])
+ }
+}
+function step(){
+ if(ended)return;
+ turn++;
+ const next={...cargo},occupied=new Set(Object.keys(cargo));
+ let issue='',shipped=0;
+ function move(p,part){
+  let t=layout[p],d=p===feed?0:+t[1];
+  if(t&&t[0]==='s')d=(d+(switches[p]?1:3))%4;
+  let dest=neighbor(p,d),target=layout[dest],dock=docks[dest];
+  if(dock){
+   if(part!==dock.stage){issue=dest+' needs '+(dock.stage===2?'a tested PC.':'an untested PC.');return}
+   if(dock.done<dock.goal){dock.done++;shipped++}
+  }else{
+   if(!target){issue=positions.includes(dest)&&!blocks.has(dest)&&dest!==feed?'Gap at '+dest+'. Place a machine or belt.':'Blocked at '+p+'. Turn the arrow.';return}
+   if(occupied.has(dest)){if(!issue)issue='Traffic waiting at '+p+'.';return}
+   if(target[0]==='a'){if(part!==0){issue=dest+' assembles bare circuit boards only.';return}part=1}
+   if(target[0]==='q'){if(part!==1){issue=dest+' needs an assembled, untested PC.';return}part=2}
+   occupied.add(dest);next[dest]=part
+  }
+  if(t&&t[0]==='s')switches[p]=!switches[p];
+  delete next[p]
+ }
+ for(let [p,part] of Object.entries(cargo))move(p,part);
+ if(turn%2===1)move(feed,0);
+ cargo=next;lastIssue=issue;
+ message(issue||(shipped?'Shipment accepted. Check the dock counters.':'Turn '+turn+' · '+Object.keys(cargo).length+' in production.'));
+ showNumbers();
+ if(Object.values(docks).every(d=>d.done===d.goal))finish(true);
+ else if(turn>=level[4])finish(false);
+ else if(issue&&timer){halt();message('Paused. '+issue)}
+}
+function run(){
+ if(timer){halt();message('Paused. Editing restarts the shift.');return}
+ if(ended)rewind();
+ timer=setInterval(step,650/speed);step()
+}
+function selectTool(t){tool=t;tools();save();message(({b:'Belts move parts one tile along the arrow.',a:'Assemble turns a board into a dark-screen PC.',q:'Test turns a dark-screen PC into a green-screen PC.',s:'Split alternates exits, starting at the white dot.',x:'Tap any placed tool to remove it and refund its cost.'})[tool])}
+function spin(){dir=(dir+1)%4;tools();save();message('Facing '+directions[dir]+'. Tap a cell to place the tool.')}
+function undo(){if(historyStack.length){layout=historyStack.pop();rewind();save();message('Last edit undone.')}}
+function hint(){
+ let next={...layout},p=Object.keys(plan).find(k=>next[k]!==plan[k]);
+ if(!p){message('The route is complete. Press Run to dispatch.');return}
+ let extra=Object.keys(next).find(k=>!plan[k]);
+ next[p]=plan[p];
+ if(sum(next)>level[5]){
+ let remove=extra||Object.keys(layout).find(k=>layout[k]!==plan[k]&&prices[layout[k][0]]>prices[plan[k][0]]);
+ if(remove){next={...layout};delete next[remove];change(next);message('Removed the extra cost at '+remove+'.');return}
+ }
+ change(next);message('Hint · '+p+' gets '+labels[plan[p][0]]+' facing '+directions[plan[p][1]]+'.')
+}
+$('solution').onclick=()=>dialog('Load the solution?','<p>Replace this layout with a route that meets the deadline. Press Step to trace the parts or Run to watch it work. Undo restores your layout.</p>',[['Cancel'],['Load route',()=>{change({...plan});message('Solution loaded. Step through or press Run.')},'go']]);
+$('reset').onclick=()=>dialog('Reset this floor?','<p>Restore the starting pieces for this order. Your completed orders and best scores stay saved.</p>',[['Cancel'],['Reset',()=>change({...initial}),'go']]);
+$('manual').onclick=()=>{
+ dialog('How to play','<div class="recipe">'+[0,1,2,3,4].map(n=>'<canvas width="48" height="48" id="sample'+n+'"></canvas>').join('›')+'</div><p><b>1. Build a route.</b> The orange IN port feeds a board to its right on turns 1, 3, 5 and so on. Place a tool on every tile to a dock. Crates cannot move.</p><p><b>2. Make a PC.</b> Assemble ($4) fits the board. Test ($3) turns the screen green. Match the dock screen exactly. Some orders want untested PCs.</p><p><b>3. Aim the arrows.</b> Belts ($1) and machines send parts one tile per turn. Rotate before placing, or tap the same piece again to rotate. Split ($3) alternates its two exits, white dot first.</p><p><b>4. Meet the deadline.</b> Run automatically or Step one turn. Parts wait for occupied tiles. Extra deliveries earn nothing. Rewind keeps the layout. Editing resets the clock and shipment counts. Erasing refunds the full cost.</p><p>Place hint adds one solution step. Pick any work order from the menu.</p>',[['Got it',null,'go']]);
+ for(let i=0;i<5;i++){c=ctx('sample'+i);if(i===0){c.scale(2,2);pcb(3,5)}else if(i%2)machine(i===1?'a':'q',0);else{c.scale(2,2);computer(3,1,i===4)}}
+};
+$('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;$('speed').textContent='Speed ×'+speed;if(timer){clearInterval(timer);timer=setInterval(step,650/speed)}};
+$('level').onchange=e=>{load(+e.target.value);e.target.blur()};
+$('run').onclick=run;$('step').onclick=()=>{halt();step()};$('rewind').onclick=rewind;$('hint').onclick=hint;$('undo').onclick=undo;
+for(let [type,name] of Object.entries(labels)){
+ let b=document.createElement('button');b.id='tool'+type;b.title=name+(prices[type]?' · $'+prices[type]:'');
+ b.innerHTML='<canvas width="48" height="48"></canvas><span>'+name+(prices[type]?' <small>$'+prices[type]+'</small>':'')+'</span>';
+ b.onclick=()=>selectTool(type);$('tools').append(b)
+}
+let rotateButton=document.createElement('button');rotateButton.id='rotate';rotateButton.onclick=spin;$('tools').append(rotateButton);
+for(let p of positions){
+ let b=document.createElement('button');b.dataset.pos=p;b.onclick=()=>build(p);
+ b.oncontextmenu=e=>{e.preventDefault();build(p,true)};
+ $('grid').append(b)
+}
+document.addEventListener('keydown',e=>{
+ if($('modal').open||e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
+ let k=e.key.toLowerCase();
+ if(k==='r')spin();else if(k==='z')undo();else if(/^[1-5]$/.test(k))selectTool('baqsx'[+k-1]);
+ else if(k===' '){e.preventDefault();run()}
+ else if(k==='enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();halt();step()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer){halt();message('Paused while away. Press Run to resume.')}});
+let saved;
+try{saved=JSON.parse(localStorage.getItem('company.assembly.v1'));if(saved&&saved.record)record=saved.record}catch{}
+load(saved&&levels[saved.index]?saved.index:0,saved);
+</script>
+</body>
+</html>

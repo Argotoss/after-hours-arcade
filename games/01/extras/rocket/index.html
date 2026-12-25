@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bottle Rocket Workshop ★ Surfside Science Club</title>
+<meta name="description" content="Build a water bottle rocket, read the sea breeze and hit three floating bullseyes in this free seaside science game. Play offline.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#083966;--deep:#064482;--line:#156ba2}
+body{margin:0;color:var(--ink);font:14px Verdana,Arial,sans-serif;background-color:#1086ba;background-image:radial-gradient(#ffffff30 1px,transparent 1.5px),linear-gradient(#005d9e,#17bdd1);background-size:8px 8px,100% 100%;min-height:100vh;padding:clamp(6px,2.4vw,32px) 10px}
+main{max-width:950px;margin:auto;background:#fffbe0;border:3px solid #073360;box-shadow:0 6px 0 #04376388,0 0 0 3px #98eeff;border-radius:16px;overflow:hidden}
+header{background:repeating-linear-gradient(115deg,#ffffff06 0 14px,#0000 14px 28px),linear-gradient(#1683c4,#004491);padding:16px 21px;display:flex;align-items:center;gap:15px;color:white;border-bottom:3px solid var(--ink)}
+.logo{width:85px;flex-shrink:0;filter:drop-shadow(2px 3px 0 #082f68)}
+.eyebrow,.badge,.strip,.panel h2,.launch,footer{font:bold 12px Verdana,Arial,sans-serif;letter-spacing:1px;text-transform:uppercase}
+.eyebrow{color:#abfaff;letter-spacing:2px}
+h1{font:italic 1000 clamp(28px,5.25vw,53px)/1.07 "Trebuchet MS",Arial,sans-serif;letter-spacing:-2px;color:#ffed59;margin:4px 0;text-shadow:2px 2px #db5c18,3px 4px #042f67;-webkit-text-stroke:.5px #fff3a5}
+.badge{margin-left:auto;background:#ff7842;border:2px dashed #fff6ad;outline:2px solid #f75624;transform:rotate(5deg);padding:7px 10px;line-height:1.45;text-align:center;border-radius:6px;box-shadow:3px 4px #003572}
+.content{padding:12px}
+.strip{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#f7ffff,#a1e5fb);border:2px solid var(--ink);border-radius:8px 8px 0 0;gap:6px;padding:8px 13px;letter-spacing:.6px}
+#stars{color:#fff;color:#fff4ab;text-shadow:1px 1px #13426c,-1px -1px #13426c,1px -1px #13426c,-1px 1px #13426c;font-size:17px}
+#wind{color:#004680}
+.scene{position:relative;overflow:hidden;border:2px solid var(--ink);border-top:0;background:#84e0ff;aspect-ratio:900/390}
+.scene>svg,canvas{position:absolute;width:100%;height:100%;inset:0;display:block}
+#message{min-height:42px;padding:10px 12px;background:#064887;border:2px solid var(--ink);border-top:0;color:white;font-weight:bold;line-height:1.4;border-radius:0 0 8px 8px}
+#message:before{content:'▶ ';color:#ffe550}
+.deck{display:grid;grid-template-columns:1fr 1fr 1.12fr .94fr;gap:9px;margin-top:12px}
+.panel{padding:10px;background:linear-gradient(white,#dcf8ff);border:2px solid var(--line);border-radius:8px;box-shadow:inset 0 -3px #b1dfed}
+.panel h2{margin:0 0 9px;display:flex;justify-content:space-between;align-items:center;gap:5px}
+output{font:bold 17px 'Courier New',monospace;background:#073960;color:#94ffab;padding:2px 6px;border-radius:4px}
+input[type=range]{width:100%;height:25px;margin:2px 0;cursor:pointer;accent-color:#0071be}
+.ends{display:flex;justify-content:space-between;font-size:11px}
+button{color:inherit;cursor:pointer;font:inherit;font-weight:bold;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #d34700;outline-offset:3px}
+button:disabled,input:disabled{cursor:default;opacity:.65}
+.fins{display:flex;gap:4px}
+.fins button{border:1px solid #1e6b9b;box-shadow:0 2px #4584a6;background:linear-gradient(white,#bcecff);border-radius:5px;flex:1;padding:5px 2px;font-size:11px}
+.fins svg{height:27px;width:38px;display:block;margin:auto auto 3px}
+.fins button[aria-pressed=true]{background:#ffdf58;box-shadow:inset 0 2px #e49227;border-color:#98540a}
+.actions{display:flex;flex-direction:column;gap:7px}
+.launch{flex:1;border:2px solid #852411;border-radius:10px;box-shadow:0 4px #93290d,inset 0 2px #ffdf97;color:white;font:bold italic clamp(18px,2.5vw,25px) 'Trebuchet MS',Arial,sans-serif;background:linear-gradient(#ffab36,#ff651f 48%,#ed360e 50%,#ff6519);text-shadow:1px 2px #a72b0b;min-height:59px}
+.launch:active:enabled{transform:translateY(3px);box-shadow:0 1px #93290d}
+.reset{border:0;background:transparent;font-size:12px;color:#064887;text-decoration:underline;padding:7px}
+.tip{font-size:12px;line-height:1.55;margin:13px 3px 1px}
+.tip b{color:#ae3a03}
+footer{display:flex;justify-content:space-between;padding:9px 16px;background:#064887;color:#c1fcff;font-size:10px;gap:8px;align-items:center}
+#best{color:#ffeb65}
+@media(max-width:740px){.deck{grid-template-columns:1fr 1fr}.badge{display:none}.content{padding:7px}header{padding:12px;gap:9px}.logo{width:59px}.eyebrow{font-size:10px;letter-spacing:1px}.strip{font-size:10px;letter-spacing:0;padding:6px 7px}.panel{padding:8px}.panel h2{font-size:11px}.launch{font-size:21px}#message{font-size:12px}.fins button{font-size:10px}.fins svg{width:31px}.deck{gap:7px}.tip{font-size:11px}footer{font-size:9px}}
+@media(max-width:480px){body{padding:7px 5px}main{border-width:2px}.scene{aspect-ratio:900/465}.scene>svg,canvas{object-fit:fill}h1{letter-spacing:-1px;font-size:27px}.strip{flex-wrap:wrap}#stars{font-size:13px}.panel h2{letter-spacing:0}.content{padding:5px}.logo{width:50px}header{padding:10px 8px}.fins{gap:2px}.fins button{padding:6px 1px}.deck{margin-top:7px}footer{letter-spacing:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+<path fill="#ffe52e" stroke="white" stroke-width="3" d="M50 4 60 19 78 9 78 29 98 32 84 49 97 64 77 69 77 90 60 81 49 97 38 81 20 91 21 70 3 65 15 50 2 34 22 30 21 9 40 19Z"/>
+<g transform="rotate(39 50 50)" stroke="#07366a" stroke-width="3" stroke-linejoin="round"><path fill="#ff6222" d="M40 64 50 92 61 64M39 43 27 66 44 61M61 43 73 66 56 61"/><path fill="#f3ffff" d="M50 9Q29 28 40 65H60Q71 28 50 9Z"/><path fill="#fa5930" d="M37 33Q40 18 50 9Q60 18 63 33Z"/><circle cx="50" cy="46" r="7" fill="#33ccff"/></g>
+</svg>
+<div><div class="eyebrow">★ Surfside Science Club ★</div><h1>Bottle Rocket Workshop</h1></div>
+<div class="badge">Summer<br>2004</div>
+</header>
+<div class="content">
+<div class="strip"><span>Target <span id="round">1/3</span> <span id="stars" aria-hidden="true">☆☆☆</span></span><span id="wind">Breeze → 2 m/s</span><span>Shots <span id="shots">0</span></span></div>
+<div class="scene">
+<svg viewBox="0 0 900 390" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#34b0ef"/><stop offset="1" stop-color="#ceffff"/></linearGradient>
+<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#147bbe"/><stop offset=".46" stop-color="#10b3cd"/><stop offset="1" stop-color="#40e7dc"/></linearGradient>
+<linearGradient id="sand" x2="0" y2="1"><stop stop-color="#ffe89a"/><stop offset="1" stop-color="#f8b94c"/></linearGradient>
+<g id="cloud"><path fill="#d9f8ff" d="M0 39Q-2 18 22 20Q25 2 42 11Q69 -16 83 16Q101 13 106 29Q129 27 126 40Z"/><path fill="#fff" d="M0 34Q4 18 23 22Q27 3 43 13Q69 -14 82 18Q101 15 104 31Q117 26 126 35Z"/></g>
+<pattern id="water" width="157" height="43" patternUnits="userSpaceOnUse"><path d="M0 8h32m12 0h8M78 26h43m-72 9h17m73-30h12" stroke="#bffffc" stroke-width="3" opacity=".58" stroke-linecap="round"/><path d="M11 23h21m76-11h29" stroke="#047ca2" stroke-width="3" opacity=".44"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0H900V279H0Z"/>
+<g transform="translate(762 71)"><circle r="56" fill="#fffda1" opacity=".28"/><circle r="45" fill="none" stroke="#fffbae" stroke-width="10" stroke-dasharray="4 11"/><circle r="34" fill="#ffeb50" stroke="#fff6ae" stroke-width="4"/><g stroke="#c57a17" stroke-width="3" fill="none" stroke-linecap="round"><path d="M-11 -7v6M11 -7v6M-12 8Q0 21 12 8"/></g></g>
+<use href="#cloud" x="55" y="46"/><use href="#cloud" transform="translate(368 69) scale(.8)"/><use href="#cloud" transform="translate(571 19) scale(.55)"/><use href="#cloud" transform="translate(829 112) scale(.9)"/>
+<path d="M215 104q8-7 16 1 4-10 15-10m-1 27q7-6 14 0 5-7 12-7M675 124q8-8 15 1 6-10 14-9" fill="none" stroke="#357799" stroke-width="2.5" stroke-linecap="round"/>
+<path fill="#77c8bb" d="M0 270V160Q51 158 97 224Q170 180 234 253Q293 222 337 264Q405 233 457 270ZM606 275Q683 228 747 247Q834 176 900 194V279Z"/>
+<path fill="#48aa99" d="M0 269V215Q61 182 148 248Q184 221 261 272ZM703 273Q790 212 850 241L900 225V275Z"/>
+<path fill="url(#sea)" d="M0 268H900V390H0Z"/><path fill="url(#water)" d="M0 270H900V390H0Z"/>
+<path stroke="#f4ffff" stroke-width="3" d="M0 269H900"/>
+<g transform="translate(844 205)" stroke="#245581" stroke-width="2"><path fill="#fffcce" d="M-14 54 -8 -9H8L15 54Z"/><path fill="#f45038" stroke="none" d="M-11 13 9 2 11 15 -12 27ZM-13 40 12 27 14 42 -14 53Z"/><path fill="#ffe54e" d="M-8 -10V-23H8V-10Z"/><path fill="#f75038" d="M-13 -23 0 -34 13 -23ZM-13 -10H13V-5H-13Z"/><path fill="#326976" d="M-49 61 -30 51 -17 53 -8 48 22 52 33 49 58 61Z"/></g>
+<g transform="translate(315 268)"><path d="M-28 1H28L20 9H-18Z" fill="#a64028"/><path d="M0 -46V1" stroke="#17567b" stroke-width="2"/><path d="M-3 -42 -26 -4H-3Z" fill="#fffbe0"/><path d="M3 -34 23 -4H3Z" fill="#ff7c54"/></g>
+<path fill="url(#sand)" stroke="#fffbee" stroke-width="6" d="M-6 303Q63 283 143 315T250 349Q346 351 400 399H-6Z"/>
+<path fill="#eea646" d="M15 369l9-3 8 4Zm177-15 7-5 5 5Zm-58 21 9-5 15 4Zm141 6 9-6 9 7Z"/>
+<g transform="translate(99 319)" stroke="#24456a" stroke-width="3" stroke-linejoin="round"><ellipse cy="15" rx="60" ry="7" fill="#d79c48" stroke="none"/><path fill="#5385a5" d="M-46 12 -32 0H34L47 12Z"/><path fill="#f6bf37" d="M-24 0 -12 -18H12L24 0Z"/><circle cy="-12" r="7" fill="#b8d7e3"/></g>
+</svg>
+<canvas id="game" width="1800" height="780" role="img" aria-label="Bottle rocket on a beach launch pad facing a floating red and white target"></canvas>
+</div>
+<div id="message" role="status" aria-live="polite">Hit all 3 buoys in as few shots as possible. The dots show your launch direction.</div>
+<div class="deck">
+<div class="panel"><h2><label for="water">Water</label><output id="fill" for="water">45%</output></h2><input id="water" type="range" min="10" max="90" value="45" step="1"><div class="ends"><span>10%</span><span>90%</span></div></div>
+<div class="panel"><h2><label for="angle">Angle</label><output id="degrees" for="angle">56°</output></h2><input id="angle" type="range" min="15" max="80" value="56" step="1"><div class="ends"><span>Low</span><span>High</span></div></div>
+<div class="panel"><h2 id="finlabel">Pick fins</h2><div class="fins" role="group" aria-labelledby="finlabel">
+<button data-fin="0" aria-pressed="false" title="Fast, drifts more"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M18 3 5 27 18 22H22L35 27 22 3Z" fill="#ee4e29" stroke="#153967" stroke-width="2"/><path d="M20 3V24" stroke="white" stroke-width="3"/></svg>Swift</button>
+<button data-fin="1" aria-pressed="true" title="Balanced flight"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M16 3 4 21V27L17 23H23L36 27V21L24 3Z" fill="#1482c8" stroke="#153967" stroke-width="2"/><path d="M20 3V24" stroke="white" stroke-width="3"/></svg>Classic</button>
+<button data-fin="2" aria-pressed="false" title="Less affected by wind"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M15 3 3 14 2 26 18 23H22L38 26 37 14 25 3Z" fill="#62c748" stroke="#153967" stroke-width="2"/><path d="M20 3V24" stroke="white" stroke-width="3"/></svg>Wide</button>
+</div></div>
+<div class="actions"><button class="launch" id="fire">LAUNCH!</button><button class="reset" id="restart">Start over</button></div>
+</div>
+<p class="tip"><b>★ Lab tip</b> &nbsp;Water gives thrust, but too much adds weight. Try about 40% for distance. Swift fins fly faster. Wide fins drift less in the wind. The faded line shows your last shot.</p>
+</div>
+<footer><span>Surfside Science Club • Est. 2004</span><span id="best">Best game —</span></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), ctx=$('game').getContext('2d'), water=$('water'), angle=$('angle'), fire=$('fire'), fins=[...document.querySelectorAll('[data-fin]')];
+ctx.scale(2,2);
+const levels=[[455,2],[625,-3],[803,4]], colors=['#ff5429','#207eda','#70d735'], gravity=234;
+let level=0, shots=0, fin=1, mode='aim', flight=null, trace=[], ghost=[], particles=[], timer=0, t=0, last=0, raf=0, best=0;
+try{best=Number(localStorage.getItem('surfside-rocket-best'))||0}catch{}
+const say=s=>$('message').textContent=s;
+function sync(){
+ const [x,w]=levels[Math.min(level,2)];
+ $('round').textContent=Math.min(level+1,3)+'/3';
+ $('stars').textContent='★'.repeat(level)+'☆'.repeat(3-level);
+ $('wind').textContent='Wind '+(w>0?'→ ':'← ')+Math.abs(w)+' m/s';
+ $('shots').textContent=shots;
+ $('best').textContent='Best game '+(best?best+' shots':'—');
+ $('fill').value=water.value+'%'; $('degrees').value=angle.value+'°';
+ fire.textContent=mode==='done'?'PLAY AGAIN':mode==='fly'?'FLYING…':mode==='hit'?'HIT!':'LAUNCH!';
+ fire.disabled=mode==='fly'||mode==='hit';
+ for(const el of [water,angle,...fins])el.disabled=mode!=='aim';
+ fins.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===fin)));
+ $('game').setAttribute('aria-label','Rocket at '+angle.value+' degrees. Target '+Math.round((x-99)/10)+' metres away. Wind '+Math.abs(w)+' metres per second to the '+(w>0?'right.':'left.'));
+}
+function reset(){
+ level=shots=0;fin=1;water.value=45;angle.value=56;mode='aim';flight=null;ghost=[];trace=[];particles=[];
+ say('Hit all 3 buoys in as few shots as possible. The dots show your launch direction.');sync();
+}
+function launchState(){
+ const a=angle.value*Math.PI/180, v=(430-.102*(water.value-40)**2)*[1.055,1,.958][fin];
+ return {x:99+29*Math.cos(a),y:307-29*Math.sin(a),vx:v*Math.cos(a),vy:-v*Math.sin(a),ax:levels[level][1]*6*[1.42,1,.38][fin],age:0};
+}
+fire.onclick=()=>{
+ if(mode==='done'){reset();return}
+ if(mode!=='aim')return;
+ mode='fly';flight=launchState();trace=[[flight.x,flight.y]];shots++;say('Liftoff!');sync();
+};
+$('restart').onclick=reset;
+water.oninput=angle.oninput=sync;
+fins.forEach((b,i)=>b.onclick=()=>{fin=i;sync()});
+const buoyY=()=>291+Math.sin(t*2.7)*3;
+function burst(x,y,hit){
+ for(let i=0;i<(hit?60:24);i++)particles.push({x,y,vx:Math.random()*190-95,vy:-50-Math.random()*170,life:.45+Math.random()*.55,color:hit?['#ffef4e','#ff522f','#fff','#83ff60'][i%4]:i%2?'#fff':'#86faff'});
+}
+function finish(hit){
+ const p=flight,delta=p.x-levels[level][0];
+ burst(p.x,p.y,hit);flight=null;ghost=trace;trace=[];
+ if(hit){
+   level++;ghost=[];
+   if(level===3){
+     mode='done';if(!best||shots<best){best=shots;try{localStorage.setItem('surfside-rocket-best',String(best))}catch{}}
+     say('★ All three targets hit in '+shots+' shots! '+(shots===3?'Perfect round!':'Can you do it in fewer?'));
+   }else{mode='hit';timer=1.05;say('Bullseye! Watch for a change in the breeze.')}
+ }else{
+   mode='aim';const far=delta>0;
+   say((p.x>932?'Beyond the bay! ':Math.max(1,Math.round(Math.abs(delta)/10))+' m '+(far?'long! ':'short! '))+(far?'Try a steeper angle or add more water.':'Try 40% water, a 45° angle or Swift fins.'));
+ }
+ sync();
+}
+function step(dt){
+ t+=dt;
+ if(mode==='fly'){
+   const p=flight;p.age+=dt;p.x+=p.vx*dt+.5*p.ax*dt*dt;p.y+=p.vy*dt+.5*gravity*dt*dt;p.vx+=p.ax*dt;p.vy+=gravity*dt;
+   const prev=trace[trace.length-1];if(Math.hypot(p.x-prev[0],p.y-prev[1])>7)trace.push([p.x,p.y]);
+   if(Math.hypot(p.x-levels[level][0],p.y-buoyY())<35)finish(true);
+   else if(p.y>=312||p.x>932||p.x<0)finish(false);
+ }else if(mode==='hit'&&(timer-=dt)<=0){mode='aim';say('Target '+(level+1)+' is ready. Check the wind and adjust your aim.');sync()}
+ for(const q of particles){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=320*dt;q.life-=dt}
+ particles=particles.filter(q=>q.life>0);
+}
+function disk(x,y,r,c,stroke){
+ ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}
+}
+function poly(pts,c,s='#073763'){
+ ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.strokeStyle=s;ctx.lineWidth=2;ctx.stroke();
+}
+function rocket(x,y,a,jet){
+ ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.lineJoin='round';
+ if(jet){poly([[-23,-4],[-49-Math.random()*18,0],[-23,4]],'#bffaff','#fff')}
+ const d=[13,17,21][fin];
+ for(const sign of [-1,1])poly([[-5,sign*8],[-23,sign*d],[-27,sign*d],[-22,sign*4]],colors[fin]);
+ poly([[-26,-5],[-19,-5],[-12,-11],[13,-11],[21,-7],[21,7],[13,11],[-12,11],[-19,5],[-26,5]],'#e4fcff');
+ ctx.fillStyle='#22a9e3';ctx.fillRect(-13,-9,30*water.value/100,18);
+ poly([[14,-11],[33,0],[14,11]],'#ff5729');
+ ctx.fillStyle='white';ctx.fillRect(-11,-7,22,3);ctx.fillStyle='#073763';ctx.fillRect(-27,-6,5,12);
+ disk(5,1,5,'#ffec58','#084b85');ctx.restore();
+}
+function path(points,old){
+ if(!points.length)return;
+ ctx.save();ctx.setLineDash(old?[5,7]:[3,6]);ctx.strokeStyle=old?'#174b8377':'#ffffffde';ctx.lineWidth=old?2.5:3;ctx.lineCap='round';ctx.beginPath();
+ points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();ctx.restore();
+}
+function label(x,y,str){
+ ctx.save();ctx.font='bold 17px Verdana, sans-serif';ctx.textAlign='center';ctx.lineWidth=5;ctx.lineJoin='round';ctx.strokeStyle='#fff';ctx.strokeText(str,x,y);ctx.fillStyle='#073963';ctx.fillText(str,x,y);ctx.restore();
+}
+function draw(){
+ ctx.clearRect(0,0,900,390);
+ path(ghost,true);path(trace,false);
+ if(mode!=='done'&&mode!=='hit'){
+   const x=levels[level][0],y=buoyY();
+   ctx.save();ctx.translate(x,y);
+   ctx.fillStyle='#00649680';ctx.beginPath();ctx.ellipse(0,26,47,6,0,0,7);ctx.fill();
+   poly([[-40,15],[40,15],[32,26],[-32,26]],'#ffbc13');
+   disk(0,0,29,'#fff','#063a6a');disk(0,0,24,'#ed352a');disk(0,0,16,'white');disk(0,0,9,'#f22c23');
+   label(0,-43,Math.round((x-99)/10)+' m');ctx.restore();
+ }
+ if(mode==='aim'){
+   const p=launchState();
+   for(let i=1;i<=8;i++){const u=i*.045;disk(p.x+p.vx*u+.5*p.ax*u*u,p.y+p.vy*u+.5*gravity*u*u,3.8,'#fff','#146297')}
+   rocket(p.x,p.y,-angle.value*Math.PI/180,false);
+ }else if(flight){
+   const p=flight;if(p.y<0)label(Math.min(855,p.x),23,'▲ '+Math.ceil(-p.y/10)+' m');
+   else rocket(p.x,p.y,Math.atan2(p.vy,p.vx),p.age<.42);
+ }
+ for(const q of particles){ctx.globalAlpha=Math.min(1,q.life*3);disk(q.x,q.y,3.4,q.color)}ctx.globalAlpha=1;
+ if(mode==='done'){
+   ctx.fillStyle='#07396ce8';ctx.fillRect(221,116,458,119);
+   ctx.strokeStyle='#fff48b';ctx.lineWidth=4;ctx.strokeRect(221,116,458,119);
+   ctx.textAlign='center';ctx.fillStyle='#ffea53';ctx.font='italic bold 40px Trebuchet MS, sans-serif';ctx.fillText('★  Rocket Ace!  ★',450,170);
+   ctx.font='bold 23px Verdana, sans-serif';ctx.fillStyle='white';ctx.fillText('3 targets • '+shots+' shots',450,210);
+ }
+}
+function frame(now){
+ if(document.hidden)return;
+ let dt=last?Math.min((now-last)/1000,.065):0;last=now;
+ while(dt>0){const h=Math.min(dt,1/120);step(h);dt-=h}
+ draw();raf=requestAnimationFrame(frame);
+}
+function visibility(){cancelAnimationFrame(raf);last=0;if(!document.hidden)raf=requestAnimationFrame(frame)}
+document.addEventListener('visibilitychange',visibility);sync();visibility();
+</script>
+</body>
+</html>

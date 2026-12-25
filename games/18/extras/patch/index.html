@@ -1,0 +1,36 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Patch Bay • Studio 04</title><meta name=description content="Solve studio routing clues and connect four colorful patch cables in a retro recording console.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151917;color:#eee5cd;font:15px monospace}main{max-width:680px;margin:6vh auto;padding:20px}header,footer,.row{display:flex;align-items:center;justify-content:space-between}header,footer{letter-spacing:2px;color:#edaa64;font-size:12px}h1{font:900 clamp(46px,10vw,80px)/1 Arial;letter-spacing:-3px;margin:24px 0 8px}p{color:#bbbdae;line-height:1.55}section{position:relative;background:repeating-linear-gradient(#303531 0 2px,#323733 2px 4px);border:4px ridge #555a50;border-radius:10px;padding:12px 0;margin:24px 0;box-shadow:0 12px 25px #0005}.row{height:68px;border-bottom:1px solid #171a1777}button{background:none;color:inherit;font:bold 15px monospace;border:0;cursor:pointer;padding:10px;display:flex;align-items:center;gap:8px}button:hover,button[aria-pressed=true]{background:#ffffff19;color:white;border-radius:6px}i{display:block;width:24px;height:24px;border-radius:50%;background:#101211;border:5px solid var(--c,#ccc4b1);box-shadow:0 0 0 3px #161815,inset 0 3px 4px black}svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 5px 2px #0009)}article{background:#e7daba;color:#292d28;padding:18px;line-height:1.7;box-shadow:3px 4px #0005}footer{margin-top:20px;letter-spacing:0}footer button{background:#ef9c55;color:#1c211d;border-radius:4px}small{color:#94daa2}
+</style>
+<main><header>STUDIO 04 <small>● LIVE ROOM</small></header><h1>PATCH BAY</h1><p>Select an input, then its destination. Tap a connected input to unplug it.</p><section id=panel></section><article id=notes></article><footer><span id=statusline></span><button onclick="reset()">↻ Reshuffle</button></footer></main>
+<script>
+const sources=['Vox','Bass','Keys','Drums'],outs=['Tape','Echo','Room','Radio'],colors=['#fa805e','#f2ca59','#65d7c6','#b39aff']
+let target=[],links,active
+function reset(){
+let next
+do{next=[0,1,2,3]
+for(let i=3;i;i--){let j=Math.floor(Math.random()*(i+1));[next[i],next[j]]=[next[j],next[i]]}
+}while(String(next)==String(target))
+target=next;links=Array(4).fill(-1);active=-1
+let [a,b,c]=target.map(x=>sources[x])
+notes.innerHTML='<b>ENGINEER’S NOTES</b><br>01 &nbsp; '+a+' goes straight to Tape.<br>02 &nbsp; '+b+' sits immediately above '+c+' on the output list.<br>03 &nbsp; '+c+' skips Radio.'
+panel.innerHTML=sources.map((s,i)=>'<div class=row><button style="--c:'+colors[i]+'" onclick="pick('+i+')">'+s+'<i></i></button><button onclick="route('+i+')"><i></i>'+outs[i]+'</button></div>').join('')+'<svg></svg>'
+draw()}
+function pick(i){active=links[i]>=0||active===i?-1:i;links[i]=-1;draw()}
+function route(j){if(active<0){statusline.textContent='Pick an input first';return}
+let old=links.indexOf(j);if(old>=0)links[old]=-1
+links[active]=j;active=-1;draw()}
+function draw(){
+let svg=panel.querySelector('svg'),r=svg.getBoundingClientRect(),ports=panel.querySelectorAll('i'),paths='',count=0,ok=0
+function pos(i){let b=ports[i].getBoundingClientRect();return [b.left-r.left+12,b.top-r.top+12]}
+links.forEach((j,i)=>{
+ports[2*i].parentNode.setAttribute('aria-pressed',active===i)
+if(j<0)return
+count++;if(target[j]===i)ok++
+let [x,y]=pos(i*2),[u,v]=pos(j*2+1)
+paths+='<path d="M'+x+' '+y+' C'+(x+45)+' '+(y+36)+' '+(u-45)+' '+(v+36)+' '+u+' '+v+'" stroke="'+colors[i]+'" fill="none" stroke-width="8" stroke-linecap="round"/>'
+})
+svg.innerHTML=paths
+statusline.textContent=ok===4?'● On air! All routes correct':count===4?ok+' correct • Try again':active<0?count+' / 4 patched':sources[active]+' → Pick output'}
+onresize=draw;reset()
+</script></html>

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fieldbook — An atlas of alien languages</title>
+<meta name="description" content="Decipher three living languages through spatial diagrams, then compose a greeting across species in this interactive field atlas.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e29;--red:#b23b1d;--rule:#b6b7a4;--paper:#f5f0df;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{margin:0;color:var(--ink);background:repeating-linear-gradient(86deg,#68512004 0 1px,transparent 1px 5px),radial-gradient(ellipse at 38% 30%,#faf6e9,#efe8d5);min-height:100vh;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1190px,93%);margin:auto;padding:26px 0}
+header,nav,footer,.line,.actions,.strip{display:flex;align-items:center;justify-content:space-between}
+header{padding-bottom:20px;gap:12px}
+h1,h2,p{margin:0}
+h1,h2,.quote,.reading{font-family:Georgia,'Times New Roman',serif;font-weight:400}
+h1{font-size:clamp(36px,4vw,55px);letter-spacing:-.06em;line-height:1}
+.brand,.progress{display:flex;align-items:center;gap:14px}
+.small,footer,.strip,.num{font:11px/1.5 var(--mono);letter-spacing:.11em;text-transform:uppercase}
+.brand .small{max-width:176px;border-left:1px solid var(--rule);padding-left:18px;margin-left:6px}
+button{color:inherit;background:none;border:0;cursor:pointer;font:inherit;padding:0;touch-action:manipulation}
+button:hover{color:var(--red)}
+button:focus-visible{outline:3px solid #e78334;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+.reset{font-size:14px;border:1px solid var(--rule);border-radius:30px;padding:8px 15px}
+nav{border-block:1px solid var(--ink)}
+nav button{flex:1;display:flex;align-items:center;gap:14px;text-align:left;padding:15px 14px;font:18px Georgia,serif;position:relative}
+nav button+button{border-left:1px solid var(--rule)}
+nav button[aria-current]{background:#e8dfc9;color:var(--red);box-shadow:inset 0 -3px var(--red)}
+.num{font-size:12px}.mark{margin-left:auto;font:14px var(--mono)}
+article{display:grid;grid-template-columns:1.55fr 1fr;gap:clamp(24px,4vw,64px);padding:30px 0 26px;align-items:start}
+.plate{overflow:hidden;background:#112f2d;color:#dfead5;border-radius:6px;box-shadow:0 3px 5px #34291324;position:relative}
+.strip{padding:16px 21px;color:#c4d6c1;font-size:10px}
+.strip b{color:#ffa375}
+#stage svg{width:100%;display:block;touch-action:none;user-select:none;cursor:crosshair}
+#stage.done svg{cursor:default;touch-action:auto}
+.controls{display:flex;gap:6px;padding:14px 18px 18px;border-top:1px solid #aac3aa45}
+.controls button{flex:1;color:#d7e3cf;border:1px solid #9bb19b68;border-radius:4px;padding:10px 0;font:13px var(--mono)}
+.controls button:hover,.controls [aria-pressed=true]{color:#ffb18d;background:#ec734315;border-color:#fd925f}
+.controls button:focus-visible{outline-color:#ffb18d}
+.caption{font:italic 16px/1.4 Georgia,serif;margin:13px 0;text-align:center}
+.eyebrow{color:var(--red);display:flex;align-items:center;gap:10px}
+.eyebrow:before{content:'';width:8px;height:8px;background:var(--red);transform:rotate(45deg)}
+h2{font-size:clamp(38px,4.2vw,60px);letter-spacing:-.05em;line-height:1.06;margin:12px 0}
+.desc{font-size:15px;max-width:45ch;color:#42524a}
+.samples{border-block:1px solid var(--rule);margin:22px 0;padding:14px 0 17px}
+.traces{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-top:8px}
+.traces>div+div{border-left:1px dashed var(--rule)}
+.traces svg{display:block;width:100%;height:78px}
+.reading{font-size:17px;font-style:italic;display:block}
+.quote{font-size:clamp(23px,2.1vw,30px);line-height:1.2;margin:8px 0 16px;letter-spacing:-.025em}
+.actions{gap:12px}
+.primary{padding:14px 18px;background:var(--red);color:#fff8e6;flex:1;text-align:left;display:flex;justify-content:space-between;border-radius:4px;font-weight:600;font-size:15px}
+.primary:hover{background:#913017;color:white}
+.hint{padding:12px;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+#note{font-size:14px;margin-top:12px;color:var(--red)}
+.reveal{border-left:3px solid var(--red);padding:0 0 0 14px;margin:16px 0;font:italic 19px/1.4 Georgia,serif}
+footer{border-top:1px solid var(--rule);padding-top:15px;font-size:10px;color:#546258}
+.row{display:flex;align-items:center;margin-bottom:8px;gap:5px}
+.row span{width:24%}.row button{flex:1;border:1px solid var(--rule);border-radius:4px;padding:9px 0;font-size:13px}
+.row [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#composer{margin:18px 0}
+@media(max-width:850px){article{gap:22px;grid-template-columns:1.25fr 1fr}.brand .small{display:none}nav button{font-size:16px;gap:8px;padding:12px 8px}.controls button{font-size:12px}}
+@media(max-width:700px){main{width:92%;padding:14px 0}article{display:flex;flex-direction:column;gap:0;padding:16px 0}aside,.left{width:100%}.brand{gap:6px}.brand svg{width:32px}.progress{gap:6px}.progress .small{font-size:9px}.reset{font-size:12px;padding:7px}.progress .word{display:none}nav button{font-size:15px;display:block;text-align:center;padding:8px 0}.num{display:block;font-size:10px}.mark{display:none}.strip{padding:10px 12px;font-size:9px}.controls{padding:10px}.caption{font-size:14px;margin:9px 0 18px}.samples{margin:14px 0}.traces svg{height:65px}h2{margin:8px 0}.desc{font-size:14px}footer{letter-spacing:.04em;font-size:9px}.left{max-width:530px;align-self:center}header{padding-bottom:12px}.reading{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg id="seal" width="46" height="46" viewBox="-25 -25 50 50" aria-hidden="true"></svg><h1>Fieldbook</h1><span class="small">An atlas of<br>alien languages</span></div>
+<div class="progress"><div class="small" id="count"></div><button class="reset" id="restart">↺ Restart</button></div>
+</header>
+<nav aria-label="Plates" id="nav"></nav>
+<article>
+<div class="left">
+<div class="plate"><div class="strip"><span id="fig"></span><b id="mode"></b></div><div id="stage"></div><div class="controls" id="controls"></div></div>
+<p class="caption" id="caption"></p>
+</div>
+<aside id="page"></aside>
+</article>
+<footer><span>Fieldbook &nbsp; / &nbsp; Xenolinguistics</span><span id="folio"></span></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const group=(x,y,s,a=0,k=1)=>'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+k+')">'+s+'</g>';
+const path=(d,c='#b7d5b7',w=1,fill='none',op=1)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="'+fill+'" opacity="'+op+'" stroke-linecap="round" stroke-linejoin="round"/>';
+const circle=(x,y,r,c,w=1,f='none',dash='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="'+c+'" stroke-width="'+w+'" fill="'+f+'" stroke-dasharray="'+(dash||'none')+'"/>';
+const orange='#ff9061', mint='#b8d7bd', night='#102f2d', rust='#b23b1d';
+$('seal').innerHTML=repeat(17,i=>group(0,0,path('M-2 -8 Q-5 -15 0 -23 Q4 -12 2 -8Z',rust,1,rust),i*360/17))+circle(0,0,5,night,1,night);
+const field='<defs><radialGradient id="sea"><stop stop-color="#28534a"/><stop offset="1" stop-color="#112f2d"/></radialGradient><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#92b9ac" stroke-width=".6" opacity=".21"/><circle r="1.25" fill="#9ec6b5" opacity=".35"/></pattern></defs><rect width="640" height="440" fill="url(#sea)"/><rect width="640" height="440" fill="url(#grid)"/>'+
+repeat(2,j=>group(0,j*439,repeat(61,i=>path('M'+(20+i*10)+' 0v'+((j?-1:1)*(i%5?5:12)),mint,.8,'none',.55))))+
+repeat(4,i=>group(i%2?602:38,i<2?39:401,path('M-9 0H9M0 -9V9',mint,1)))+
+repeat(140,i=>circle((i*179.53)%640,(i*i*31.43)%440,i%4*.37,'none',0,'#def8c440'));
+function choir(){
+return group(258,220,
+repeat(68,i=>group(0,0,path('M0 -130q'+(i%2?12:-12)+' -26 '+(7*Math.sin(i))+' '+(-35-22*Math.sin(i*3)),'#9cc8a6',.8,'none',.65)+circle(0,-168-15*Math.cos(i),i%4*.6,mint,.7),i*360/68))+
+repeat(24,i=>group(0,0,path('M0 -45C-5 -72 -39 -107 -14 -142Q-1 -165 13 -145C30 -117 6 -80 0 -45',mint,1.3,'#41705e',.86)+repeat(7,j=>path('M0 -53 Q'+(j*6-18)+' -105 '+(j*3-9)+' -143',mint,.65,'none',.66))+circle(0,-133,5,night,1,'#e4e6ad')+circle(0,-133,2,night,1,night),i*15))+
+circle(0,0,145,'#ebeabe',2)+circle(0,0,114,mint,1,'none','2 5')+
+repeat(13,i=>group(0,0,path('M0 -28 Q-40 -63 -12 -102 Q14 -122 20 -86 Q24 -57 0 -28',mint,1,'#21493e')+repeat(5,j=>path('M0 -37Q'+(8*j-26)+' -72 0 -100',mint,.7))+circle(0,-88,5,mint,1),i*360/13))+circle(0,0,43,mint,1.5,night)+circle(0,0,38,mint,1,'none','1 4'));
+}
+function vey(){
+const wing=path('M-20 1C-54 -63 -169 -203 -243 -175C-278 -134 -173 -43 -20 1Z',mint,1.7,'#2a584c')+
+repeat(24,i=>path('M-20 0 Q-151 '+(-22-i*6)+' '+(-242+58*Math.sin(i/9))+' '+(-171+i*4.2),mint,.85,'none',.7))+
+repeat(12,i=>path('M-40 0Q-112 '+(-1*i*9)+' -210 '+(-98-i*6),'#edebc3',.75))+
+path('M-11 0 Q77 -153 152 -159 Q206 -159 155 -86 Q121 -24 -11 0',mint,1.5,'#356355')+
+repeat(20,i=>path('M0 0 Q'+(32+i*5)+' -89 '+(145+i)+' '+(-153+i*3),mint,.85))+
+repeat(13,i=>circle(-217+i*11,-152+i*7,4+i%4,mint,1,'#1d453a'))+
+path('M128 0Q210 -98 265 -58 Q278 -41 258 -43Q245 -51 261 -54M145 0 Q216 -48 259 -15',mint,1.6);
+return group(320,220,wing+'<g transform="scale(1 -1)">'+wing+'</g>'+repeat(25,i=>group(-232+i*16,0,'<ellipse rx="16" ry="'+(7+i*.93)+'" fill="#254e41" stroke="#c6d9ac"/>'))+circle(150,0,17,mint,2,night)+circle(156,0,7,'#e6dfaa',1,'#e6dfaa')+circle(0,0,86,mint,2,night)+circle(0,0,80,mint,1,'none','1 5'));
+}
+function ossin(){
+const horn=repeat(36,i=>group(0,0,path('M-12 -46Q-41 -96 -8 -145Q17 -179 26 -147Q29 -107 0 -46',mint,1,'#214737')+path('M0 -49Q-20 -123 16 -153',mint,.8)+circle(11,-139,6,'#eae6af',1),i*6-102,.74+.21*Math.sin(i*.43)))+repeat(12,i=>circle(0,0,51+i*3.4,mint,.85,i===0?night:'none'));
+return group(173,220,horn,-90)+group(467,220,horn,90)+repeat(8,i=>path('M261 '+(186+i*10)+' Q320 '+(229-i*3)+' 379 '+(186+i*10),mint,.85));
+}
+const plates=[choir(),vey(),ossin()];
+const guest=(c=orange)=>path('M0 -19C-20 -8 -18 13 0 19C18 13 20 -8 0 -19Z',c,2,c)+path('M0 -10V10M-6 0H6',night,2.5);
+const arrow=(c=orange)=>path('M0 29V-24M-17 -6L0 -29L17 -6M-11 14L0 3L11 14',c,5);
+const mouth=(c=orange)=>path('M15 -22Q-27 0 15 22M21 -11Q3 0 21 11',c,5)+circle(-17,0,3,c,1,c);
+const data=[
+{tab:'Silt Choir',name:'The Silt Choir',habitat:'Brackish shallows',type:'Membrane script',desc:'A colony of a thousand soft bodies speaks through a single skin. Each low note leaves a ring of mucus on the sand.',examples:['A seed in our care','A seed on its own'],ask:'The stranger is under our protection.',move:'Drag the orange stranger to a circle or choose a position below.',hint:'See how the ring wraps around the seed in the first trace? Put the stranger where the skin surrounds it.',aha:'The membrane is a promise. Once the Choir draws you inside its word, it has to feed you.',wrong:['','On the skin, the stranger is still negotiating. Find a place completely enclosed.','In open water the stranger has no one to guard it.']},
+{tab:'Vey',name:'The Vey',habitat:'Upper atmosphere',type:'Directional script',desc:'A Vey hangs motionless in a rising wind. Watch the little spine between its wings. The eye is on the right.',examples:['We saw the rain','We will see rain'],ask:'We will meet again.',move:'Turn the spine by pointing anywhere on the plate or choosing a direction.',hint:'Time runs along the body. The second trace points toward the tail, away from the eye.',aha:'A Vey flies facing yesterday. Only the past is visible. Tomorrow always approaches from behind.',wrong:['Straight up holds the instant still. Find the bearing of an event yet to come.','Toward the eye, the meeting is already a memory.','Down points into dreams. Look at the second rain trace again.','']},
+{tab:'Ossin',name:'The Ossin',habitat:'Limestone hollows',type:'Paired script',desc:'An Ossin has no voice of its own. Two shells lend each other their echoes. The space between their mouths carries the verb.',examples:['We share salt','We keep our salt'],ask:'We share the water.',move:'Tap either shell to turn its mouth. Both mouths can turn independently.',hint:'The curved marks open like cups. Make both openings face the space between the shells.',aha:'Sharing happens in the air neither shell owns. An Ossin cannot say “ours” alone.',wrong:['The sound passes from left to right. How could both voices meet in the middle?','','The shells are keeping the water apart. Turn both mouths.','The sound passes from right to left. Let the two voices meet.']},
+{tab:'Greeting',name:'First contact',habitat:'Contact print',type:'Composite script',desc:'Three species are listening. Set the stranger, the spine and the mouths in one diagram. Each speaks a different part of your greeting.',ask:'You are safe with us. Tomorrow we share breath.',hint:'Enclose your guest, aim the spine away from the Vey’s eye, and open the two mouths toward each other.',aha:'A ripple crosses the water. A spine turns west. Two shells open. The reply is your greeting, with you inside the ring.'}
+];
+const positions=['Heart','Skin','Outside'], bearings=['Up','Right','Down','Left'], voices=['Pass right','Meet','Part','Pass left'];
+let page=0, values=[2,0,2], solved=[false,false,false,false], message=[2,1,2], hintOpen=false;
+const target=[0,3,1], pad=i=>String(i+1).padStart(2,'0');
+const specimen=(i,v)=>{
+let ink=night, drawing='';
+if(i===0)drawing=repeat(3,j=>circle(-7,0,26+j*3,ink,j===1?1.8:.8))+group(v?42:-7,0,guest(rust),0,.62);
+if(i===1)drawing=path('M-51 0H44M-42 -5L-51 0L-42 5',ink,1.5)+circle(45,0,5,ink,1.5,ink)+circle(0,0,29,ink,1.2,'#f5f0df')+group(0,0,arrow(rust),v?270:90,.72);
+if(i===2)drawing=group(-29,0,mouth(rust),v?180:0,.74)+group(29,0,mouth(rust),v?0:180,.74)+repeat(3,j=>circle(0,j*7-7,1.5,ink,1,ink));
+return '<svg viewBox="-65 -39 130 78" role="img" aria-label="'+[['Seed inside ring','Seed outside ring'],['Spine points right toward eye','Spine points left toward tail'],['Mouths face each other','Mouths face apart']][i][v]+'">'+drawing+'</svg>';
+};
+const pin=(x,y,j,active)=>group(x,y,circle(0,0,30,active?orange:'#dbe9c8',2,night,active?'':'4 5')+(active?guest():circle(0,0,3,mint,1,mint))+'<text x="0" y="52" text-anchor="middle" fill="#fff5df" stroke="#102f2d" stroke-width="5" paint-order="stroke" font-family="monospace" font-size="16">'+['I','II','III'][j]+'</text>');
+const compass=v=>group(320,220,repeat(4,j=>group(0,0,circle(0,-182,14,v===j?orange:mint,1.5,night)+path('M-5 -180L0 -186L5 -180',j===v?orange:mint,2),j*90))+group(0,0,arrow(),v*90,1.9));
+const pair=(v,x=173,y=220,k=1.36)=>group(x,y,mouth(),v&2?180:0,k)+group(640-x,y,mouth(),v&1?180:0,k);
+function printGreeting(){
+const [p,t,m]=message;
+return group(320,220,repeat(48,i=>group(0,0,path('M-7 -139Q-16 -179 0 -196Q17 -179 7 -139',mint,.9,'#285448')+path('M0 -139V-190',mint,.75)+circle(0,-172,3,mint,1,night),i*7.5))+
+circle(0,0,151,mint,2)+circle(0,0,133,mint,1,'none','2 4')+circle(0,0,108,mint,2)+circle(0,0,102,mint,1)+circle(0,-49,39,mint)+group(0,-49,arrow(),90*t,.9)+circle(49,-49,4,mint,1,mint)+
+repeat(2,j=>group(j?93:-93,0,path('M0 -51Q-20 0 0 51M7 -47Q-9 0 7 47',mint,1),j?180:0)))+
+group(320+[0,108,235][p],220,guest(),0,.9)+pair(m,282,271,.92);
+}
+const button=(txt,attr='')=>'<button '+attr+'>'+txt+'</button>';
+function nav(){
+let count=solved.slice(0,3).filter(Boolean).length;
+$('count').innerHTML=count+' / 3 <span class="word">decoded</span>';
+$('nav').innerHTML=data.map((d,i)=>button('<span class="num">'+pad(i)+'</span>'+d.tab+'<span class="mark">'+(solved[i]?'✓':i===3&&count<3?'◇':'')+'</span>','data-page="'+i+'" '+(i===page?'aria-current="page" ':'')+(i===3&&count<3?'disabled title="Decode all three plates to compose a greeting"':''))).join('');
+$('folio').textContent='Plate '+pad(page)+' of 04';
+}
+function draw(){
+let v=values[page], d=data[page], locked=solved[page], art=plates[page]||'',label='';
+if(page===0){
+art+=path('M289 220H519',mint,1.2)+[258,403,548].map((x,i)=>pin(x,220,i,i===v)).join('');
+label='The stranger is at '+positions[v];
+}else if(page===1){
+art+=compass(v);label='Spine pointing '+bearings[v];
+}else if(page===2){
+art+=pair(v);label='Left mouth faces '+(v&2?'left':'right')+'. Right mouth faces '+(v&1?'left':'right');
+}else{
+art=printGreeting();label='Guest at '+positions[message[0]]+', spine '+bearings[message[1]]+', mouths '+voices[message[2]];
+}
+$('stage').className=locked||page===3?'done':'';
+$('stage').innerHTML='<svg viewBox="0 0 640 440" role="img" aria-label="'+label+'">'+field+art+'</svg>';
+$('mode').textContent=locked?'✓ Deciphered':page===3?'Compose':d.type;
+$('fig').textContent='Fig. '+pad(page)+' · '+d.habitat;
+$('caption').textContent=locked?(page===3?'The greeting returns.':'Translation confirmed.'):page===3?'The three marks form a single utterance.':d.move;
+const controls=$('controls');
+controls.style.display=locked||page===3?'none':'flex';
+if(!locked&&page<3){
+const options=[['I · Heart','II · Skin','III · Outside'],['↑ Up','→ Right','↓ Down','← Left'],['↻ Left mouth','↻ Right mouth']][page];
+if(controls.dataset.plate!==String(page)){
+controls.dataset.plate=page;
+controls.innerHTML=options.map((name,i)=>button(name,'data-pick="'+i+'"')).join('');
+}
+Array.from(controls.children).forEach((el,i)=>{
+if(page<2)el.setAttribute('aria-pressed',String(i===v));
+else el.setAttribute('aria-label','Turn '+(i?'right':'left')+' mouth, currently facing '+(v&(i?1:2)?'left':'right'));
+});
+}
+if(page===3&&!locked){
+$('composer').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(message[+el.dataset.row]===+el.dataset.choice)));
+}
+}
+function render(){
+nav();hintOpen=false;
+const d=data[page], done=solved[page], final=page===3;
+const headings=['Choose a position','Choose a direction','Turn the mouths','Build a greeting'];
+let html='<div class="eyebrow small">'+(done?(final?'Reply received':'Field note '+pad(page)):'Plate '+pad(page)+' &nbsp; / &nbsp; '+headings[page])+'</div><h2>'+(final&&done?'They answered.':d.name)+'</h2><p class="desc">'+(final&&done?'Your first sentence has crossed three worlds.':d.desc)+'</p>';
+if(!final)html+='<section class="samples"><div class="small">Translated traces</div><div class="traces">'+d.examples.map((ex,i)=>'<div>'+specimen(page,i)+'<span class="reading">“'+ex+'”</span></div>').join('')+'</div></section>';
+if(final)html+='<div style="height:20px"></div>';
+html+='<div class="small">'+(done?'Your reading':final?'Compose this message':'Say this')+'</div><p class="quote">“'+d.ask+'”</p>';
+if(final&&!done)html+='<div id="composer">'+[positions,bearings,voices].map((opts,j)=>'<div class="row" role="group" aria-label="'+['Guest','Spine','Mouths'][j]+'"><span class="small">'+['Guest','Spine','Mouths'][j]+'</span>'+opts.map((name,i)=>button(j===2?['→ →','→ ←','← →','← ←'][i]:name,'data-row="'+j+'" data-choice="'+i+'" aria-label="'+name+'" title="'+name+'"')).join('')+'</div>').join('')+'</div>';
+if(done)html+='<p class="reveal">'+d.aha+'</p>';
+const next=solved.slice(0,3).findIndex(s=>!s);
+let action=done?(final?'Start a new fieldbook':next===-1?'Open greeting':'Next · '+data[next].tab):final?'Send greeting':'Check translation';
+html+='<div class="actions">'+button(action+'<span aria-hidden="true">→</span>','class="primary" id="check"')+(done?'':button('Hint','class="hint" id="hint" aria-expanded="false" aria-controls="note"'))+'</div><div id="note" role="status" aria-live="polite"></div>';
+$('page').innerHTML=html; draw();
+}
+function clearNote(){
+$('note').textContent='';hintOpen=false;
+if($('hint')){$('hint').textContent='Hint';$('hint').setAttribute('aria-expanded','false')}
+}
+function change(i){
+if(solved[page]||page>2)return;
+values[page]=page===2?values[page]^(i?1:2):i;
+clearNote();draw();
+}
+function go(i){
+page=i;render();window.scrollTo(0,0);
+}
+function restart(){
+values=[2,0,2];message=[2,1,2];solved.fill(false);go(0);
+}
+$('restart').onclick=restart;
+$('nav').onclick=e=>{const el=e.target.closest('button');if(el&&!el.disabled)go(+el.dataset.page)};
+$('controls').onclick=e=>{const el=e.target.closest('button');if(el)change(+el.dataset.pick)};
+$('page').onclick=e=>{
+const el=e.target.closest('button');if(!el)return;
+if(el.hasAttribute('data-row')){message[+el.dataset.row]=+el.dataset.choice;clearNote();draw();return}
+if(el.id==='hint'){
+hintOpen=!hintOpen;el.textContent=hintOpen?'Hide hint':'Hint';el.setAttribute('aria-expanded',String(hintOpen));$('note').textContent=hintOpen?data[page].hint:'';return;
+}
+if(el.id!=='check')return;
+if(solved[page]){
+if(page===3){restart();return}
+const next=solved.slice(0,3).findIndex(s=>!s);go(next===-1?3:next);return;
+}
+clearNote();
+if(page===3){
+const miss=message.findIndex((v,i)=>v!==target[i]);
+if(miss!==-1){
+$('note').textContent=['The guest is still exposed. Recall the Choir’s promise.','The moment is wrong. Which way does tomorrow lie?','The breath has to meet between the mouths.'][miss];return;
+}
+}else if(values[page]!==target[page]){$('note').textContent=data[page].wrong[values[page]];return}
+solved[page]=true;render();$('check').focus({preventScroll:true});$('page').scrollIntoView({block:'nearest'});
+};
+let held=null;
+const stage=$('stage');
+function locate(e){
+const rect=stage.getBoundingClientRect();
+const x=(e.clientX-rect.left)*640/rect.width,y=(e.clientY-rect.top)*440/rect.height;
+if(page===0)return x<330.5?0:x<475.5?1:2;
+if(page===1)return (Math.round(Math.atan2(x-320,220-y)*2/Math.PI)+4)%4;
+return x<320?0:1;
+}
+stage.onpointerdown=e=>{
+if(solved[page]||page===3||held!==null||e.button!==0)return;
+held=e.pointerId;stage.setPointerCapture(held);
+if(page!==2)change(locate(e));
+};
+stage.onpointermove=e=>{
+if(held!==e.pointerId||page>=2||document.hidden)return;
+const v=locate(e);if(v!==values[page])change(v);
+};
+stage.onpointerup=e=>{
+if(held!==e.pointerId)return;held=null;
+const v=locate(e);if(page===2||v!==values[page])change(v);
+};
+stage.onlostpointercapture=stage.onpointercancel=()=>{held=null};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)held=null});
+$('controls').onkeydown=e=>{
+if(!['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].includes(e.key))return;
+e.preventDefault();
+const buttons=$('controls').children;
+let i=page===1?['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key):(+e.target.dataset.pick+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;
+buttons[i].focus();if(page!==2)change(i);
+};
+render();
+</script>
+</body>
+</html>

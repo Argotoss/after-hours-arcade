@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091e26">
+<meta name="description" content="Slide the shelves and steer a brass book cart through six midnight shifts. Deliver strange volumes in order before dawn in this offline library puzzle.">
+<title>The Night Shelver · The Infinite Library</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#e6c482;--line:#b6985b72;--milk:#fff0cd;--ink:#203b3d;--serif:Georgia,'Times New Roman',serif;--sans:system-ui,-apple-system,sans-serif}
+body{margin:0;min-height:100svh;color:var(--milk);background:radial-gradient(ellipse at 38% 36%,#174047 0%,#0b2730 46%,#071921 80%);font:16px var(--serif);display:grid;align-content:center}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(#fff4c95c .75px,transparent 1px),radial-gradient(#e9cc8c45 .65px,transparent 1px);background-size:113px 97px,79px 173px;background-position:3px 27px,39px 9px;mask-image:linear-gradient(100deg,#000,transparent 48%,#000)}
+button{cursor:pointer;background:none;font:inherit;color:inherit;border:0;padding:0;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible{outline:3px solid #ffcb73;outline-offset:3px}
+svg{display:block;width:100%;height:100%;pointer-events:none}
+main{width:min(1120px,94vw,calc(125svh + 125px));margin:24px auto;position:relative}
+header,nav,.line,.tools,.instructions,.actions{display:flex;align-items:center;justify-content:space-between}
+header{margin-bottom:20px;gap:14px}
+.eyebrow,.caps{font:600 10.5px/1.3 var(--sans);text-transform:uppercase;letter-spacing:.23em}
+.eyebrow{display:flex;align-items:center;gap:10px;color:var(--gold);margin-bottom:5px}
+.eyebrow:after{content:"";width:64px;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.eyebrow svg{width:26px;height:18px}
+h1,h2,h3,p{margin:0;font-weight:400}
+h1{font-size:clamp(35px,4.1vw,56px);line-height:1.04;letter-spacing:-.043em}
+nav{gap:7px;align-self:flex-end;margin-bottom:3px}
+nav button,.outline,.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:5px;font:500 13px var(--sans);color:#f3dfb2;background:#0b202754}
+nav button svg,.outline svg,.primary svg{width:18px;height:18px}
+nav button:hover:enabled,.outline:hover{background:#275054;border-color:var(--gold)}
+.layout{display:grid;grid-template-columns:1.94fr 1fr;gap:clamp(22px,3vw,42px);align-items:stretch}
+.scene{position:relative;align-self:center;aspect-ratio:640/536;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 15px 19px #020e1580);isolation:isolate}
+#hall,#flight,.shelf,.track,.beam{position:absolute;inset:0}
+.beam{inset:21% auto 5%;width:15.625%;background:linear-gradient(#ffda8110,#ffdf8540);border-inline:1px solid #ffda7e55;pointer-events:none;transition:left .2s ease-out;mix-blend-mode:screen;z-index:2}
+.shelf,.track{height:15.3%;display:grid;grid-template-columns:10.9375% 78.125% 10.9375%;align-items:center;z-index:3;pointer-events:none}
+.track{top:82.46%;height:16.5%}
+.step{position:relative;display:grid;place-items:center;pointer-events:auto;height:89%;width:88%;justify-self:center;outline-offset:-3px!important;border-radius:8px}
+.step svg{width:86%;height:91%;filter:drop-shadow(0 3px 2px #030e17)}
+.step:hover svg,.step:focus-visible svg,.dock:hover{filter:brightness(1.38)}
+.step:active svg{transform:translateY(2px)}
+.selected .step svg{filter:brightness(1.5) drop-shadow(0 0 4px #ffd68f)}
+.hinted{animation:lit 1s ease-in-out infinite alternate;outline:2px solid #ffdf87;outline-offset:-4px}
+@keyframes lit{to{filter:brightness(1.7) drop-shadow(0 0 6px #ffcf6a)}}
+.bays,.docks{position:relative;width:100%;height:100%;display:flex;pointer-events:auto;touch-action:pan-y}
+.bays{cursor:grab;overflow:hidden}
+.bays:active{cursor:grabbing}
+.bays svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dock{width:20%;height:100%;position:relative}
+.dock:after{content:"";position:absolute;bottom:8%;left:46%;width:7%;aspect-ratio:1;transform:rotate(45deg);background:#896f45;box-shadow:0 0 0 2px #12272b,0 0 0 3px #8f7346}
+.dock:hover:after,.dock.current:after{background:#ffdf88;box-shadow:0 0 10px 3px #fec563}
+#cart{position:absolute;top:-2%;height:92%;width:20%;pointer-events:none;transition:left .2s ease-out;filter:drop-shadow(0 4px 3px #0008)}
+#flight{z-index:6;pointer-events:none}
+.fly{position:absolute;width:15.625%;height:15.3%}
+.instructions{gap:10px;margin-top:15px;justify-content:center;color:#ead8ae;font-size:clamp(15px,1.4vw,18px);line-height:1.4;text-align:center;min-height:1.5em}
+.instructions:before,.instructions:after{content:"✧";color:var(--gold)}
+.paper{color:var(--ink);background:radial-gradient(ellipse at 50% 25%,#fff5d9bb,transparent 72%),repeating-linear-gradient(3deg,#87543506 0 1px,transparent 1px 4px),linear-gradient(100deg,#d9bc86,#f1dfb8 7%,#f4e5c4 78%,#e0c596);box-shadow:0 2px 0 #9c8053,2px 5px 0 -1px #e2c99d,2px 6px 0 -1px #937444,4px 9px 0 -2px #cfb682,0 13px 30px #010b1280;position:relative;border-radius:2px}
+.paper:before{position:absolute;content:"";inset:9px;border:1px solid #98744075;outline:1px solid #98744050;outline-offset:3px;pointer-events:none}
+aside{padding:clamp(22px,2.4vw,34px);display:flex;flex-direction:column;justify-content:space-between;gap:15px;align-self:stretch}
+.night{display:flex;align-items:center;gap:9px;color:#764926;text-align:left;min-height:26px;letter-spacing:.15em}
+.night:hover{text-decoration:underline}
+.moon{width:65px;height:65px;flex:none}
+.time{display:flex;gap:14px;align-items:center;margin:10px 0}
+.time strong{font:400 clamp(30px,3.8vw,48px)/1 var(--serif);letter-spacing:-.05em}
+.time p{font-size:clamp(16px,1.38vw,19px);white-space:nowrap;line-height:1.25}
+.time p span{display:block;font:italic 15px var(--serif);color:#795736}
+.ticks{display:flex;gap:4px;height:6px}
+.ticks i{flex:1;background:#226462;box-shadow:inset 0 0 0 1px #21383516;border-radius:2px}
+.ticks .spent{background:#bca47670}
+.late .ticks i:not(.spent),.late .progress{background:#a2402b}
+.late .time strong{color:#9e3826}
+.ledger{flex:1;display:flex;flex-direction:column}
+.ledger .line{padding:12px 0 10px;border-bottom:1px solid #95744598;align-items:baseline;gap:8px}
+h2{font-size:clamp(24px,2.36vw,32px);letter-spacing:-.035em}
+#count{font:italic 16px var(--serif);color:#735736}
+ol{list-style:none;padding:0;margin:0;display:grid;flex:1;grid-auto-rows:1fr}
+li{display:flex;align-items:center;gap:11px;border-bottom:1px solid #95744557;min-height:64px;font-size:clamp(16px,1.58vw,21px);line-height:1.08;position:relative;letter-spacing:-.02em}
+li svg{width:44px;height:56px;flex:none;filter:drop-shadow(1px 2px 1px #59341343)}
+li b{font:500 12px var(--sans);border:1px solid #95744585;border-radius:50%;height:23px;width:23px;display:grid;place-items:center;flex:none;color:#785630}
+li.active b{color:#fff3cd;background:#1a5555;border-color:#1a5555}
+li.active:before{content:"";position:absolute;inset:3px -8px;background:linear-gradient(90deg,#21776820,#21776805);border-left:3px solid #23605d}
+li span{position:relative}
+li small{display:block;font:700 9px/1.1 var(--sans);letter-spacing:.18em;color:#22625f;margin-bottom:5px;text-transform:uppercase}
+li.done{opacity:.56;text-decoration:line-through}
+li.done b{background:#23605d;color:#fff4d2}
+.note{font-size:16px;line-height:1.35;color:#65482c;font-style:italic;display:flex;gap:10px;align-items:center}
+.note:before{content:"✦";color:#996425}
+dialog{padding:34px;width:min(440px,90vw);border:0;max-height:90svh;overflow:auto}
+dialog::backdrop{background:#020f17c9;backdrop-filter:blur(4px)}
+dialog h2{margin:9px 0 14px;font-size:36px}
+dialog p{line-height:1.45;margin:10px 0;font-size:17px}
+dialog .caps{color:#88542c}
+dialog .actions{margin-top:22px;gap:10px;flex-wrap:wrap}
+.primary{background:#134a4c;color:#fff1ce;border-color:#134a4c;flex:1}
+.primary:hover{background:#1d6261}
+dialog .outline{background:transparent;color:var(--ink);border-color:#98744096}
+dialog .outline:hover{background:#b9995c44}
+.close{position:absolute;right:13px;top:13px;font-size:28px;width:40px;height:40px}
+.choose{display:flex;justify-content:space-between;align-items:center;min-height:48px;width:100%;text-align:left;border-bottom:1px solid #98744075}
+.choose:hover{background:#cbb67e4d}
+.choose span{font:italic 14px var(--serif);color:#76562d}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:781px) and (max-height:760px){
+main{margin:15px auto;width:min(94vw,calc(127svh + 42px))}header{margin-bottom:13px}h1{font-size:42px}aside{padding:23px;gap:8px}.time{margin:5px 0}.moon{width:51px;height:51px}.ledger .line{padding:7px 0}li{min-height:55px;font-size:17px}li svg{width:36px;height:48px}.note{font-size:15px}
+}
+@media(max-width:980px){nav button{padding:0 10px}.layout{gap:20px;grid-template-columns:1.76fr 1fr}aside{padding:21px;gap:8px}.moon{width:45px;height:45px}li{gap:7px;min-height:56px}li svg{width:33px;height:46px}.note{font-size:14px}.time{gap:8px}}
+@media(max-width:780px){
+body{align-content:start}main{width:min(96vw,590px);margin:16px auto 24px}header{margin:0 5px 12px;gap:5px}h1{font-size:clamp(24px,6.6vw,36px)}.eyebrow{font-size:8px;gap:5px;letter-spacing:.18em;margin-bottom:3px}.eyebrow:after{display:none}.eyebrow svg{width:20px;height:15px}
+nav{gap:3px;margin:0;align-self:center}nav button{width:clamp(34px,9vw,42px);padding:0;min-height:39px}nav button span{display:none}
+.layout{display:flex;flex-direction:column;gap:8px}.scene{width:100%;order:2}.instructions{order:3;margin:0 6px 4px;font-size:15px;line-height:1.25}.layout aside{display:contents}
+.clock{order:1;color:#ffe9bb;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:0 7px}
+.night{color:#ecc888;font-size:10px}.time{grid-column:3;margin:0;gap:4px}.time strong{font-size:24px}.time p{font:13px var(--sans)}.time p span,.moon{display:none}.ticks{grid-column:2;grid-row:1;gap:2px;height:5px}.ticks i{background:#79cbc0}.ticks .spent{background:#416062}.late .time strong{color:#ffae7e}
+.ledger{order:4;position:relative;padding:15px 23px 19px;color:var(--ink);background:linear-gradient(110deg,#e1c896,#f8ebcc 45%,#e8d2ac);box-shadow:0 3px 0 #aa8956,2px 6px 0 #dec599;outline:1px solid #9874408f;outline-offset:-7px;margin:0 5px}
+.ledger .line{padding:0 0 6px}h2{font-size:24px}li{min-height:49px;gap:12px;font-size:18px}li svg{height:43px;width:32px}li:last-child{border-bottom:0}li small{font-size:8px;margin-bottom:2px}.note{order:5;color:#e5cc98;justify-content:center;margin:8px 10px 0;text-align:center;font-size:15px}
+.step{height:100%;width:100%}.step svg{width:99%;height:95%}
+}
+@media(max-width:370px){nav button{width:30px;min-height:35px}h1{font-size:23px}.eyebrow{font-size:7px}.clock{gap:6px}.night{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div>
+<div class="eyebrow"><svg viewBox="0 0 32 22" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M16 20Q9 15 1 17V4Q9 2 16 8Q23 2 31 4V17Q23 15 16 20V8M4 7Q10 7 13 10M19 10Q24 7 28 7M4 11Q10 11 13 14M19 14Q24 11 28 11"/><path fill="currentColor" stroke="none" d="M16 0l1 2 2 1-2 1-1 2-1-2-2-1 2-1Z"/></svg>The Infinite Library</div>
+<h1>The Night Shelver</h1>
+</div>
+<nav aria-label="Game controls">
+<button id="undo" aria-label="Undo" title="Undo (Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 6t-7 6" transform="translate(0 -1)"/></svg><span>Undo</span></button>
+<button id="restart" aria-label="Restart" title="Restart this shift (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.3 7"/></svg><span>Restart</span></button>
+<button id="hint" aria-label="Hint" title="Find the next move (H)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 10 3 21h18l-2-11ZM6 10V7h12v3M9 7V5a3 3 0 0 1 6 0v2M12 12l-2 5h4Z"/></svg><span>Hint</span></button>
+<button id="help" aria-label="How to play" title="How to play (?)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2q-2 1-2 2.5M12 17v.2"/></svg><span>How to play</span></button>
+</nav>
+</header>
+<div class="layout">
+<section class="scene" aria-label="Sliding library shelves" aria-describedby="keyboard">
+<div id="hall" aria-hidden="true"></div>
+<div class="beam"></div>
+<div id="rows"></div>
+<div id="flight" aria-hidden="true"></div>
+</section>
+<aside class="paper" aria-label="Night requests">
+<div class="clock">
+<button id="night" class="night caps" title="Choose a shift"></button>
+<div class="time">
+<div class="moon" aria-hidden="true">
+<svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="35" fill="none" stroke="#99723e"/><circle cx="37" cy="37" r="31" fill="#143d44" stroke="#765627" stroke-width="2"/><circle cx="37" cy="37" r="27" fill="none" stroke="#e8c981" stroke-dasharray="1 4.3" stroke-width="2"/>
+<path d="M41 16A21 21 0 1 0 57 43 18 18 0 0 1 41 16" fill="#f3d9a1"/><path fill="#ffe5ae" d="m47 23 2 6 5 2-5 2-2 6-2-6-5-2 5-2ZM32 40l1 3 3 1-3 1-1 3-1-3-3-1 3-1Z"/><circle cx="54" cy="22" r="1.3" fill="#ffe8be"/></svg>
+</div>
+<strong id="remaining"></strong><p><span id="unit" style="display:inline;color:inherit;font:inherit">moves</span> left<span>until dawn</span></p>
+</div>
+<div class="ticks" aria-hidden="true"></div>
+</div>
+<div class="ledger"><div class="line"><h2>Reading list</h2><span id="count"></span></div><ol id="list"></ol></div>
+<p class="note" id="note"></p>
+</aside>
+<p class="instructions" id="status" role="status" aria-live="polite"></p>
+</div>
+<p id="keyboard" class="sr">Select a shelf or the cart with the up and down arrow keys. Move left or right with the arrow keys. Press H for a hint, Z to undo, R to restart and question mark for help.</p>
+<div id="reader" class="sr" aria-live="polite"></div>
+<dialog id="dialog" class="paper" aria-labelledby="modalHeading"><div id="modal"></div></dialog>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const svg=(box,body)=>'<svg aria-hidden="true" viewBox="'+box+'">'+body+'</svg>';
+const gradient=(id,colors,across=false)=>'<linearGradient id="'+id+'" '+(across?'':'x2="0" y2="1"')+'>'+colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>';
+const star=(x,y,r,c='#ffe2a0')=>'<path transform="translate('+x+' '+y+') scale('+r+')" d="M0 -1 .2 -.22 1 0 .2 .22 0 1 -.2 .22 -1 0 -.2 -.22Z" fill="'+c+'"/>';
+const gold='url(#gold)', bronze='url(#bronze)';
+const defs='<defs>'+
+gradient('gold',['#8e5e30','#eab963','#fff0ad','#b9833e','#f2ca78'],true)+
+gradient('bronze',['#f3d28b','#946234','#3e3028','#795135','#281e1d'])+
+gradient('sky',['#102743','#276977','#8fd6cb','#e3e3ad'])+
+gradient('oak',['#4d3830','#191e21','#263537','#101c22','#624534'],true)+
+gradient('alcove',['#080f18','#162c31','#274448'])+
+gradient('button',['#396265','#1f4147','#0e252e'])+
+'<radialGradient id="halo"><stop stop-color="#ffe2a0" stop-opacity=".85"/><stop offset="1" stop-color="#ffc46b" stop-opacity="0"/></radialGradient>'+
+'<pattern id="panes" width="20" height="32" patternUnits="userSpaceOnUse"><path d="M0 16 10 0 20 16 10 32Z" stroke="#092430" stroke-width=".75" opacity=".6" fill="none"/></pattern>'+
+'<clipPath id="arch"><path d="M-43 110V57Q-43 29 0 9Q43 29 43 57V110Z"/></clipPath></defs>';
+const windowArt=i=>`<g transform="translate(${120+100*i} 0)">
+<path d="M-48 114V55Q-48 25 0 4Q48 25 48 55V114" fill="#121f27" stroke="#aa8050" stroke-width="1.5"/>
+<g clip-path="url(#arch)"><rect x="-45" y="6" width="90" height="108" fill="url(#sky)"/>
+${many(21,j=>star((j*37+i*8)%81-40,18+(j*13+i*19)%53,j%6?1:3,'#e5f6db'))}
+${i===2?'<circle cy="55" r="44" fill="url(#halo)"/><circle cy="55" r="21" fill="#fff1be"/><path d="M-12 44q-12 14 2 24l-4-10 5-6Z" fill="#e2c593" opacity=".45"/>':''}
+${many(11,j=>{let y=79+(j*17+i*23)%23;return `<path d="M${j*9-47} 110V${y}l5 -${j%3?5:19} 5 ${j%3?5:19}V110Z" fill="#194451"/><path d="M${j*9-43} ${y+3}v4m3 -4v4" stroke="#ebcc85"/>`})}
+${i===2?'':'<rect x="-44" y="0" width="88" height="110" fill="url(#panes)"/>'}
+<path d="M-45 60Q-10 51 0 7Q10 51 45 60M-45 83H45M-25 110V60Q-25 36 0 16Q25 36 25 60V110" fill="none" stroke="#152932" stroke-width="3"/>
+<path d="M-43 111V57Q-43 29 0 9Q43 29 43 57V111" stroke="${gold}" stroke-width="5" fill="none"/></g>
+${star(0,6,6)}</g>`;
+const lantern=x=>`<g transform="translate(${x} 0)"><path d="M0 2v45" stroke="${gold}" stroke-width="2"/><circle cy="68" r="43" fill="url(#halo)"/><path d="M-14 56 0 41 14 56 10 83 0 94 -10 83Z" fill="#ffc562" stroke="#89572b" stroke-width="3"/><path d="M-14 56H14L0 41Z M-10 83H10L0 94Z" fill="${bronze}"/><path d="M-6 57 -4 82H4L6 57Z" fill="#fff2b0"/><path d="M-6 57 -4 82M6 57 4 82" stroke="#8c5c32" stroke-width="2"/>${star(0,95,5)}</g>`;
+const shelfArt=r=>`<g transform="translate(0 ${113+r*82})">
+<rect x="70" width="500" height="78" fill="url(#alcove)"/>
+${many(5,c=>`<g transform="translate(${70+c*100} 0)">
+<path d="M0 69V2H100V69" stroke="#0a151d" fill="none" stroke-width="7"/>
+${many(12,j=>{let n=j*23+r*19+c*31,h=22+n%32,w=5+n%3,x=5+j*7.6;return `<g transform="translate(${x} 69) rotate(${j===9?-9:0})"><rect y="-${h}" width="${w}" height="${h}" rx="1" fill="${['#72483c','#315356','#67543d','#31505b','#573c37','#476159','#514450'][n%7]}"/><path d="M0 -${h-4}h${w}M0 -${h-8}h${w}M0 -5h${w}M2 -${h-12}v${h-22}" stroke="#d3ab6c" stroke-opacity=".43" stroke-width="1"/></g>`})}
+<path d="M1 1H99V70H1Z" fill="#061a22" opacity=".42"/><path d="M1 4V69M99 4V69" stroke="#885f3b"/></g>`)}
+<rect x="57" y="69" width="526" height="13" rx="2" fill="${bronze}"/>
+<path d="M59 72H581M62 79H578" stroke="#cca463" stroke-width=".8"/>
+${many(6,j=>star(70+100*j,75,4))}</g>`;
+$('#hall').innerHTML=svg('0 0 640 536',defs+`<rect x="7" y="7" width="626" height="519" rx="22" fill="#0b2029" stroke="#ac8b54" stroke-width="2"/>
+<path d="M17 25Q17 16 26 16H614Q623 16 623 25V514H17Z" fill="none" stroke="#987348"/>
+${many(5,windowArt)}${lantern(39)}${lantern(601)}
+<rect x="4" y="105" width="632" height="9" rx="3" fill="${bronze}"/>
+${[10,573].map(x=>`<rect x="${x}" y="114" width="57" height="401" fill="url(#oak)" stroke="#a57e45"/><path d="M${x+6} 114v400m45 0V114" stroke="#795330" stroke-width="2"/>`).join('')}
+${many(4,shelfArt)}
+<path d="M68 443H572V521H68Z" fill="url(#alcove)"/>
+${many(5,i=>`<path d="M${70+i*100} 444V513h100V444" fill="none" stroke="#5d654e"/>${star(120+i*100,477,10,'#b89553')}`)}
+<rect x="4" y="509" width="632" height="11" rx="3" fill="${bronze}"/><rect x="1" y="523" width="638" height="10" rx="3" fill="${bronze}"/>`);
+const motifs=[
+'<path d="M4 -13A14 14 0 1 0 13 6 12 12 0 0 1 4 -13Z" fill="currentColor"/>'+star(8,-5,5),
+'<path d="M0 13V-5M0 5Q-13 3 -12 -8Q0 -7 0 5ZM0 0Q12 -1 12 -12Q0 -10 0 0ZM0 11Q10 11 11 3Q4 3 0 11Z" fill="currentColor"/>',
+'<path d="M-14 -5q4 -5 9 0t9 0t9 0M-14 2q4 -5 9 0t9 0t9 0M-14 9q4 -5 9 0t9 0t9 0" stroke-width="2.5"/>',
+'<path d="M0 0Q-16 -23 -14 -6Q-13 1 -6 1Q-16 13 -6 10L0 4Q13 19 9 4L6 1Q16 0 14 -11Q11 -15 0 0ZM0 10V-6L-5 -12M0 -6 5 -12" stroke-width="2"/>',
+'<circle cy="-7" r="6" stroke-width="3"/><path d="M0 0V14M0 11H7M0 6H5" stroke-width="3"/>',
+'<circle r="7" fill="currentColor"/>'+many(8,i=>`<path transform="rotate(${i*45})" d="M0 -10v-5" stroke-width="2"/>`)
+];
+const titles=['The Moon’s Address','A Garden of Echoes','An Index of Tides','The Last Glass Moth','Keys to Empty Rooms','A Pocketful of Noon'];
+const colors=['#26769b','#297c5a','#a94536','#854c82','#a06527','#a33957'];
+function volume(id){
+return `<path d="M-24 -29L-19 -34H23L26 -30V29L21 34H-24Z" fill="#231d1c" stroke="#130f12" stroke-width="2"/>
+<path d="M-22 -29L-18 -33H23L20 -29ZM21 -28 25 -31V28L21 33Z" fill="#fff0bc"/>
+<rect x="-24" y="-30" width="46" height="64" rx="2.5" fill="${colors[id]}" stroke="#f1cc7d" stroke-width="1.4"/>
+<rect x="-23" y="-29" width="6" height="62" rx="2" fill="#000" opacity=".32"/>
+<path d="M-17 -29V33M-24 -24h7m-7 4h7m-7 42h7m-7 4h7M-14 -26H18V30H-14ZM-14 -18l8 -8m16 0 8 8m0 40-8 8m-16 0-8-8" stroke="#efcb7d" fill="none"/>
+<g transform="translate(2 2) scale(.8)" color="#ffdf92" fill="none" stroke="currentColor" stroke-width="1.25">${motifs[id]}</g>
+${star(2,-17,3)}${star(2,21,3)}<path d="M-21 -29V31" stroke="#fff9cd" opacity=".35"/>`
+}
+const cart=svg('0 0 100 82',`<path d="M13 57H84L89 14Q89 8 94 8H98" fill="none" stroke="#61472b" stroke-width="7" stroke-linecap="round"/><path d="M13 55H84L89 13Q89 7 94 7H98" fill="none" stroke="${gold}" stroke-width="4" stroke-linecap="round"/>
+${[25,74].map(x=>`<circle cx="${x}" cy="65" r="9" fill="#0c202a" stroke="${gold}" stroke-width="3"/><circle cx="${x}" cy="65" r="3" fill="#ffdb86"/>`).join('')}
+<path d="M10 24H85L80 54H16Z" fill="#256366" stroke="${gold}" stroke-width="3"/>
+<path d="M16 28H79L76 49H20Z" fill="#163d44" stroke="#dfae5a"/>
+${many(7,i=>`<path d="M${23+8*i} 30v17" stroke="#b48546" stroke-width="2"/>`)}
+<circle cx="47" cy="39" r="12" fill="#19313a" stroke="${gold}" stroke-width="2"/>
+${star(47,39,9)}
+<rect x="6" y="19" width="82" height="7" rx="3.5" fill="${bronze}" stroke="#ffdf96"/><circle cx="10" cy="17" r="4" fill="${gold}"/>`);
+const rowName=i=>i===4?'Cart':'Shelf '+(i+1);
+const step=(i,d)=>`<button class="step" data-row="${i}" data-dir="${d}" aria-label="${rowName(i)} ${d<0?'left':'right'}">${svg('0 0 54 62',`<g transform="${d<0?'':'translate(54) scale(-1 1)'}"><path d="M11 4H43L51 13V49L43 58H11L3 49V13Z" stroke="${gold}" stroke-width="2" fill="url(#button)"/><path d="M13 8H41L47 15V47L41 54H13L7 47V15Z" stroke="#b4975d" fill="none"/>${star(27,12,3)}${star(27,50,3)}<path d="M32 20 20 31 32 42" stroke="#ffe0a2" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`)}</button>`;
+$('#rows').innerHTML=many(5,r=>`<div class="${r===4?'track':'shelf'}" style="top:${(113+r*82)/536*100}%" role="group" aria-label="${rowName(r)}">${step(r,-1)}${r<4?`<div class="bays" data-shelf="${r}"></div>`:`<div class="docks">${many(5,c=>`<button class="dock" data-col="${c}" aria-label="Roll to column ${c+1}"></button>`)}<div id="cart">${cart}</div></div>`}${step(r,1)}</div>`);
+const grille=`<rect x="-37" y="-31" width="74" height="63" rx="4" fill="#16232d" stroke="#c09e73" stroke-width="2"/>
+${many(7,i=>`<path d="M${i*10-30} -30V31" stroke="#667477" stroke-width="4"/>`)}
+<path d="M-33 -27 33 28M33 -27 -33 28" stroke="#b58a54" stroke-width="6"/><path d="M-33 -29 33 26M33 -29 -33 26" stroke="#ecd29b" stroke-width="1.3"/><circle r="12" fill="#402c25" stroke="${gold}" stroke-width="2"/><path d="M-5 -5 5 5M5 -5 -5 5" stroke="#eed5a9" stroke-width="3"/>`;
+// Each location is a shelf and column, numbered from the upper left.
+const shifts=[
+['Moonrise',[31,23,4],[],[0,1,2],3],
+['Crossed Paths',[1,31,13,4],[],[3,2,4,0],2],
+['The Iron Stacks',[2,34,11,20],[32,23],[4,5,0,1],2],
+['Double Entry',[14,30,4,21],[33,12,24],[2,3,1,5],1],
+['The Long Gallery',[0,24,10,33,3],[30,12,22,34],[1,4,3,2,0],1],
+['Last Light',[13,1,31,22,14],[32,24,11,30],[5,0,4,3,2],0]
+];
+let level=0,state,turns=[],budget,par,books,bars,ids,selected=4,ended=false,best=[],timer;
+try{best=JSON.parse(localStorage.getItem('night-shelver.v1'))||[];if(!Array.isArray(best))best=[]}catch{}
+const mod=n=>(n+5)%5;
+const row=p=>Math.floor(p/10), col=(p,s)=>mod(p%10+s[row(p)]);
+const blocked=(s,p)=>bars.some(q=>row(q)>row(p)&&col(q,s)===s[4])||books.some((q,i)=>i>s[5]&&row(q)>row(p)&&col(q,s)===s[4]);
+function move(s,r,d){
+if(r===4&&(s[4]+d<0||s[4]+d>4))return null;
+let t=s.slice(); t[r]=mod(t[r]+d);
+while(t[5]<books.length&&col(books[t[5]],t)===t[4]&&!blocked(t,books[t[5]]))t[5]++;
+return t;
+}
+// Only five offsets and the reading list cursor affect the next move.
+function route(start){
+let queue=[[start,0,null]], seen=new Set([start.join('')]);
+for(let k=0;k<queue.length;k++){
+let [s,n,first]=queue[k];
+for(let r=4;r>=0;r--)for(let d of [-1,1]){
+let t=move(s,r,d);if(!t)continue;
+let key=t.join('');if(seen.has(key))continue;
+if(t[5]===books.length)return [n+1,first||[r,d]];
+seen.add(key);queue.push([t,n+1,first||[r,d]]);
+}
+}
+return [Infinity,null]
+}
+const dialog=$('#dialog'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function reset(i=level){
+clearTimeout(timer);if(dialog.open)dialog.close();
+level=i;state=[0,0,0,0,2,0];turns=[];ended=false;selected=4;
+[,books,bars,ids]=shifts[i];par=route(state)[0];budget=par+shifts[i][4];
+$('#flight').replaceChildren();paint();
+}
+function paint(message='',motion){
+let n=state[5],left=budget-turns.length;
+document.querySelectorAll('.hinted,.selected').forEach(e=>e.classList.remove('hinted','selected'));
+$('.beam').style.left=(70+100*state[4])/6.4+'%';
+$('#cart').style.left=20*state[4]+'%';
+document.querySelectorAll('.dock').forEach((el,i)=>el.classList.toggle('current',i===state[4]));
+document.querySelectorAll('.step').forEach(b=>b.disabled=ended||(+b.dataset.row===4&&![0,1,2,3,4].includes(state[4]+Number(b.dataset.dir))));
+let desc=[];
+document.querySelectorAll('.bays').forEach((el,r)=>{
+let pieces='';
+function put(p,art){
+let x=50+col(p,state)*100;
+for(let offset of [-500,0,500])pieces+='<g transform="translate('+(x+offset)+' 35)">'+art+'</g>';
+}
+bars.forEach(p=>{if(row(p)===r){put(p,grille);desc.push('Gate on shelf '+(r+1)+', column '+(col(p,state)+1))}});
+books.forEach((p,i)=>{
+if(i<n||row(p)!==r)return;
+desc.push('Book '+(i+1)+' on shelf '+(r+1)+', column '+(col(p,state)+1));
+put(p,(i===n?'<circle r="52" fill="url(#halo)"/><rect x="-32" y="-34" width="64" height="69" rx="5" fill="none" stroke="#ffd889" stroke-dasharray="3 4"/>'+star(-36,-21,7)+star(37,13,6):'')+volume(ids[i])+`<circle cx="24" cy="-19" r="11" fill="${i===n?'#ffe6a3':'#153138'}" stroke="#f2cc82" stroke-width="1.5"/><text x="24" y="-14" font-family="Georgia" font-size="15" font-weight="bold" text-anchor="middle" fill="${i===n?'#162b33':'#ffedc2'}">${i+1}</text>`);
+});
+el.innerHTML=svg('0 0 500 82',pieces);
+if(motion&&motion[0]===r&&!reduced.matches)el.firstChild.animate([{transform:'translateX('+(-20*motion[1])+'%)'},{transform:'none'}],{duration:195,easing:'ease-out'});
+});
+$('#night').textContent='Night '+(level+1)+' of '+shifts.length+'  ▾';
+$('#remaining').textContent=left;$('#unit').textContent=left===1?'move':'moves';
+$('.ticks').innerHTML=many(budget,i=>'<i class="'+(i<left?'':'spent')+'"></i>');
+$('.clock').classList.toggle('late',left<=2);
+$('#count').textContent=n+' of '+books.length;
+$('#list').innerHTML=many(books.length,i=>`<li class="${i===n?'active':i<n?'done':''}"><b>${i<n?'✓':i+1}</b>${svg('-28 -36 56 74',volume(ids[i]))}<span>${i===n?'<small>Up next</small>':''}${titles[ids[i]]}</span></li>`);
+$('#note').textContent=bars.length?'Lower books and iron gates block the drop. Slide them clear.':'Books drop in list order. A lower book blocks the one above it.';
+$('#undo').disabled=!turns.length;$('#hint').disabled=ended;
+$('#reader').textContent=left+' moves left. Cart in column '+(state[4]+1)+'. '+desc.join('. ')+'.';
+$('#status').textContent=message||(ended?'The shift is over.':col(books[n],state)===state[4]?'The way is blocked. Slide a lower shelf.':'Slide a shelf or roll the cart under book '+(n+1)+'.');
+}
+function act(r,d){
+if(ended||dialog.open)return false;
+let prev=state,t=move(prev,r,d);if(!t)return false;
+selected=r;turns.push(state);state=t;let got=t[5]-prev[5];
+ended=t[5]===books.length||turns.length===budget;
+paint(got>1?got+' books in a single drop!':got?'Delivered “'+titles[ids[prev[5]]]+'”.':'',[r,d]);
+if(got&&!reduced.matches){
+for(let i=prev[5];i<t[5];i++){
+let book=document.createElement('div'),y=(113+82*row(books[i]))/5.36;
+book.className='fly';book.style.cssText='top:'+y+'%;left:'+(70+t[4]*100)/6.4+'%';
+book.innerHTML=svg('-50 -35 100 82',volume(ids[i]));$('#flight').append(book);
+book.animate([{top:y+'%',opacity:1},{top:'82%',transform:'scale(.65)',opacity:0}],{duration:360,delay:(i-prev[5])*120,fill:'both',easing:'ease-in'}).onfinish=()=>book.remove();
+}
+}
+if(ended){
+if(t[5]===books.length){best[level]=Math.min(turns.length,best[level]||Infinity);try{localStorage.setItem('night-shelver.v1',JSON.stringify(best))}catch{}}
+timer=setTimeout(result,got&&!reduced.matches?460:50);
+}
+return !got
+}
+function undo(){
+if(!turns.length)return;
+clearTimeout(timer);if(dialog.open)dialog.close();ended=false;state=turns.pop();$('#flight').replaceChildren();paint('Last move undone.');
+}
+function hint(){
+let [cost,first]=route(state);
+if(cost>budget-turns.length){$('#status').textContent='You need '+cost+' moves from here. Undo to save time.';return}
+let [r,d]=first;selected=r;
+document.querySelectorAll('.hinted,.selected').forEach(e=>e.classList.remove('hinted','selected'));
+$('.step[data-row="'+r+'"][data-dir="'+d+'"]').classList.add('hinted');
+$('#status').textContent=(r===4?'Roll the cart':'Slide shelf '+(r+1)+' from the top')+' one place '+(d<0?'left.':'right.');
+}
+function show(title,body,actions,canClose=true){
+$('#modal').innerHTML=(canClose?'<button class="close" aria-label="Close">×</button>':'')+'<div class="caps">Night '+(level+1)+' · '+shifts[level][0]+'</div><h2 id="modalHeading">'+title+'</h2>'+body+'<div class="actions">'+actions.map(([label],i)=>'<button class="'+(i===actions.length-1?'primary':'outline')+'">'+label+'</button>').join('')+'</div>';
+if(canClose)$('.close').onclick=()=>dialog.close();
+document.querySelectorAll('.actions button').forEach((b,i)=>b.onclick=()=>{dialog.close();actions[i][1]()});
+if(!dialog.open)dialog.showModal();
+$('.actions button:last-child').focus();
+}
+function help(){
+show('How to play','<p>Catch the numbered books in order before your moves run out. The glowing book is next.</p><p><b>Slide a shelf</b> with its arrows or swipe it. Books wrap around the ends. Each slide costs one move.</p><p><b>Roll the cart</b> with the bottom arrows or tap a stop. Each column costs one move. The cart stops on delivery.</p><p>The next book falls automatically when the column below it is clear. Books on lower shelves and iron gates block the drop. Line up consecutive books to catch several at once.</p><p>Use ↑ ↓ to select, ← → to move, Z to undo, H for a hint and R to restart.</p>',[['Got it',()=>{}]]);
+}
+function choose(){
+show('Choose a shift',many(shifts.length,i=>`<button class="choose" data-level="${i}">${i+1}. ${shifts[i][0]}<span>${Number.isInteger(best[i])?'✓ '+best[i]+' moves':i===level?'Current':'Play'}</span></button>`),[['Back',()=>{}]]);
+document.querySelectorAll('.choose').forEach(b=>b.onclick=()=>reset(+b.dataset.level));
+}
+function result(){
+let win=state[5]===books.length,final=level===shifts.length-1;
+if(win)show(final?'The last page':'Shift complete',`<p>All ${books.length} books delivered in ${turns.length} moves. ${turns.length===par?'A perfect route.':'The shortest route takes '+par+'.'}</p><p>${final?'Sunlight spills across the empty cart. The library closes its eyes.':'The waiting readers slip away between the shelves.'}</p>`,[['Replay',()=>reset()], [final?'Play again':'Next shift',()=>reset((level+1)%shifts.length)]],false);
+else show('Dawn has come','<p>The lamps go out with '+state[5]+' of '+books.length+' books delivered. Take back a move or try a fresh route.</p>',[['Restart',()=>reset()],['Undo move',undo]],false);
+}
+dialog.addEventListener('cancel',e=>{if(ended)e.preventDefault()});
+$('#undo').onclick=undo;$('#restart').onclick=()=>reset();$('#hint').onclick=hint;
+$('#night').onclick=()=>{if(!ended)choose()};$('#help').onclick=()=>{if(!ended)help()};
+document.querySelectorAll('.step').forEach(b=>b.onclick=()=>act(+b.dataset.row,+b.dataset.dir));
+document.querySelectorAll('.dock').forEach(b=>b.onclick=()=>{
+let diff=+b.dataset.col-state[4];for(let i=0;i<Math.abs(diff);i++)if(!act(4,Math.sign(diff)))break;
+});
+document.querySelectorAll('.bays').forEach(el=>{
+let down;
+el.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;down=e.clientX;el.setPointerCapture(e.pointerId)};
+el.onpointercancel=()=>down=null;
+el.onpointerup=e=>{
+if(down==null||!e.isPrimary)return;
+let dx=e.clientX-down;down=null;
+if(Math.abs(dx)>16)act(+el.dataset.shelf,Math.sign(dx));
+else selectRow(+el.dataset.shelf)
+};
+});
+function selectRow(r){
+selected=r;
+document.querySelectorAll('#rows>div').forEach((el,i)=>el.classList.toggle('selected',r===i));
+$('#status').textContent=rowName(r)+' selected. Use ← or → to move.';
+}
+document.addEventListener('keydown',e=>{
+if(e.altKey||e.ctrlKey||e.metaKey)return;
+let key=e.key.toLowerCase();
+if(dialog.open){if(ended&&key==='z')undo();return}
+if(key==='z')undo();
+else if(key==='r')reset();
+else if(ended)return;
+else if(key==='h')hint();
+else if(key==='?')help();
+else if(key==='arrowup'||key==='arrowdown')selectRow(mod(selected+(key==='arrowup'?-1:1)));
+else if(key==='arrowleft'||key==='arrowright'){act(selected,key==='arrowleft'?-1:1);$('#rows').children[selected].classList.add('selected')}
+else return;
+e.preventDefault();
+});
+reset(0);
+</script>
+</body>
+</html>

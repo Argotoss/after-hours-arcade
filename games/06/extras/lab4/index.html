@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Bell Garden • Merrow Basin Instrument Works, 2087</title>
+<meta name="description" content="Route marbles through brass pins and singing bells in six clockwork puzzles, or build a melody in your own cliffside workshop.">
+<style>
+:root{color-scheme:dark;--cream:#f6e8c8;--gold:#edc681;--teal:#123e40;--ink:#193637;--muted:#667067;--line:#88784950;--paper:#f0e2c1;--serif:Georgia,'Times New Roman',serif;--sans:'Avenir Next','Trebuchet MS',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 38% 36%,#21494980,transparent 58%),repeating-linear-gradient(116deg,#ffffff02 0 1px,transparent 1px 5px),#0b2125;color:var(--cream);font:15px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.2;font-weight:600;transition:background .15s,box-shadow .15s,color .15s,transform .15s}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled,select:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #42b49e;outline-offset:3px}
+svg{display:block}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+.app{width:min(1224px,95vw,max(1024px,calc((100svh - 156px)*1.227 + 402px)));margin:auto;padding:21px 0 15px}
+header,.brand,.utility,.modes,.row,.foot,.topline,.nav,.rack,.subactions,.noteGroup,.score,.hopper,.dialog-title{display:flex;align-items:center}
+header,.row,.foot,.topline,.dialog-title{justify-content:space-between}
+header{margin-bottom:20px;gap:20px}
+.brand{gap:15px}
+.brandmark{width:60px;height:66px;flex-shrink:0}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:normal}
+h1{font-size:clamp(35px,3.55vw,51px);line-height:1.08;letter-spacing:-.043em}
+.eyebrow,.label,.foot,.instruction,.tool small,.under{font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:10px}
+.eyebrow{color:var(--gold);letter-spacing:.22em;margin:3px 0 0 3px}
+.utility{gap:10px}
+.modes{border:1px solid #d5be834d;border-radius:10px;padding:4px;gap:3px;background:#06171980;margin-right:8px}
+.modes button{min-height:36px;padding:0 15px;border-radius:6px;color:#c2d2c8;font-size:13px;font-weight:600}
+.modes button[aria-pressed=true]{color:#102f30;background:linear-gradient(#f5da9f,#dfb971);box-shadow:inset 0 1px #ffefc3,0 1px 4px #0006}
+.modes button[aria-pressed=false]:hover,.round:hover{background:#ffffff12;color:white}
+.round{border-radius:50%;width:41px;height:41px;border:1px solid #d5be834d;color:var(--cream)}
+.round[aria-pressed=true]{background:#29534d;color:#ffe1a5}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(342px,31.8vw,382px);gap:20px;align-items:start}
+.instrument{position:relative;align-self:stretch;display:flex;align-items:center;justify-content:center;min-width:0;background:linear-gradient(90deg,#452f23,#755139 45%,#4e3426);border-radius:23px;border:1px solid #be904d;box-shadow:0 13px 25px #0005,0 3px 0 #361f13,0 6px 0 #130d09,inset 0 0 0 4px #352819,inset 0 0 0 5px #b38d58;overflow:hidden}
+#board{width:100%;height:auto;max-height:100%;outline:none;overflow:visible;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#board:focus-visible{outline:2px solid #ffe7b0;outline-offset:-10px;border-radius:23px}
+#board text{user-select:none;pointer-events:none}
+#board.playing .cell{cursor:default}
+.cell,.outlet{cursor:pointer}
+.cell .hit{fill:transparent;stroke:none}
+.cell .hot{opacity:0;fill:#d7ffec15;stroke:#e6c782;stroke-width:1.4;stroke-dasharray:3 4}
+#board:not(.playing) .cell:hover .hot,.cell.focused .hot{opacity:1}
+.cell.clue .hot{opacity:1;stroke:#fff4af;stroke-width:3;stroke-dasharray:none;fill:#fed27644}
+.cell.clue .guide{opacity:.94}
+.guide{opacity:0;pointer-events:none}
+#surface,#trail,#spark,#marble,#ghost,#seal{pointer-events:none}
+.ledger,dialog{color:var(--ink);background:repeating-linear-gradient(0deg,#cfad6406 0 1px,transparent 1px 4px),radial-gradient(ellipse at 20% 5%,#fcf3dc,transparent 73%),linear-gradient(125deg,#ede0bf,#f4e7c9 62%,#dec99e);border-radius:16px;border:1px solid #bca371;box-shadow:0 12px 25px #0004,0 3px 0 #99825a,0 5px 0 #564427,inset 0 0 0 5px #f4e7ca,inset 0 0 0 6px #b59c6769}
+.ledger{padding:24px 25px 22px;display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;gap:15px;min-width:0}
+.topline{min-height:32px}
+.label{color:#736143;letter-spacing:.16em}
+.nav{gap:5px}
+.square{border:1px solid #877b5c77;width:31px;height:31px;border-radius:7px;background:#fff2}
+.square:hover:not(:disabled),.mini:hover:not(:disabled),.subactions button:hover:not(:disabled){background:#b08c4225}
+.square .ic{width:17px}
+.levels{display:flex;gap:5px;margin:9px 0 0}
+.levels button{position:relative;flex:1;height:14px}
+.levels button:before{content:'';position:absolute;inset:5px 0;border-radius:5px;background:#cfc3a5}
+.levels .done:before{background:#62a28b}
+.levels .now:before{background:var(--teal);inset:4px 0}
+h2{font-size:clamp(30px,2.55vw,38px);letter-spacing:-.045em;line-height:1.14;margin:5px 0 8px}
+.desc{font-size:14px;line-height:1.45;color:#45574e;min-height:41px}
+.scorebox{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0 13px}
+.mini{font-size:12px;gap:4px;padding:4px 6px;border-radius:5px;font-weight:650}
+.mini .ic{width:15px;height:15px}
+.score{gap:7px;flex-wrap:wrap;justify-content:flex-start;min-height:58px;position:relative;padding:7px 0 1px}
+.noteGroup{gap:5px;flex-wrap:nowrap}
+.noteGroup+.noteGroup{border-left:1px solid #8a79576b;padding-left:7px}
+.note{position:relative;display:grid;place-items:center;width:39px;height:39px;border:1px solid #463c28a1;background:var(--note);border-radius:50%;font:700 21px/1 var(--serif);box-shadow:0 2px 0 #64482356,inset 0 0 0 3px #ffffff42;flex:none;color:#142e31}
+.note:after{content:'';position:absolute;bottom:-6px;height:3px;width:62%;background:#86744944;border-radius:2px}
+.note.good:after,.note.bad:after{height:5px;background:#267760}
+.note.bad:after{background:#ad4328}
+.note.good,.note.bad{box-shadow:inset 0 0 0 2px #fff8,0 0 0 2px #257361}
+.note.bad{box-shadow:inset 0 0 0 2px #fff8,0 0 0 2px #b4442b}
+.note.good:before,.note.bad:before{content:'✓';position:absolute;right:-3px;top:-5px;color:white;font:700 11px/15px var(--sans);text-align:center;width:15px;height:15px;border-radius:50%;background:#236e5a;z-index:1}
+.note.bad:before{content:'×';background:#a93729}
+.score.dense{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 6px}
+.score.dense .noteGroup{border:0;padding:0}
+.score.dense .note,.score.small .note{width:30px;height:30px;font-size:17px}
+.score .number{font-size:11px;color:#756e58;font-variant-numeric:tabular-nums}
+#heard{min-height:22px;font-size:13px;letter-spacing:.035em;font-weight:600;color:#516658;margin-top:8px;overflow-wrap:anywhere}
+#marbles{font-size:12px;display:flex;align-items:center;gap:5px;color:#526357}
+.pearl{width:13px;height:13px;display:inline-block;border-radius:50%;background:radial-gradient(circle at 30% 27%,white,#fae8c1 24%,#b4a07b 72%,#655036);box-shadow:0 0 0 1px #897657}
+.rack{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0 0}
+.tool{position:relative;flex-direction:column;gap:2px;height:78px;border:1px solid #88785182;border-bottom-width:2px;border-radius:9px;background:linear-gradient(#fff9e686,#efe1bd);color:#354b44;font-size:12px;font-weight:650}
+.tool svg{width:41px;height:41px}
+.tool b{position:absolute;top:3px;right:5px;font-size:11px;line-height:15px;font-variant-numeric:tabular-nums}
+.tool[aria-pressed=true]{color:#ffedc5;background:linear-gradient(#215954,#103e3e);border-color:#0b3738;box-shadow:0 2px 0 #ac965a,inset 0 0 0 2px #ffffff12}
+.tool:hover:not(:disabled):not([aria-pressed=true]),.pitch:hover{background:#fff5da;border-color:#816938}
+.tool:disabled{opacity:.5}
+#pitches{display:flex;gap:6px;margin-top:9px}
+.pitch{flex:1;border:1px solid #88785182;border-radius:7px;background:#fff3;height:43px}
+.pitch .note{width:29px;height:29px;font-size:16px}
+.pitch .note:after{display:none}
+.pitch[aria-pressed=true]{background:var(--teal)}
+#tip{font-size:13px;line-height:1.4;min-height:37px;color:#43594e;padding:10px 1px 0}
+#tip.win{color:#176550;font-weight:700}
+#tip.warn{color:#97412c}
+.primary{min-height:54px;width:100%;font-size:17px;background:linear-gradient(#28635e,#123f3f);color:#fff2ce;border-radius:9px;box-shadow:inset 0 1px 0 #ffffff35,0 3px 0 #0a2b2c,0 5px 8px #43300d35;border:1px solid #113836;gap:10px}
+.primary:hover{background:linear-gradient(#34766e,#1b4e4c)}
+.primary .ic{width:23px;height:23px}
+.primary kbd{font:550 10px var(--sans);text-transform:uppercase;letter-spacing:.08em;border:1px solid #ffeec15c;padding:3px 6px;border-radius:4px;margin-left:5px;color:#ecdebd}
+.subactions{justify-content:space-evenly;gap:6px;margin-top:13px}
+.subactions button{font-size:13px;gap:6px;border-radius:6px;padding:6px 8px}
+.subactions .ic{width:16px;height:16px}
+.foot{margin:20px 4px 0;color:#9eb4ab;gap:16px;letter-spacing:.15em}
+.foot:before,.foot:after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,#b7b28b60)}
+.foot:after{transform:rotate(180deg)}
+.foot svg{width:45px;height:14px}
+.hopper{margin-top:9px;gap:9px}
+.hopper label{display:flex;flex:1;gap:7px;align-items:center;justify-content:space-between;font-size:13px;font-weight:600}
+select{appearance:auto;color:var(--ink);background:#fff7dd;border:1px solid #a79872;border-radius:6px;padding:5px;font-weight:600;min-width:52px;color-scheme:light}
+dialog{max-width:min(490px,92vw);padding:30px;max-height:90svh}
+dialog::backdrop{background:#041719c9;backdrop-filter:blur(4px)}
+dialog h2{font-size:32px}
+dialog p{margin:12px 0;font-size:15px}
+dialog .key{font-size:13px;border-top:1px solid var(--line);padding:13px 0 3px;color:#475c53}
+dialog kbd{font:600 12px var(--sans);border:1px solid #ac9f7d;background:#fff6e2;padding:1px 4px;border-radius:4px;white-space:nowrap}
+#freeScore{font:600 16px/1.5 var(--sans);min-height:46px;color:#27534c;display:flex;align-items:center;flex-wrap:wrap;gap:5px;overflow-wrap:anywhere;padding-top:7px}
+#freeScore span{border-radius:50%;width:28px;height:28px;display:inline-grid;place-items:center;font:bold 16px var(--serif);color:var(--ink)}
+#freeScore i{height:22px;width:1px;background:#967d5044;margin:0 3px}
+@media(min-width:901px) and (max-height:820px){
+.app{padding-top:13px}header{margin-bottom:14px}.brandmark{height:56px;width:53px}h1{font-size:39px}.ledger{gap:11px;padding:18px 22px 17px}h2{font-size:31px;margin:3px 0 6px}.levels{margin-top:5px}.desc{font-size:13px;min-height:37px}.scorebox{padding:10px 0}.score{min-height:49px}.tool{height:69px}.tool svg{width:35px;height:35px}#tip{padding-top:8px;min-height:32px}.primary{min-height:48px}.foot{margin-top:15px}.subactions{margin-top:9px}}
+@media(max-width:1050px) and (min-width:901px){.app{width:97vw}main{gap:12px;grid-template-columns:minmax(0,1fr) 328px}.ledger{padding:18px 19px;gap:12px}.desc{font-size:13px}.scorebox{padding:9px 0}.tool{height:68px}.noteGroup{gap:4px}.note{width:35px;height:35px}.tool svg{width:36px;height:36px}}
+@media(max-width:900px){
+.app{width:min(96vw,710px);padding:16px 0}main{display:flex;flex-direction:column;gap:11px}.instrument{order:2;align-self:stretch;flex:none}
+.ledger{display:contents}.brief,.controls,.action{background:linear-gradient(115deg,#fcf3db,#ebd9b3);border:1px solid #c5ac78;border-radius:12px;box-shadow:0 3px 0 #735f3e;padding:14px 17px;color:var(--ink)}
+.brief{order:1;display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:center}.controls{order:3}.action{order:4}.scorebox{border:0;padding:0}.levels{margin-top:4px}.desc{font-size:13px;min-height:0}h2{font-size:28px;margin:2px 0 5px}
+header{gap:10px;margin-bottom:14px}.brand{gap:9px}h1{font-size:33px}.brandmark{width:45px;height:52px}.eyebrow{font-size:8px}.utility{gap:6px}.modes{margin-right:1px}.modes button{padding:0 9px;font-size:12px;min-height:32px}.modes .ic{display:none}.round{width:36px;height:36px}
+.rack{margin-top:7px}.tool{height:56px;flex-direction:row;gap:4px}.tool svg{width:32px;height:32px}#tip{min-height:0}.subactions{margin-top:8px}.primary{min-height:46px}.action{padding:12px 15px 7px}.foot{font-size:9px}.note{width:34px;height:34px}.score{min-height:44px}}
+@media(max-width:620px){
+header{display:grid;grid-template-columns:1fr auto;row-gap:11px}.brandmark{width:41px;height:45px}h1{font-size:30px}.utility{display:contents}.modes{grid-row:2;grid-column:1/-1;width:100%;padding:3px}.modes button{flex:1;min-height:30px}.modes .ic{display:block;width:16px}.aux{display:flex;gap:6px}.brief{display:block;padding:11px 14px}.levels,.desc{display:none}.brief .chapter{display:grid;grid-template-columns:1fr auto;align-items:center}.chapter .topline{display:contents}.chapter .nav{grid-column:2;grid-row:1/3}.chapter .label{font-size:9px}.chapter h2{grid-column:1;font-size:26px;margin:0 0 4px}.scorebox{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:5px;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}.scorebox .row{flex-direction:column;align-items:flex-start;gap:4px}.scorebox .label{font-size:9px}.score{justify-content:flex-end;min-height:36px;padding:1px 0 3px;gap:4px}.note{width:29px;height:29px;font-size:16px}.noteGroup{gap:3px}.noteGroup+.noteGroup{padding-left:4px}.score.dense{grid-template-columns:repeat(2,auto);gap:10px 6px}.score.dense .note,.score.small .note{width:24px;height:24px;font-size:14px}.score .number{display:none}#heard{grid-column:1/-1;margin:2px 0 0;min-height:0;font-size:12px}#marbles{font-size:11px}.controls{padding:10px 13px}.tool{height:58px;flex-direction:column;font-size:11px;gap:0}.tool svg{width:32px;height:32px}#tip{font-size:12px;padding-top:6px}.rack{gap:5px;margin-top:4px}.foot{letter-spacing:.09em;font-size:8px;gap:6px}.primary kbd{display:none}.subactions button{font-size:12px}.instrument{border-radius:14px}.eyebrow{letter-spacing:.16em}.hopper{margin:5px 0}#freeScore{font-size:13px;min-height:31px}#freeScore span{height:22px;width:22px;font-size:13px}}
+@media(min-width:621px){.aux{display:flex;gap:9px}}
+@media(min-width:901px){
+ .brief{display:flex;flex-direction:column;gap:13px}
+ .instrument{align-self:center;aspect-ratio:780/636;width:100%}
+ .ledger{min-height:100%}
+}
+@media(min-width:901px) and (max-height:820px){.brief{gap:7px}}
+@media(max-width:620px){
+ .scorebox:has(#freeScore:not([hidden])){grid-template-columns:85px 1fr}
+ .scorebox:has(#freeScore:not([hidden])) #heard{overflow-wrap:anywhere}
+}
+#seal text{letter-spacing:2px}
+#ghost{opacity:.72}
+@media(max-width:370px){h1{font-size:26px}.eyebrow{font-size:7px}.note{width:25px;height:25px}.score.small .note{width:22px;height:22px}.subactions button{padding:6px 4px}.brandmark{width:34px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="icons"></defs></svg>
+<div class="app">
+<header>
+<div class="brand">
+<svg class="brandmark" viewBox="0 0 66 72" aria-hidden="true">
+<g fill="none" stroke="#e9c680" stroke-width="1.6" stroke-linejoin="round"><path d="M33 2C27 7 11 8 5 20v29q6 13 28 20 22-7 28-20V20Q54 9 33 2Z"/><path d="M33 7Q15 12 10 21v27q7 11 23 16 16-5 23-16V21Q51 12 33 7Z" stroke-width=".7"/>
+<circle cx="33" cy="21" r="4"/><path d="M18 45c9-3-1-20 15-21 16 1 6 18 15 21Z" fill="#dbb36c"/><path d="M18 49h30M29 52q4 7 8 0M18 32l-5-3m5 9h-5m35-6 5-3m-5 9h5M23 20l-4-4m24 4 4-4"/>
+<path d="M29 28q-4 3-4 12" stroke="#785635" stroke-width="2.5"/><path d="M30 13h6M33 10v6"/></g></svg>
+<div><h1>The Bell Garden</h1><p class="eyebrow">Merrow Basin &nbsp;·&nbsp; Instrument Works &nbsp;·&nbsp; 2087</p></div>
+</div>
+<div class="utility">
+<nav class="modes" aria-label="Game mode"><button id="puzzle" aria-pressed="true" data-icon="score">Challenges</button><button id="workshop" aria-pressed="false" data-icon="tools">Workshop</button></nav>
+<div class="aux"><button class="round" id="sound" aria-label="Enable sound" title="Enable sound" aria-pressed="false" data-icon="mute"></button><button class="round" id="help" aria-label="How to play" title="How to play (?)" data-icon="help"></button></div>
+</div>
+</header>
+<main>
+<section class="instrument" aria-label="The marble instrument">
+<svg id="board" viewBox="0 0 780 636" tabindex="0" role="application" aria-label="Bell garden, nine columns and seven rows. Use arrow keys to select sockets. Enter places a part. Press question mark for help." aria-describedby="cursorInfo" xmlns="http://www.w3.org/2000/svg">
+<defs id="paint"></defs>
+<g id="surface"></g><g id="outlets"></g><g id="trail"></g><g id="cells"></g><g id="ghost"></g><g id="spark"></g><g id="marble"></g><g id="seal"></g>
+</svg>
+<span id="cursorInfo" aria-live="polite" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></span>
+</section>
+<aside class="ledger">
+<div class="brief">
+<section class="chapter">
+<div class="topline"><span class="label" id="chapter"></span><div class="nav" id="nav"><button class="square" id="prev" title="Previous challenge" aria-label="Previous challenge" data-icon="left"></button><button class="square" id="next" title="Next challenge" aria-label="Next challenge" data-icon="right"></button></div>
+<button class="mini" id="example" hidden data-icon="score">Load example</button></div>
+<h2 id="name"></h2><p id="description" class="desc"></p>
+<div class="levels" id="levels"></div>
+<div id="setup" class="hopper" hidden><label>Chute <select id="chute" aria-label="Chute column"></select></label><label>Marbles <select id="count" aria-label="Number of marbles"></select></label></div>
+</section>
+<section class="scorebox">
+<div class="row"><span id="scoreLabel" class="label">Target melody</span><span id="marbles"></span></div>
+<div class="score" id="score"></div><div id="freeScore" hidden></div>
+<div id="heard" aria-live="polite"></div>
+</section>
+</div>
+<section class="controls">
+<div class="row"><div class="label" id="rackLabel">Parts tray</div><button class="mini" id="hint" data-icon="hint">Hint</button><button class="mini" hidden id="save" data-icon="save">Save design</button></div>
+<div class="rack" id="rack"></div><div id="pitches" hidden></div>
+<p id="tip" role="status"></p>
+</section>
+<section class="action">
+<button id="play" class="primary"></button>
+<div class="subactions"><button id="undo" data-icon="undo">Undo</button><button id="reset" data-icon="reset">Reset</button><button id="remix" data-icon="tools">Remix</button><button id="restore" data-icon="load" hidden>Load</button></div>
+</section>
+</aside>
+</main>
+<footer class="foot"><svg viewBox="0 0 50 14"><path d="M0 10Q7 3 14 10T28 10T42 10M9 5Q15 0 21 5T33 5" stroke="currentColor" fill="none"/></svg>Cliffside workshop &nbsp; / &nbsp; Merrow Basin<svg viewBox="0 0 50 14"><path d="M0 10Q7 3 14 10T28 10T42 10M9 5Q15 0 21 5T33 5" stroke="currentColor" fill="none"/></svg></footer>
+</div>
+<dialog id="manual">
+<div class="dialog-title"><div class="label">Instrument maker’s handbook</div><button id="close" class="square" aria-label="Close help" data-icon="close"></button></div>
+<h2>How to play</h2>
+<p>Choose a part, then tap a socket to fit it. Release the ivory marble. It falls straight down, ringing each bell it touches. Match the melody from left to right with no extra notes.</p>
+<p><strong>Left and right pins</strong> send the marble one column sideways as it falls one row. A <strong>fork</strong> sends the first marble left, the next right, then alternates. All forks start left on every run. Off the edge ends that marble’s run.</p>
+<p>Each numbered group is a separate marble. Match every group in order. Challenge bells and screwed pins are fixed. To remove a part, use the eraser, right-click, or tap with the same tool. Hints show one possible route.</p>
+<p><strong>Workshop</strong> lets you move the chute, add bells and try up to four marbles. Save stores one design in this browser when local storage is available. Remix copies the current puzzle into the workshop.</p>
+<p class="key"><kbd>↑ ↓ ← →</kbd> move · <kbd>Enter</kbd> fit · <kbd>Delete</kbd> erase<br><kbd>1–4</kbd> choose a tool · <kbd>C D E G A</kbd> workshop bells<br><kbd>Space</kbd> run or stop · <kbd>Z</kbd> undo · <kbd>R</kbd> reset<br><kbd>H</kbd> hint · <kbd>?</kbd> help · <kbd>Esc</kbd> stop or close</p>
+<button class="primary" id="understood">Back to the garden</button>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={
+score:'<path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/>',
+tools:'<path d="M4 20a2 2 0 0 1 0-3l8-8a6 6 0 0 1 7-7l-4 4 3 3 4-4a6 6 0 0 1-7 7l-8 8a2 2 0 0 1-3 0ZM3 3l5 2 1 3-1 1-3-1zM14 15l5 6 2-2-5-6"/>',
+mute:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/>',
+volume:'<path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/>',
+help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2q-2 1-2 3m0 3v.2"/>',
+left:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',
+hint:'<path d="M9 18h6M10 21h4M9 15C9 12 5 12 5 8a7 7 0 1 1 14 0c0 4-4 4-4 7z"/>',
+undo:'<path d="M4 4v7h7M4 11c5-9 17-6 17 2a7 7 0 0 1-7 7H8"/>',
+reset:'<path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/>',
+close:'<path d="m6 6 12 12M18 6 6 18"/>',
+drop:'<circle cx="12" cy="6" r="4" fill="currentColor"/><path d="M12 12v9m-5-5 5 5 5-5"/>',
+stop:'<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>',
+save:'<path d="M4 3h13l4 4v14H3V3ZM8 3v6h8V3M7 21v-8h10v8"/>',
+load:'<path d="M3 19V5h7l3 3h8v3M3 19l3-8h16l-3 8z"/>',
+check:'<path d="m4 12 5 5L20 6"/>'
+};
+const icon=n=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+paths[n]+'</svg>';
+document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+const colors={C:'#f59676',D:'#f6c95f',E:'#7ed9ad',G:'#83c8ed',A:'#ceb0ec'};
+const freq={C:523.25,D:587.33,E:659.25,G:783.99,A:880};
+const letters='ABCDEFGHI',X=c=>86+76*c,Y=r=>111+68*r;
+const nameOf={L:'Left pin',R:'Right pin',Y:'Fork',X:'Eraser'};
+const pos=k=>letters[k%9]+(Math.floor(k/9)+1);
+const key=(r,c)=>r*9+c;
+const gold=(id,stops,x2='0',y2='1')=>'<linearGradient id="'+id+'" x2="'+x2+'" y2="'+y2+'">'+stops.map((s,i)=>'<stop offset="'+(i/(stops.length-1))+'" stop-color="'+s+'"/>').join('')+'</linearGradient>';
+const at=(x,y,inside,more='')=>'<g transform="translate('+x+' '+y+') '+more+'">'+inside+'</g>';
+const use=id=>'<use href="#'+id+'"/>';
+const circ=(x,y,r,fill,detail='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" '+detail+'/>';
+const path=(d,fill,detail='')=>'<path d="'+d+'" fill="'+fill+'" '+detail+'/>';
+const label=(x,y,s,size=13,color='#d8be86',extra='')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+color+'" font-family="Georgia,serif" font-size="'+size+'" '+extra+'>'+s+'</text>';
+const metal='url(#brass)',trim='url(#edge)',iron='url(#iron)',dark='#0b2528';
+$('paint').innerHTML=gold('brass',['#fff0ae','#edc376','#ac692b','#71421d','#dfa35c'])+
+gold('edge',['#6b472b','#f2ca80','#fff1ac','#c28b49','#79502a'],'1','0')+
+gold('iron',['#518080','#204849','#102c30','#081d20'])+
+gold('sky',['#102e38','#1c464c','#30615e','#123e45'])+
+gold('sea',['#4d8880','#2b585b','#153d45','#0d2f35'])+
+gold('wood',['#a36b40','#503427','#765032','#4a3022','#875539','#38241c'],'1','.15')+
+gold('shade',['#ffffff88','#ffffff00','#33241433','#381e1f70'])+
+'<radialGradient id="glass" cx=".35" cy=".22" r=".8"><stop stop-color="#fff"/><stop offset=".19" stop-color="#fffbe8"/><stop offset=".63" stop-color="#dfd5b9"/><stop offset="1" stop-color="#827250"/></radialGradient>'+
+'<radialGradient id="wash"><stop stop-color="#0b2d36" stop-opacity=".8"/><stop offset=".74" stop-color="#12323a" stop-opacity=".45"/><stop offset="1" stop-color="#102734" stop-opacity="0"/></radialGradient>'+
+'<radialGradient id="halo"><stop stop-color="#ffd581" stop-opacity=".42"/><stop offset="1" stop-color="#ffd581" stop-opacity="0"/></radialGradient>'+
+'<clipPath id="window"><rect x="22" y="21" width="736" height="593" rx="12"/></clipPath>'+
+'<g id="bolt">'+circ(0,1,7,'#211d15')+circ(0,0,6,metal,'stroke="#6f5029"')+path('M-3 3 3-3','none','stroke="#674522" stroke-width="2"')+'</g>'+
+'<g id="socket">'+circ(0,2,7,'#001d22aa')+circ(0,0,6.6,metal)+circ(0,0,5,'#694726')+circ(0,.5,3.8,'#0c272b')+path('M-3 -4Q0 -6 3 -4','none','stroke="#fee5a4" stroke-width="1.1"')+'</g>'+
+'<g id="orb">'+circ(0,3,13,'#0416197a')+circ(0,0,12.3,'url(#glass)','stroke="#fff4cc" stroke-width="1"')+circ(-4,-5,3,'#fff')+path('M-9 4Q-4 12 4 9','none','stroke="#fff4dccc" stroke-width="1.5"')+'</g>';
+function gear(n,r){
+ let d='';
+ for(let i=0;i<n*4;i++){
+ let a=Math.PI*2*i/(n*4),b=r*(i%4<2?1:.86);
+ d+=(i?'L':'M')+(b*Math.cos(a)).toFixed(2)+' '+(b*Math.sin(a)).toFixed(2);
+ }
+ let s=path(d+'Z',metal,'stroke="#4a321d" stroke-width="1.5"')+circ(0,0,r*.7,'#503a24')+circ(0,0,r*.62,dark);
+ for(let i=0;i<6;i++)s+=at(0,0,'<rect x="-3" y="0" width="6" height="'+r*.65+'" fill="'+trim+'"/>','rotate('+i*60+')');
+ return s+circ(0,0,r*.27,metal)+use('bolt');
+}
+function surface(){
+ let s='<rect x="1" y="1" width="778" height="634" rx="22" fill="url(#wood)" stroke="#d1a462" stroke-width="2"/>';
+ for(let a=4;a<19;a+=3)s+='<rect x="'+a+'" y="'+a+'" width="'+(780-2*a)+'" height="'+(636-2*a)+'" rx="'+(22-a/2)+'" fill="none" stroke="'+(a%2?'#deab6366':'#281b14aa')+'" stroke-width="1.6"/>';
+ s+='<rect x="17" y="16" width="746" height="604" rx="16" fill="'+metal+'" stroke="#2b2117" stroke-width="2"/><g clip-path="url(#window)"><rect width="780" height="636" fill="url(#sky)"/>';
+ let seed=2087;
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ for(let i=0;i<100;i++)s+=circ(Math.floor(rand()*780),Math.floor(rand()*300),rand()*1.35+.3,'#f9d793','opacity="'+(.2+.45*rand())+'"');
+ s+=circ(624,156,162,'url(#halo)')+circ(624,156,54,'#f4cd83','opacity=".79"')+circ(624,156,62,'none','stroke="#fbd18d77"')+circ(624,156,67,'none','stroke="#fbd18d44"');
+ for(let i=0;i<56;i++)s+=at(624,156,path('M0 72v'+(i%4===0?19:6),'none','stroke="#e8c7827a"'),'rotate('+(360*i/56)+')');
+ const cloud=path('M0 0h143q-7-8-27-6-4-10-22-9-24-30-52-1-18-3-25 9Q4-8 0 0Z','#acc3a6','opacity=".22"')+path('M-11 5h100m5 0h33m-65 5h88','none','stroke="#a9baa0" opacity=".22"');
+ s+=at(492,175,cloud)+at(652,141,cloud,'scale(.8)')+at(120,195,cloud,'scale(1.3)')+at(39,112,cloud,'scale(.65)');
+ for(let [x,y,z] of [[512,108,1.2],[554,94,.8],[534,119,.7],[236,153,1],[212,168,.64]])s+=at(x,y,path('M-11-3Q-3-3 0 2Q3-4 11-5','none','stroke="#e2cc9c" stroke-width="1.7" stroke-linecap="round"'),'scale('+z+')');
+ s+=path('M0 260 65 206 103 220 145 185 178 215 210 206 317 292 386 283 436 263 478 278 564 223 593 237 651 200 669 210 710 173 780 143V397H0Z','#477371');
+ s+=path('M0 220 89 271 170 244 284 309 361 335 456 309 490 313 559 282 602 293 685 239 780 229V398H0Z','#2e565b');
+ s+=path('M0 300 113 308 195 340 353 368 459 366 571 332 637 328 656 302 780 275V396H0Z','#21454c');
+ s+='<rect x="0" y="375" width="780" height="261" fill="url(#sea)"/>';
+ for(let i=0;i<110;i++){
+ let y=378+Math.floor(rand()*170),x=rand()*780;
+ s+=path('M'+x+' '+y+'h'+(rand()*75+5),'none','stroke="'+(x>490&&x<652?'#ecd490':'#a0c6b8')+'" stroke-width="'+(rand()*1.4+.4)+'" opacity=".34"');
+ }
+ for(let i=0;i<30;i++)s+=path('M'+(600+rand()*55)+' '+(375+i*4)+'h'+(8+rand()*30),'none','stroke="#e6c587" opacity=".48"');
+ const cottage=path('M-19 0v-30L0-44 19-30V0Z','#ba9361')+path('M-26-29l25-21 26 21-6 2L0-40-21-26Z','#753e31')+path('M0-40 19-27V0H0Z','#805443')+'<rect x="-12" y="-22" width="7" height="10" fill="#ffda8b"/><rect x="6" y="-17" width="6" height="17" fill="#442f28"/>';
+ s+=at(39,337,cottage)+at(134,376,cottage,'scale(.73)')+at(162,384,cottage,'scale(.55)');
+ const tower=path('M-20 1-10-88H10L21 1Z','#d4ba85')+path('M4-88H10L21 1H5Z','#896247')+path('M-17-24-16-40H15L17-24Z','#aa5540')+path('M-14-62-12-75H12L14-62Z','#aa5540')+'<rect x="-12" y="-109" width="24" height="22" fill="#ffc76c" stroke="#382f27" stroke-width="3"/>'+path('M0-129-20-108H20Z','#833e30')+path('M-20-87H20M0-134v12M-4-107v19m9 0v-19M-18-86v9m36-9v9','none','stroke="#493a29" stroke-width="3"')+circ(0,-133,3,'#ecc480')+circ(0,-98,39,'url(#halo)');
+ s+=path('M91 245 487 136 497 219 91 250Z','#ecd38c','opacity=".1"')+at(88,344,tower);
+ s+=path('M0 330 60 325 124 347 134 365 187 384 257 409 203 419 125 410 0 430Z','#1d343b');
+ s+=path('M0 334 63 328 115 344 73 344 48 376 0 382Z','#49605a')+path('M103 350 125 353 129 369 190 389 145 387 116 377Z','#53685e');
+ s+=path('M780 228 729 257 706 305 674 321 667 354 625 370 612 390 563 403 635 411 780 410Z','#1b393e');
+ for(let i=0;i<18;i++){
+ let x=628+rand()*150,y=391-(x-628)*.86+rand()*30;
+ s+=at(x,y,path('M0 0V-64L-11-36H-6L-16-16H-8L-20-4H19L9-16H15L6-36H10L0-64Z','#163137'),'scale('+(.36+rand()*.65)+')');
+ }
+ s+=path('M0 438 58 422 110 438 127 464 179 477 209 520 254 534 340 601H0ZM780 379 723 413 697 467 637 490 616 501 604 538 536 577 508 620H780Z','#102b32');
+ for(let j=0;j<2;j++){
+ let foliage='';
+ for(let i=0;i<24;i++){
+ let x=22+rand()*168,y=445+x*.64+rand()*60;
+ foliage+=at(x,y,path('M0 0Q-8-20 4-50Q15-26 0 0M-1 0Q-25-10-28-29Q-3-20-1 0M1 0Q23-15 24-34Q6-23 1 0Z',i%2?'#2a5551':'#467062'),'rotate('+(rand()*48-24)+') scale('+(.52+rand()*.65)+')');
+ }
+ s+=j?at(780,-20,foliage,'scale(-1 1)'):foliage;
+ }
+ s+='<rect x="0" y="0" width="780" height="636" fill="#09242c" opacity=".21"/><rect x="27" y="51" width="726" height="518" fill="url(#wash)"/>';
+ for(let c=0;c<9;c++){
+ s+=path('M'+X(c)+' 81V552','none','stroke="#fff3c6" stroke-dasharray="1 7" stroke-width="1.4" opacity=".27"');
+ }
+ for(let r=0;r<7;r++){
+ s+=label(39,Y(r)+4,r+1,13,'#fff1c8','opacity=".79"')+label(741,Y(r)+4,r+1,13,'#fff1c8','opacity=".79"');
+ for(let c=0;c<9;c++)s+=at(X(c),Y(r),use('socket'));
+ }
+ s+=path('M21 564H759V636H21Z','#0a242a')+path('M21 561H759V569H21Z',metal)+path('M22 603H760V614H22Z',metal);
+ for(let c=0;c<9;c++){
+ s+=at(X(c),566,path('M-34 0Q-28 30 0 30T34 0Z','#07191c','stroke="#a47943" stroke-width="2"')+path('M-29 1Q-20 23 0 23T29 1','none','stroke="#2a4947" stroke-width="3"')+circ(0,16,2.4,'#ad8246'));
+ }
+ s+=at(39,590,gear(14,32))+at(741,590,gear(14,32))+at(40,39,gear(12,28))+at(740,39,gear(12,28));
+ s+=path('M50 38H730V48H50Z',metal,'stroke="#382c21"')+path('M50 40H730','none','stroke="#ffe3a2"');
+ s+='</g><rect x="22" y="21" width="736" height="593" rx="12" fill="none" stroke="#38271d" stroke-width="3"/>';
+ for(const x of [13,767])for(const y of [14,318,622])s+=at(x,y,use('bolt'));
+ $('surface').innerHTML=s;
+}
+function bell(n){
+ let col=colors[n];
+ return circ(0,22,6,'#392b1e')+circ(0,21,5,metal)+circ(0,-20,6,'none','stroke="#563b20" stroke-width="5"')+circ(0,-20,6,'none','stroke="#f7cf80" stroke-width="3"')+
+ path('M-25 15C-14 3-22-19 0-19S14 3 25 15Z',col,'stroke="#112c2e" stroke-width="3"')+
+ path('M-25 15C-14 3-22-19 0-19S14 3 25 15Z','url(#shade)')+
+ path('M-15 6Q-15-10-7-13','none','stroke="#fffbe3" opacity=".47" stroke-width="3" stroke-linecap="round"')+
+ path('M-23 12H23L27 17Q27 20 24 20H-24Q-27 20-27 17Z',metal,'stroke="#56371d" stroke-width="1.6"')+
+ label(0,8,n,21,'#122e32','font-weight="bold"');
+}
+function pin(t,flipped=false){
+ const fork=t==='Y',right=t==='R'||flipped;
+ let base=circ(0,3,24,'#041b20aa')+circ(0,0,23,metal,'stroke="#342719" stroke-width="1.5"')+circ(0,0,20,iron,'stroke="#8e642f"');
+ if(fork)base+=path('M0-15V-2L14 12M0-2-14 12','none','stroke="#8aa7a1" stroke-width="4" stroke-linecap="round"')+circ(0,-12,3,'#fce5a4');
+ let lever=path(fork?'M1-4-14 11':'M12-12-13 12','none','stroke="#6a4523" stroke-width="9" stroke-linecap="round"')+path(fork?'M1-5-14 10':'M12-13-13 11','none','stroke="#f5c670" stroke-width="6" stroke-linecap="round"')+path('M-16 14-14 1-3 12Z','#ffde93');
+ if(!fork)lever+=path('M-13-12H-4L-13-3Z','#92dec7');
+ return base+at(0,0,lever,right?'scale(-1 1)':'')+circ(0,0,4.7,'#74451f')+circ(-.5,-1,3.6,'#ffe7a7');
+}
+function nozzle(c){
+ return at(X(c),43,path('M-29-21H29V-6L19 6V27L13 34H-13L-19 27V6L-29-6Z',trim,'stroke="#493121" stroke-width="2"')+
+ path('M-16-21H16V2L12 12H-12L-16 2Z','#35291f')+path('M-18-20H18V-14H-18ZM-22 8H22V15H-22ZM-21 25H21V31H-21Z',metal,'stroke="#76522f"')+circ(-23,-10,3,'#644526')+circ(23,-10,3,'#644526')+label(0,23,letters[c],11,'#382717','font-weight="bold"'));
+}
+surface();
+/* Each engraving is a column, a row and a part. The hint routes use the
+   very same pieces and sockets as the player. */
+function layout(str){
+ const out={};
+ for(const item of str.split(' ').filter(Boolean))out[key(Number(item[1])-1,letters.indexOf(item[0]))]=item[2];
+ return out;
+}
+const plans=[
+ ['The ferry call','The first pin is fitted. Carry the ferry’s morning call from C to E, then find G and A.','CEGA','E1C E2R F3E E5G D7A B3D H2A B5G G5D H7E','F4L E6L',[2,1,0]],
+ ['Saltwind steps','Climb the eastern stairs on the way down. There is only one D in your melody.','DEC','G3D F5E E7C E2E C3G E4A H5C C6D G7G C4L','E1R F2R G4L F6L',[2,2,0]],
+ ['Twin lanterns','One chute, two marbles. A fork sends its first visitor left and its next visitor right.','GCE DAG','D2G F2D C4C G4A D6E F6G E3A B7E H7D E5C','E1Y D3L C5R F3R G5L',[2,2,1]],
+ ['Counterpoint','Both voices share the same A. Bring the two routes together, then separate them again.','CAD EAG','D2C F2E E4A D6D F6G C3E G4G H6C E7D B5A H2D','E1Y D3R F3L E5Y',[1,1,2]],
+ ['The watchtower','Three keepers take turns. A fork remembers only marbles that have actually touched it.','CDG AEA GED','C3C G3A E3G D5D F5E E5E C7G G7A E7D B4E H4C B6A H6G','E1Y D2Y C4R D6L F2R G4L F6R',[2,3,2]],
+ ['The basin chimes','Four boats are coming home. Time the forks so every boat hears its own three-note greeting.','CEG GEA GDA ADC','C3C E3G G3A D5E F5D C7G E7A G7C B5A H5G A3D I3E','E1Y D2Y F2Y C4R G4L E4Y D6Y F6Y',[1,1,6]]
+].map(([title,desc,notes,fixed,solution,stock])=>({title,desc,target:notes.split(' '),fixed:layout(fixed),solution:layout(solution),stock}));
+const demo=()=>({pieces:layout('E1Y D2C F2G D3L F3R C4E G4D C5R G5L D6G F6A D7C F7E'),chute:4,count:2});
+const blank=()=>({pieces:{},chute:4,count:1});
+let index=0,free=false,tool='L',cursor=key(3,5),focusCell=false,clue=null;
+let bench=demo(),benchHistory=[];
+const games=plans.map(()=>blank()),histories=plans.map(()=>[]);
+let results=[],complete=false,run=null,raf=0,clock=0,paused=false;
+let solved=new Set(),sound=false,context=null,voices=new Set();
+const memory='merrow.bell-garden.';
+try{
+ const progress=JSON.parse(localStorage.getItem(memory+'solved')||'[]');
+ if(Array.isArray(progress))solved=new Set(progress.filter(i=>Number.isInteger(i)&&plans[i]));
+}catch{}
+const plan=()=>plans[index],design=()=>free?bench:games[index],historyList=()=>free?benchHistory:histories[index];
+const fixed=()=>free?{}:plan().fixed;
+const itemAt=k=>fixed()[k]||design().pieces[k];
+const ballCount=()=>free?bench.count:plan().target.length;
+const counts=t=>free?Infinity:plan().stock['LRY'.indexOf(t)]-Object.values(design().pieces).filter(p=>p===t).length;
+const toolName=t=>nameOf[t]||t+' bell';
+const snapshot=()=>({pieces:{...design().pieces},chute:design().chute,count:design().count});
+const explain=()=>{
+ if(tool==='X')return 'Tap a fitted part to lift it out. Screwed parts stay put.';
+ if(tool==='Y')return 'Forks send marbles left, then right, alternating on every hit.';
+ if(colors[tool])return 'Fit a '+tool+' bell. The marble rings it and drops straight down.';
+ return 'Tap a socket to send the marble one step '+(tool==='L'?'left':'right')+'.';
+};
+function tip(text,kind=''){
+ $('tip').textContent=text;$('tip').className=kind;
+}
+function remember(){
+ const h=historyList();h.push(snapshot());if(h.length>100)h.shift();
+}
+function applyDesign(d){
+ if(free)bench=d;else games[index]=d;
+}
+const erasePic=path('M-17 1 1-17Q4-20 8-17L18-7Q20-5 17-2L1 14H-7L-17 4Z','#e7ac88','stroke="#543d2f" stroke-width="2.5"')+
+ path('M-7-9 5 3 17-8 6-19Z','#b9814b','stroke="#594128" stroke-width="2"')+path('M-6 15H20','none','stroke="currentColor" stroke-width="3" stroke-linecap="round"');
+const preview=content=>'<svg aria-hidden="true" viewBox="-28 -28 56 56">'+content+'</svg>';
+function buildRack(){
+ $('rack').innerHTML=['L','R','Y','X'].map((t,i)=>'<button class="tool" data-piece="'+t+'" title="'+toolName(t)+' ('+(i+1)+')" aria-label="'+toolName(t)+'">'+preview(t==='X'?erasePic:pin(t))+'<span>'+['Left','Right','Fork','Erase'][i]+'</span><b></b></button>').join('');
+ $('pitches').innerHTML=Object.keys(colors).map(n=>'<button class="pitch" data-piece="'+n+'" aria-label="Place '+n+' bell" title="'+n+' bell"><span class="note" style="--note:'+colors[n]+'">'+n+'</span></button>').join('');
+ $('chute').innerHTML=[...letters].map((c,i)=>'<option value="'+i+'">'+c+'</option>').join('');
+ $('count').innerHTML=[1,2,3,4].map(n=>'<option>'+n+'</option>').join('');
+ for(const b of document.querySelectorAll('[data-piece]'))b.onclick=()=>choose(b.dataset.piece);
+}
+function choose(t){
+ if(run||(!free&&colors[t]))return;
+ if('LRY'.includes(t)&&counts(t)===0){tip('No '+toolName(t).toLowerCase()+'s left. Erase a fitted one to use it again.','warn');return}
+ if(clue!==null&&tool!==t){clue=null;drawBoard()}
+ tool=t;controls();tip(explain());
+ if(focusCell)ghost(cursor);
+ if(colors[t])tone(t);
+}
+function controls(){
+ $('ghost').replaceChildren();
+ for(const b of document.querySelectorAll('[data-piece]')){
+ const t=b.dataset.piece,stock='LRY'.includes(t)&&!free;
+ b.setAttribute('aria-pressed',String(t===tool));
+ b.disabled=!!run||(stock&&counts(t)===0);
+ if(b.querySelector('b'))b.querySelector('b').textContent=stock?counts(t):'';
+ b.setAttribute('aria-label',toolName(t)+(stock?', '+counts(t)+' available':''));
+ }
+ $('undo').disabled=!!run||!historyList().length;
+ for(const id of ['hint','save','restore','example','chute','count','remix'])$(id).disabled=!!run;
+ $('reset').innerHTML=icon('reset')+(free?'Clear':'Reset');
+ $('play').innerHTML=icon(run?'stop':complete&&index<plans.length-1?'right':'drop')+
+ (run?'Stop':complete&&index<plans.length-1?'Next challenge':complete?'Play again':ballCount()===1?'Drop marble':'Drop '+ballCount()+' marbles')+'<kbd>Space</kbd>';
+ $('board').classList.toggle('playing',!!run);
+ $('marbles').innerHTML='<i class="pearl"></i>'+(run?(run.ball+1)+' / '+ballCount():ballCount()+' marble'+(ballCount()>1?'s':''));
+}
+function outlets(){
+ const c=design().chute;
+ let s=nozzle(c);
+ for(let i=0;i<9;i++){
+ let h=i===c?'':label(0,6,letters[i],14,'#f8e2ad');
+ if(free)h+='<rect x="-32" y="-25" width="64" height="50" fill="transparent"><title>Move chute to '+letters[i]+'</title></rect>';
+ s+='<g '+(free?'class="outlet" data-col="'+i+'"':'')+' transform="translate('+X(i)+' 63)">'+h+'</g>';
+ }
+ $('outlets').innerHTML=s;
+}
+function marble(x,y){
+ $('marble').setAttribute('transform','translate('+x+' '+y+')');
+ if(!$('marble').firstChild)$('marble').innerHTML=use('orb');
+}
+function description(k){
+ const t=itemAt(k);
+ return pos(k)+' · '+(t?toolName(t)+(fixed()[k]?' · fixed':''):'Empty socket');
+}
+function cell(k){
+ const t=itemAt(k),locked=!!fixed()[k];
+ let content=t?(colors[t]?bell(t):pin(t,run?.flips.has(k))):'';
+ if(locked&&!colors[t])content+=at(17,-17,use('bolt'),'scale(.92)');
+ if(clue!==null&&k===clue&&plan().solution[k]!==t)content+='<g class="guide">'+(plan().solution[k]?pin(plan().solution[k]):erasePic)+'</g>';
+ return '<g id="c'+k+'" class="cell'+(clue===k?' clue':'')+(focusCell&&cursor===k?' focused':'')+'" data-cell="'+k+'" transform="translate('+X(k%9)+' '+Y(Math.floor(k/9))+')"><title>'+description(k)+'</title><circle class="hot" r="30"/><g class="part">'+content+'</g><rect class="hit" x="-37" y="-33" width="74" height="66" rx="8"/></g>';
+}
+function drawBoard(){
+ $('ghost').replaceChildren();
+ outlets();
+ $('cells').innerHTML=Array.from({length:63},(_,i)=>cell(i)).join('');
+ if(!run)marble(X(design().chute),42);
+}
+function ghost(k){
+ const g=$('ghost');g.replaceChildren();
+ if(run||clue===k||fixed()[k]||tool==='X'||itemAt(k)===tool)return;
+ const c=k%9,r=Math.floor(k/9),x=X(c),y=Y(r);
+ let guide='';
+ if(r<6){
+ const offsets=tool==='Y'?[-1,1]:[tool==='L'?-1:tool==='R'?1:0];
+ for(const offset of offsets){
+ const outside=c+offset<0||c+offset>8;
+ const tx=outside?offset*51:offset*76,ty=outside?36:68;
+ const lineColor=outside?'#ff8b67':'#ffefbb';
+ guide+=path('M0 0 Q'+tx*.72+' 10 '+tx+' '+ty,'none','stroke="'+lineColor+'" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="2 6"')+
+ circ(tx,ty,outside?5:itemAt(k+9+offset)?29:11,'none','stroke="'+lineColor+'" stroke-width="1.8"');
+ }
+ }
+ g.innerHTML=at(x,y,guide+(colors[tool]?bell(tool):pin(tool)));
+}
+function paintScore(){
+ const groups=results.map(a=>a.join(''));
+ const score=$('score'), heard=$('heard');
+ if(free){
+ $('freeScore').innerHTML=groups.length?groups.map(g=>g?[...g].map(n=>'<span style="background:'+colors[n]+'">'+n+'</span>').join(''):'—').join('<i></i>'):'Your notes will appear here.';
+ heard.textContent=groups.length?(run?'Playing marble '+(run.ball+1):'Last take · '+groups.map(g=>g||'Rest').join(' / ')):'';
+ return;
+ }
+ const target=plan().target,flat=target.join('');
+ score.className='score'+(target.length>=3?' dense':flat.length>5?' small':'');
+ score.innerHTML=target.map((g,i)=>'<div class="noteGroup">'+(target.length>1?'<span class="number">'+(i+1)+'</span>':'')+
+ [...g].map((n,j)=>{
+ const actual=groups[i]?.[j],played=actual!==undefined||i<groups.length-1||(!run&&groups.length===target.length);
+ return '<span class="note'+(played?(actual===n?' good':' bad'):'')+'" style="--note:'+colors[n]+'">'+n+'</span>';
+ }).join('')+'</div>').join('');
+ heard.textContent=groups.length?'Heard  ·  '+groups.map(g=>g?[...g].join(' '):'—').join('   /   '):target.length===1?'Ring each note in order.':'One group per marble, in order.';
+}
+function navigation(){
+ $('levels').innerHTML=plans.map((p,i)=>'<button data-level="'+i+'" class="'+(solved.has(i)?'done ':'')+(i===index?'now':'')+'" aria-label="'+(i+1)+'. '+p.title+(solved.has(i)?', completed':'')+'" title="'+p.title+'" '+(index===i?'aria-current="step"':'')+'></button>').join('');
+ $('prev').disabled=index===0;$('next').disabled=index===plans.length-1;
+ $('chapter').textContent=free?'Open workshop':'Challenge 0'+(index+1)+' / 0'+plans.length+(solved.has(index)?'  ✓':'');
+}
+function show(){
+ navigation();
+ $('name').textContent=free?'Compose a tune':plan().title;
+ $('description').textContent=free?'Set the chute, fit bells and pins, then listen to your own arrangement.':plan().desc;
+ $('puzzle').setAttribute('aria-pressed',String(!free));$('workshop').setAttribute('aria-pressed',String(free));
+ for(const id of ['levels','nav','score','hint','remix'])$(id).hidden=free;
+ for(const id of ['example','setup','freeScore','pitches','save','restore'])$(id).hidden=!free;
+ $('scoreLabel').textContent=free?'Playback':'Target melody';
+ $('rackLabel').textContent=free?'Parts & bells':'Parts tray';
+ $('chute').value=bench.chute;$('count').value=bench.count;
+ drawBoard();paintScore();controls();
+}
+function tidy(){
+ complete=false;results=[];clue=null;
+ $('seal').replaceChildren();
+ $('trail').replaceChildren();$('spark').replaceChildren();
+}
+function afterEdit(message=''){
+ tidy();
+ if('LRY'.includes(tool)&&counts(tool)===0){
+ tool=['L','R','Y'].find(t=>counts(t)>0)||'X';
+ if(!message)message=tool==='X'?'All parts fitted. Drop the marbles, or erase a part to adjust the route.':toolName(tool)+' selected. '+explain();
+ }
+ show();tip(message||explain());
+}
+function openLevel(i,mode=false){
+ if(i<0||i>=plans.length)return;
+ if(run)stopRun();
+ index=i;free=mode;focusCell=false;cursor=key(3,4);tool=mode?'C':index===0?'L':index===1?'R':'Y';
+ afterEdit(mode?'Choose a bell or pin, then tap a socket to fit it.':index===0?'Select a pin, then tap an empty socket to fit it.':'');
+}
+function fit(k,erase=false){
+ if(run||k<0||k>62)return;
+ const t=itemAt(k);
+ if(fixed()[k]){
+ if(colors[t]){tone(t);tip(t+' is a fixed bell. It rings as the marble falls through.');}
+ else tip('This pin is screwed in place. Fit a part in an open socket.');
+ return;
+ }
+ const removing=erase||tool==='X'||t===tool;
+ if(removing&&!t){tip('Choose a fitted part to erase.');return}
+ if(!removing&&'LRY'.includes(tool)&&counts(tool)<=0){tip('No more of this part. Remove one to reuse it.','warn');return}
+ remember();
+ if(removing)delete design().pieces[k];
+ else {design().pieces[k]=tool;if(colors[tool])tone(tool)}
+ if(removing&&tool==='X'&&!free)tool=t;
+ afterEdit();
+ if(focusCell)$('cursorInfo').textContent=description(k);
+}
+function undo(){
+ if(run||!historyList().length)return;
+ applyDesign(historyList().pop());afterEdit('Last change undone.');
+}
+function reset(){
+ if(run)stopRun();
+ remember();applyDesign(blank());
+ tool=free?'C':index===0?'L':index===1?'R':'Y';
+ afterEdit(free?'Cleared the board. Undo brings it back.':'Starting arrangement restored.');
+}
+function hint(){
+ if(run||free)return;
+ const p=plan(),parts=design().pieces;
+ const extra=Object.keys(parts).find(k=>parts[k]!==p.solution[k]);
+ const missing=Object.keys(p.solution).find(k=>parts[k]!==p.solution[k]);
+ if(extra===undefined&&missing===undefined){tip('Everything is in place. Drop the marble'+(ballCount()>1?'s':'')+'.','win');return}
+ clue=Number(extra??missing);cursor=clue;tool=extra!==undefined?'X':p.solution[clue];
+ drawBoard();controls();tip(extra!==undefined?'For this route, erase the part at '+pos(clue)+'.':'Fit a '+toolName(tool).toLowerCase()+' at '+pos(clue)+'. The socket is highlighted.');
+}
+function editBench(newDesign,message){
+ if(run)return;
+ if(!free)free=true;
+ remember();bench=newDesign;tool='C';afterEdit(message);
+}
+function moveChute(c){
+ if(!free||run||bench.chute===c)return;
+ remember();bench.chute=c;afterEdit('Chute moved to column '+letters[c]+'.');
+}
+function loadBench(){
+ try{
+ let saved=JSON.parse(localStorage.getItem(memory+'design'));
+ if(!saved){tip('No saved design yet. Use Save design first.');return}
+ if(!Number.isInteger(saved.chute)||saved.chute<0||saved.chute>8||![1,2,3,4].includes(saved.count)||!saved.pieces||typeof saved.pieces!=='object'||!Object.entries(saved.pieces).every(([k,v])=>Number.isInteger(+k)&&String(+k)===k&&+k>=0&&+k<63&&['L','R','Y',...Object.keys(colors)].includes(v)))throw Error();
+ editBench(saved,'Saved design loaded. Undo returns to your last arrangement.');
+ }catch{tip('This browser could not load a local design.','warn')}
+}
+function saveBench(){
+ try{localStorage.setItem(memory+'design',JSON.stringify(snapshot()));tip('Design saved in this browser. Load restores this version.','win')}
+ catch{tip('Local storage is unavailable. The board remains open in this tab.','warn')}
+}
+function silence(){
+ for(const v of voices){try{v.stop()}catch{}}
+ voices.clear();
+}
+function tone(note){
+ if(!sound||!context||document.hidden||paused)return;
+ const start=context.currentTime;
+ for(const [mul,amp,decay] of [[1,.125,1.05],[2.01,.035,.61],[3.97,.012,.27]]){
+ const o=context.createOscillator(),g=context.createGain();
+ o.type='sine';o.frequency.value=freq[note]*mul;
+ g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(amp,start+.009);g.gain.exponentialRampToValueAtTime(.0001,start+decay);
+ o.connect(g);g.connect(context.destination);voices.add(o);
+ o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect()};
+ o.start(start);o.stop(start+decay+.02);
+ }
+}
+function toggleSound(){
+ if(sound){sound=false;silence()}
+ else {
+ try{if(!context)context=new (window.AudioContext||window.webkitAudioContext)();
+ context.resume().catch(()=>{sound=false;soundButton();tip('Audio unavailable. The note display still works.','warn')});
+ sound=true;tone('E');
+ }catch{tip('Audio unavailable. The note display still works.','warn');sound=false}
+ }
+ soundButton();
+}
+function soundButton(){
+ const b=$('sound');b.innerHTML=icon(sound?'volume':'mute');b.title=sound?'Mute sound':'Enable sound';
+ b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(sound));
+}
+/* A run advances one socket at a time. Animation only interpolates the
+   current hop. The route and the score never depend on frame rate. */
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function point(r,c){
+ const edge=c<0||c>8;
+ if(edge)return {x:c<0?31:749,y:Y(r)-18,exit:true,edge:true};
+ if(r===7)return {x:X(c),y:578,exit:true};
+ const k=key(r,c),t=itemAt(k);
+ return {x:X(c),y:Y(r)-(colors[t]?26:t?22:0),r,c,k,t};
+}
+function beginBall(){
+ const c=design().chute;
+ results.push([]);
+ Object.assign(run,{from:{x:X(c),y:42},to:point(0,c),elapsed:0,phase:'fall',time:280,mark:'M'+X(c)+' 42',lastHit:null});
+ $('trail').innerHTML='<path id="routeShadow" stroke="#092327" opacity=".8" fill="none" stroke-width="8" stroke-linecap="round"/><path id="route" stroke="#ffe8a6" opacity=".95" fill="none" stroke-width="2.7" stroke-linecap="round" stroke-dasharray="3 7"/>';
+ $('spark').replaceChildren();marble(X(c),42);controls();paintScore();
+ tip('Marble '+(run.ball+1)+' of '+ballCount()+' · '+(free?'Recording notes…':'Follow the glowing trail.'));
+}
+function paintHop(f){
+ const a=run.from,b=run.to,dx=b.x-a.x,dy=b.y-a.y;
+ let x=a.x+dx*f;
+ let y=a.y+dy*(.15*f+.85*f*f)-(dx?24*f*(1-f):0);
+ if(reduced){x=f<.5?a.x:b.x;y=f<.5?a.y:b.y}
+ marble(x,y);
+ const d=run.mark+' L'+x.toFixed(1)+' '+y.toFixed(1);
+ $('route').setAttribute('d',d);$('routeShadow').setAttribute('d',d);
+}
+function flare(k,n){
+ const x=X(k%9),y=Y(Math.floor(k/9)),col=colors[n]||'#fadd9d';
+ let s=circ(0,0,30,'none','stroke="'+col+'" stroke-width="3"')+circ(0,0,34,'none','stroke="#fff9da" opacity=".65"');
+ for(let i=0;i<8;i++)s+=at(0,0,path('M0-38v-6','none','stroke="'+col+'" stroke-width="3" stroke-linecap="round"'),'rotate('+(i*45+22.5)+')');
+ if(colors[n])s+=at(x>660?-35:35,-27,circ(0,1,16,dark)+circ(0,0,15,col,'stroke="#fff9d9" stroke-width="1.5"')+label(0,6,n,19,dark,'font-weight="bold"'));
+ $('spark').innerHTML=at(x,y,s);
+}
+function arrive(){
+ const a=run.to;
+ run.elapsed=0;run.phase='hold';
+ run.mark+=' L'+a.x+' '+a.y;
+ if(a.exit){
+ run.time=245;run.escaped=run.escaped||!!a.edge;
+ $('spark').innerHTML=at(a.x,a.y,circ(0,0,16,'none','stroke="'+(a.edge?'#ff8b67':'#ffdf89')+'" stroke-width="2"'));
+ return;
+ }
+ const t=a.t;
+ run.time=colors[t]?195:t?100:12;
+ if(t)flare(a.k,t);
+ if(colors[t]){
+ results[run.ball].push(t);tone(t);paintScore();
+ const i=results[run.ball].length-1;
+ const expected=free?'':plan().target[run.ball][i];
+ tip('Marble '+(run.ball+1)+' · '+t+' rang at '+pos(a.k)+(free?'.':expected===t?' · In tune.':expected?' · Expected '+expected+'.':' · Extra note.'),free?'':expected===t?'win':'warn');
+ }
+}
+function depart(){
+ const a=run.to;
+ $('spark').replaceChildren();
+ if(a.exit){
+ if(run.ball+1===ballCount()){finishRun();return}
+ run.ball++;beginBall();return;
+ }
+ let dx=0;
+ if(a.t==='L')dx=-1;
+ if(a.t==='R')dx=1;
+ if(a.t==='Y'){
+ const right=run.flips.has(a.k);dx=right?1:-1;
+ if(right)run.flips.delete(a.k);else run.flips.add(a.k);
+ $('c'+a.k).querySelector('.part').innerHTML=pin('Y',!right);
+ }
+ run.from=a;run.to=point(a.r+1,a.c+dx);run.elapsed=0;run.phase='fall';
+ run.time=dx?290:Math.abs(run.to.y-a.y)>80?280:215;
+}
+function tick(now){
+ raf=0;
+ if(!run||document.hidden||paused)return;
+ const elapsed=clock?Math.min(64,Math.max(0,now-clock)):0;clock=now;
+ run.elapsed+=elapsed;
+ const f=Math.min(1,run.elapsed/run.time);
+ if(run.phase==='fall'){
+ paintHop(f);
+ if(f>=1)arrive();
+ }else if(f>=1)depart();
+ if(run&&!paused&&!document.hidden)raf=requestAnimationFrame(tick);
+}
+function suspend(){
+ if(raf)cancelAnimationFrame(raf);
+ raf=0;clock=0;silence();
+}
+function resume(){
+ if(run&&!raf&&!document.hidden&&!paused){clock=0;raf=requestAnimationFrame(tick)}
+}
+function startRun(){
+ tidy();focusCell=false;
+ run={ball:0,flips:new Set(),escaped:false};
+ drawBoard();beginBall();resume();
+}
+function stopRun(){
+ suspend();run=null;tidy();show();tip('Stopped. All forks have returned to the left.');
+}
+function finishRun(){
+ const escaped=run.escaped;run=null;clock=0;
+ $('spark').replaceChildren();$('marble').replaceChildren();
+ const amount=results.reduce((n,g)=>n+g.length,0);
+ if(free){
+ tip((amount?amount+' note'+(amount===1?'':'s')+' played.':'A silent take. Fit a bell below the chute.')+(escaped?' A marble rolled off the edge.':''),amount?'win':'');
+ }else{
+ const wrong=results.findIndex((g,i)=>g.join('')!==plan().target[i]);
+ complete=wrong===-1;
+ if(complete){
+ solved.add(index);
+ $('seal').innerHTML=at(390,586,
+ '<rect x="-114" y="-19" width="228" height="38" rx="18" fill="#041e20" stroke="#483318" stroke-width="2"/>'+
+ '<rect x="-110" y="-16" width="220" height="32" rx="15" fill="url(#brass)"/>'+
+ '<rect x="-106" y="-13" width="212" height="26" rx="13" fill="#184b44"/>'+
+ at(-93,0,use('bolt'),'scale(.72)')+at(93,0,use('bolt'),'scale(.72)')+
+ label(0,5,'IN TUNE',15,'#ffecb3','font-weight="bold"'));
+ try{localStorage.setItem(memory+'solved',JSON.stringify([...solved]))}catch{}
+ tip(solved.size===plans.length?'All six commissions complete. Try composing a tune in Workshop.':'Perfectly in tune! The '+(index===0?'ferry is ready to sail.':'commission is complete.'),'win');
+ navigation();
+ }else{
+ const g=results[wrong],expected=plan().target[wrong];
+ let j=0;while(j<g.length&&g[j]===expected[j])j++;
+ const issue=!expected[j]?'extra '+g[j]:!g[j]?'missing '+expected[j]:'heard '+g[j]+', wanted '+expected[j];
+ tip('Marble '+(wrong+1)+' · '+issue+'. '+(escaped?'Keep the path on the board.':'Adjust the route and try again.'),'warn');
+ }
+ }
+ $('cells').innerHTML=Array.from({length:63},(_,i)=>cell(i)).join('');
+ marble(X(design().chute),42);controls();paintScore();
+}
+function action(){
+ if(run)stopRun();
+ else if(complete&&index<plans.length-1)openLevel(index+1);
+ else startRun();
+}
+function manual(){
+ paused=true;suspend();$('ghost').replaceChildren();$('manual').showModal();
+}
+function selectSocket(k){
+ const old=$('c'+cursor);if(old)old.classList.remove('focused');
+ cursor=k;focusCell=true;$('c'+cursor).classList.add('focused');
+ $('cursorInfo').textContent=description(k);
+ if(!run){ghost(k);tip(description(k)+' · '+toolName(tool)+' selected.')}
+}
+$('manual').addEventListener('close',()=>{paused=false;resume()});
+$('close').onclick=$('understood').onclick=()=>$('manual').close();
+$('help').onclick=manual;$('sound').onclick=toggleSound;
+$('play').onclick=action;$('undo').onclick=undo;$('reset').onclick=reset;$('hint').onclick=hint;
+$('prev').onclick=()=>openLevel(index-1);$('next').onclick=()=>openLevel(index+1);
+$('levels').onclick=e=>{const b=e.target.closest('[data-level]');if(b)openLevel(+b.dataset.level)};
+$('puzzle').onclick=()=>{if(free)openLevel(index)};
+$('workshop').onclick=()=>{if(!free)openLevel(index,true)};
+$('chute').onchange=e=>moveChute(+e.target.value);
+$('count').onchange=e=>{if(run)return;remember();bench.count=+e.target.value;afterEdit('Each marble uses the same chute. Forks alternate between hits.')};
+$('remix').onclick=()=>editBench({pieces:{...fixed(),...design().pieces},chute:4,count:ballCount()},'Copied to Workshop. Every part is now editable.');
+$('example').onclick=()=>editBench(demo(),'Try the two-marble example, or change any part.');
+$('save').onclick=saveBench;$('restore').onclick=loadBench;
+$('cells').addEventListener('pointerover',e=>{
+ if(e.pointerType!=='mouse'||run)return;
+ const s=e.target.closest('[data-cell]');
+ if(s)ghost(+s.dataset.cell);
+});
+$('cells').addEventListener('pointerout',()=>{$('ghost').replaceChildren()});
+$('board').addEventListener('click',e=>{
+ if(run)return;
+ const outlet=e.target.closest('[data-col]');
+ if(outlet){moveChute(+outlet.dataset.col);return}
+ const socket=e.target.closest('[data-cell]');if(!socket)return;
+ focusCell=false;cursor=+socket.dataset.cell;fit(cursor,e.shiftKey);
+});
+$('board').addEventListener('contextmenu',e=>{
+ const socket=e.target.closest('[data-cell]');if(!socket)return;
+ e.preventDefault();fit(+socket.dataset.cell,true);
+});
+$('board').addEventListener('focus',()=>{if(!run&&$('board').matches(':focus-visible'))selectSocket(cursor)});
+$('board').addEventListener('blur',()=>{focusCell=false;$('ghost').replaceChildren();$('c'+cursor)?.classList.remove('focused')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else resume()});
+window.addEventListener('pagehide',suspend);
+window.addEventListener('pageshow',resume);
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||$('manual').open||e.target.tagName==='SELECT')return;
+ const k=e.key.toLowerCase(),native=e.target.closest('button');
+ if(k==='?'){e.preventDefault();if(!e.repeat)manual();return}
+ if(k===' '){
+ if(native&&native!==$('play')&&native.matches(':focus-visible'))return;
+ e.preventDefault();if(!e.repeat)action();return;
+ }
+ if(k==='escape'&&run){e.preventDefault();stopRun();return}
+ if(run)return;
+ if(k.startsWith('arrow')){
+ e.preventDefault();let r=Math.floor(cursor/9),c=cursor%9;
+ if(k==='arrowleft')c=Math.max(0,c-1);
+ if(k==='arrowright')c=Math.min(8,c+1);
+ if(k==='arrowup')r=Math.max(0,r-1);
+ if(k==='arrowdown')r=Math.min(6,r+1);
+ $('board').focus({preventScroll:true});selectSocket(key(r,c));return;
+ }
+ if(e.repeat)return;
+ if(k==='enter'&&!native){e.preventDefault();fit(cursor);return}
+ if(k==='backspace'||k==='delete'){e.preventDefault();fit(cursor,true);return}
+ if(['1','2','3','4'].includes(k))choose('LRYX'[Number(k)-1]);
+ else if(k==='z')undo();
+ else if(k==='r')reset();
+ else if(k==='h')hint();
+ else if(free&&Object.hasOwn(colors,k.toUpperCase()))choose(k.toUpperCase());
+});
+buildRack();openLevel(0);
+</script>
+</body>
+</html>

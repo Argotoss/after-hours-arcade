@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bathwater Regatta • Paper Boat Workshop</title>
+<meta name="description" content="Steer a paper boat by drawing currents, collect three rubber ducks, then design a pocket canal for the next captain.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#10294a;background:#132745;background-image:repeating-linear-gradient(45deg,#162d4d 0 2px,transparent 2px 9px);font:15px/1.45 Tahoma,Verdana,sans-serif}
+main{width:min(930px,96%);margin:3vh auto;padding:9px;border:3px ridge #92c6de;background:#f7ecd4;box-shadow:6px 6px #0a162b}
+header{background:#155470;color:#fff4c9;border-bottom:5px solid #f77856;padding:17px 22px;display:flex;align-items:center;gap:15px}
+header svg{width:64px;flex-shrink:0}h1{font:bold italic 33px/1.05 Georgia,serif;margin:3px 0}
+small{font-size:11px;letter-spacing:1.2px;font-weight:bold}
+h2{font:bold 20px Georgia,serif;margin:6px 0 9px}
+section{display:grid;grid-template-columns:1fr 240px;gap:16px;padding:12px}
+#bay{display:grid;grid-template-columns:repeat(9,1fr);background:#83dad2;border:4px inset #45718b}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer;background:#fffcdf;border:2px outset #c7b996;padding:6px 10px;font-weight:bold}
+button:hover{background:#ffdd91}button:active,button[aria-pressed=true]{border-style:inset;background:#ffac72}
+button:focus-visible,select:focus-visible{outline:3px dashed #c93455;outline-offset:1px;z-index:5}
+button:disabled{opacity:.55;cursor:default}
+#bay button{display:grid;place-items:center;aspect-ratio:1;position:relative;min-width:0;background:#6abcd0;border:none;box-shadow:inset 1px 1px #b1f1ee88;padding:0}
+#bay button:nth-child(odd){background:#66b7c8}
+#bay button:hover{background:#97ddd5}
+#bay button.trail{background:#a1e4dc}
+#bay button:focus-visible{outline-offset:-3px}
+#bay svg{display:block;width:100%;height:auto;position:absolute;inset:0;shape-rendering:crispEdges}
+#tools{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#tools button{padding:9px 5px;font-weight:bold;min-width:0;font-size:13px}
+#tools button:first-child{grid-column:span 2}
+#message{min-height:68px;background:#fffbea;border:1px dashed #857856;padding:10px 12px;margin:12px 0 0}
+#message.win{background:#d3f0b5;border-color:#548552}
+#log{font:bold 14px/1.4 'Courier New',monospace;background:#153b50;color:#adf3d9;padding:7px 10px;display:flex;justify-content:space-between}
+#bar{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}#launch{background:#c44735;color:white;border-color:#f48269}
+aside{padding:10px;background:#efd6ad;border:2px solid #bd9566}
+aside p{font-size:14px;margin:10px 0}
+aside label{display:block;font-weight:bold;margin:0 0 6px}
+aside select{width:100%;font-size:14px}
+details{border-top:1px dotted #8f6c4a;margin-top:12px;padding:8px 0}
+summary{cursor:pointer;font-weight:bold}
+input{width:100%;padding:5px;border:1px inset #907e66;margin-bottom:6px}
+#code{font:13px 'Courier New',monospace}
+footer{padding:4px 12px 7px;text-align:center;font-size:12px}
+@media(max-width:720px){section{display:block;padding:7px}aside{margin-top:10px}header{padding:12px;gap:9px}h1{font-size:26px}header svg{width:45px}#tools{grid-template-columns:repeat(5,1fr)}main{margin:1vh auto;padding:3px}#tools button:first-child{grid-column:span 1}button{padding:6px 8px}#tools button{font-size:12px}#log{font-size:12px}}
+</style></head>
+<body><main><header><svg viewBox="0 0 40 40" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff4cc" d="M1 22l10 2 10-19 10 19 8-2-9 12H10Z"/><path fill="#fd8e67" d="m1 22 18 5 20-5-9 12H10Z"/><path fill="#fadb87" d="M21 5v21l10-2Z"/><path fill="#87e0dc" d="M0 37h15v2H0zm20-1h20v2H20Z"/></svg><div><small>BELLWETHER MODEL BOAT CLUB &nbsp; / &nbsp; 2004</small><h1>Bathwater Regatta</h1></div></header>
+<section><div>
+<h2 id="courseName">Draw a way home</h2><p id="brief">Draw currents to pick up every duck on the way to the red flag. The boat sails east until it meets an arrow.</p>
+<div id="log"><span id="score"></span><span id="moves"></span></div>
+<div id="bay" aria-label="Course grid"></div>
+<div id="bar"><button id="launch">▶ Launch</button><button id="step">Step</button><button id="dock">Rewind</button><button id="undo">Undo</button><button id="clear">Clear arrows</button><button id="chart">Trace route</button></div>
+<div id="message" aria-live="polite"></div></div>
+<aside><label for="course">Choose a pond</label><select id="course"><option value="0">01 · Basin of dreams</option><option value="1">02 · Soap islands</option><option value="2">03 · The long rinse</option><option value="3">04 · Build your own</option></select>
+<h2>Current brush</h2><div id="tools"></div><p>Choose a brush, then a water square. Arrows turn the boat. A duck swims aboard without changing your course. Rocks stop you.</p>
+<p>On the grid, use arrow keys to move and Space to paint. Rewind keeps your edits.</p>
+<details id="help"><summary>Captain’s tip</summary><p id="tip"></p></details>
+<details><summary>Course postcard</summary><p>Generate a short code. Paste any saved code here to sail it in the editor.</p><input id="code" maxlength="70" aria-label="Course code"><button id="make">Write code</button> <button id="read">Load</button></details>
+</aside></section><footer>Made for people who have never owned a yacht. &nbsp; ✦ &nbsp; Every paper boat gets another try.</footer></main>
+<script>
+'use strict';
+const $=q=>document.querySelector(q), bay=$('#bay'), w=9,h=7;
+const paths={
+ D:'<path fill="#76442b" d="M5 13h8V6h3V4h8v3h2v5h5v4h-7v6h-4v3H8v-3H5v-4H3v-6h2Z"/><path fill="#ffe452" d="M6 14h9V7h2V6h6v2h1v7h-2v6h-3v2H9v-2H7v-4H5v-3Z"/><path fill="#f29738" d="M24 13h6v2h-6zM9 17h10v3H9Z"/><path fill="#283152" d="M20 9h2v3h-2Z"/>',
+ X:'<path fill="#233f54" d="M1 22l6-9 5-6 10 1 4 5 5 9-5 4H5Z"/><path fill="#758296" d="M4 20l5-8 5-4 7 1 5 8-8 5Z"/><path fill="#bec3bd" d="M9 14l5-6h6l-4 4Z"/><path fill="#9ab760" d="M12 9V3h2v5l5-5v5Z"/>',
+ F:'<path fill="#18374a" d="M6 26h21v3H6zM9 4h3v22H9Z"/><path fill="#e33330" d="M12 4l17 6-17 6Z"/><path fill="#fff3ba" d="M12 9h6v2h-6Z"/>',
+ B:'<path fill="#163558" d="M1 16l7 1L16 3l8 14 7-1-8 10H9Z"/><path fill="#fff7d9" d="M4 18l6 1 6-13 6 13 6-1-6 6H10Z"/><path fill="#e76855" d="M4 18l12 3 12-3-6 6H10Z"/><path fill="#ffb872" d="M16 6v14l6-1Z"/>',
+ '.':'<path fill="#a2e3e3" d="M3 9h8v1H3zm15 12h10v1H18z"/><path fill="#4a9eb2" d="M6 25h8v1H6Z"/>'
+};
+const names={N:'North',E:'East',S:'South',W:'West',X:'Rock',D:'Duck','.':'Erase',F:'Finish',A:'Dock'};
+const compass='NESW',delta=[-9,1,9,-1];
+for(let i=0;i<4;i++)paths[compass[i]]='<g transform="rotate('+i*90+' 16 16)"><path fill="#145678" d="M16 3L29 16H21V28H11V16H3Z"/><path fill="#edfff0" d="M16 6L24 14H19V26H13V14H8Z"/></g>';
+paths.A='<path fill="#9c5238" d="M0 10h19v13H0Z"/><path fill="#ffce88" d="M0 11h18v2H0zm0 5h18v2H0Z"/>';
+const courses=[
+ {ducks:[19,13,42],rocks:[30,31,32,49,21],tip:'Turn north at B4. Cross row 2 to G2, go south to G6 and come back up column H.'},
+ {ducks:[38,22,15],rocks:[10,11,21,30,32,33,41,51],tip:'Turn south at C4, east at C6. Sail up column E to row 2, then head for column H.'},
+ {ducks:[11,39,23,25],rocks:[20,29,38,13,22,31,40,24,33,42],tip:'Weave through columns B, D, F and H. Turn at the second and sixth rows.'},
+ {ducks:[31],rocks:[],tip:'Design a course for a friend. Paint a water tile with any brush. The dock and the red flag always stay put.'}
+];
+let grid=[],course=0,paint='N',boat=27,direction=1,steps=0,trail=new Set,found=new Set,previous=[],clock=0,done=false,focus=27;
+const label=i=>'ABCDEFGHI'[i%w]+(1+Math.floor(i/w));
+function message(str,win=false){$('#message').textContent=str;$('#message').className=win?'win':''}
+function pause(){clearInterval(clock);clock=0;$('#launch').textContent=steps?'▶ Resume':'▶ Launch'}
+function draw(){
+ const cells=Array.from(bay.children);
+ for(let i=0;i<63;i++){
+   const symbol=grid[i]==='D'&&found.has(i)?'.':grid[i];
+   const cell=cells[i];
+   cell.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true">'+paths[symbol]+(boat===i?paths.B:'')+'</svg>';
+   cell.title=label(i)+' · '+(symbol==='.'?'Water':names[symbol])+(boat===i?' · boat here':'');
+   cell.setAttribute('aria-label',cell.title);cell.classList.toggle('trail',trail.has(i));
+   cell.tabIndex=focus===i?0:-1
+ }
+ $('#score').textContent='DUCKS '+found.size+' / '+grid.filter(x=>x==='D').length;
+ $('#moves').textContent=steps+' STEPS';
+ $('#launch').textContent=clock?'Ⅱ Pause':done?'▶ Again':steps?'▶ Resume':'▶ Launch';
+ $('#undo').disabled=!previous.length;
+}
+function rewind(){pause();boat=27;direction=1;steps=0;trail.clear();found.clear();done=false;draw()}
+function loadCourse(k){
+ course=k;$('#course').value=k;previous=[];grid=Array(63).fill('.');
+ for(let i of courses[k].rocks)grid[i]='X';
+ for(let i of courses[k].ducks)grid[i]='D';
+ grid[27]='A';grid[35]='F';$('#tip').textContent=courses[k].tip;
+ $('#courseName').textContent=$('#course').selectedOptions[0].textContent;
+ paint='N';brushes();rewind();message(['Collect three ducklings. Try placing your first turn one square from the dock.','The middle column is a narrow lock. Use it to change banks.','This pond has four ducklings. The captain’s tip is here if you need it.','Paint rocks, ducks and currents. Write a postcard code to keep the result.'][k]);
+}
+function brushes(){
+ $('#tools').innerHTML='';for(const key of (course===3?'NESW.DX':'NESW.')){
+ const b=document.createElement('button');b.textContent=names[key];b.setAttribute('aria-pressed',paint===key);
+ b.onclick=()=>{paint=key;for(const child of $('#tools').children)child.setAttribute('aria-pressed',child===b)};
+ $('#tools').append(b)
+ }}
+function snapshot(){previous.push(grid.slice());if(previous.length>80)previous.shift()}
+function finish(str,win=false){pause();done=true;draw();message(str,win)}
+function tick(){
+ if(done)return;
+ if(document.hidden){pause();return}
+ let t=boat+delta[direction];
+ if(t<0||t>=63||(direction===1&&t%9===0)||(direction===3&&boat%9===0))return finish('The boat sailed off the map. Add a turn near '+label(boat)+'.');
+ if(grid[t]==='X')return finish('A wet newspaper! Turn before the rock at '+label(t)+'.');
+ trail.add(boat);boat=t;steps++;
+ if(compass.includes(grid[t]))direction=compass.indexOf(grid[t]);
+ if(grid[t]==='D'){found.add(t);message('Quack! Another duck climbs aboard.')}
+ if(grid[t]==='F'){
+ let left=grid.filter(x=>x==='D').length-found.size;
+ if(left)return finish('Safe at the flag, but '+left+' still need a lift. Draw a longer route.');
+ return finish(['All aboard! Your ducks have formed a tiny yellow queue at the bakery. Try pond 02.','The soap islands officially recognize your boat as a small nation. Try pond 03.','Four ducks, one soggy envelope and a perfect run. Now design your own course.','The boat club approves your pond! Keep its code under Course postcard.'][course],true)
+ }
+ if(steps>=100)return finish('The ducks are getting dizzy. Change one current to break the loop.');draw()
+}
+for(let i=0;i<63;i++){
+ const cell=document.createElement('button');
+ cell.onclick=()=>{
+  bay.children[focus].tabIndex=-1;focus=i;cell.tabIndex=0;
+  if(i===27||i===35||(course!==3&&['D','X'].includes(grid[i]))){message('This square stays put. Place currents on water.');return}
+  snapshot();grid[i]=grid[i]===paint?'.':paint;rewind();message('Edited '+label(i)+'. Launch to try it.')
+ };
+ cell.onkeydown=e=>{
+  let d=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key);if(d<0)return;
+  e.preventDefault();let next=i+delta[d];
+  if(next<0||next>=63||(d===1&&i%9===8)||(d===3&&i%9===0))return;
+  bay.children[focus].tabIndex=-1;focus=next;bay.children[next].tabIndex=0;bay.children[next].focus()
+ };
+ bay.append(cell)
+}
+$('#chart').onclick=()=>{
+ rewind();
+ let seen=new Set(),ducks=new Set(),p=27,d=1;
+ const all=grid.filter(t=>t==='D').length;
+ for(let n=1;n<=100;n++){
+  const k=p+':'+d;
+  if(seen.has(k)){message('The current circles back at '+label(p)+'. Try a different turn.');break}
+  seen.add(k);trail.add(p);
+  const t=p+delta[d];
+  if(t<0||t>=grid.length||(d===1&&p%9===8)||(d===3&&p%9===0)){message('Past '+label(p)+' the course leaves the map.');break}
+  p=t;
+  if(grid[p]==='X'){message('Rocks ahead at '+label(p)+'. Turn earlier.');break}
+  if(grid[p]==='D')ducks.add(p);
+  if(compass.includes(grid[p]))d=compass.indexOf(grid[p]);
+  if(grid[p]==='F'){
+   message('Route length '+n+' · '+ducks.size+' of '+all+' ducks. '+(ducks.size===all?'A seaworthy course. Ready to launch.':'Change a turn to reach the stragglers.'),ducks.size===all);break
+  }
+  if(n===100)message('Too many turns for one sheet of paper.')
+ }
+ draw();trail.clear()
+};
+$('#dock').onclick=()=>{rewind();message('Back at the dock. All currents are unchanged.')};
+$('#undo').onclick=()=>{if(previous.length){grid=previous.pop();rewind();message('Last edit undone.')}};
+$('#clear').onclick=()=>{snapshot();grid=grid.map(c=>compass.includes(c)?'.':c);rewind();message('All currents cleared.')};
+$('#step').onclick=()=>{pause();if(done)rewind();tick()};
+$('#launch').onclick=()=>{
+ if(clock){pause();return}if(done)rewind();message('Under way. Follow the white wake.');clock=setInterval(tick,matchMedia('(prefers-reduced-motion: reduce)').matches?520:265);draw()
+};
+$('#course').onchange=e=>loadCourse(+e.target.value);
+$('#make').onclick=()=>{$('#code').value=grid.join('');$('#code').select();message('Your pond is ready to copy. Save this little line to bring it back.')};
+$('#read').onclick=()=>{
+ const code=$('#code').value.trim().toUpperCase();
+ if(!/^[.NESWDX]{27}A[.NESWDX]{7}F[.NESWDX]{27}$/.test(code)){message('That code has lost a square. Please copy the whole line.');return}
+ loadCourse(3);grid=code.split('');rewind();message('Course loaded in the workshop. Ready to sail.')
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+window.addEventListener('pagehide',pause);loadCourse(0);
+</script></body></html>

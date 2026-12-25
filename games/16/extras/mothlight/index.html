@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1422">
+<title>Mothlight · A moonbeam puzzle | Sound Garden</title>
+<meta name="description" content="Turn silver mirrors, make stained glass sing and lead a little moth home through six moonlit gardens. A quiet puzzle playable offline.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#edcd8c;--pale:#fff2cf;--muted:#a9bfc4;--ink:#091522;--line:#cba66852}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 30% 45%,#173b49 0,transparent 58%),radial-gradient(ellipse at 90% 80%,#281c3b,transparent 55%),#08121e;color:var(--pale);font:16px/1.5 system-ui,sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(circle,#f9dfad40 1px,transparent 1.3px),radial-gradient(circle,#f9dfad26 .8px,transparent 1px);background-size:121px 137px,71px 97px;background-position:21px 36px,0 6px;mask-image:linear-gradient(#000,transparent 90%)}
+button{color:inherit;background:none;border:0;cursor:pointer;font:inherit;touch-action:manipulation;transition:background .18s,color .18s,box-shadow .18s}
+button:focus-visible{outline:3px solid #fff4bf;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1190px,94vw);margin:auto;position:relative}
+header,footer,.row,.tools,.brand,.levels,.pieces{display:flex;align-items:center}
+header,footer,.row{justify-content:space-between}
+header{height:clamp(72px,11vh,110px);border-bottom:1px solid var(--line)}
+.brand{gap:13px;font:normal clamp(27px,3vw,39px) Georgia,serif;letter-spacing:-.03em}
+.brand svg{width:52px;height:47px}
+nav{display:flex;gap:12px}
+.pill,.tool,.primary{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;border:1px solid var(--line);border-radius:24px;padding:0 17px;font-size:14px;font-weight:500;background:#0a1a2a82}
+.pill:hover,.tool:hover:enabled,.levels button:hover{background:#ffffff12;color:white}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,30%);gap:clamp(25px,4vw,70px);align-items:center;padding:clamp(18px,4vh,45px) 0}
+.scene{position:relative;width:100%;max-width:calc((100svh - 195px)*1.32);min-width:min(100%,520px);justify-self:center;isolation:isolate}
+#art{width:100%;display:block;overflow:visible;filter:drop-shadow(0 19px 24px #02071188)}
+#turns{position:absolute;inset:0}
+.mirror{position:absolute;display:grid;place-items:center;padding:0;border-radius:50%;transform:translate(-50%,-50%);width:10.9%;aspect-ratio:1}
+.mirror svg{width:100%;height:100%;overflow:visible;stroke:none;transition:transform .32s cubic-bezier(.2,.8,.25,1.2)}
+.mirror:hover:enabled svg{filter:drop-shadow(0 0 7px #ffe4a3)}
+.mirror:disabled{opacity:1}
+.mirror.hint:after{content:"";position:absolute;inset:0;border:2px dashed #fff3a2;border-radius:50%;animation:pulse 1.5s infinite}
+@keyframes pulse{50%{box-shadow:0 0 19px #ffe393aa;transform:scale(1.09)}}
+@keyframes beam{to{stroke-dashoffset:-40}}
+.flow{animation:beam 1.6s linear infinite}
+aside{padding-right:clamp(0px,1vw,18px)}
+.eyebrow,footer,.small{font-size:11px;text-transform:uppercase;letter-spacing:.2em;color:var(--gold);font-weight:600}
+h1,h2{font:normal clamp(35px,4vw,56px)/1.07 Georgia,serif;letter-spacing:-.035em;margin:19px 0}
+p{color:#bfd0d4;font-size:16px;line-height:1.65;margin:0}
+.levels{gap:3px;margin:12px 0 25px}
+.levels button{position:relative;width:16%;max-width:45px;height:40px;padding:0;display:grid;place-items:center;border-radius:12px;font:17px Georgia,serif;color:#b1c2ca}
+.levels button:before{content:"";position:absolute;inset:5px;margin:auto;width:27px;height:27px;border:1px solid #cda86f4a;transform:rotate(45deg);border-radius:6px}
+.levels .done{color:#a4f5d6}
+.levels .done:before{background:#75ebc31f;border-color:#76d6c6}
+.levels .active{color:#fff3c6}
+.levels .active:before{border-color:var(--gold);background:#d9aa4c26;box-shadow:0 0 12px #f4c27425}
+.stat{border-block:1px solid var(--line);padding:16px 0;margin:25px 0 20px}
+.pieces{gap:8px}
+.pieces i{width:13px;height:19px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:var(--gem);opacity:.28}
+.pieces .lit{opacity:1;background:linear-gradient(115deg,#fff,var(--gem) 60%)}
+#score{font-size:14px;color:#d4e5e3}
+.tools{gap:8px;flex-wrap:wrap}
+.tool{padding:0 14px;flex:1}
+#hint{color:var(--gold);border-color:#c49d61aa}
+#note{min-height:58px;font-size:14px;color:var(--gold);padding-top:14px}
+.primary{width:100%;min-height:50px;background:linear-gradient(120deg,#ffe6ab,#d8ac67);color:#18202a;border:0;font-weight:650;font-size:16px}
+.primary:hover{box-shadow:0 0 24px #ebbc6a48}
+[hidden]{display:none!important}
+footer{border-top:1px solid var(--line);padding:18px 0;color:#90aaaf;font-size:10px;gap:15px}
+footer span:last-child{letter-spacing:.05em;text-transform:none;font-weight:400;font-size:13px}
+dialog{background:linear-gradient(140deg,#183447,#101c2e);border:1px solid #b19262;color:var(--pale);width:min(440px,92vw);border-radius:24px;padding:30px;box-shadow:0 24px 80px #0008}
+dialog::backdrop{background:#040b15bc;backdrop-filter:blur(5px)}
+dialog h2{font-size:35px;margin:0 0 17px}
+dialog p{margin-bottom:20px}
+dialog b{color:var(--gold)}
+@media(max-width:850px){
+.wrap{width:min(96vw,680px)}header{height:66px;margin-inline:8px}.brand{gap:6px}.brand svg{width:39px}nav{gap:7px}.pill{padding:0 11px;font-size:13px}
+main{display:flex;flex-direction:column;gap:8px;padding:10px 0 4px}.scene{min-width:0;max-width:min(100%,70svh)}aside{width:100%;padding:0 14px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px}.levels{margin:0;justify-content:flex-end;gap:0}.levels button{width:34px;height:36px;font-size:15px}.levels button:before{width:22px;height:22px}
+h1{font-size:clamp(27px,6vw,36px);margin:7px 0 9px;grid-column:1/-1}
+#intro,#note,.tools,.primary{grid-column:1/-1}p{font-size:14px;line-height:1.45}.stat{grid-column:1/-1;padding:10px 0;margin:12px 0}.tools{flex-wrap:nowrap}.tool{padding:0 8px}#note{min-height:44px;padding-top:9px}footer{margin:0 12px}.eyebrow{letter-spacing:.12em;font-size:10px}
+}
+@media(max-width:490px){.pill span{display:none}.pill{width:42px;padding:0}.levels button{width:31px}footer span:last-child{display:none}.tool{gap:6px}.brand{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*,*:after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="brand"><svg viewBox="0 0 80 64" aria-hidden="true"><g fill="#367e85" stroke="#f1ce8a" stroke-width="2" stroke-linejoin="round"><path id="wing" d="M39 31Q25 6 3 10Q5 34 21 36Q10 51 24 55Q36 54 39 31Z"/><use href="#wing" transform="translate(80 0) scale(-1 1)"/><path d="M4 11L39 31L21 36M76 11L41 31L59 36M32 6Q40 10 40 25Q40 10 48 6" fill="none"/><path d="M40 22L45 33L40 53L35 33Z" fill="#ffdb8d"/></g></svg>Mothlight</div>
+<nav><button class="pill" id="sound" aria-label="Enable sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="m16 10 5 5m0-5-5 5"/></svg><span>Sound off</span></button><button class="pill" id="help" aria-label="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2M12 17v.1"/></svg><span>How to play</span></button></nav>
+</header>
+<main>
+<section class="scene" aria-label="Moonbeam puzzle">
+<svg id="art" viewBox="0 0 900 680" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<linearGradient id="frame" x2=".3" y2="1"><stop stop-color="#f8dca1"/><stop offset=".32" stop-color="#8b6946"/><stop offset=".68" stop-color="#d5aa62"/><stop offset="1" stop-color="#6b5039"/></linearGradient>
+<radialGradient id="sky" cx=".49" cy=".29" r=".8"><stop stop-color="#244761"/><stop offset=".63" stop-color="#122942"/><stop offset="1" stop-color="#0b162a"/></radialGradient>
+<radialGradient id="aura"><stop stop-color="#ffecaa" stop-opacity=".85"/><stop offset=".38" stop-color="#ffce71" stop-opacity=".23"/><stop offset="1" stop-color="#ffcf70" stop-opacity="0"/></radialGradient>
+<linearGradient id="silver" x2=".3" y2="1"><stop stop-color="#fffddd"/><stop offset=".4" stop-color="#b6ffff"/><stop offset=".52" stop-color="#4999ad"/><stop offset="1" stop-color="#d3ffff"/></linearGradient>
+<filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+<path id="rim" d="M18 127Q18 61 95 55L345 30Q400 25 450 6Q500 25 555 30L805 55Q882 61 882 127V574Q879 634 810 641L450 671L90 641Q21 634 18 574Z"/>
+<clipPath id="window"><use href="#rim"/></clipPath>
+<g id="leaf" stroke="#948263" stroke-width="1.6" stroke-linejoin="round"><path d="M0 0Q-25-38 2-82Q31-39 0 0Z" fill="currentColor"/><path d="M0 0L2-82Q31-39 0 0" fill="#060d24" fill-opacity=".26"/><path d="M1-30L-11-46M1-49L11-59" fill="none"/></g>
+<g id="petal" stroke="#e4b66c" stroke-width="1.7"><path d="M0 0Q-25-21 0-48Q25-21 0 0" fill="#925582"/><path d="M0 0V-48Q25-21 0 0" fill="#e38b8a"/></g>
+<g id="flower"></g>
+<g id="moth" stroke="#5d422d" stroke-width="1.6" stroke-linejoin="round">
+<g id="half"><path d="M0 2Q-22-29-47-21Q-45-7-39 2Q-34 10-20 9Q-36 17-28 29Q-16 38-5 16L0 2Z" fill="#f3d09a"/><path d="M-47-21L-20 9L-3 3L-23-15Z" fill="#fff3c3"/><path d="M-20 9L-28 29L-3 3Z" fill="#e7986f"/><path d="M-47-21Q-35-16-39 2L-20 9Z" fill="#af706e"/><circle cx="-24" cy="-4" r="5" fill="#31627a"/><circle cx="-24" cy="-4" r="2" fill="#ffe59a" stroke="none"/><path d="M-1-5Q-3-18-12-22" fill="none" stroke="#ffedbc"/></g>
+<use href="#half" transform="scale(-1 1)"/><path d="M0-12Q10-4 0 23Q-10-4 0-12" fill="#ffe6aa"/>
+</g>
+</defs>
+<use href="#rim" fill="url(#sky)" stroke="#07111b" stroke-width="13"/>
+<g clip-path="url(#window)"><g id="glass"></g><g id="plants"></g><g id="stars"></g><g id="grid"></g></g>
+<use href="#rim" fill="none" stroke="url(#frame)" stroke-width="5"/>
+<use href="#rim" transform="translate(450 340) scale(.978 .97) translate(-450 -340)" fill="none" stroke="#cda665" stroke-width="1.4"/>
+<g fill="#428c89" stroke="#edc778" stroke-width="2"><path d="M411 22L450 4L489 22L450 51Z"/><path d="M450 4L466 25L450 51L434 25Z" fill="#8addc4"/><path d="M411 22L489 22M450 4V51" fill="none"/></g>
+<g id="light"></g><g id="objects"></g><g id="traveler"></g>
+</svg>
+<div id="turns"></div>
+</section>
+<aside>
+<div class="eyebrow" id="chapter"></div>
+<div class="levels" aria-label="Choose a garden" id="levels"></div>
+<h1 id="name"></h1>
+<p id="intro"></p>
+<div class="row stat"><div class="pieces" id="pieces" aria-hidden="true"></div><span id="score" aria-live="polite"></span></div>
+<div class="tools" id="tools">
+<button id="undo" class="tool"><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M4 11h10q7 0 7 8"/></svg>Undo</button>
+<button id="reset" class="tool"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>Reset</button>
+<button id="hint" class="tool"><svg viewBox="0 0 24 24"><path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6Z"/></svg>Hint</button>
+</div>
+<button id="next" class="primary" hidden></button>
+<p id="note" role="status"></p>
+</aside>
+</main>
+<footer><span>Sound Garden &nbsp; ✦ &nbsp; Mothlight</span><span>Tap a mirror to turn it &nbsp; · &nbsp; R to reset &nbsp; · &nbsp; H for a hint</span></footer>
+</div>
+<dialog id="guide"><h2>Follow the light</h2><p>Moonlight enters from the left. Tap a <b>round mirror</b> to turn it a quarter turn. Each mirror bends the beam at a right angle.</p><p>Light <b>every colored diamond</b> at once and bring the beam to the <b>flower on the right</b>. The moth will follow the path home.</p><p>Use Tab and Enter to turn mirrors, Z to undo, H for a hint or R to reset. Sound is optional.</p><form method="dialog"><button class="primary">Back to the garden</button></form></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const gardens=[
+['First bloom',[[2,4],[2,1]],[[1,4],[4,1]],[0,1]],
+['Bluebells',[[1,1],[1,4],[5,4],[5,2]],[[1,3],[3,4],[6,2]],[0,2,3]],
+['Fern hollow',[[4,4],[4,2],[1,2],[1,0],[6,0],[6,3]],[[2,4],[3,2],[3,0],[6,1]],[0,1,3,5],[[3,3],[5,5]]],
+['Night jasmine',[[5,1],[5,5],[2,5],[2,0],[6,0],[6,4]],[[3,1],[5,3],[3,5],[2,3],[4,0]],[1,2,3,4,5],[[0,4],[4,2]]],
+['The glass tide',[[1,5],[1,1],[5,1],[5,4],[3,4],[3,0],[6,0],[6,3]],[[1,3],[4,1],[5,2],[4,4],[3,2],[6,2]],[0,2,3,5,6,7],[[0,2],[2,3],[4,5]]],
+['Moon orchard',[[6,5],[6,1],[0,1],[0,4],[4,4],[4,0],[2,0],[2,3],[5,3],[5,2]],[[3,5],[6,3],[1,1],[0,2],[3,4],[4,2],[3,0],[2,2],[3,3],[6,2]],[0,1,3,4,5,7,8,9],[[1,2],[5,0]]]
+];
+const colors=['#68edd1','#ff98b2','#bb9cff','#ffc670','#72c7ff','#f293e0'];
+const X=x=>450+(x-3)*96,Y=y=>340+(y-2.5)*93,point=([x,y])=>X(x)+','+Y(y);
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+let seed=1928;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+$('flower').innerHTML=repeat(8,i=>'<use href="#petal" transform="rotate('+45*i+')"/>')+'<circle r="13" fill="#ffe39b" stroke="#9e6847" stroke-width="3"/>';
+$('glass').innerHTML=repeat(9,i=>repeat(7,j=>{
+const x=i*112-45,y=j*108-24;
+return '<path d="M'+x+' '+y+'h112v108Z" fill="'+(rand()>.5?'#71aab7':'#6b68aa')+'" opacity="'+(.025+rand()*.07)+'"/><path d="M'+x+' '+y+'v108h112Z" fill="#081529" opacity="'+rand()*.12+'"/>';
+}));
+$('grid').innerHTML=repeat(7,x=>repeat(6,y=>'<g transform="translate('+point([x,y])+')"><path d="M-45 0H45M0-44V44" stroke="#9abec3" stroke-opacity=".105" stroke-dasharray="2 6"/><path d="M0-4L3 0L0 4L-3 0Z" fill="#8eafb9" opacity=".56"/></g>'));
+$('stars').innerHTML=repeat(160,i=>{
+let x=rand()*900,y=rand()*680;
+return '<path transform="translate('+x+' '+y+') scale('+(i%9?rand()*.34:.72)+')" d="M0-8L1-1L6 0L1 1L0 8L-1 1L-6 0L-1-1Z" fill="#ffe6ac" opacity="'+(.25+rand()*.65)+'"/>';
+});
+const foliage=['#257476','#3b716e','#385079','#796185','#204c62','#44978a'];
+$('plants').innerHTML=repeat(2,k=>'<g transform="'+(k?'translate(900 0) scale(-1 1)':'')+'">'+
+'<path d="M0 106Q134 11 450 25L450 0H0ZM0 546Q124 647 450 632V680H0Z" fill="#091b2b" stroke="#b48e59" stroke-width="2"/>'+
+repeat(17,i=>'<use href="#leaf" color="'+foliage[i%6]+'" transform="translate('+(25+i*26)+' '+(641+Math.sin(i/6)*22)+') rotate('+(-52+rand()*93)+') scale('+(.49+rand()*.42)+')"/>')+
+repeat(14,i=>'<use href="#leaf" color="'+foliage[(i+2)%6]+'" transform="translate('+(21+i*30)+' '+(74-i*3.4)+') rotate('+(90+rand()*64)+') scale(.49)"/>')+
+repeat(13,i=>'<use href="#leaf" color="'+foliage[i%6]+'" transform="translate(23 '+(105+i*42)+') rotate('+(24+rand()*68)+') scale('+(.44+rand()*.46)+')"/>')+
+'<use href="#flower" transform="translate(91 595) scale(.64)"/><use href="#flower" transform="translate(186 630) scale(.42)"/><use href="#flower" transform="translate(93 83) scale(.47)"/></g>');
+let level=0,mirrors=[],gems=[],start,home,history=[],lit=new Set(),won=false,context,sound=false;
+const solved=new Set();
+function tone(i,delay=0){
+if(!context||!sound)return;
+const t=context.currentTime+delay,o=context.createOscillator(),gain=context.createGain();
+o.frequency.value=[392,440,523.25,587.33,659.25,784,880,1046.5][i%8];
+gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.075,t+.013);gain.gain.exponentialRampToValueAtTime(.0001,t+1.4);
+o.connect(gain);gain.connect(context.destination);o.start(t);o.stop(t+1.5);
+}
+$('sound').onclick=()=>{
+try{
+if(!context)context=new (window.AudioContext||window.webkitAudioContext)();
+context.resume();sound=!sound;
+$('sound').setAttribute('aria-pressed',sound);$('sound').setAttribute('aria-label',sound?'Mute sound':'Enable sound');
+$('sound').querySelector('span').textContent=sound?'Sound on':'Sound off';
+$('waves').setAttribute('d',sound?'M16 8q4 4 0 8M19 5q7 7 0 14':'m16 10 5 5m0-5-5 5');
+if(sound)tone(2);
+}catch{$('note').textContent='Sound is unavailable in this browser.'}
+};
+$('help').onclick=()=>$('guide').showModal();
+function navigation(){
+$('levels').innerHTML=gardens.map((g,i)=>'<button aria-label="'+g[0]+(solved.has(i)?', completed':'')+'" class="'+(solved.has(i)?'done ':'')+(level===i?'active':'')+'" '+(level===i?'aria-current="step"':'')+'>'+ (i+1)+'</button>').join('');
+[...$('levels').children].forEach((b,i)=>b.onclick=()=>load(i));
+}
+function load(n){
+level=n;history=[];lit=new Set();won=false;
+const [title,route,stones,flips,extra=[]]=gardens[n];
+start=[-1,route[0][1]];home=[7,route[route.length-1][1]];gems=stones;
+const path=[start,...route,home];
+mirrors=route.map(([x,y],i)=>{
+const [a,b]=path[i],[c,d]=path[i+2],goal=(c-a)*(d-b)>0?1:0;
+return {x,y,goal,turn:goal^Number(flips.includes(i))};
+});
+extra.forEach(([x,y],i)=>mirrors.push({x,y,turn:i%2}));
+$('chapter').textContent='Garden 0'+(n+1)+' / 06';$('name').textContent=title;
+$('intro').textContent='Turn the mirrors to light every glass diamond and lead the moth to the flower.';
+$('note').textContent='';$('next').hidden=true;$('tools').hidden=false;navigation();
+$('turns').innerHTML=mirrors.map(m=>'<button class="mirror" style="left:'+X(m.x)/9+'%;top:'+Y(m.y)/6.8+'%"><svg viewBox="-48 -48 96 96" aria-hidden="true"><circle r="38" fill="#061a2b" stroke="url(#frame)" stroke-width="3"/><circle r="32" fill="#14364a" stroke="#a9814d" stroke-width="1"/><path d="M-31 0L0-31L31 0L0 31Z" fill="#26536a" opacity=".8"/><path d="M-32 19L19-32L32-19L-19 32Z" fill="url(#silver)" stroke="#fce2a4" stroke-width="2"/><path d="M-25 23L21-23" stroke="white" stroke-width="3"/><circle cx="-22" cy="22" r="5" fill="#ebbb6a"/><circle cx="22" cy="-22" r="5" fill="#ebbb6a"/></svg></button>').join('');
+[...$('turns').children].forEach((b,i)=>b.onclick=()=>{if(!won){history.push(i);turn(i,1)}});
+draw(false);
+}
+function turn(i,delta){
+mirrors[i].turn+=delta;$('note').textContent='';tone(0);draw(true);
+}
+function draw(play){
+let [x,y]=start,dx=1,dy=0;const path=[start],nextLit=new Set(),seen=new Set();
+while(true){
+x+=dx;y+=dy;
+if(x<0||x>6||y<0||y>5){path.push([x,y]);break}
+const key=[x,y,dx,dy].join();
+if(seen.has(key))break;seen.add(key);
+const g=gems.findIndex(([a,b])=>x===a&&y===b);
+if(g>=0)nextLit.add(g);
+const m=mirrors.find(v=>v.x===x&&v.y===y);
+if(m){path.push([x,y]);const s=m.turn%2?1:-1;[dx,dy]=[dy*s,dx*s]}
+}
+const reached=x===7&&y===home[1];
+won=reached&&nextLit.size===gems.length;
+if(play){let delay=.06;for(const i of nextLit)if(!lit.has(i)){tone(i+1,delay);delay+=.105}}
+lit=nextLit;
+[...$('turns').children].forEach((b,i)=>{
+const m=mirrors[i];b.firstChild.style.transform='rotate('+m.turn*90+'deg)';
+b.classList.remove('hint');b.disabled=won;
+b.setAttribute('aria-label','Turn mirror in column '+(m.x+1)+', row '+(m.y+1)+', sloping '+(m.turn%2?'down':'up')+' to the right');
+});
+const d='M'+path.map(point).join('L');
+$('light').innerHTML='<g fill="none" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#window)"><path d="'+d+'" stroke="#ffba40" stroke-width="17" opacity=".5" filter="url(#glow)"/><path d="'+d+'" stroke="#ffcf68" stroke-width="7"/><path d="'+d+'" stroke="#fff9cd" stroke-width="3.6"/><path class="flow" d="'+d+'" stroke="#fff" stroke-dasharray="2 38" stroke-width="5"/></g>';
+$('objects').innerHTML='<g transform="translate('+point(start)+')"><circle r="85" fill="url(#aura)"/><circle r="40" fill="#182741" stroke="#e1bd7d" stroke-width="2"/><path d="M11-31A33 33 0 1 0 26 21A30 30 0 0 1 11-31" fill="#ffedaf"/></g><g transform="translate('+point(home)+')"><circle r="73" fill="url(#aura)" opacity="'+(reached?1:.27)+'"/><use href="#flower" transform="scale(.91)"/></g>'+
+gems.map((p,i)=>{
+const c=colors[i%colors.length],on=lit.has(i);
+return '<g transform="translate('+point(p)+')">'+(on?'<circle r="36" fill="'+c+'" filter="url(#glow)" opacity=".55"/>':'')+'<path d="M0-35L25 0L0 35L-25 0Z" fill="#121e32" stroke="#dbba7a" stroke-width="2"/><g fill="'+c+'" opacity="'+(on?1:.63)+'"><path d="M0-30L20 0L0 30L-20 0Z"/><path d="M0-30L-20 0H0Z" fill="white" opacity=".48"/><path d="M0 30L20 0H0Z" fill="#101426" opacity=".46"/><path d="M0-17L10 0L0 17L-10 0Z" fill="'+(on?'#fffde4':'#203348')+'" stroke="#fff" stroke-opacity=".65"/></g></g>';
+}).join('');
+const fly=won&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('traveler').innerHTML='<g '+(fly?'':'transform="translate('+point(won?home:start)+')"')+'>'+(fly?'<animateMotion dur="1.65s" begin="indefinite" fill="freeze" path="'+d+'"/>':'')+'<use href="#moth" transform="translate(0 '+(won?-14:-39)+') scale('+(won?.95:.68)+')"/></g>';
+if(fly){const a=$('traveler').firstChild.firstChild;if(a.beginElement)a.beginElement();else a.parentNode.setAttribute('transform','translate('+point(home)+')')}
+$('pieces').innerHTML=gems.map((p,i)=>'<i class="'+(lit.has(i)?'lit':'')+'" style="--gem:'+colors[i%6]+'"></i>').join('');
+$('score').textContent=lit.size+' of '+gems.length+' singing';
+$('undo').disabled=!history.length;
+if(won){
+solved.add(level);navigation();$('tools').hidden=true;$('next').hidden=false;
+$('intro').textContent=solved.size===gardens.length?'Every garden sings. The moth has found its way home.':'The glass sings in harmony. The moth is home.';
+$('note').textContent='Solved in '+history.length+(history.length===1?' turn.':' turns.');
+$('next').textContent=solved.size===gardens.length?'Play again ↻':'Next garden →';
+[2,4,5,7].forEach((v,i)=>tone(v,.45+.25*i));$('next').focus({preventScroll:true});
+}else if(reached)$('note').textContent='The flower is lit. Find a path through the remaining glass.';
+}
+$('reset').onclick=()=>load(level);
+$('undo').onclick=()=>{if(history.length&&!won)turn(history.pop(),-1)};
+$('hint').onclick=()=>{
+if(won)return;
+const i=mirrors.findIndex(m=>m.goal!==undefined&&Math.abs(m.turn%2)!==m.goal);
+if(i<0)return;
+const b=$('turns').children[i];b.classList.add('hint');b.focus({preventScroll:true});
+$('note').textContent='Turn the highlighted mirror once to send the light '+(gardens[level][1][i+1]&&gardens[level][1][i+1][1]!==mirrors[i].y?(gardens[level][1][i+1][1]>mirrors[i].y?'down.':'up.'):(gardens[level][1][i+1]?.[0]??7)>mirrors[i].x?'right.':'left.');
+};
+$('next').onclick=()=>{
+if(solved.size===gardens.length){solved.clear();load(0)}
+else{let n=(level+1)%gardens.length;while(solved.has(n))n=(n+1)%gardens.length;load(n)}
+};
+document.addEventListener('keydown',e=>{
+if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||$('guide').open)return;
+const id={r:'reset',z:'undo',h:'hint'}[e.key.toLowerCase()];if(id)$(id).click();
+});
+load(0);
+</script>
+</body>
+</html>

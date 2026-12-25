@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#19171c">
+<title>Boom Balance — A Wedding Sound Operator Game</title>
+<meta name="description" content="Ride the boom, follow the wedding party and record three increasingly chaotic takes without dipping into the shot. A pocket arcade game playable offline.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2389efc8'/%3E%3Cg transform='rotate(35 16 16)' fill='%2319171c'%3E%3Crect x='11' y='3' width='10' height='20' rx='5'/%3E%3Cpath d='M14 20h4v9h-4z'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#18171b;--panel:#242328;--paper:#fff8e9;--mint:#92f1ca;--muted:#b7b3b9;--line:#403d44;--red:#ff816e;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--paper);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+main{width:min(1120px,96%,max(820px,141vh));margin:auto;padding:clamp(12px,2.4vh,30px) 0}
+header,.row,.readout,.controls,.head,.score,.brief,.rail,footer{display:flex;align-items:center}
+header{gap:14px;margin:0 2px 16px}
+h1,h2,p{margin:0}
+h1{font:900 clamp(29px,3.8vw,48px)/1 Georgia,serif;letter-spacing:-.06em;white-space:nowrap}
+h1 em{color:var(--mint);letter-spacing:-.065em}
+.logo{width:42px;height:42px}
+.mini,button,.value{font:700 12px/1.3 var(--mono);letter-spacing:.075em;text-transform:uppercase}
+.mini{color:var(--muted);font-size:11px}
+.head{gap:8px;margin-left:auto}
+button{color:inherit;background:#302e34;border:1px solid #49474e;border-radius:9px;min-height:44px;padding:0 15px;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button svg{width:19px;height:19px}
+button:hover{background:#444148}
+button:active{transform:translateY(1px)}
+button:focus-visible,#stage:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+.primary{color:#152821;background:var(--mint);border:0;padding:0 24px;font-size:14px;min-height:50px;white-space:nowrap}
+.primary:hover{background:#b4ffdf}
+.machine{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);box-shadow:0 14px 50px #0002}
+.readout{gap:24px;padding:14px 22px;min-height:67px}
+.readout b{display:block;font:700 20px/1.2 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.readout .take{font:700 20px/1.25 inherit;letter-spacing:-.025em;font-family:inherit;font-weight:700}
+.act{flex:1}
+#points{color:var(--mint)}
+#time{min-width:5ch}
+#stage{position:relative;touch-action:none;user-select:none;outline-offset:-4px;overflow:hidden;background:#d68768}
+#scene{display:block;width:100%;height:auto}
+.playing #stage{cursor:crosshair}
+#stage:focus-visible{outline-offset:-4px}
+#scene text{font:bold 14px var(--mono);letter-spacing:1px}
+#scene .twinkle{animation:light 1.5s ease-in-out infinite alternate}
+@keyframes light{to{opacity:.42}}
+#frameLine{stroke-dasharray:11 7}
+#modal{position:absolute;inset:0;background:#17141ab5;backdrop-filter:blur(4px);display:grid;place-items:center;text-align:center;padding:12px}
+#modal[hidden], [hidden]{display:none!important}
+#modal h2{font:italic 700 clamp(30px,5vw,62px)/1.07 Georgia,serif;letter-spacing:-.05em;margin:8px 0}
+#modal .mini{color:var(--mint)}
+#modal p{margin:0 auto 18px;font-size:clamp(14px,1.8vw,20px);max-width:44ch}
+#modal .row{justify-content:center;gap:10px}
+#modal button{min-height:45px}
+.rail{gap:4px;padding:0 22px 13px}
+.rail i{flex:1;background:#48454c;height:5px;border-radius:2px;overflow:hidden}
+.rail i::before{content:"";display:block;width:var(--done,0%);height:100%;background:var(--ink,var(--mint))}
+.controls{padding:18px 22px;gap:24px;min-height:96px}
+.dialogue{flex:1;min-width:0}
+#who{color:var(--mint);margin-bottom:5px}
+#quote{font:italic 700 clamp(19px,2.2vw,26px)/1.2 Georgia,serif;letter-spacing:-.018em}
+.signal{width:28%;border-left:1px solid var(--line);padding-left:22px}
+.row{justify-content:space-between}
+#quality{font-size:11px;color:var(--mint)}
+#meter{display:flex;height:23px;align-items:stretch;gap:3px;margin-top:8px}
+#meter i{flex:1;background:#454349;border-radius:2px}
+#meter i.on{background:var(--mint)}
+#meter.bad i.on{background:var(--red)}
+.brief{padding:19px 3px 12px;gap:25px;justify-content:space-between}
+.brief strong{font-size:16px}
+.brief p{color:var(--muted);margin-top:3px;font-size:14px}
+#feedback{font:700 13px var(--mono);color:var(--mint);text-align:right}
+footer{padding:13px 3px;border-top:1px solid var(--line);justify-content:space-between;gap:12px}
+footer .mini{font-size:10px;letter-spacing:.04em}
+kbd{padding:2px 5px;border:1px solid #55515b;border-radius:4px;color:#dedbe1;font-family:var(--mono)}
+#pad{display:none;touch-action:none;user-select:none;background:#2c2a30;border:1px dashed #64616a;border-radius:12px;text-align:center;padding:20px;margin-top:10px}
+#pad b{display:block;color:var(--mint);margin-bottom:6px;letter-spacing:.15em}
+@media(any-pointer:coarse){#pad{display:block}footer .keys{display:none}}
+@media(max-width:680px){
+main{width:96%;padding:14px 0}
+header{gap:7px;margin-bottom:12px}
+.logo{width:30px;height:32px}
+h1{font-size:clamp(24px,6.8vw,35px)}
+.head{gap:5px}
+.head button{padding:0;width:39px;min-height:39px}
+.head button span,.logoNote{display:none}
+.readout{gap:12px;min-height:60px;padding:11px 12px}
+.mini,#quality{font-size:10px;letter-spacing:.03em}
+.readout b,.readout .take{font-size:clamp(13px,3.7vw,18px)}
+.rail{padding:0 12px 10px}
+.controls{padding:14px 12px;align-items:stretch;gap:14px;flex-direction:column;min-height:143px}
+.signal{width:100%;padding:0;border:0}
+#meter{height:13px;margin-top:5px}
+#quote{font-size:20px}
+.brief{display:block;padding:14px 4px}
+.brief strong{font-size:15px}
+.brief p{font-size:13px}
+#start{margin-top:12px;width:100%}
+#feedback{text-align:left;margin-top:7px}
+#modal{padding:5px}
+#modal h2{font-size:26px;margin:4px 0}
+#modal p{font-size:13px;margin-bottom:10px}
+#modal button{min-height:38px;font-size:11px;padding:0 13px}
+.keys{display:none}
+}
+@media(max-height:570px) and (orientation:landscape){
+main{padding:4px 0;width:min(98%,146vh)}header{display:none}.readout{min-height:0;padding:4px 12px}.readout b,.readout .take{font-size:14px}.rail{padding:0 12px 4px}.controls{padding:6px 12px;min-height:48px;flex-direction:row}.signal{width:30%}#meter{height:13px}#quote{font-size:16px}.brief{display:flex;padding:5px 0}.brief p,footer,#pad{display:none}#start{width:auto;margin:0;min-height:38px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#92f1ca"/><g transform="rotate(32 24 24)" stroke="#19171c" stroke-width="3.5" fill="none" stroke-linecap="round"><rect x="18" y="6" width="12" height="23" rx="6" fill="#19171c"/><path d="M12 19v4a12 12 0 0 0 24 0v-4M24 35v6M13 13v-2m22 2v-2"/></g></svg>
+<h1>Boom <em>Balance</em></h1>
+<div class="head">
+<button id="sound" title="Toggle sound (M)" aria-label="Toggle sound" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4 5 9H2v6h3l6 5Z"/><path id="soundIcon" d="m16 9 6 6m0-6-6 6"/></svg><span id="soundText">Sound off</span></button>
+<button id="pause" disabled title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg><span>Pause</span></button>
+</div>
+</header>
+<section class="machine" aria-label="Sound recorder">
+<div class="readout">
+<div class="act"><div class="mini" id="takeNo">Take 01 / 03</div><b class="take" id="takeName">The vows</b></div>
+<div><div class="mini">Clean</div><b id="clean">0/5</b></div>
+<div><div class="mini">Time</div><b id="time">00:20</b></div>
+<div><div class="mini">Score</div><b id="points">00000</b></div>
+</div>
+<div id="progress" class="rail" aria-hidden="true"></div>
+<div id="stage" tabindex="0" role="application" aria-label="Move the boom microphone with the arrow keys, WASD, pointer or touch. Follow the mint target and stay above the frame line. Space starts or pauses.">
+<svg id="scene" viewBox="0 0 1000 510" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop id="skyA" stop-color="#db8e91"/><stop id="skyB" offset=".78" stop-color="#ffe2a4"/></linearGradient>
+<linearGradient id="veil" x2=".8" y2="1"><stop stop-color="#fffaf0" stop-opacity=".96"/><stop offset="1" stop-color="#ffebce" stop-opacity=".56"/></linearGradient>
+<linearGradient id="metal"><stop stop-color="#11151d"/><stop offset=".37" stop-color="#545866"/><stop offset=".57" stop-color="#282a31"/><stop offset="1" stop-color="#10121b"/></linearGradient>
+<radialGradient id="sun"><stop stop-color="#fffbe0"/><stop offset=".4" stop-color="#fff1bc" stop-opacity=".56"/><stop offset="1" stop-color="#ffecb3" stop-opacity="0"/></radialGradient>
+<pattern id="mesh" width="5" height="5" patternUnits="userSpaceOnUse"><path d="m0 0 5 5m0-5L0 5" stroke="#fff" opacity=".18" stroke-width=".8"/></pattern>
+<pattern id="stripe" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="5" height="13" fill="#ff7760" opacity=".55"/></pattern>
+<g id="rose"><path d="M-3 6Q-18 9-22-3Q-7-8-3 6M2 5Q17 8 20-6Q6-7 2 5" fill="#385a50"/><circle r="10" fill="currentColor"/><path d="M-8 0Q-5-8 3-6Q10-2 5 4Q0 9-4 3Q-6-2 1-3Q5-1 2 2" fill="none" stroke="#a83c47" opacity=".36" stroke-width="2"/></g>
+<g id="glass"><path d="M-10-33H10L7-14Q0-2-7-14Z" fill="#fffdf3" fill-opacity=".4" stroke="#fff4e3" stroke-width="2"/><path d="M-8-24H8L6-14Q0-5-6-14Z" fill="#ffbf51"/><path d="M0-10V5M-8 5H8" stroke="#fff4df" stroke-width="2"/></g>
+<g id="bird"><path d="M-18 0Q-8-6 0 3Q7-6 18-3" stroke="#704860" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+</defs>
+<rect width="1000" height="510" fill="url(#sky)"/>
+<g id="sunset"><circle cx="765" cy="254" r="209" fill="url(#sun)"/><circle cx="765" cy="254" r="65" fill="#fff3c2"/></g>
+<path d="M0 198q92-18 158 6t153 3q-80 17-149 4T0 222M563 230q100-25 190-7t247-7v9q-159 21-245 5t-192 0" fill="#fffce0" opacity=".37"/>
+<use href="#bird" transform="translate(686 232) scale(.8)"/><use href="#bird" transform="translate(721 214) scale(.5)"/>
+<path d="M0 288Q110 231 280 307T610 296Q765 251 903 279L1000 256V510H0" fill="#b77984"/>
+<path d="M0 289Q190 315 362 343T770 319Q939 271 1000 305V510H0" fill="#896777"/>
+<path d="M0 329Q152 287 329 358T666 371Q798 316 1000 332V510H0" fill="#60736d"/>
+<g id="trees"></g>
+<g fill="none" stroke="#78503d" stroke-width="14"><path d="M212 477V60H788V477"/></g>
+<path d="M176 30Q469 201 815 26L822 56Q531 244 189 72Z" fill="url(#veil)"/>
+<path d="M167 29Q238 180 173 334L145 510H256Q199 353 229 210Q270 74 220 29ZM836 24Q758 175 831 334L865 510H751Q791 356 774 222Q729 75 782 24Z" fill="url(#veil)"/>
+<path d="M203 104Q235 229 182 369M794 98Q770 212 824 378M253 82Q512 209 736 91" fill="none" stroke="#fff8db" stroke-width="4" opacity=".65"/>
+<g id="garland"></g><g id="bulbs"></g>
+<g id="guests"></g>
+<g id="petals"></g>
+<g id="foreground"></g>
+<path d="M0 0H1000V510H0Z" fill="#422038" opacity=".05"/>
+<rect id="shade" width="1000" height="158" fill="#211e2c" opacity=".62"/>
+<g id="camera">
+<path id="frameLine" d="M0 0H1000" stroke="#fff7db" stroke-width="3"/>
+<path d="M26 48V20H57M943 20H974V48" fill="none" stroke="#fff9ee" stroke-width="3"/>
+<rect id="warning" width="1000" height="13" fill="url(#stripe)" visibility="hidden"/>
+</g>
+<path d="M26 460V488H57M943 488H974V460" fill="none" stroke="#fff9ee" stroke-width="3"/>
+<g id="activeCue" fill="none" stroke="#9affd5" stroke-width="5" stroke-linecap="round"><path d="M-18-14 0-3 18-14M-32-26v-11m-10 15v-19M32-26v-11m10 15v-19"/></g>
+<g id="target">
+<rect x="-68" y="-33" width="136" height="66" rx="32" fill="#82ffca" opacity=".15"/>
+<rect id="ring" x="-68" y="-33" width="136" height="66" rx="32" fill="none" stroke="#a0ffda" stroke-width="3.5" stroke-dasharray="8 5"/>
+<path d="M-16 0H16M0-13V13" stroke="#b1ffdd" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g id="boom">
+<path d="M-21-99Q-53-51-110-116L-1000-380" fill="none" stroke="#13131b" stroke-width="5"/>
+<path d="M-1050-389-20-94" stroke="#13151e" stroke-width="17" stroke-linecap="round"/>
+<path d="M-1050-394-20-99" stroke="#676574" stroke-width="4"/>
+<path d="M-123-133-130-110M-114-130-121-107" stroke="#171822" stroke-width="6"/>
+<g transform="rotate(-14)"><rect x="-10" y="-107" width="20" height="45" rx="8" fill="url(#metal)"/><circle cy="-94" r="5" fill="#9e9aa1"/><rect x="-19" y="-77" width="38" height="77" rx="19" fill="url(#metal)" stroke="#10111b" stroke-width="3"/><rect x="-17" y="-74" width="34" height="72" rx="17" fill="url(#mesh)"/><path id="band" d="M-18-57H18" stroke="#9affd5" stroke-width="7"/><path d="M-17-48H17" stroke="#11131d" stroke-width="4"/></g>
+<circle id="tip" r="5.5" fill="#fff6ea" stroke="#24222b" stroke-width="2"/>
+</g>
+<g transform="translate(22 20)"><rect width="139" height="33" rx="8" fill="#19171d" opacity=".88"/><circle id="lamp" cx="17" cy="16.5" r="5" fill="#92f1ca"/><text id="rec" x="31" y="22" fill="#fff9ec">STANDBY</text></g>
+<g transform="translate(858 20)"><rect width="120" height="33" rx="8" fill="#19171d" opacity=".88"/><text id="shot" x="60" y="22" text-anchor="middle" fill="#fff9ec">CAM 01</text></g>
+</svg>
+<div id="modal" hidden><div><div class="mini" id="eyebrow"></div><h2 id="modalTitle"></h2><p id="result"></p><div class="row"><button id="restart">Restart</button><button class="primary" id="next">Resume</button></div></div></div>
+</div>
+<div class="controls">
+<div class="dialogue" aria-live="polite" aria-atomic="true"><div class="mini" id="who">Bride · Practice</div><p id="quote">“Can everyone hear me?”</p></div>
+<div class="signal"><div class="row"><span class="mini">Signal</span><span class="value" id="quality">Find voice</span></div><div id="meter" aria-hidden="true"></div></div>
+</div>
+</section>
+<div id="pad" class="mini"><b>← &nbsp; SLIDE TO STEER &nbsp; →</b>Drag here or on the scene to move the mic</div>
+<div class="brief"><div><strong id="help">Keep the mic tip in the mint oval, above the dashed line.</strong><p id="detail">Move your pointer or use the arrow keys. Record half of each line to keep it.</p></div>
+<button id="start" class="primary"><svg viewBox="0 0 18 18" width="18" height="18" fill="currentColor"><path d="M4 2 16 9 4 16Z"/></svg>Start take</button>
+<div id="feedback" role="status" hidden></div></div>
+<footer><span class="mini keys"><kbd>WASD</kbd> move &nbsp; <kbd>Space</kbd> start / pause &nbsp; <kbd>M</kbd> sound</span><span id="best" class="mini">Best score &nbsp; 00000</span></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const put=(id,html)=>$(id).insertAdjacentHTML('beforeend',html);
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed=37;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+function rose(x,y,s){return '<use href="#rose" transform="translate('+x+' '+y+') rotate('+rand()*360+') scale('+s+')" color="'+['#ffb4a1','#fff3cd','#f36662','#ffce83','#e45870'][Math.floor(rand()*5)]+'"/>'}
+for(let i=0;i<34;i++){
+ const x=rand()*1000,h=rand()*118+52;
+ put('trees','<path transform="translate('+x+' 367) scale(1 '+h/100+')" d="M-11 0Q-21-60 0-100Q18-55 11 0" fill="'+(i%2?'#425d57':'#567267')+'"/>');
+}
+for(let i=0;i<98;i++)put('garland',rose(171+7*i,39+Math.sin(i/97*Math.PI)*30+rand()*35,rand()*.95+.62));
+for(let i=0;i<40;i++)put('garland',rose((i%2?799:192)+rand()*36-18,62+rand()*128,.5+rand()*.78));
+for(let j=0;j<2;j++){
+ let path='';
+ for(let i=0;i<=26;i++){
+ const x=i*1000/26,y=12+j*32+Math.sin(Math.PI*i/26)*(116-j*38)+(j?x-500:500-x)*.15;
+ path+=(i?' L':'M')+x+' '+y;
+ put('bulbs','<g transform="translate('+x+' '+y+')"><path d="M0 0v10" stroke="#55413f" stroke-width="2"/><circle cy="13" r="14" fill="url(#sun)" class="twinkle" style="animation-delay:-'+rand()*2+'s"/><circle cy="13" r="4.3" fill="#fff8cd"/></g>');
+ }
+ put('bulbs','<path d="'+path+'" stroke="#51413d" stroke-width="2" fill="none"/>');
+}
+</script>
+<script>
+const people=[
+ ['Maid of honor',119,318,'#9b513b','#402536','#c84c65'],
+ ['Bride',333,299,'#f1ae81','#733d35','#fff4dc'],
+ ['Officiant',500,277,'#c78158','#ede0ca','#374459'],
+ ['Groom',669,300,'#ad6047','#352434','#314f57'],
+ ['Best man',877,322,'#f6ba8b','#a7522f','#74415c']
+];
+people.forEach(([name,x,y,skin,hair,suit],i)=>{
+ const dress=i<2,bride=i===1;
+ let drawing='<path d="M-91 253 -76 105Q-73 69-22 60H22Q73 69 76 105L91 253" fill="'+suit+'"/>';
+ if(dress)drawing+='<path d="M-33 64Q-88 61-85 132L-82 221H-51L-52 115 0 157 52 115 51 221H82L85 132Q88 61 33 64" fill="'+skin+'"/><path d="M-58 103Q-19 83 0 110Q29 84 58 103L48 168 85 245H-85L-48 168Z" fill="'+suit+'"/><path d="M-45 140 41 185M-46 159 32 197M45 138 8 162" fill="none" stroke="#98494d" opacity=".23" stroke-width="4"/>';
+ else drawing+='<path d="M-34 61 0 173 34 61" fill="#fff5df"/><path d="M-36 60-61 94-40 97-53 117 0 182 53 117 40 97 61 94 36 60 0 166" fill="#fff" opacity=".13"/><path d="M-18 83 0 91 18 83V105L0 98-18 105" fill="#231e2b"/><circle cy="194" r="4" fill="#171c24"/>'+rose(48,108,.8);
+ if(bride)drawing='<path d="M-35-42Q-75-16-95 206L4 174 99 206Q74-21 35-42" fill="url(#veil)"/>'+drawing;
+ if(dress)drawing+='<path d="M-49-15Q-69 45-59 83Q-38 103-23 74L28 63Q60 89 65 56L47-23Z" fill="'+hair+'"/>';
+ drawing+='<path d="M-17 26V67Q0 90 17 67V26" fill="'+skin+'"/><ellipse cy="41" rx="18" ry="17" fill="#702938" opacity=".25"/><g id="face'+i+'"><g fill="'+skin+'"><circle cx="-42" cy="8" r="11"/><circle cx="42" cy="8" r="11"/><rect x="-43" y="-50" width="86" height="102" rx="41"/></g>';
+ if(dress)drawing+='<circle cx="'+(bride?-21:24)+'" cy="-49" r="28" fill="'+hair+'"/><path d="M-51 9Q-67-61-10-63Q58-69 48 16L35-11Q4-20-10-40Q-16-14-42-9Z" fill="'+hair+'"/><g fill="#fff0bd"><circle cx="-47" cy="21" r="5"/><circle cx="47" cy="21" r="5"/></g>';
+ else drawing+='<path d="M-45 6Q-55-39-36-46Q-52-66-22-58Q19-78 37-52Q58-49 44 8L34-28Q-4-16-33-29Z" fill="'+hair+'"/>';
+ if(i===3)drawing+='<path d="M-41 9Q-27 40 0 31Q25 37 41 9Q39 54 0 56Q-39 53-41 9" fill="'+hair+'"/>';
+ if(bride)for(let k=-2;k<3;k++)drawing+=rose(k*19,-51+Math.abs(k)*5,.85);
+ drawing+='<path d="M-30-10Q-21-16-11-11M11-11Q20-16 30-10" fill="none" stroke="'+hair+'" stroke-width="4" stroke-linecap="round"/><g fill="#332332"><ellipse cx="-19" cy="1" rx="3.6" ry="5"/><ellipse cx="19" cy="1" rx="3.6" ry="5"/></g><path d="M0 3-4 14 3 15" fill="none" stroke="#823940" opacity=".52" stroke-width="3" stroke-linecap="round"/><ellipse id="mouth'+i+'" cy="27" rx="10" ry="2" fill="#692839"/><path d="M-10 24Q0 31 10 24" fill="none" stroke="#612537" stroke-width="2.5"/>';
+ if(i===2||i===4)drawing+='<g fill="none" stroke="#422b33" stroke-width="3"><circle cx="-20" r="15"/><circle cx="20" r="15"/><path d="M-5-3H5"/></g>';
+ drawing+='</g>';
+ if(bride){for(let j=0;j<20;j++)drawing+=rose(rand()*98-49,122+rand()*55,1+rand()*.65)}
+ if(i===2)drawing+='<path d="M-69 104 0 113 69 104V183L0 198-69 183Z" fill="#54303a" stroke="#c28d5a" stroke-width="4"/><path d="M0 113V195" stroke="#e8b87d" stroke-width="3"/>';
+ if(i===0||i===4)drawing+='<g transform="translate('+(i?-76:76)+' 93) rotate('+(i?-13:13)+')"><use href="#glass" transform="scale(1.7)"/><rect x="-14" width="28" height="38" rx="14" fill="'+skin+'"/></g>';
+ put('guests','<g id="person'+i+'" transform="translate('+x+' '+y+')">'+drawing+'</g>');
+});
+for(let i=0;i<78;i++)put('foreground',rose(i*13,499+Math.cos(i*.21)*14+rand()*22,1+rand()*1.25));
+for(let i=0;i<24;i++)put('petals','<rect id="p'+i+'" width="10" height="6" rx="2" fill="'+['#ffcd68','#fff3d4','#ff7675'][i%3]+'"/>');
+const acts=[
+ ['The vows',4,'#db8e91','#ffe2a4',[[1,'I promise to love you…'],[3,'Even through karaoke?'],[1,'Especially through karaoke.'],[2,'And who has the rings?'],[4,'The dog. Where’s the dog?']]],
+ ['The toast',3.5,'#aa7799','#ffc180',[[4,'I’ve prepared a short speech.'],[0,'That’s a whole notebook.'],[4,'Chapter one. Summer camp.'],[3,'Is that my diary?'],[1,'Please turn his mic off.'],[0,'To the happy couple!']]],
+ ['Bouquet chaos',3,'#554776','#ed8b88',[[1,'Ready? Three, two…'],[0,'Wait! My heel is stuck.'],[3,'Watch the chandelier!'],[2,'I’ve got it!'],[4,'That’s the cake!'],[0,'Who invited the goat?'],[1,'Did we get that on tape?']]]
+];
+let state='ready',level=0,cue=0,elapsed=0,held=0,clean=0,total=0,score=0,streak=0,best=0;
+let x=447,y=100,aimX=x,aimY=y,clock=0,last=0,mode='pointer',muted=true,audio;
+let frame=157,targetX=333,hit=false,seen=false,keys=new Set(),lastMessage=0;
+const fmt=n=>String(n).padStart(5,'0'), pad=n=>String(n).padStart(2,'0');
+try{best=Number(localStorage.getItem('boom-balance-best-v1'))||0}catch{}
+$('best').textContent='Best score  '+fmt(best);
+function tone(freq,duration=.11){
+ if(muted||!audio)return;
+ const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
+ osc.frequency.value=freq;gain.gain.setValueAtTime(.055,now);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+ osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(now+duration);
+}
+function sound(){
+ if(!audio){try{audio=new (window.AudioContext||window.webkitAudioContext)()}catch{$('soundText').textContent='Unavailable';return}}
+ audio.resume();muted=!muted;$('sound').setAttribute('aria-pressed',String(!muted));
+ $('soundText').textContent=muted?'Sound off':'Sound on';$('soundIcon').setAttribute('d',muted?'m16 9 6 6m0-6-6 6':'M15 8q4 4 0 8M18 5q7 7 0 14');tone(520);
+}
+const bars=Array.from({length:22},()=>$('meter').appendChild(document.createElement('i')));
+const act=()=>acts[level], lines=()=>act()[4],speaker=()=>lines()[cue][0];
+function announce(){
+ const [id,line]=lines()[cue];
+ $('who').textContent=people[id][0]+'  /  Line '+(cue+1)+' of '+lines().length;
+ $('quote').textContent='“'+line+'”';
+ $('clean').textContent=clean+'/'+lines().length;
+ $('points').textContent=fmt(score);tone(320+id*54);
+}
+function setup(){
+ elapsed=held=cue=clean=clock=0;
+ $('takeName').textContent=act()[0];$('takeNo').textContent='Take '+pad(level+1)+' / 03';
+ $('shot').textContent='CAM '+pad(level+1);
+ $('skyA').setAttribute('stop-color',act()[2]);$('skyB').setAttribute('stop-color',act()[3]);
+ $('sunset').setAttribute('transform','translate(0 '+level*55+')');
+ $('progress').innerHTML='<i></i>'.repeat(lines().length);
+ $('time').textContent='00:'+pad(Math.ceil(act()[1]*lines().length));
+}
+function play(){
+ state='live';$('modal').hidden=true;$('start').hidden=true;$('pause').disabled=false;
+ $('feedback').hidden=false;$('rec').textContent='REC';$('lamp').setAttribute('fill','#ff705e');
+ document.body.classList.add('playing');$('stage').focus({preventScroll:true});last=performance.now();
+}
+function begin(){
+ if(state==='between')level++;
+ else {level=score=total=streak=0}
+ setup();play();announce();$('feedback').textContent='Follow the speaker';lastMessage=0;
+}
+function overlay(type){
+ state=type;keys.clear();document.body.classList.remove('playing');$('pause').disabled=true;$('modal').hidden=false;
+ const pause=type==='paused',end=type==='done';
+ $('eyebrow').textContent=pause?'Recorder on hold':end?'Wedding wrapped':'Take '+pad(level+1)+' complete';
+ $('modalTitle').textContent=pause?'Paused':end?(total>=15?'Crystal clear!':total>=9?'That’s a wrap!':'A wild reception!'):clean+' / '+lines().length+' lines kept';
+ $('result').textContent=pause?'Your mic and timer are frozen.':end?total+' of 18 lines kept  ·  '+score+' points':'Up next — '+acts[level+1][0]+'  ·  '+acts[level+1][1]+'s per line';
+ $('next').textContent=pause?'Resume':end?'Play again':'Next take';$('restart').hidden=end;
+ $('rec').textContent=pause?'PAUSED':'CUT';$('lamp').setAttribute('fill','#fff3cc');$('next').focus({preventScroll:true});
+ if(end){
+  best=Math.max(score,best);$('best').textContent='Best score  '+fmt(best);
+  try{localStorage.setItem('boom-balance-best-v1',best)}catch{}
+ }
+}
+function toggle(){if(state==='live')overlay('paused');else if(state==='paused')play();else begin()}
+function finishLine(){
+ const kept=held>=act()[1]*.5;
+ const points=Math.round(held/act()[1]*500)+(kept?100+Math.min(streak,5)*25:0);
+ score+=points;streak=kept?streak+1:0;
+ if(kept){clean++;total++}
+ $('progress').children[cue].style.setProperty('--ink',kept?'#92f1ca':'#ff816e');
+ $('feedback').textContent=(kept?'Kept!  '+streak+' streak':'Partial audio')+'  +'+points;
+ lastMessage=clock;held=elapsed=0;tone(kept?780:145,.19);
+ $('points').textContent=fmt(score);$('clean').textContent=clean+'/'+lines().length;
+ if(cue+1===lines().length){overlay(level===2?'done':'between');return}
+ cue++;announce();
+}
+function steer(e){
+ if(!['ready','live'].includes(state))return;
+ const box=$('stage').getBoundingClientRect();
+ aimX=clamp((e.clientX-box.left)*1000/box.width,24,976);
+ aimY=clamp((e.clientY-box.top)*510/box.height,10,285);
+ mode='pointer';
+}
+let drag=null;
+$('stage').onpointerdown=e=>{if(e.target.closest('#modal'))return;$('stage').setPointerCapture(e.pointerId);steer(e)};
+$('stage').onpointermove=e=>{if(e.pointerType==='mouse'||e.buttons)steer(e)};
+$('pad').onpointerdown=e=>{
+ if(state!=='live'&&state!=='ready')return;
+ $('pad').setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,y];mode='pointer';
+};
+$('pad').onpointermove=e=>{
+ if(!drag)return;
+ aimX=clamp(drag[2]+(e.clientX-drag[0])*1300/$('pad').clientWidth,24,976);
+ aimY=clamp(drag[3]+(e.clientY-drag[1])*1.9,10,285);
+};
+$('pad').onlostpointercapture=()=>drag=null;
+$('start').onclick=begin;$('next').onclick=toggle;$('pause').onclick=toggle;
+$('restart').onclick=()=>{state='ready';begin()};$('sound').onclick=sound;
+const directions=['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'];
+window.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ const k=e.key.toLowerCase();
+ if(directions.includes(k)){e.preventDefault();keys.add(k);mode='keys';return}
+ if(k===' '||k==='p'||k==='escape'||k==='m'){
+  if(k===' '&&e.target.tagName==='BUTTON'&&e.target!==$('sound'))return;
+  e.preventDefault();if(e.repeat)return;
+  if(k==='m')sound();else if(k===' '||state==='paused'||state==='live')toggle();
+ }
+});
+window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+function away(){keys.clear();drag=null;if(state==='live')overlay('paused')}
+window.addEventListener('blur',away);document.addEventListener('visibilitychange',()=>{if(document.hidden)away()});
+function move(id,tx,ty){$(id).setAttribute('transform','translate('+tx+' '+ty+')')}
+function tick(now){
+ const dt=Math.max(0,Math.min(.08,(now-last)/1000));last=now;
+ if(state==='live'||state==='ready'){
+ const live=state==='live';
+ if(live||!reduce)clock+=dt;
+ const t=clock,who=speaker();
+ frame=live?159+(14+level*13)*Math.sin(t*(.95+level*.38))+level*5*Math.sin(t*2.7):159;
+ people.forEach(([,px,py],i)=>{
+  const xx=px+(live?12+level*15:0)*Math.sin(t*(1+level*.42)+i*2);
+  const yy=py+(reduce?0:Math.sin(t*2+i)*4)-(i===who?6:0);
+  move('person'+i,xx,yy);
+  $('face'+i).setAttribute('transform','rotate('+(reduce?0:Math.sin(t*1.6+i)*(who===i?6:3))+')');
+  $('mouth'+i).setAttribute('ry',i===who&&live?5+Math.sin(t*19)*3:2);
+  if(i===who){targetX=xx;move('activeCue',xx,Math.max(frame+39,yy-83))}
+ });
+ if(!reduce)for(let i=0;i<24;i++)move('p'+i,(i*193+t*(12+level*13)+18*Math.sin(t+i))%1020-10,(i*73+t*(18+i+level*15))%540-10);
+ if(mode==='keys'){
+  const press=(a,b)=>Number(keys.has(a)||keys.has(b));
+  x=clamp(x+dt*620*(press('arrowright','d')-press('arrowleft','a')),24,976);
+  y=clamp(y+dt*210*(press('arrowdown','s')-press('arrowup','w')),10,285);
+ }else{
+  const f=1-Math.exp(-dt*17);x+=(aimX-x)*f;y+=(aimY-y)*f;
+ }
+ const ty=frame-43,dx=Math.abs(x-targetX),dy=Math.abs(y-ty),bad=y>=frame-2;
+ hit=!bad&&dx<=68&&dy<=33;
+ if(bad&&!seen&&live)tone(108,.15);seen=bad;
+ const color=bad?'#ff806c':hit?'#92f1ca':'#fff3d6';
+ move('camera',0,frame);$('shade').setAttribute('height',frame);move('target',targetX,ty);move('boom',x,y);
+ $('ring').setAttribute('stroke-dasharray',hit?'none':'8 5');
+ $('warning').setAttribute('visibility',bad?'visible':'hidden');
+ $('frameLine').setAttribute('stroke',bad?'#ff705e':'#fff7db');
+ $('tip').setAttribute('fill',color);$('band').setAttribute('stroke',color);
+ $('quality').style.color=color;
+ $('quality').textContent=bad?'In shot!':hit?'Recording'.replace('Recording',live?'Recording':'On target'):dx>68?(x<targetX?'Move right →':'← Move left'):y>ty?'↑ Raise mic':'↓ Lower mic';
+ const strength=bad?22:hit?19+Math.sin(t*14)*3:Math.max(1,15-dx*.055-dy*.1);
+ $('meter').classList.toggle('bad',bad);bars.forEach((b,i)=>b.classList.toggle('on',i<strength));
+ if(live){
+ elapsed+=dt;if(hit)held+=dt;
+ $('time').textContent='00:'+pad(Math.max(0,Math.ceil(act()[1]*(lines().length-cue)-elapsed)));
+ $('progress').children[cue].style.setProperty('--done',Math.min(100,elapsed/act()[1]*100)+'%');
+ if(clock-lastMessage>.95)$('feedback').textContent=held>=act()[1]/2?'✓ Line secured':'Captured '+Math.floor(held/act()[1]*100)+'% / 50%';
+ if(elapsed>=act()[1])finishLine();
+ }
+ }
+ requestAnimationFrame(tick);
+}
+setup();requestAnimationFrame(tick);
+</script>
+</body>
+</html>

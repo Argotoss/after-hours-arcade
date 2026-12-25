@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#122424">
+  <meta name="color-scheme" content="dark">
+  <title>Dust Piano · The Moth Post</title>
+  <link rel="icon" type="image/svg+xml" href="moth.svg">
+  <link rel="stylesheet" href="piano.css">
+  <script defer src="theatre.js"></script>
+  <script defer src="sound.js"></script>
+  <script defer src="piano.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-roll" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3h-4M5 5v11m12 0V5a2 2 0 0 1 2-2M3 16h11v2a3 3 0 0 0 3 3H6a3 3 0 0 1-3-3zm14 5a3 3 0 0 0 3-3v-2h-3M8 8h2m2 3h2"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 0q3 3 0 6m3-9q6 6 0 12"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 0 6 6m0-6-6 6"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M9 9a3 3 0 1 1 4.3 2.7C12 12.4 12 13 12 14m0 3v.1"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-start" viewBox="0 0 24 24"><path d="M5 5v14"/><path fill="currentColor" d="M19 5 9 12l10 7z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4.9a1 1 0 0 1 1.5-.85l12.2 7.1a1 1 0 0 1 0 1.7L7.5 20A1 1 0 0 1 6 19z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="m7 4-4 4 4 4M3 8h15m-1 4 4 4-4 4m4-4H6"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 3 10l6 5M3 10h11a6 6 0 0 1 6 6v3"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 5 6 5-6 5m6-5H10a6 6 0 0 0-6 6v3"/></symbol>
+    <symbol id="i-clear" viewBox="0 0 24 24"><path d="m3.3 13.4 10-10a1.5 1.5 0 0 1 2.1 0l5.3 5.3a1.5 1.5 0 0 1 0 2.1L11.6 20H8l-4.7-4.5a1.5 1.5 0 0 1 0-2.1zM8 9l8 7m-6 4h11"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5a1.7 1.7 0 0 1 3.4 0v6-2a1.65 1.65 0 0 1 3.3 0v2-1a1.6 1.6 0 0 1 3.2 0v2a1.5 1.5 0 0 1 3 0v3q0 3-3 6H10l-6-7a1.8 1.8 0 0 1 2.7-2.4L8 13"/></symbol>
+  </svg>
+
+  <main>
+    <header>
+      <h1><img src="moth.svg" alt="">Dust Piano</h1>
+      <div class="roll-choice">
+        <svg class="icon" aria-hidden="true"><use href="#i-roll"/></svg>
+        <span id="roll-name">Last Mail</span>
+        <span id="edited" hidden aria-hidden="true">•</span>
+        <svg class="icon small" aria-hidden="true"><use href="#i-down"/></svg>
+        <label for="preset" class="sr">Choose a piano roll</label>
+        <select id="preset">
+          <option value="0">Last Mail</option>
+          <option value="1">Brass Orchard</option>
+          <option value="2">Blue Pass</option>
+          <option value="3">Snow Lanterns</option>
+          <option value="restore">Restore current roll</option>
+        </select>
+      </div>
+      <div class="utilities">
+        <button id="mute" class="plain" aria-label="Mute" title="Mute (M)"><svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg></button>
+        <input id="volume" type="range" min="0" max="100" value="60" aria-label="Volume">
+        <span class="divider"></span>
+        <button id="help" class="plain" title="How to play (?)" aria-label="How to play" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></button>
+      </div>
+    </header>
+
+    <section class="case" aria-label="Music box">
+      <i class="screw tl" aria-hidden="true"></i><i class="screw tr" aria-hidden="true"></i>
+      <i class="screw bl" aria-hidden="true"></i><i class="screw br" aria-hidden="true"></i>
+      <div class="proscenium">
+        <div id="theatre" role="img" aria-label="A golden postal moth carries a sealed letter over a mountain village. A trail of lanterns crosses the valley beneath it. The moth takes flight as the piano plays."></div>
+        <div class="engraving" aria-hidden="true"><span>The Moth Post</span></div>
+      </div>
+      <div class="panel">
+        <div class="transport">
+          <button id="restart" class="plain" aria-label="Restart from the first step" title="Restart (R)"><svg class="icon" aria-hidden="true"><use href="#i-start"/></svg></button>
+          <button id="play" class="play" title="Play or pause (Space)">
+            <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Play</span>
+          </button>
+        </div>
+        <div class="tempo">
+          <label for="tempo"><strong id="bpm">76</strong> <span>BPM</span></label>
+          <input id="tempo" type="range" min="48" max="128" step="1" value="76" aria-label="Tempo in beats per minute">
+        </div>
+        <div class="arrange">
+          <button id="flip" class="key" title="Reverse the roll in time (V)"><svg class="icon" aria-hidden="true"><use href="#i-flip"/></svg>Flip</button>
+          <button id="bass" class="key" aria-pressed="true" title="Mute bass (B)"><i class="bulb" aria-hidden="true"></i>Bass</button>
+        </div>
+        <div class="edit">
+          <button id="undo" class="plain" aria-label="Undo" title="Undo (⌘/Ctrl Z)" disabled><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg></button>
+          <button id="redo" class="plain" aria-label="Redo" title="Redo (⌘/Ctrl Shift Z)" disabled><svg class="icon" aria-hidden="true"><use href="#i-redo"/></svg></button>
+          <span class="divider"></span>
+          <button id="clear" class="plain" aria-label="Clear all notes" title="Clear roll"><svg class="icon" aria-hidden="true"><use href="#i-clear"/></svg></button>
+        </div>
+      </div>
+
+      <section class="carriage" aria-label="Punch a melody">
+        <div class="tines" id="tines" role="group" aria-label="Play individual notes. Use up and down arrows to choose a key.">
+          <div class="escapement" aria-hidden="true">
+            <svg viewBox="-16 -16 32 32" width="21" height="21">
+              <g id="cog">
+                <circle r="11.5" fill="#60422e" stroke="#e1af65" stroke-width="6" stroke-dasharray="4.52 4.52"/>
+                <circle r="10" stroke="#ffdb8d" stroke-width="2.5" fill="#483025"/>
+                <path d="M-9 0H9M0-9V9M-6-6 6 6M-6 6 6-6" stroke="#d1a462" stroke-width="2.2"/>
+                <circle r="4.5" fill="#af753d" stroke="#f4cf90"/>
+                <path d="M-2 2 2-2" stroke="#513219" stroke-width="2"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="spindle" aria-hidden="true"></div>
+        <div class="paper">
+          <div class="ruler" id="ruler" role="group" aria-label="Choose a starting step with left and right arrows. Press Enter to cue."></div>
+          <div id="roll" role="grid" aria-label="Piano roll, 16 steps. Arrow keys move. Enter punches or removes a note. Space plays or pauses." aria-describedby="hint" aria-multiselectable="true" aria-colcount="16"></div>
+          <div id="head" aria-hidden="true"></div>
+        </div>
+        <div class="spindle" aria-hidden="true"></div>
+      </section>
+      <footer>
+        <div id="hint"><svg class="icon" aria-hidden="true"><use href="#i-hand"/></svg><span>Tap or drag to punch.<span class="erase-tip"> Start on a hole to erase.</span></span></div>
+        <div id="zoom" role="group" aria-label="Steps to display">
+          <button aria-pressed="true" aria-label="Show all 16 steps">All</button>
+          <button aria-pressed="false" aria-label="Enlarge steps 1 to 8">1–8</button>
+          <button aria-pressed="false" aria-label="Enlarge steps 9 to 16">9–16</button>
+        </div>
+        <div class="scale" aria-hidden="true">A minor<span>✦</span>16 steps</div>
+      </footer>
+    </section>
+    <p id="status" role="status" aria-atomic="true"></p>
+    <p class="sr" id="audio-warning" role="alert"></p>
+    <noscript>Enable JavaScript to play this music box. Everything runs offline.</noscript>
+  </main>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="guide-head">
+      <h2 id="guide-title">How to play</h2>
+      <button id="close" class="plain" aria-label="Close help" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <p class="story">Each dusk the Moth Post collects the letters that never found an address. Punch a tune into the paper to light a route across the pass.</p>
+    <dl>
+      <dt>Write</dt>
+      <dd>Tap a dot or drag across the paper. Begin on a hole to erase. Stack holes to make chords. Tap a key on the left to listen.<span class="zoom-tip"> Enlarge half the roll with 1–8 or 9–16. All shows the full tune.</span></dd>
+      <dt>Play</dt>
+      <dd>Press <kbd>Space</kbd> or Play to loop. Tap a step number to cue it. <kbd>R</kbd> rewinds. Change the speed with the BPM slider.</dd>
+      <dt>Layer</dt>
+      <dd>Use the three green rows for bass. <kbd>B</kbd> mutes or restores them, or writes a bassline if they’re empty. <kbd>V</kbd> flips the whole roll end to end.</dd>
+      <dt>Perform</dt>
+      <dd>Play from low to high with <kbd>A S D F G H J K</kbd> and bass with <kbd>Z X C</kbd>.</dd>
+      <dt>Edit</dt>
+      <dd>Tab to the roll. Use arrow keys to move and <kbd>Enter</kbd> to punch. <kbd>Delete</kbd> erases one note. Undo with <kbd>⌘ / Ctrl Z</kbd>, add Shift to redo.</dd>
+      <dt>Reset</dt>
+      <dd>Pick a tune at the top or choose “Restore current roll”. Clearing and switching tunes can both be undone. Changes last until you reload or close this page.</dd>
+    </dl>
+    <p class="guide-end"><kbd>M</kbd> mute &nbsp; <kbd>?</kbd> help &nbsp; <kbd>Esc</kbd> close</p>
+  </dialog>
+</body>
+</html>

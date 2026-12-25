@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a141e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Match two radio bearings and a pulse pattern to find the missing beacon.">
+<title>Missing Beacon · Black Box</title>
+<style>
+:root{
+ color-scheme:dark;--base:#0a141e;--card:#111f2c;--paper:#f9edda;--ink:#d8e1e4;
+ --dim:#9fb0bb;--line:#2c404e;--orange:#ff9b56;--cold:#88d4df;
+ --mono:'SFMono-Regular','Menlo','Consolas','Liberation Mono',monospace;
+ --serif:Georgia,'Times New Roman',serif;--sans:'Avenir Next','Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 70% 15%,#132638 0,transparent 58%),var(--base);min-height:100vh;color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;accent-color:var(--orange)}
+button{cursor:pointer;touch-action:manipulation;color:inherit;background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.28;transition:background .16s,color .16s,box-shadow .16s,border-color .16s}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffd59d;outline-offset:3px;z-index:3}
+button:disabled{cursor:default}
+button:not(:disabled):active{transform:translateY(1px)}
+button svg,svg.i{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p,fieldset{margin:0}
+[hidden]{display:none!important}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.skip:focus{clip-path:none;overflow:visible;width:auto;height:auto;left:8px;top:8px;color:#0a141e;background:var(--orange);padding:10px 24px;border-radius:4px;z-index:20}
+.wrap{width:min(1240px,93%);margin:auto}
+header,footer,.panel-head,.row,.story-kicker,.tools,.brand,.meta,.controls,.station,.playrow,.reportbar,.heading,.dialog-end{display:flex;align-items:center}
+header,footer,.panel-head,.row,.playrow,.reportbar,.dialog-end{justify-content:space-between}
+header{height:66px}
+.brand{font-weight:850;font-size:15px;letter-spacing:.18em;color:var(--paper);gap:10px;white-space:nowrap}
+.mark{height:28px;width:32px;color:var(--orange)}
+.subbrand,.eyebrow,.meta,.coord,.stamp,.counter,.dial,.station-title,.tag,kbd,.time,.caption{font-family:var(--mono)}
+.subbrand,.eyebrow,.tag,.counter,.station-title,.caption,.stamp,.meta,.coord{text-transform:uppercase;letter-spacing:.12em;font-size:11px;line-height:1.4;font-weight:600}
+.subbrand{padding-left:16px;margin-left:4px;border-left:1px solid #43505d;color:var(--dim);font-weight:500;letter-spacing:.16em}
+.tools{gap:20px}
+.tools button,.textbtn{min-height:38px;color:#c4cfd5;font-weight:550;font-size:14px}
+.tools button:hover,.textbtn:hover,.jump:hover{color:var(--orange)}
+.hero{border:1px solid #374554;isolation:isolate;position:relative;overflow:hidden;border-radius:10px;background:#102131;display:flex;align-items:center;min-height:clamp(222px,19.5vw,259px)}
+.scene{position:absolute;inset:0;width:100%;height:100%;z-index:-3}
+.hero:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,20,32,.98) 0%,rgba(8,20,32,.90) 23%,rgba(8,20,32,.52) 38%,transparent 61%),linear-gradient(0deg,#081623aa 0%,transparent 22%);pointer-events:none}
+.hero-copy{width:56%;padding:28px 0 29px clamp(25px,3.2vw,47px)}
+.story-kicker{color:var(--orange);gap:12px}
+.story-kicker:before{content:'';display:block;width:27px;height:2px;background:currentColor}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;color:var(--paper);line-height:1.1}
+h1{font-size:clamp(52px,5.25vw,77px);letter-spacing:-.052em;line-height:1.06;margin:8px 0 12px;text-shadow:0 2px 13px #09172566}
+h1 em{font-weight:400;letter-spacing:-.056em}
+.lede{max-width:444px;width:88%;font-size:clamp(15px,1.23vw,17px);color:#e1e6e5;line-height:1.55;text-wrap:pretty}
+.scene-label{position:absolute;bottom:15px;right:22px;font:11px var(--mono);letter-spacing:.12em;color:#e3ddcf;text-shadow:0 1px 5px #05111b;display:flex;align-items:center;gap:9px}
+.scene-label span{width:6px;height:6px;background:var(--orange);box-shadow:0 0 10px 3px #ff8c4766;border-radius:100%}
+.board{display:grid;grid-template-columns:1.52fr 1fr;gap:18px;align-items:stretch;margin-top:18px}
+.panel{display:flex;flex-direction:column;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.panel-head{padding:0 22px;min-height:58px;border-bottom:1px solid var(--line);gap:12px}
+.heading{gap:12px}
+h2{font-size:25px;letter-spacing:-.026em}
+.heading>.i{color:var(--orange);width:21px;height:21px}
+.meta,.coord,.counter{color:var(--dim)}
+.coord{display:inline-flex;gap:7px;align-items:center;font-size:11px}
+.coord svg{height:15px;width:15px}
+.coord.fixed{color:var(--orange)}
+#chartBox{position:relative;background:#112836;flex-grow:1;display:grid;overflow:hidden;place-items:center;isolation:isolate}
+#chart{display:block;width:100%;height:auto;overflow:visible}
+#chart text{user-select:none;pointer-events:none}
+.siteName{fill:#cfdadb;letter-spacing:.02em;font:italic 18px var(--serif);text-anchor:middle;paint-order:stroke;stroke-width:4px;stroke:#122938;stroke-linejoin:round}
+.place.active .siteName{fill:#ffe3bc;font-weight:600}
+.place.active .place-dot{fill:#ff994b;stroke:#f7d8af}
+.chartText{font:600 12px var(--mono);letter-spacing:.14em}
+.controls{padding:14px 21px;gap:24px;justify-content:space-between;border-top:1px solid var(--line)}
+.station{flex:1;min-width:0;gap:8px;justify-content:space-between;--c:var(--orange)}
+.station.east{--c:var(--cold)}
+.station-title{color:var(--c);display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.08em}
+.picker{display:flex;align-items:center;gap:5px}
+.dial{width:clamp(39px,3.34vw,52px);height:40px;border-radius:4px;border:1px solid #3c5262;font-size:16px;font-weight:600;background:#162939;color:#d4dfe2}
+.dial:hover{color:var(--c);border-color:var(--c)}
+.dial[aria-pressed=true]{color:#10202a;background:var(--c);border-color:var(--c)}
+.rule{height:32px;width:1px;background:var(--line)}
+.how{display:block;padding:11px 15px;border-top:1px solid var(--line);color:#c1d0d5;font-size:14px;text-align:center;gap:5px;background:#0e1b28}
+.how strong{color:var(--paper)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:17px 20px 14px}
+.tape{min-height:57px;align-items:flex-start;flex-direction:column;gap:3px;padding:8px 12px;border:1px solid #364c5c;border-radius:5px;font-weight:650;font-size:15px;color:#ced7db;position:relative}
+.tape .time{font-size:12px;font-weight:400;color:#9eb2bd;letter-spacing:.05em}
+.tape[aria-pressed=true],.tape:hover{border-color:var(--orange);color:var(--orange);background:#ff98500d}
+.tape[aria-pressed=true] .time{color:#e6c6ae}
+.seen{color:var(--cold);position:absolute;top:8px;right:7px;width:14px;height:14px}
+.tape .seen svg{width:14px;height:14px}
+.deck{margin:0 20px 16px;padding:12px 14px 10px;background:#0a1622;border:1px solid #304554;border-radius:6px}
+.playrow{gap:14px}
+#play{flex:none;width:43px;height:43px;border-radius:50%;background:var(--orange);color:#0a1720}
+#play:hover,.primary:not(:disabled):hover{background:#ffb878;box-shadow:0 2px 16px #ff96451b}
+#play svg{width:21px;height:21px;fill:currentColor;stroke-width:.7px}
+.wave{position:relative;flex:1;min-width:0}
+#waveform{display:block;width:100%;height:53px;overflow:visible}
+#seek{cursor:pointer;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
+.wave:focus-within{outline:2px solid #ffbc80;outline-offset:4px}
+#mute{width:29px;height:39px;color:#c2d2d7}
+#mute:hover{color:var(--orange)}
+#elapsed{font-size:12px;color:#becdd2;letter-spacing:.03em}
+.playmeta{margin-top:5px}
+.stamp{color:var(--orange);letter-spacing:.1em;font-size:11px;display:inline-flex;align-items:center;gap:8px}
+.stamp:before{content:'';background:currentColor;border-radius:50%;width:6px;height:6px}
+.transcript{padding:0 22px;flex:1;display:flex;flex-direction:column;gap:9px}
+.caption{color:#a1b5c2;letter-spacing:.12em}
+#text{font-family:var(--serif);font-size:clamp(17px,1.3vw,19px);color:var(--paper);line-height:1.44}
+.note{font-size:14px;line-height:1.48;color:#b8cbd3;margin:3px 0 16px;text-wrap:pretty}
+.cue{display:grid;grid-template-columns:46px 1fr;gap:8px;align-items:start}
+.cue+.cue{margin-top:7px}
+.cue button{font:13px var(--mono);letter-spacing:.03em;border:1px solid #405969;border-radius:4px;padding:4px 3px;color:var(--dim);margin-top:1px;min-height:26px}
+.cue button:hover,.cue.active button{color:var(--orange);border-color:#9c6544;background:#e988430b}
+.cue button:hover{border-color:var(--orange)}
+.reportbar{border-top:1px solid var(--line);min-height:76px;padding:12px 20px;gap:15px;background:#101d29}
+#progress{font-size:13px;font-weight:500;color:#b8c9d2;line-height:1.4;max-width:185px}
+.primary,.secondary{padding:11px 18px;border:1px solid transparent;border-radius:5px;flex:none;min-height:44px;font-size:15px;font-weight:700}
+.primary{color:#121e27;background:var(--orange)}
+.primary:disabled{color:#a8b8c5;background:#233848;border-color:#374e5f}
+.secondary{border-color:#415869}
+.secondary:hover{border-color:var(--orange);color:var(--orange)}
+footer{color:#889ea9;gap:15px;padding:16px 2px 20px;font-size:12px}
+footer .meta{font-weight:400;font-size:10px}
+dialog{background:#122231;color:var(--ink);width:min(515px,93vw);max-height:90svh;padding:25px 28px 26px;border-radius:10px;border:1px solid #466071;box-shadow:0 24px 80px #030c15aa;overscroll-behavior:contain}
+dialog::backdrop{background:#030b15cf}
+dialog h2{font-size:33px;margin:15px 0 12px;text-wrap:balance}
+dialog h3{font-size:21px;margin:20px 0 5px}
+dialog p,dialog li{font-size:15px;line-height:1.55;color:#c8d6dd}
+dialog p+p{margin-top:10px}
+dialog .eyebrow{color:var(--orange)}
+dialog ol{padding-left:20px}
+dialog li{padding-left:6px;margin:12px 0}
+dialog li::marker{font:14px var(--mono);color:var(--orange)}
+dialog strong{color:var(--paper)}
+.close{height:34px;width:34px;border-radius:50%;border:1px solid #425867;margin:-5px -5px -5px 0}
+.close:hover{border-color:var(--orange);color:var(--orange)}
+.dialog-end{margin-top:22px;gap:10px;flex-wrap:wrap}
+.shortcuts{padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--dim);font-size:13px}
+kbd{font-size:13px;font-weight:700;color:var(--paper)}
+fieldset{padding:0;border:none;min-width:0;margin-top:17px}
+legend{font-weight:600;color:var(--paper);font-size:15px;margin-bottom:6px}
+.choice{cursor:pointer;display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.35;padding:9px 10px;border:1px solid #394f60;border-radius:5px;margin:5px 0}
+.choice input{margin:3px 0;flex:none;width:15px;height:15px}
+.choice:has(input:checked){border-color:var(--orange);color:#ffcca4;background:#ff985008}
+.choice:hover{background:#192e3e}
+.callout{border-left:2px solid var(--orange);background:#0d1b28;color:#f8dfc7;font-size:15px;padding:13px 15px;margin:14px 0 5px}
+#answer h3{color:var(--orange)}
+#end-scene{display:block;width:100%;height:auto;border-radius:5px;margin-top:16px}
+.jump{display:none;align-self:stretch;border-top:1px solid var(--line);min-height:44px;background:#10202c;font-size:14px;color:var(--orange);font-weight:600}
+.panel:focus{outline:none}
+.panel:focus-visible{outline:2px solid #ffc486;outline-offset:2px}
+#number-tags:not(.locked) g{cursor:pointer}
+#number-tags:not(.locked) g:hover circle{stroke-width:3}
+.blink{animation:lamp 3.2s ease-in-out infinite}
+.swell{animation:water 7s ease-in-out infinite alternate}
+.ping{animation:pulse 2.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.trace{stroke-dasharray:1;animation:draw .58s cubic-bezier(.15,.55,.44,1) both}
+@keyframes lamp{0%,30%,52%,100%{opacity:.45}39%,42%{opacity:1}}
+@keyframes water{to{transform:translateX(6px);opacity:.68}}
+@keyframes pulse{0%{opacity:.9;transform:scale(.6)}80%,100%{opacity:0;transform:scale(1.7)}}
+@keyframes draw{0%{stroke-dashoffset:1}100%{stroke-dashoffset:0}}
+html.offstage *,html.offstage *:before,html.offstage *:after{animation-play-state:paused!important}
+@media(max-width:1130px){
+ .wrap{width:95%}.board{gap:12px;grid-template-columns:1.35fr 1fr}.controls{gap:12px;padding:12px}.station-title{font-size:11px;gap:4px}.dial{width:37px}.panel-head,.transcript,.reportbar{padding-left:16px;padding-right:16px}.tabs,.deck{margin-left:15px;margin-right:15px}
+ .tape{padding:8px;font-size:14px}.scene{width:112%;left:-6%}.hero-copy{padding-left:28px}.lede{max-width:407px}.hero:after{background:linear-gradient(90deg,#081520 0%,#091827e8 25%,#09182788 42%,transparent 65%)}
+}
+@media(max-width:940px){
+ .board{grid-template-columns:1.18fr 1fr}.controls{flex-direction:column;align-items:stretch;gap:8px;padding:11px 18px}.rule{display:none}.dial{width:50px;height:36px}.picker{gap:7px}.station-title{font-size:12px}.station .i{height:21px;width:21px}
+ .wrap{width:96%}.hero-copy{width:61%}.siteName{font-size:21px}.hero{min-height:218px}.scene{width:119%;left:-9%}
+ .panel-head{min-height:52px;padding:0 14px}.heading{gap:8px}h2{font-size:22px}.counter,.coord{font-size:10px;letter-spacing:.06em}
+ .tape{font-size:13px}.tabs{gap:5px}.tabs,.deck{margin-left:12px;margin-right:12px}.deck{padding:8px 9px}.playrow{gap:10px}.seen{right:4px;top:5px}
+ .transcript{gap:6px}.reportbar{min-height:64px;gap:8px;padding:10px 12px}#progress{font-size:12px}.reportbar .primary{padding:11px 12px}
+ .how{font-size:13px}.lede{width:86%}
+}
+@media(max-width:740px){
+ .wrap{width:min(94%,600px)}header{height:55px}.tools{gap:16px}.tools button{font-size:13px;gap:5px}.brand{font-size:13px;gap:7px}.mark{width:26px;height:23px}.subbrand{display:none}
+ .hero{min-height:310px;align-items:flex-end}.hero-copy{padding:16px 21px 20px;width:100%}.scene{height:63%;width:100%;left:0;top:0;bottom:auto}.hero:after{background:linear-gradient(0deg,#0b1926 0%,#0b1926 39%,#0b1926cd 48%,transparent 63%)}.lede{width:100%;max-width:490px;font-size:15px;line-height:1.45}
+ h1{font-size:clamp(42px,9vw,54px);margin:6px 0 8px}.eyebrow{font-size:10px}.scene-label{top:12px;left:14px;right:auto;bottom:auto;font-size:10px}
+ .board{grid-template-columns:1fr;margin-top:12px;gap:12px}.receiver{grid-row:1}.tabs{margin:12px}.tape{font-size:15px;padding:9px 12px;min-height:54px}.seen{right:7px;top:8px}.transcript{gap:6px}.panel-head{min-height:49px}.deck{margin-bottom:13px}.note{margin-bottom:14px}
+ .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}.picker{width:100%;gap:5px}.station{flex-direction:column;gap:7px}.dial{height:42px;width:auto;flex:1}
+ .reportbar{padding:12px 15px}.reportbar .primary{padding:11px 15px}#progress{font-size:13px}.how{display:block;padding:9px 12px}.siteName{font-size:22px}.chartText{font-size:16px}
+ .jump{display:inline-flex!important}.coord{font-size:11px}.counter{font-size:11px}footer{flex-direction:column;align-items:flex-start;gap:4px;padding-top:10px}.panel{scroll-margin:10px}
+}
+@media(max-width:420px){
+ .hero{min-height:301px}.hero-copy{padding:16px 16px 17px}.scene{height:57%}.tools{gap:14px}.brand{letter-spacing:.105em}.tape{padding:9px;font-size:14px}.scene-label{font-size:9px}.tools .reset-label{display:none}.tools #reset{width:32px}.tools button svg{width:17px;height:17px}
+ dialog{padding:20px 17px}dialog h2{font-size:clamp(23px,6.6vw,27px)}.dialog-end{gap:7px}.primary,.secondary{padding:10px 13px}.meta{font-size:10px}
+ .siteName{font-size:23px}.siteName.long{font-size:21px}
+}
+@media(max-width:355px){h1{font-size:37px}.tape{font-size:13px;padding:7px 5px}.seen{top:auto;bottom:7px;right:5px}.heading svg.i{display:none}.hero{min-height:316px}.panel-head{padding:0 12px}h2{font-size:21px}}
+@media(max-width:940px){
+ #text{font-size:16px;line-height:1.4}.cue{grid-template-columns:41px 1fr}.cue button{font-size:12px}.note{font-size:13px}
+}
+@media(min-width:741px) and (max-width:940px){
+ .hero-copy{width:53%}.scene{width:106%;left:-4%}.siteName{font-size:23px}
+}
+@media(min-width:941px) and (max-height:850px){
+ .hero{min-height:clamp(170px,24.5vh,208px)}header{height:52px}.hero-copy{padding:14px 0 15px 32px;width:57%}.lede{max-width:490px;width:88%;font-size:15px;line-height:1.45}
+ h1{font-size:clamp(49px,4.55vw,63px);margin:7px 0 8px}
+ .board{gap:14px;margin-top:12px}.panel-head{min-height:46px}.controls{padding-top:9px;padding-bottom:9px}.how{padding:7px 9px}
+ .tabs{margin-top:11px;margin-bottom:10px}.tape{min-height:51px;padding-top:6px;padding-bottom:6px}.deck{margin-bottom:11px;padding-top:7px;padding-bottom:8px}
+ .reportbar{min-height:62px;padding-top:8px;padding-bottom:8px}.transcript{gap:6px}
+ .note{font-size:13.5px;line-height:1.42;margin-bottom:12px}
+ #text{font-size:17px;line-height:1.36}
+ #chart{max-height:calc(75vh - 219px);min-height:275px}
+}
+@media(min-width:941px) and (max-height:770px){
+ #waveform{height:44px}.tabs{gap:7px}.tape{min-height:47px}.reportbar{min-height:58px}.panel-head{min-height:43px}.primary{min-height:42px}
+ .lede{max-width:515px}#text{font-size:16px}.note{font-size:13px;line-height:1.35}.cue+.cue{margin-top:4px}
+ .playmeta{margin-top:3px}.counter{letter-spacing:.08em}
+}
+@media(min-width:1051px) and (min-height:851px) and (max-height:930px){
+ .hero{min-height:clamp(220px,26.5vh,245px)}.hero-copy{padding-top:22px;padding-bottom:22px}
+ #chart{max-height:calc(73vh - 268px)}
+}
+@media(max-width:740px){
+ .hero-copy{padding-bottom:18px}.cue button{min-height:32px}.cue{grid-template-columns:46px 1fr}.note{margin-top:5px}
+ .transcript{gap:9px}.caption{font-size:10px;letter-spacing:.09em}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="ic-book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+ <symbol id="ic-reset" viewBox="0 0 24 24"><path d="M4.6 9a8 8 0 1 1-.2 6M4 3v6h6"/></symbol>
+ <symbol id="ic-chart" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 16 2-6 6-2-2 6zM12 1v2m11 9h-2M3 12H1m11 9v2"/></symbol>
+ <symbol id="ic-wave" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-16v20m4-15v10m4-13v16m4-10v4"/></symbol>
+ <symbol id="ic-fix" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol id="ic-station" viewBox="0 0 24 24"><circle cx="12" cy="8" r="1.3"/><path d="m7 22 5-13 5 13m-8-4h6M8 5a5 5 0 0 0 0 6m8-6a5 5 0 0 1 0 6M5 2a9 9 0 0 0 0 12M19 2a9 9 0 0 1 0 12"/></symbol>
+ <symbol id="ic-play" viewBox="0 0 24 24"><path d="m6 3.7 14 8.3-14 8.3z"/></symbol>
+ <symbol id="ic-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+ <symbol id="ic-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+ <symbol id="ic-muted" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m-6 0 6-6"/></symbol>
+ <symbol id="ic-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+ <symbol id="ic-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+ <symbol id="ic-close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+</defs>
+</svg>
+<a class="skip visually-hidden" href="#tapes">Skip to the recordings</a>
+<div class="wrap">
+<header>
+ <div class="brand"><svg class="mark" viewBox="0 0 34 29" aria-hidden="true"><path fill="currentColor" d="M0 5 16 0l17 5-16 5zM0 8l15 5v15L0 22zM18 13l15-5v14l-15 6z"/><path stroke="#121e28" stroke-width="2.2" d="m5 14 6 2m12 2 6-2"/></svg>BLACK BOX <span class="subbrand">Night dispatch</span></div>
+ <div class="tools"><button id="guide" title="Field guide (?)"><svg aria-hidden="true"><use href="#ic-book"/></svg>Field guide</button><button id="reset" title="Reset case" aria-label="Reset case"><svg aria-hidden="true"><use href="#ic-reset"/></svg><span class="reset-label">Reset</span></button></div>
+</header>
+<main>
+ <section class="hero" aria-labelledby="title">
+ <svg class="scene" id="scene" viewBox="0 0 1240 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1">
+   <stop stop-color="#213552"/><stop offset=".27" stop-color="#625568"/>
+   <stop offset=".54" stop-color="#c0705e"/><stop offset=".76" stop-color="#ef975f"/><stop offset="1" stop-color="#ffd187"/>
+  </linearGradient>
+  <radialGradient id="afterglow"><stop stop-color="#ffbf76" stop-opacity=".85"/><stop offset=".5" stop-color="#f58652" stop-opacity=".48"/><stop offset="1" stop-color="#fc7c49" stop-opacity="0"/></radialGradient>
+  <linearGradient id="disk" x2="0" y2="1"><stop stop-color="#ffdb92"/><stop offset=".62" stop-color="#ffaf65"/><stop offset="1" stop-color="#ff8447"/></linearGradient>
+  <linearGradient id="sea" x2=".15" y2="1"><stop stop-color="#925c56"/><stop offset=".36" stop-color="#394053"/><stop offset="1" stop-color="#101e2b"/></linearGradient>
+  <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#e77843"/><stop offset=".62" stop-color="#ffcb82"/><stop offset="1" stop-color="#fea450"/></linearGradient>
+  <linearGradient id="shore" x2="0" y2="1"><stop stop-color="#172638"/><stop offset="1" stop-color="#0b1622"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#ffc16e" stop-opacity=".95"/><stop offset=".3" stop-color="#ff8238" stop-opacity=".45"/><stop offset="1" stop-color="#f25b27" stop-opacity="0"/></radialGradient>
+  <linearGradient id="prop" x2="0" y2="1"><stop stop-color="#151a24" stop-opacity=".08"/><stop offset=".43" stop-color="#101620" stop-opacity=".75"/><stop offset="1" stop-color="#101620" stop-opacity=".12"/></linearGradient>
+  <pattern id="screen" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx=".75" cy=".75" r=".65" fill="#172030" opacity=".19"/></pattern>
+ </defs>
+ <rect width="1240" height="260" fill="url(#sky)"/>
+ <ellipse cx="846" cy="141" rx="429" ry="206" fill="url(#afterglow)"/>
+ <g id="stars"></g>
+ <path d="M412 25 718 48 617 43 675 49 558 40 501 41 369 30zM993 33l40-5-23-1 135-13 12 1 83-6v15l-172 4 41-4zM515 74l120 10-53-1 189 14-137-4-139-12zM914 108l73-10-14 3 98-5-40 5 186-6-61 7-78-1-26 5z" fill="#f3aa83" opacity=".4"/>
+ <circle cx="839" cy="125" r="88" fill="url(#disk)"/>
+ <path d="M640 68l133 4 108-1 65-3-109 7-159-1zM872 59l64-3-37 5-85 2zM845 134l89-5-25-3 124-7-27 4 133-2-208 15zM735 149l65 2-17 1 102 3-159-1z" fill="#b6645c" opacity=".34"/>
+ <g id="wisps"></g>
+ <!-- The farther ridges are cut by the warm light behind the sound. -->
+ <path d="M0 202V89h300l60-31 63 18 42-7 14 7 28-4 16 15 31 11 15-3 34 19 29 9 10 5 23 3 11 7 28-6 10 2 17 11 17-2 14 7 20 1 23 11 18 2 20 9 20-5 8-7 16 3 14-8 9 1 19-16 9 1 20-13 12 4 19-8 23 3 67-35 18 3 8-7 17 9 22-4 55-23 13-13 58 34V206Z" fill="#9e5e5e"/>
+ <path d="M0 199V91h270L497 69l32 24 11 7 32-19 25 21 9-2 17 18 20 7 10 13 8 2 23 16 32 7 12-6 15 9 9 1 53 21 56-3 31-20 9 1 24-19 13 3 19-13 9 3 11-11 24-7 27-22 8 2 5-5 13 8 12-2 17 15 28-22 23-10 13-4 20 13 24-21 25 5 31-8 54 37v96Z" fill="#704d59"/>
+ <path fill="#cd7864" d="m1035 103-13 6-7 12-15 8-16 12 18-21 12-4zm0 0-5 14-19 15 16-8-27 24 42-26 1-12 8 3 13 10-8-13-15-9zM570 84l25 23-4 3 15 10-16-5 7 13-28-25-4-3 8-5zM605 103l17 19-1 6-6-8-18-10 12 3z"/>
+ <path d="M0 195V42h290l53-5 17 11 13-2 41 32 8 1 34 27 16 3 11-6 15 6 24 13 14 2 7 8 18 6 32 13 19 3 42 13 36 4 44 14 35 3 31 8 85-1 30-7 71-15 26-9 13-1 34-15 17-2 26-14 8 1 15-11 12-1 15-12 28-8 28-19 30 3 26-13 30-5v137Z" fill="#383747"/>
+ <path d="M441 108l89 28 24 12-9 2 62 12-24-9-53-19-24-11-18 1-18-8zM1061 155l55-32 19 1 9-4-20 11-21 6z" fill="#a9635b" opacity=".62"/>
+ <path d="M0 197h1243v66H0z" fill="url(#sea)"/>
+ <g id="seaLight"></g>
+ <path d="M0 206V65h220l90 63 50-37 64 63 49-18 55 27 82 7 34 9 61 6 15 7 43 2 23 7-58 1-19 5zM920 199l25-6 28-1 48-18 34-9 65-46 60-8 60-18v124l-58-6-32-3-36-5z" fill="#1b2b3c"/>
+ <g id="ridgeTrees"></g>
+ <path d="M0 263V129h222l165 2 102 51 84 14 60 17 48 8 69 12 132 18 164-37 194-35v84z" fill="url(#shore)"/>
+ <g id="nearTrees"></g>
+ <!-- A retired mail floatplane, backlit over the inlet. -->
+ <g transform="translate(801 108) rotate(-5) scale(1.04)" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="-87" cy="1" rx="4" ry="34" fill="url(#prop)" transform="rotate(-8 -87 1)"/>
+  <path d="m-92-31 10 65" stroke="#181925" stroke-width="1.5" opacity=".6"/>
+  <path fill="#292531" d="m-54-9-64-23-13 1-5 3 56 24 18 5z"/>
+  <path stroke="#30222d" stroke-width="2.1" d="M-39 9-107-23m48 16-15 9m45 7 6 20M-55 9l8 24M5 8l17 22"/>
+  <path d="M-66 28q9 2 31 1l65-1-6 5-74 4q-12-2-16-9" fill="#292332"/>
+  <path d="M-87-1q2-4 6-4l1-5 15-1 10-6 31 1 39 5 78 4q13-18 18-20l9 1-2 21 7 4-5 3-34 2L8 9l-13 5-45 3q-10-1-15-5l-16-2-1-6-5-1Z" fill="#111925"/>
+  <path d="M-80-9h16l10-6 29 1 41 4 54 4-24 1-37-4-61-4-13 6z" fill="#ec8b58"/>
+  <path d="M-59-7l7-6h5v9h-14zm15-6h9l3 9-12 1z" fill="#ffd88b"/>
+  <path fill="#cb7959" d="M-29-12h8l2 8h-9zm13 1 9 1 1 6h-9zm13 1 8 1v5h-7z"/>
+  <path d="M-57 1q43 5 143-3L17 5l-64-1zM93-6l15-18-4 13z" fill="#8f5446"/>
+  <path d="m94-4 46-5 6 1-23 6-16 3-5-2z" fill="#16202a"/>
+  <path stroke="#171b25" stroke-width="2.7" fill="none" d="M-47 15-34 37l27-23 22 22-6-29M-37 12l83-36M-7 12 51-24"/>
+  <path d="M-61 35q4-1 14 0l82-2 9 1-11 5-79 4q-10-1-15-8Z" fill="#111a26"/>
+  <path d="m-55 36 70-2" stroke="#f59b59" stroke-width="1.2"/>
+  <path d="M-62-16Q-60-19-43-20l96-16 24 1 4 3-25 8-80 14-39-5z" fill="#121b27"/>
+  <path d="m-56-18 103-18 25-1-31 4z" fill="#f0a365"/>
+  <path d="M-47-21-46-27M117-23 0-19" stroke="#29232d" stroke-width=".7"/>
+  <path fill="#f5a362" d="M108-26h11v4l-3 1-10-1z"/>
+  <path fill="#f29253" d="M-80-4h5v3h-5zM90-5h3v6h-3z"/>
+  <circle cx="75" cy="-33" r="1.4" fill="#ffd38a" class="blink"/>
+ </g>
+ <!-- The observation deck, aerial and service catwalk. -->
+ <g transform="translate(1100 0)">
+  <g stroke="#0a1622" stroke-width="2" fill="none">
+   <path d="M-25 106V38m0 14-9 47m9-47 7 47M21 100V66m-7 7h14m-13 6h12M-48 109V74m-6 9h12"/>
+   <path d="M-30 55h10m-9 8h9m-11 11h12m-13 11h15" stroke-width="1"/>
+  </g>
+  <circle cx="-25" cy="38" r="12" fill="url(#halo)" class="blink"/><circle cx="-25" cy="38" r="2" fill="#ff985b"/>
+  <path d="M-35 143h64l6 86h-73zM-47 106h89l-8 35-32 14-39-15z" fill="#101c29"/>
+  <path d="M-37 142h33v80h-33z" fill="#263142"/>
+  <path d="m-49 111 42 5v18l-37-6zm46 5 41-5-5 17-36 6z" fill="url(#glass)"/>
+  <path d="m-50 110 43 6 46-6-4 6-41 5-44-6z" fill="#8d4e43"/>
+  <path d="M-54 105h98l3 6-51 8-52-8zM-44 103l8-6 54-3 18 10zM-49 131l45 7 44-7-4 8-40 10-43-9z" fill="#0b1824"/>
+  <path d="m-57 106 54 6 49-6-49 9z" fill="#364050"/>
+  <path d="m-35 113 3 19m11-17 2 18m14-18v23m14-23-1 19m17-21-3 18" stroke="#111927" stroke-width="3"/>
+  <path d="M-53 130v15l49 10 48-11v-14l-49 8zm0 6 49 9 48-10M-44 131v15m13-12v15m13-13v15m14-13v17m16-19v15m16-18v15" fill="none" stroke="#0a1724" stroke-width="1.6"/>
+  <path d="m-56 142 52 11 51-12v5l-51 12-52-10z" fill="#0b1722"/>
+  <path d="M-30 163h13v6h-13zm0 18h13v6h-13zm0 18h13v6h-13z" fill="#121c28"/>
+  <path d="M-29 182h8v4h-8zM6 166h5v4H6z" fill="#e99354"/>
+  <path d="m-35 159 14 2-14 3zm0 13 29 2-29 1zm0 19 29 1-29 2z" fill="#483a40"/>
+  <path d="M-44 100v-8h77v8m-66-8v6m14-6v6m13-6v6m14-6v6m14-6v6" stroke="#0e1a27" fill="none" stroke-width="1.3"/>
+  <path d="M-16 95v-9h21v9zM-12 86v-5H1v5z" fill="#162333"/>
+  <path fill="#ffc16d" d="M-10 87h10v4h-10z"/>
+ </g>
+ <g fill="#0a1621">
+  <path d="M896 247v-26l22-10 19-1 11-12 41-8 26 6 21 10v31l83-18 23-24 42-16 56 4v80H839z"/>
+  <path d="M991 195V107h-3v86m-8 6 8-56 7 56M1186 185v-91h3v86z"/>
+ </g>
+ <path d="M988 117q45 62 87 30m59-4q45 12 54-43 4 67 52 52M988 123q43 64 86 31m60-6q38 25 54-39" fill="none" stroke="#101c28" stroke-width="1.1"/>
+ <g fill="#ffae62"><path d="M932 219h8v4h-8zm22-12h8v5h-8zm11 0h8v5h-8zm11 0h8v5h-8zm37 6h11v6h-11zm137-9h15v6h-15zm21 0h15v6h-15z"/><circle cx="989" cy="107" r="1.6"/></g>
+ <path fill="#0a1420" d="M0 224h476l388 30 326-43 50 9v43H0z"/>
+ <g id="runway"></g>
+ <rect width="1240" height="260" fill="url(#screen)" opacity=".6"/>
+ <g id="printTextures"></g>
+ </svg>
+ <div class="hero-copy">
+  <div class="story-kicker eyebrow">Morrow Sound &nbsp; / &nbsp; 21:17</div>
+  <h1 id="title">Missing <em>Beacon</em></h1>
+  <p class="lede">Mail plane K-7 vanished with the island payroll. Trace its last signal through three recordings and find out why it went silent.</p>
+ </div>
+ <div class="scene-label" aria-hidden="true"><span></span> NORTH CUT AIRFIELD</div>
+ </section>
+ <div class="board">
+ <section id="map-panel" tabindex="-1" class="panel map-panel" aria-labelledby="map-title">
+  <div class="panel-head"><div class="heading"><svg aria-hidden="true" class="i"><use href="#ic-chart"/></svg><h2 id="map-title">Signal chart</h2></div>
+   <div id="fix" class="coord" role="status"><svg class="i" aria-hidden="true"><use href="#ic-fix"/></svg><span id="fixName">No fix</span></div>
+  </div>
+  <div id="chartBox">
+   <svg id="chart" viewBox="0 0 760 400" role="img" aria-labelledby="chart-description">
+    <title id="chart-description">Morrow Sound. Choose one line at each tower to plot the intersection.</title>
+    <defs>
+     <radialGradient id="water" cx="373" cy="180" r="486" gradientUnits="userSpaceOnUse"><stop stop-color="#1b3c4b"/><stop offset="1" stop-color="#0c202f"/></radialGradient>
+     <linearGradient id="land" x2=".3" y2="1"><stop stop-color="#344b52"/><stop offset="1" stop-color="#223e48"/></linearGradient>
+     <pattern id="chart-grid" width="40" height="40" x="20" y="23" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" stroke="#abc8c9" stroke-width=".8" opacity=".16" fill="none"/><path d="M0 0h3m-3 0v3M40 40h-3m3 0v-3" stroke="#bdd5ce" opacity=".28"/></pattern>
+     <pattern id="etch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0v7" stroke="#839d96" opacity=".24" stroke-width="1"/></pattern>
+     <g id="tower"><path d="M-13 0 0-39 13 0M-8-11H8L-5-22H5L-9-10" stroke="currentColor" fill="none" stroke-width="2.3" stroke-linejoin="round"/><circle cy="-38" r="3.2" fill="currentColor"/><path d="M-7-45q-7 7 0 14M7-45q7 7 0 14M-12-50q-12 12 0 24M12-50q12 12 0 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round"/></g>
+     <g id="mapTree" fill="#192f39" stroke="#6b8785" stroke-width=".8"><path d="M0 0v-6m-5 2 2-5h-1l4-13 4 13H3l2 5Z"/></g>
+     <g id="summit"><path d="M-39 11-23 0l7-12 4 2L0-33l11 12 4 9 6 1 16 21-13-4-9 7-19-6-15 5-8-5Z" fill="#243f49"/><path d="M-39 11-23 0l7-12 4 2L0-33l11 12 4 9 6 1 16 21M-12-10-24 8M0-33-4-9l-9 15m24-27 6 23m-22-9 5-7 6 1-4-7m-17 10-9 13m16-21-9 18m11-19L-16 2M0-16-3 0M3-12 0 2M4-9l4 14m6-14 6 11m0-8 5 6" stroke="#91aaa0" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".8" stroke-width="1.3"/></g>
+     <g id="boat" fill="#8ca7a7"><path d="M-13 1h26L7 6H-8zM-8-6h12v6H-8zm10-6h3v6H2z"/><path d="M-16 9h16m6 0h9M-2 12h10" stroke="#8ca7a7"/></g>
+     <g id="hut" stroke="#a9b5a7" stroke-width="1.2" fill="#23404c"><path d="M-11-8-3-15 9-13l5 8-11-1v8h-13zM-10-7h14l-7-8M3 2l10-2v-5"/><path d="M-6 1v-5h4v5" fill="#9eaa96"/></g>
+    </defs>
+    <path d="M-400-200h1560v800H-400z" fill="url(#water)"/>
+    <g id="wavelets" class="swell"></g>
+    <g id="landforms"></g>
+    <g id="mountains"></g>
+    <g id="trees"></g>
+    <path d="M-400-200h1560v800H-400z" fill="url(#chart-grid)"/>
+    <g opacity=".76" fill="#afc7c4">
+     <path id="water-name" d="M227 332Q380 372 533 332" fill="none"/>
+     <text letter-spacing="5" font-family="Georgia,serif" font-size="16" font-style="italic"><textPath href="#water-name" startOffset="50%" text-anchor="middle">MORROW SOUND</textPath></text>
+    </g>
+    <g transform="translate(705 53)" stroke="#d1d6c3" opacity=".78" fill="none">
+     <circle r="19"/><circle r="23" stroke-dasharray="1 3"/>
+     <path d="M0-24 6 0 0 24-6 0Z" fill="#b1bab0"/><path d="M0-23V0h6M0 23V0h-6" fill="#23434d"/>
+     <path d="M-28 0h20M8 0h20"/><text y="-29" text-anchor="middle" fill="#e3dec8" font-family="Georgia,serif" font-size="14" stroke="none">N</text>
+    </g>
+    <g id="guide-lines"></g>
+    <g id="rays"></g>
+    <g id="number-tags" aria-hidden="true"></g>
+    <g id="places"></g>
+    <g id="marker"></g>
+    <g style="color:#ffa35f" transform="translate(60 343)"><use href="#tower" y="38"/><text class="chartText" x="24" y="30" fill="currentColor">WEST</text></g>
+    <g style="color:#8edce2" transform="translate(700 343)"><use href="#tower" y="38"/><text class="chartText" x="-24" y="30" text-anchor="end" fill="currentColor">EAST</text></g>
+    <g id="mapDust"></g>
+   </svg>
+  </div>
+  <div class="controls">
+   <div class="station" role="group" aria-labelledby="westTitle" aria-describedby="hint">
+    <div class="station-title" id="westTitle"><svg class="i" aria-hidden="true"><use href="#ic-station"/></svg>West</div>
+    <div class="picker" id="west"></div>
+   </div>
+   <div class="rule"></div>
+   <div class="station east" role="group" aria-labelledby="eastTitle" aria-describedby="hint">
+    <div class="station-title" id="eastTitle"><svg class="i" aria-hidden="true"><use href="#ic-station"/></svg>East</div>
+    <div class="picker" id="east"></div>
+   </div>
+  </div>
+  <div id="hint" class="how">Count <strong>high pings</strong> over the propeller. Set one line per tower.</div>
+ </section>
+ <section class="panel receiver" aria-labelledby="radio-title" id="tapes" tabindex="-1">
+  <div class="panel-head"><div class="heading"><svg class="i" aria-hidden="true"><use href="#ic-wave"/></svg><h2 id="radio-title">Radio archive</h2></div><div class="counter" id="counter">1 / 3 read</div></div>
+  <div class="tabs" role="group" aria-label="Recordings">
+   <button class="tape" aria-pressed="true" aria-controls="log" title="West tower (1)">West<span class="time">21:17</span></button>
+   <button class="tape" aria-pressed="false" aria-controls="log" title="East tower (2)">East<span class="time">21:17</span></button>
+   <button class="tape" aria-pressed="false" aria-controls="log" title="Ferry relay (3)">Ferry<span class="time">21:21</span></button>
+  </div>
+  <div class="deck">
+   <div class="playrow">
+    <button id="play" aria-label="Play recording" title="Play recording (P)"><svg aria-hidden="true"><use href="#ic-play"/></svg></button>
+    <div class="wave">
+     <svg id="waveform" viewBox="0 0 300 54" preserveAspectRatio="none" aria-hidden="true">
+      <defs><clipPath id="progressClip"><rect id="clipBar" width="0" x="0" y="0" height="54"/></clipPath></defs>
+      <path d="M0 27h300" stroke="#516878" opacity=".6"/>
+      <defs><path id="waveShape" stroke-width="2" stroke-linecap="round"/></defs>
+      <use href="#waveShape" stroke="#7f9da9"/>
+      <use href="#waveShape" id="played" clip-path="url(#progressClip)" stroke="#ff9b56"/>
+      <path id="scrub" stroke="#ff9b56" stroke-width="2" d="M1 1v52"/>
+     </svg>
+     <input id="seek" type="range" min="0" max="800" value="0" step="1" aria-label="Recording position">
+    </div>
+    <button id="mute" aria-label="Mute recordings" title="Mute recordings"><svg aria-hidden="true"><use href="#ic-volume"/></svg></button>
+   </div>
+   <div class="row playmeta"><div class="stamp" id="deckLabel">01 / West tower</div><div class="time" id="elapsed">0:00 / 0:08</div></div>
+  </div>
+  <div class="transcript" id="log" aria-live="polite" aria-atomic="true">
+   <div class="caption">Transcript &nbsp; / &nbsp; Select time to seek</div>
+   <div id="text"></div>
+   <p class="note" id="note"></p>
+  </div>
+  <button class="jump" id="toMap">Set tower lines<svg aria-hidden="true" style="transform:rotate(90deg)"><use href="#ic-arrow"/></svg></button>
+  <div class="reportbar">
+   <span id="progress" role="status">Read the East and Ferry logs.</span>
+   <button class="primary" id="report" disabled>File report<svg aria-hidden="true"><use href="#ic-arrow"/></svg></button>
+  </div>
+ </section>
+ </div>
+</main>
+<footer><span>A fictional investigation. All clues are in the transcripts.</span><span class="meta">Black Box &nbsp; / &nbsp; Morrow Sound</span></footer>
+</div>
+<dialog id="guideDialog" aria-labelledby="guideTitle">
+ <div class="row"><span class="eyebrow">Night dispatch &nbsp; / &nbsp; Field guide</span><button class="close" aria-label="Close field guide"><svg aria-hidden="true"><use href="#ic-close"/></svg></button></div>
+ <h2 id="guideTitle">Take the night watch</h2>
+ <p>The last thing on your chart was K-7, the mail plane carrying a locked payroll tin. Then the beacon went quiet. You have two tower recordings and a later relay from the ferry.</p>
+ <ol>
+  <li><strong>Read or play all three logs.</strong> The towers recorded the same minute from opposite shores. Both heard K-7 and a buoy, in different orders. Use the propeller hum to identify the plane.</li>
+  <li><strong>Draw two lines.</strong> Count high pings in the part with the propeller. Ignore low echoes and the buoy. One high ping would mean line 1. Set each tower on the chart. The place where the lines cross is your fix.</li>
+  <li><strong>Explain the silence.</strong> Compare the final pulses with the ferry relay. A power cell keeps its unique rhythm even if it changes hands. File your report when you have a fix and have opened all three logs.</li>
+ </ol>
+ <p class="shortcuts"><kbd>1 / 2 / 3</kbd> switch logs &nbsp; <kbd>P</kbd> play or pause &nbsp; <kbd>?</kbd> guide<br><kbd>Tab</kbd> move &nbsp; <kbd>Enter</kbd> choose &nbsp; <kbd>Esc</kbd> close</p>
+ <div class="dialog-end"><span class="counter">No time limit</span><button class="primary close-guide">Back to the case<svg aria-hidden="true"><use href="#ic-arrow"/></svg></button></div>
+</dialog>
+<dialog id="resetDialog" aria-labelledby="resetTitle">
+ <div class="eyebrow">Night dispatch</div>
+ <h2 id="resetTitle">Restart the case?</h2>
+ <p>Your chart, opened logs and report will be cleared. The recordings will be ready from the start.</p>
+ <div class="dialog-end"><button class="secondary" id="cancelReset">Keep working</button><button class="primary" id="confirmReset">Restart case</button></div>
+</dialog>
+<dialog id="reportDialog" aria-labelledby="reportTitle">
+ <div class="row"><span id="reportLabel" class="eyebrow">Night dispatch &nbsp; / &nbsp; Report</span><button class="close" aria-label="Close report"><svg aria-hidden="true"><use href="#ic-close"/></svg></button></div>
+ <h2 id="reportTitle">What happened to K-7?</h2>
+ <form id="reportForm">
+  <p class="callout" id="reportFix"></p>
+  <fieldset>
+   <legend>What silenced the beacon?</legend>
+   <label class="choice"><input required type="radio" name="cause" value="engine">An engine failure brought the plane down.</label>
+   <label class="choice"><input type="radio" name="cause" value="theft">The pilot went dark to steal the payroll.</label>
+   <label class="choice"><input type="radio" name="cause" value="rescue">The pilot lent the beacon cell to the ferry.</label>
+  </fieldset>
+  <fieldset>
+   <legend>Which clue proves your explanation?</legend>
+   <label class="choice"><input required type="radio" name="proof" value="bell">The pair of bells on the ferry tape</label>
+   <label class="choice"><input type="radio" name="proof" value="rhythm">The same pulse pattern on two devices</label>
+   <label class="choice"><input type="radio" name="proof" value="echo">The low echoes in both tower logs</label>
+  </fieldset>
+  <div class="dialog-end"><button type="button" class="textbtn" id="edit">Back to chart</button><button class="primary" type="submit">Submit report<svg aria-hidden="true"><use href="#ic-arrow"/></svg></button></div>
+ </form>
+ <div id="answer" hidden tabindex="-1">
+  <div id="outcome"></div>
+  <div class="dialog-end"><button class="secondary" id="back">Review logs</button><button class="primary" id="revise">Edit report</button></div>
+ </div>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const svg = (parent, name, attrs = {}) => {
+  const el = document.createElementNS('http://www.w3.org/2000/svg', name);
+  for (const [k,v] of Object.entries(attrs)) el.setAttribute(k, v);
+  parent.append(el);
+  return el;
+};
+function randomSource(seed) {
+  return () => {
+    seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+const rng = randomSource(9541185);
+const n = v => Math.round(v*10)/10;
+const between = (min,max) => n(min + rng() * (max-min));
+function hatch(parent, count, color, width, opacity, generator) {
+  let d = '';
+  for(let i=0;i<count;i++) d += generator(i);
+  svg($(parent),'path',{d,fill:'none',stroke:color,'stroke-width':width,opacity,'stroke-linecap':'round'});
+}
+function treeline(group, x, y, w, dy, trees, size, color) {
+  let d = '';
+  for(let i=0;i<trees;i++){
+    const u=i/trees, px=n(x+w*u), py=n(y+dy*u), h=n(size*(.28+rng()*.75)), b=n(h*.21);
+    d+='M'+px+' '+n(py-h)+'l'+[n(-b*.62),n(h*.54),n(b*.22),n(-h*.03),n(-b*.6),n(h*.43),n(2*b),0,n(-b*.57),n(-h*.43),n(b*.17),n(h*.04)].join(' ')+'Z';
+    d+='M'+n(px-b*.3)+' '+n(py-h*.22)+'h'+n(b*.6)+'v'+n(h*.3)+'h'+n(-b*.6)+'Z';
+  }
+  svg($(group),'path',{d,fill:color});
+}
+function airfield() {
+  hatch('stars',80,'#ffefe3',1.3,.65,()=> 'M'+between(352,1239)+' '+between(2,79)+'h.1');
+  for(const [color,opacity,w] of [['#fbb183',.21,1],['#e78d69',.21,2.4],['#1b243d',.25,1.3]]){
+    hatch('wisps',60,color,w,opacity,()=>{
+      const x=between(385,1220), y=between(16,144), dx=between(12,172);
+      return 'M'+x+' '+y+'l'+dx+' '+n((838-x)*.012);
+    });
+  }
+  for(const [color,opacity,w] of [['#ef8051',.84,1.1],['#ffb366',.62,1.7],['#ffca88',.48,.8]]){
+    hatch('seaLight',50,color,w,opacity,()=>{
+      const y=between(197,251),x=between(785-(y-197)*.6,865+(y-197)*.6);
+      return 'M'+x+' '+y+'h'+between(4,38);
+    });
+  }
+  hatch('seaLight',110,'#13283a',1.1,.52,()=> 'M'+between(597,1050)+' '+between(198,260)+'h'+between(4,66));
+  treeline('ridgeTrees',447,136,82,27,42,21,'#1b2b3c');
+  treeline('ridgeTrees',528,164,92,8,56,15,'#1b2b3c');
+  treeline('ridgeTrees',618,174,113,22,92,9,'#1b2b3c');
+  treeline('ridgeTrees',956,195,91,-28,63,12,'#1b2b3c');
+  treeline('ridgeTrees',1105,136,139,-42,49,26,'#1b2b3c');
+  treeline('nearTrees',479,189,90,7,48,57,'#152637');
+  treeline('nearTrees',520,193,110,21,58,31,'#152637');
+  treeline('nearTrees',587,209,94,12,60,21,'#112334');
+  treeline('nearTrees',648,220,85,11,45,11,'#122333');
+  treeline('nearTrees',940,215,112,-8,50,33,'#101d2a');
+  treeline('nearTrees',1142,204,115,-26,45,70,'#0c1823');
+  treeline('nearTrees',1212,180,51,-19,20,124,'#0c1823');
+  for(let i=0;i<14;i++){
+    const x=654+14*i, y=218+2.6*i;
+    svg($('runway'),'path',{d:'M'+x+' '+y+'v8',stroke:'#0b1725','stroke-width':2});
+    svg($('runway'),'circle',{cx:x,cy:y,r:6+i*.38,fill:'url(#halo)'});
+    svg($('runway'),'circle',{cx:x,cy:y,r:n(1+i*.054),fill:'#ffdd97'});
+  }
+  for(let i=0;i<8;i++){
+    hatch('printTextures',460,i%2?'#f0ceb1':'#051625',.7,.15,()=> 'M'+between(330,1240)+' '+between(0,260)+'l'+between(.2,2.8)+' '+between(-.5,.5));
+  }
+  const compact = matchMedia('(max-width:740px)');
+  const frame = () => $('scene').setAttribute('viewBox', compact.matches?'575 0 640 260':'0 0 1240 260');
+  frame();
+  compact.addEventListener('change',frame);
+}
+airfield();
+
+// Each path is roughed in once, with nested lines for shoals and tidemarks.
+function coast(points) {
+  const outline = [];
+  function segment(a,b,amplitude){
+    const dx=b[0]-a[0],dy=b[1]-a[1],size=Math.hypot(dx,dy);
+    if(size<7 || amplitude<.45){outline.push(a);return;}
+    const r=(rng()-.5)*amplitude;
+    const c=[n((a[0]+b[0])/2+r*dy/size),n((a[1]+b[1])/2-r*dx/size)];
+    segment(a,c,amplitude*.56);
+    segment(c,b,amplitude*.56);
+  }
+  points.forEach((point,i)=>{
+    const dest=points[(i+1)%points.length];
+    segment(point,dest,Math.min(16,Math.hypot(dest[0]-point[0],dest[1]-point[1])*.34));
+  });
+  const d='M'+outline.map(p=>p.join(' ')).join('L')+'Z';
+  const base={d,fill:'none','stroke-linejoin':'round'};
+  for(const [width,color,alpha] of [[22,'#76a3ad',.11],[20,'#142e3f',.68],[12,'#82a2a3',.28],[10,'#132f3f',.8],[5,'#132834',.76]]){
+    svg($('landforms'),'path',{...base,stroke:color,'stroke-width':width,opacity:alpha});
+  }
+  svg($('landforms'),'path',{...base,fill:'url(#land)',stroke:'#829e97','stroke-width':1.4});
+  svg($('landforms'),'path',{...base,fill:'url(#etch)'});
+}
+function drawChart() {
+  hatch('wavelets',250,'#6794a0',1,.29,()=>'M'+between(-15,757)+' '+between(2,399)+'h'+between(2,16));
+  hatch('wavelets',56,'#9cc0bc',.9,.26,()=>'M'+between(1,754)+' '+between(1,399)+'q4 3 8 0t8 0');
+  // Mainland, two inner capes, a string of skerries and the tower islands.
+  const shores=[
+    [[-380,-180],[294,-180],[313,9],[282,19],[277,33],[240,50],[207,45],[214,66],[242,76],[231,92],[191,109],[178,146],[153,164],[128,146],[117,161],[83,152],[71,183],[49,179],[39,195],[-380,209]],
+    [[314,-180],[451,-180],[433,2],[396,15],[390,43],[372,53],[360,27],[335,16]],
+    [[505,-180],[1140,-180],[1140,194],[757,167],[729,165],[711,145],[693,157],[663,131],[669,106],[641,100],[623,106],[606,95],[571,110],[548,104],[539,79],[571,65],[536,48],[504,51],[475,24]],
+    [[-380,264],[2,258],[18,270],[43,273],[68,305],[97,302],[115,332],[141,342],[133,373],[177,391],[168,610],[-380,610]],
+    [[1140,244],[762,238],[749,257],[726,261],[700,287],[710,301],[676,315],[652,306],[642,334],[617,336],[628,350],[601,381],[582,380],[541,610],[1140,610]],
+    [[210,185],[220,161],[239,154],[247,135],[267,130],[282,145],[253,161],[237,163],[232,178]],
+    [[451,138],[480,119],[496,130],[516,114],[559,135],[565,156],[549,168],[536,155],[515,173],[496,153],[478,154]],
+    [[302,88],[316,77],[322,85],[313,103],[298,98]],
+    [[356,189],[375,162],[389,169],[386,185],[416,191],[412,214],[397,221],[387,213],[378,219],[360,206]],
+    [[143,254],[149,231],[169,218],[180,232],[177,251],[156,263]],
+    [[568,243],[578,220],[601,215],[615,192],[640,201],[644,220],[626,229],[618,252],[597,263],[594,249]],
+    [[227,250],[235,236],[248,237],[258,253],[242,260]],
+    [[491,249],[514,236],[537,248],[537,267],[524,272],[514,263]],
+    [[369,281],[374,272],[389,269],[400,279],[391,292]],
+    [[38,225],[55,204],[74,217],[67,238],[48,235]],
+    [[666,183],[676,171],[688,179],[683,194]],
+    [[191,357],[216,338],[229,355],[206,367]],
+    [[455,81],[462,70],[470,82],[460,91]]
+  ];
+  shores.forEach(coast);
+  const drawIcon=(target,id,x,y,scale)=>svg($(target),'use',{href:'#'+id,transform:'translate('+x+' '+y+') scale('+scale+')'});
+  [[26,44,1],[69,50,1.25],[132,39,.91],[182,58,.68],[47,73,1],[101,73,1.53],[158,79,.78],[19,96,.8],[109,113,.69],
+   [494,23,.68],[540,32,.89],[590,48,1.28],[640,30,.8],[629,66,.97],[687,114,.73],[718,120,1.03],[744,98,.68],
+   [746,299,.73],[15,312,.7]].forEach(args=>drawIcon('mountains','summit',...args));
+  for(const [x,y,w,h,count,s] of [[15,143,76,45,28,.76],[152,118,62,28,21,.58],[171,34,76,18,16,.47],[250,25,48,19,10,.5],[353,15,37,11,8,.55],[586,87,62,24,17,.6],[653,96,32,14,9,.56],[728,144,61,24,16,.55],[531,142,40,22,13,.42],[617,222,22,19,9,.49],[28,371,40,61,22,.64],[126,383,51,39,18,.54],[658,382,30,43,12,.54],[737,359,54,61,20,.62]]){
+    for(let i=0;i<count;i++) drawIcon('trees','mapTree',between(x-w/2,x+w/2),between(y-h/2,y+h/2),n(s*(.55+rng()*.75)));
+  }
+  for(const [x,y,s] of [[252,146,.62],[516,143,.68],[503,145,.52],[597,236,.56],[376,30,.63],[161,243,.46],[396,202,.55],[209,355,.58]]){
+    drawIcon('trees','hut',x,y,s);
+  }
+  drawIcon('trees','boat',448,170,.62);
+  drawIcon('trees','boat',302,305,.69);
+  drawIcon('trees','boat',607,284,.5);
+  hatch('mapDust',1400,'#acd5d5',.7,.18,()=>'M'+between(0,759)+' '+between(0,400)+'h.3');
+}
+drawChart();
+
+const slope = [0,.21,.47,.91];
+const chartNames = [
+  ['Pine Bar','Mill End','Greyhook'],
+  ['Gull Spit','Old Fort','Ash Pier'],
+  ['West Key','Kiln Bay','The Cut']
+];
+function crossing(west,east) {
+  if(!west || !east) return null;
+  const x = 60 + 640*slope[east]/(slope[west]+slope[east]);
+  return {x:n(x), y:n(343-(x-60)*slope[west]), name:chartNames[west-1][east-1]};
+}
+const colors = {west:'#ffa05d', east:'#80d9e3'};
+function beam(side, line) {
+  const west = side==='west', start=west?60:700, sign=west?1:-1;
+  const length=Math.min(682,331/slope[line]);
+  return 'M'+start+' 343l'+n(sign*length)+' '+n(-slope[line]*length);
+}
+function icon(name){return '<svg aria-hidden="true"><use href="#ic-'+name+'"/></svg>';}
+function initLines(){
+  for(const side of ['west','east']){
+    for(let value=1;value<=3;value++){
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='dial';
+      button.dataset.line=String(value);
+      button.textContent=String(value);
+      button.setAttribute('aria-label',(side==='west'?'West':'East')+' line '+value);
+      button.setAttribute('aria-pressed','false');
+      button.addEventListener('click',()=>setLine(side,value));
+      $(side).append(button);
+      const west=side==='west',sign=west?1:-1;
+      svg($('guide-lines'),'path',{d:beam(side,value),stroke:colors[side],'stroke-width':1.3,'stroke-dasharray':'4 6',opacity:.34});
+      const x=(west?60:700)+sign*(value===3?52:78), y=n(343-slope[value]*(value===3?52:78));
+      const tag=svg($('number-tags'),'g',{transform:'translate('+x+' '+y+')',id:side+'-tag-'+value});
+      svg(tag,'title').textContent='Set '+side+' line '+value;
+      tag.addEventListener('click',()=>setLine(side,value));
+      svg(tag,'circle',{r:9.5,stroke:colors[side],'stroke-opacity':.7,fill:'#132735'});
+      svg(tag,'text',{fill:colors[side],'font-family':'monospace','font-weight':'600','text-anchor':'middle','font-size':13,y:4.7}).textContent=value;
+    }
+  }
+  for(let west=1;west<=3;west++){
+    for(let east=1;east<=3;east++){
+      const {x,y,name}=crossing(west,east);
+      const site=svg($('places'),'g',{id:'point-'+west+east,transform:'translate('+x+' '+y+')',class:'place'});
+      svg(site,'circle',{r:5.4,fill:'#122636',stroke:'#d6c9ac','stroke-width':1.9,class:'place-dot'});
+      svg(site,'circle',{r:1.75,fill:'#e8d4af'});
+      const offset=west+east===4 && west!==east?-21:33;
+      svg(site,'text',{y:offset,class:'siteName'+(name.length>7?' long':'')}).textContent=name;
+    }
+  }
+}
+initLines();
+
+const records=[
+  {title:'West tower',cues:[
+    [0,'Waves and a buoy bell. One high ping.'],
+    [3,'Propeller hum. High ping, low echo, high ping. The beacon cuts out. The motor keeps turning.']
+  ],note:'Two signals share each tower tape. Listen for K-7’s propeller to pick out the plane.'},
+  {title:'East tower',cues:[
+    [0,'Propeller hum. Two high pings, a low echo, one more high ping. The beacon cell pulses long, short, long.'],
+    [5,'A buoy bell over waves. One high ping.']
+  ],note:'Each power cell has a unique pulse pattern. It keeps that rhythm in any device.'},
+  {title:'Ferry relay',cues:[
+    [0,'Two bells. The bow lamp relay clicks back on after the blackout.'],
+    [5,'The lamp cell pulses long, short, long.']
+  ],note:'Harbour log — At 21:23, six minutes after K-7 fell silent, the payroll tin arrived with its seal intact.'}
+];
+const tapes=[...document.querySelectorAll('.tape')];
+const selected={west:0,east:0};
+let current=0, seen=new Set(), solved=false;
+const currentFix=()=>crossing(selected.west,selected.east);
+function setLine(side,value){
+  if(solved)return;
+  selected[side]=selected[side]===value?0:value;
+  drawLines();
+  updateProgress();
+}
+function drawLines(){
+  for(const side of ['west','east']){
+    const selectedLine=selected[side];
+    for(const button of $(side).children){
+      const on=Number(button.dataset.line)===selectedLine;
+      button.setAttribute('aria-pressed',String(on));
+      button.disabled=solved;
+      const tag=$(side+'-tag-'+button.dataset.line);
+      tag.querySelector('circle').setAttribute('fill',on ? colors[side] : '#132735');
+      tag.querySelector('text').setAttribute('fill',on ? '#132735' : colors[side]);
+    }
+    const groupId='line-'+side;
+    const old=$(groupId);
+    if(old && Number(old.dataset.line)===selectedLine)continue;
+    old?.remove();
+    if(selectedLine){
+      const group=svg($('rays'),'g',{id:groupId,'data-line':selectedLine});
+      const attrs={d:beam(side,selectedLine),stroke:colors[side],pathLength:1,class:'trace'};
+      svg(group,'path',{...attrs,'stroke-width':8,opacity:.18});
+      svg(group,'path',{...attrs,'stroke-width':2.8});
+    }
+  }
+  $('number-tags').classList.toggle('locked',solved);
+  document.querySelectorAll('.place.active').forEach(el=>el.classList.remove('active'));
+  $('marker').replaceChildren();
+  const fix=currentFix();
+  if(fix){
+    const {x,y}=fix;
+    $('point-'+selected.west+selected.east).classList.add('active');
+    svg($('marker'),'circle',{cx:x,cy:y,r:13,stroke:'#ffe2ae',fill:'none','stroke-width':2});
+    svg($('marker'),'circle',{cx:x,cy:y,r:19,stroke:'#ffad62',fill:'none','stroke-width':2,class:'ping'});
+    svg($('marker'),'path',{d:'M'+(x-18)+' '+y+'h9m18 0h9M'+x+' '+(y-18)+'v9m0 18v9',stroke:'#ffe2ae','stroke-width':2});
+  }
+  const one=selected.west?'West '+selected.west:selected.east?'East '+selected.east:'No fix';
+  $('fixName').textContent=fix ? fix.name : one;
+  $('fix').classList.toggle('fixed',!!fix);
+  $('chart-description').textContent=fix?'West '+selected.west+' and East '+selected.east+' cross at '+fix.name+'.':'Morrow Sound. Choose one line at each tower to plot the intersection.';
+}
+function updateProgress(){
+  const unread=records.map((_,i)=>i).filter(index=>!seen.has(index));
+  $('counter').textContent=seen.size+' / 3 read';
+  $('toMap').firstChild.textContent=solved?'View chart':currentFix()?'Review fix':'Set tower lines';
+  const fix=currentFix();
+  $('report').disabled=!(fix && !unread.length);
+  $('report').innerHTML=(solved?'Case closed':'File report')+icon(solved?'check':'arrow');
+  let action;
+  if(solved) action='K-7 found at Ash Pier.';
+  else if(unread.length)action='Open '+unread.map(i=>['West','East','Ferry'][i]).join(' and ') + (unread.length===1?' log.':' logs.');
+  else if(!fix)action=selected.west?'Set the East line on the chart.':selected.east?'Set the West line on the chart.':'Set both lines on the chart.';
+  else action='Last fix · '+fix.name;
+  $('progress').textContent=action;
+}
+// The same samples drive both the deck display and playback. No audio device
+// is opened until the listener explicitly presses Play.
+const duration=8, rate=22050;
+function recording(which){
+  const noise=randomSource(717+which);
+  const buffer=new Float32Array(rate*duration);
+  const sine=phase=>Math.sin(2*Math.PI*phase);
+  function add(at,span,sample){
+    const start=Math.round(at*rate);
+    const end=Math.min(start+Math.round(span*rate),buffer.length);
+    for(let i=start;i<end;i++){
+      const t=(i-start)/rate;
+      const envelope=Math.min(1,t/.004,(end-i)/(.012*rate));
+      buffer[i]+=sample(t)*envelope;
+    }
+  }
+  let history=0;
+  add(0,duration,t=>{
+    const v=noise()*2-1;
+    const h=(v-history)*(.025+.013*sine(t*.64)+.01*sine(t*3));
+    history=history*.5+v*.5;
+    return h+.008*sine(92*t)+.004*sine(1417*t+1.6*sine(.83*t));
+  });
+  const click=(at,gain)=>add(at,.12,t=>gain*((noise()-.5)*Math.exp(-t*48)+.36*sine(238*t)*Math.exp(-t*68)));
+  const pip=(at,high)=>{
+    const freq=high?1110:370;
+    add(at,high?.18:.29,t=>{
+      const level=high?.38:.23;
+      return level*(sine(freq*t)+.15*sine(freq*2*t))*Math.min(1,t*120)*Math.exp(-t*(high?1.7:6));
+    });
+  };
+  const id=(at,span)=>add(at,span,t=>.31*(sine(620*t+.03*sine(5*t))+.17*sine(1240*t))*Math.min(1,t*90,(span-t)*65));
+  const bell=at=>add(at,1.55,t=>{
+    let tone=0;
+    for(const [hz,gain,decay] of [[420,.19,2.1],[630,.115,3.8],[845,.182,2.2],[1040,.075,4.2],[1520,.08,5.1],[2096,.04,5]]){
+      tone+=sine(hz*t)*gain*Math.exp(-t*decay);
+    }
+    return tone+.14*(noise()-.5)*Math.exp(-t*64);
+  });
+  const motor=(at,span)=>add(at,span,t=>{
+    const cycle=78*t+.12*sine(.42*t)-.06*sine(1.7*t);
+    return (.053*sine(cycle)+.046*sine(2*cycle)+.026*sine(3*cycle)+.017*sine(6*cycle)+.016*(noise()-.5))*
+      (which===0?1:.86)*(.9+.28*sine(17*t)+.09*sine(30*t))*(.85+.22*sine(t*.65));
+  });
+  const buoy=at=>{
+    let swell=0;
+    add(at+.12,2.77,t=>{
+      swell=swell*.84+(noise()-.5)*.16;
+      return swell*(.7+.35*sine(.55*t));
+    });
+    bell(at+.51);
+    pip(at+1.94,true);
+  };
+  const cell=at=>{
+    id(at,.7);id(at+.96,.22);id(at+1.45,.7);
+    click(at+2.17,.39);
+  };
+  click(.09,.42);
+  if(which===0){
+    buoy(0);
+    click(3,.51);motor(3.1,4.8);
+    pip(3.8,true);pip(4.38,false);pip(4.97,true);
+    add(3.12,3.35,t=>.048*sine(808*t+.38*sine(1.2*t))*(.85+.22*sine(t*4)));
+    click(6.48,.8);
+  }else if(which===1){
+    motor(.14,4.86);
+    pip(.45,true);pip(.95,true);pip(1.44,false);pip(1.96,true);
+    cell(2.46);
+    click(5,.54);buoy(5);
+  }else{
+    add(.14,7.74,t=>(.035*sine(117*t)+.013*sine(254*t))*(.81+.3*sine(.7*t)));
+    bell(.8);bell(2.05);
+    click(3.88,.84);click(4.09,.45);
+    add(4.07,3.8,t=>.04*sine(350*t+.08*sine(1.1*t))+.02*sine(700*t));
+    cell(5.07);
+  }
+  click(7.76,.33);
+  for(let i=0;i<buffer.length;i++)buffer[i]*=.72;
+  return buffer;
+}
+const samples = [];
+function plotWave(index){
+  if(!samples[index])samples[index]=recording(index);
+  const pcm=samples[index],step=pcm.length/100;
+  let d='';
+  for(let i=0;i<100;i++){
+    let power=0,peak=0;
+    for(let k=i*step;k<(i+1)*step;k++){
+      power+=pcm[k]*pcm[k];peak=Math.max(peak,Math.abs(pcm[k]));
+    }
+    const height=n(Math.min(25,1.6+Math.sqrt(power/step)*84+peak*20));
+    d+='M'+(1.5+3*i)+' '+n(27-height)+'v'+n(height*2);
+  }
+  $('waveShape').setAttribute('d',d);
+}
+let context,master,source,startedAt=0,position=0,frameId=0,muted=false,request=0;
+function deckTime(){
+  return source?Math.min(duration,Math.max(0,context.currentTime-startedAt)):position;
+}
+function displayTime(){
+  const time=deckTime();
+  const currentCue=Number(time>=records[current].cues[1][0]);
+  const rows=$('text').children;
+  for(let i=0;i<rows.length;i++){
+    rows[i].classList.toggle('active',i===currentCue);
+  }
+  $('clipBar').setAttribute('width',time*300/duration);
+  $('scrub').setAttribute('transform','translate('+n(298*time/duration)+' 0)');
+  $('elapsed').textContent='0:0'+Math.floor(time)+' / 0:08';
+  $('seek').value=String(Math.round(time*100));
+  $('seek').setAttribute('aria-valuetext',time.toFixed(1)+' seconds of 8');
+}
+function animateTape(){
+  displayTime();
+  if(source)frameId=requestAnimationFrame(animateTape);
+}
+function playButton(){
+  const message=source?'Pause recording':position>=duration?'Replay recording':'Play recording';
+  $('play').setAttribute('aria-label',message);
+  $('play').title=message+' (P)';
+  $('play').innerHTML=icon(source?'pause':'play');
+}
+function pause(rewind=false){
+  request++;
+  cancelAnimationFrame(frameId);
+  position=rewind?0:deckTime();
+  if(source){
+    source.onended=null;
+    source.stop();
+    source.disconnect();
+    source=null;
+  }
+  playButton();
+  displayTime();
+}
+async function startPlaying(){
+  if(document.hidden)return;
+  const token=++request;
+  try{
+    if(!context){
+      const AudioAPI=window.AudioContext||window.webkitAudioContext;
+      context=new AudioAPI();
+      master=context.createGain();
+      master.gain.value=muted?0:.78;
+      master.connect(context.destination);
+    }
+    if(context.state!=='running')await context.resume();
+    if(token!==request||document.hidden)return;
+    const data=samples[current];
+    const tape=context.createBuffer(1,data.length,rate);
+    tape.copyToChannel(data,0);
+    if(position>=duration)position=0;
+    source=context.createBufferSource();
+    source.buffer=tape;
+    source.connect(master);
+    source.onended=()=>{
+      if(token!==request)return;
+      source.disconnect();
+      source=null;
+      position=duration;
+      cancelAnimationFrame(frameId);
+      playButton();
+      displayTime();
+    };
+    startedAt=context.currentTime-position;
+    source.start(0,position);
+    playButton();
+    animateTape();
+  }catch{
+    pause();
+    $('deckLabel').textContent='Audio unavailable · Read log';
+  }
+}
+function togglePlay(){if(source)pause();else startPlaying();}
+$('play').addEventListener('click',togglePlay);
+$('mute').addEventListener('click',()=>{
+  muted=!muted;
+  if(master) master.gain.setTargetAtTime(muted?0:.78,context.currentTime,.012);
+  const message=(muted?'Unmute':'Mute')+' recordings';
+  $('mute').setAttribute('aria-label',message);
+  $('mute').title=message;
+  $('mute').innerHTML=icon(muted?'muted':'volume');
+});
+function seekTo(next){
+  const playing=!!source;
+  pause();
+  position=next;
+  displayTime();
+  playButton();
+  if(playing && position<duration)startPlaying();
+}
+$('seek').addEventListener('input',()=>seekTo(Number($('seek').value)/100));
+function openTape(index){
+  pause(true);
+  current=index;
+  seen.add(index);
+  tapes.forEach((b,i)=>{
+    b.setAttribute('aria-pressed',String(i===index));
+    b.setAttribute('aria-label',records[i].title+', '+(i===2?'21:21':'21:17')+(seen.has(i)?', read':', unread'));
+    b.querySelector('.seen')?.remove();
+    if(seen.has(i))b.insertAdjacentHTML('beforeend','<span aria-hidden="true" class="seen">'+icon('check')+'</span>');
+  });
+  $('deckLabel').textContent='0'+(index+1)+' / '+records[index].title;
+  $('text').replaceChildren();
+  for(const [second,words] of records[index].cues){
+    const row=document.createElement('div');
+    row.className='cue';
+    const button=document.createElement('button');
+    button.type='button';
+    button.title='Seek to 0:0'+second;
+    button.setAttribute('aria-label',button.title);
+    button.textContent='0:0'+second;
+    button.addEventListener('click',()=>seekTo(second));
+    const transcript=document.createElement('span');
+    transcript.textContent=words;
+    row.append(button,transcript);
+    $('text').append(row);
+  }
+  displayTime();
+  $('note').textContent=records[index].note;
+  plotWave(index);
+  updateProgress();
+}
+tapes.forEach((tape,i)=>tape.addEventListener('click',()=>{
+  if(i!==current)openTape(i);
+}));
+document.addEventListener('visibilitychange',()=>{
+  document.documentElement.classList.toggle('offstage',document.hidden);
+  if(document.hidden)pause();
+});
+window.addEventListener('pagehide',()=>pause());
+
+function show(id){
+  pause();
+  $(id).showModal();
+}
+document.querySelectorAll('dialog .close, .close-guide, #cancelReset').forEach(button=>{
+  button.addEventListener('click',()=>button.closest('dialog').close());
+});
+$('guide').addEventListener('click',()=>show('guideDialog'));
+$('reset').addEventListener('click',()=>show('resetDialog'));
+function resetCase(){
+  solved=false;
+  selected.west=selected.east=0;
+  seen.clear();
+  $('reportForm').reset();
+  $('answer').hidden=true;
+  $('reportForm').hidden=false;
+  $('reportLabel').textContent='Night dispatch / Report';
+  $('reportTitle').textContent='What happened to K-7?';
+  $('outcome').replaceChildren();
+  drawLines();
+  openTape(0);
+  window.scrollTo({top:0,behavior:'instant'});
+}
+$('confirmReset').addEventListener('click',()=>{
+  $('resetDialog').close();
+  resetCase();
+});
+function draft(){
+  const fix=currentFix();
+  $('reportFix').textContent='Last fix · '+fix.name+'  /  West '+selected.west+' + East '+selected.east;
+  $('reportLabel').textContent='Night dispatch / Report';
+  $('reportTitle').textContent='What happened to K-7?';
+  $('answer').hidden=true;
+  $('reportForm').hidden=false;
+  $('reportDialog').scrollTop=0;
+}
+$('report').addEventListener('click',()=>{
+  if(!solved)draft();
+  show('reportDialog');
+});
+$('edit').addEventListener('click',()=>$('reportDialog').close());
+function challenge(cause,proof){
+  const fix=currentFix();
+  if(selected.west!==2 || selected.east!==3){
+    if(selected.west===1 && selected.east===1){
+      return '<p class="callout">Pine Bar is the buoy’s position.</p><p>Both towers picked up a single high ping over breaking waves. Follow the propeller in each log to find the mail plane instead.</p>';
+    }
+    const side=selected.west!==2?'West':'East';
+    const reason=side==='West'?'The buoy opens the West tape. Start at 0:03, with the propeller. The low echo between the high pings doesn’t count.':'The East tape opens with the propeller. Ignore the low echo and the later buoy. Count the high pings on both sides of the echo.';
+    return '<p class="callout">'+fix.name+' is outside the recorded '+side+' line.</p><h3>Check the '+side+' tower</h3><p>'+reason+'</p>';
+  }
+  if(cause==='engine'){
+    return '<p class="callout">Ash Pier fits. The engine failure does not.</p><p>The West tower still picks up the motor after the beacon cuts out. The aircraft and its beacon have separate power. What else lost power that night?</p>';
+  }
+  if(cause==='theft'){
+    return '<p class="callout">Ash Pier fits. The payroll is accounted for.</p><p>The harbour logged the tin at 21:23, six minutes after the silence. Its original seal was unbroken. Compare the pulses on the East and Ferry recordings.</p>';
+  }
+  if(proof==='bell'){
+    return '<p class="callout">The bells identify the ferry.</p><p>They tell you which vessel is transmitting, but the sound of the bells can’t identify the cell in its lamp. Look for something that moved from one device to the other.</p>';
+  }
+  if(proof==='echo'){
+    return '<p class="callout">The low notes are tower echoes.</p><p>Both towers hear reflections. They carry no information about where a particular cell went. Compare the beacon and lamp pulses.</p>';
+  }
+  return '';
+}
+function closingIllustration(){
+  return '<svg id="end-scene" viewBox="0 0 450 126" role="img" aria-label="The ferry glides into Ash Pier, its bow lamp bright against the dark shore.">'+
+    '<rect width="450" height="126" fill="url(#sky)"/><circle cx="278" cy="58" r="32" fill="#ffc888"/>'+
+    '<path d="M0 75V26l39 13 12-4 24 11 11 1 36 17 20-6 28 9 10-3 40 14 67-6 18-11 20-2 14-9 12 3 48-23 42-7v56z" fill="#504253"/>'+
+    '<path d="M0 75V56l75 8 15 5 103 10 110-5 53-13 18 2 76-24v49H0z" fill="#1c2a38"/>'+
+    '<rect y="80" width="450" height="46" fill="url(#sea)"/><path d="M249 84h54m-59 4h39m-20 4h49m-43 4h22m-38 4h45m-11 5h16m-62 7h47" stroke="#fba65b" stroke-width="2"/>'+
+    '<path d="M55 80h180l-17 19H68zm20-3V59h91v-9h32v30zm56-18V38h10v21zm42-14V28h2v18zm-12 1h41v5h-41z" fill="#0c1a28"/>'+
+    '<path d="M82 66h76m12-10h24" stroke="url(#glass)" stroke-width="6" stroke-dasharray="7 4"/><path d="M70 97h141" stroke="#e67948" stroke-width="2"/>'+
+    '<path d="M222 82 390 20v56z" fill="#ffdb8d" opacity=".21"/><circle cx="222" cy="78" r="23" fill="url(#halo)"/><circle cx="222" cy="78" r="4" fill="#ffebba"/>'+
+    '<path d="M320 84h130v7H320zm7 5h5v15h-5zm33 0h6v18h-6zm39 0h5v13h-5zM375 84V63l28-17 28 17v21z" fill="#0c1925"/>'+
+    '<path d="M383 69h10v8h-10zm26 0h10v8h-10z" fill="#ffbd6d"/><path d="M54 102h139M78 108h92m-107 4h46m8 0h33" stroke="#1b2532" stroke-width="4"/></svg>';
+}
+$('reportForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const data=new FormData(event.currentTarget);
+  const issue=challenge(data.get('cause'),data.get('proof'));
+  solved=!issue;
+  $('reportForm').hidden=true;
+  $('answer').hidden=false;
+  $('reportLabel').textContent=solved?'Case closed / 21:34':'Report returned';
+  $('reportTitle').textContent=solved?'A light on Ash Pier':'A detail doesn’t fit';
+  $('outcome').innerHTML=issue||closingIllustration()+
+    '<p class="callout">West 2 and East 3 cross at Ash Pier. The same long, short, long signature moved from K-7’s beacon to the ferry lamp.</p>'+
+    '<p>We found the floatplane tied up behind the ferry. The pilot had seen the dark bow from the air. She landed and gave the ferryman the cell from her beacon.</p>'+
+    '<p>The payroll came through sealed. When the ferry sailed back, the pilot stood at the end of the pier, watching her light cross the sound.</p>';
+  $('back').textContent=solved?'View chart':'Review logs';
+  $('revise').textContent=solved?'Play again':'Edit report';
+  if(solved){drawLines();updateProgress();}
+  $('answer').focus({preventScroll:true});
+  $('reportDialog').scrollTop=0;
+});
+$('back').addEventListener('click',()=>{
+  $('reportDialog').close();
+  if(!solved)tapes[current].focus();
+});
+$('revise').addEventListener('click',()=>{
+  if(solved){
+    $('reportDialog').close();
+    show('resetDialog');
+  }else{
+    draft();
+    $('reportForm').querySelector(':checked')?.focus();
+  }
+});
+document.addEventListener('keydown',event=>{
+  if(event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.repeat || document.querySelector('dialog[open]'))return;
+  if(['1','2','3'].includes(event.key)){
+    const index=Number(event.key)-1;
+    tapes[index].focus();
+    if(current!==index)openTape(index);
+  }else if(event.key.toLowerCase()==='p'){
+    togglePlay();
+  }else if(event.key==='?'){
+    show('guideDialog');
+  }else return;
+  event.preventDefault();
+});
+// The report follows the chart on narrow screens, where the logs come first.
+const phone = matchMedia('(max-width:740px)');
+const reportbar=document.querySelector('.reportbar');
+$('toMap').addEventListener('click',()=>{
+  const chart=$('map-panel');
+  chart.focus({preventScroll:true});
+  chart.scrollIntoView({block:'start'});
+});
+function arrange(){
+  const receiver=$('tapes'), chart=$('map-panel');
+  if(phone.matches){
+    chart.before(receiver);
+    chart.append(reportbar);
+  }else{
+    receiver.before(chart);
+    receiver.append(reportbar);
+  }
+}
+phone.addEventListener('change',arrange);
+arrange();
+drawLines();
+openTape(0);
+</script>
+</body>
+</html>

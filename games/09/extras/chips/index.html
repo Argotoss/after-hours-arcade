@@ -1,0 +1,1547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5ecd4">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b3032'/%3E%3Crect x='6' y='6' width='20' height='20' rx='5' fill='%23ff7847'/%3E%3Cpath d='M11 12v4m10-4v4m-9 3q4 5 8 0' fill='none' stroke='%231b3032' stroke-width='2'/%3E%3C/svg%3E">
+<meta name="description" content="Repair ten tiny electronic boards by routing copper traces in an offline puzzle workshop.">
+<title>Chip Shop · Pier 7 Radio &amp; Repair</title>
+<style>
+:root{
+  --paper:#f5ecd4;--light:#fff8e6;--ink:#1d3335;--faint:#52645d;--rule:#a69f80;
+  --salmon:#fb7543;--orange:#c4401e;--gold:#ffbf4d;--teal:#086956;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:"Avenir Next","Trebuchet MS",Arial,sans-serif;
+  --slab:Rockwell,"Bookman Old Style",Georgia,serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{min-height:100%;font-size:16px}
+body{margin:0;color:var(--ink);font:500 16px/1.45 var(--sans);min-height:100svh;
+  background-color:var(--paper);
+  background-image:linear-gradient(90deg,rgba(60,102,84,.064) 1px,transparent 1px),linear-gradient(rgba(60,102,84,.064) 1px,transparent 1px);
+  background-size:24px 24px;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{content:"";display:block;width:100%;height:7px;background:linear-gradient(90deg,var(--ink) 0 49%,var(--teal) 49% 68%,#f8b13f 68% 84%,var(--salmon) 84%)}
+button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #ba441b;outline-offset:4px}
+button:disabled{cursor:default}
+button svg{pointer-events:none}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+button:focus:not(:focus-visible){outline:none}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+svg{display:block;max-width:100%}
+[hidden]{display:none!important}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:min(1070px,93%);margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:clamp(13px,2.4vh,24px) 0;border-bottom:2px solid}
+.brand{display:flex;align-items:center;gap:13px}
+.brand>svg{width:57px;flex-shrink:0}
+h1{font:1000 italic clamp(35px,3.8vw,52px)/.98 var(--slab);letter-spacing:-.068em;text-shadow:1px 2px var(--gold);white-space:nowrap;-webkit-text-stroke:.9px}
+.mini,.tiny,.kicker{font:700 12px/1.25 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.mini{font-size:11px;letter-spacing:.11em}
+.tiny{font-size:10px;letter-spacing:.08em}
+.brand .tiny{margin:6px 0 0 3px;letter-spacing:.145em}
+.tools,.keys,.row,.balance,.tools button,.keys button,.action,.textbtn,.strip,.endline{display:flex;align-items:center}
+.tools{gap:12px}
+.key,.action,.exit{
+  border:1.75px solid var(--ink);border-radius:8px;background:var(--light);
+  min-height:42px;padding:9px 14px;box-shadow:0 3px 0 var(--ink);
+  font-size:14px;line-height:1.1;font-weight:800;justify-content:center;gap:8px;
+  transition:background .12s,transform .12s,box-shadow .12s;
+}
+.key svg,.action svg,.textbtn svg,.exit svg,.note svg,.strip svg,.foot svg{width:20px;height:20px;flex:none}
+.icononly,.exit{padding:9px;min-width:42px}
+.key:disabled{color:#707967;border-color:#8f927b;box-shadow:0 2px #8f927b;background:#f1e7cc}
+#count{font:700 12px var(--mono);background:var(--ink);color:var(--light);padding:4px 6px;border-radius:4px;letter-spacing:-.03em}
+.workspace{display:grid;grid-template-columns:minmax(0,1.53fr) minmax(340px,1fr);gap:clamp(28px,4.7vw,60px);padding:clamp(14px,2.6vh,28px) 0 16px;align-items:start}
+.bench{min-width:0;display:flex;flex-direction:column;align-items:stretch}
+.strip,.row,.balance,.endline{justify-content:space-between;gap:10px}
+.strip{flex-wrap:wrap;margin:0 2px 9px}
+.strip>div{display:flex;align-items:center;gap:9px}
+.strip .reading{font:800 17px/1.2 var(--mono);letter-spacing:-.05em;white-space:nowrap}
+.gauge{width:clamp(55px,9vw,108px);height:13px;background:#d3d0ae;border-radius:2px;box-shadow:inset 0 0 0 1.5px var(--ink);overflow:hidden;position:relative}
+.gauge::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1.5px),var(--ink) calc(10% - 1.5px) 10%)}
+#gaugeFill{display:block;height:100%;width:0;background:#167c63;transition:width .12s}
+.over #gaugeFill{background:#d64c26}
+.over .reading,.bad{color:#a73518}
+.board-wrap{position:relative;display:grid;place-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#pcb{width:100%;height:auto;max-height:clamp(375px,calc(100svh - 260px),565px);overflow:visible;touch-action:none;cursor:crosshair;
+  filter:drop-shadow(0 5px 0 #c4b897) drop-shadow(0 6px 7px #47401627);border-radius:14px;-webkit-tap-highlight-color:transparent}
+#pcb:focus-visible{outline:0}
+#pcb:not(:focus-visible) .focus-mark{display:none}
+#pcb .trace-light{stroke-dasharray:1.5 18;animation:current 2.8s linear infinite}
+#pcb .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.9s ease-in-out infinite}
+#pcb .ghost{stroke-dasharray:5 10;animation:ghost .92s linear infinite}
+@keyframes current{to{stroke-dashoffset:-78}}
+@keyframes pulse{50%{opacity:.5;transform:scale(.91)}}
+@keyframes ghost{to{stroke-dashoffset:-15}}
+@keyframes press{from{transform:rotate(-9deg) scale(1.3);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:1}}
+.keys{gap:10px;margin-top:18px}
+.keys .key{flex:1;padding-inline:9px}
+.keys #hint,.keys #nextTop{flex:1.18}
+.key.accent,.action{background:var(--gold)}
+.key.on,.action.green{background:var(--teal);color:#fffde8}
+.note{display:flex;align-items:flex-start;justify-content:center;gap:8px;line-height:1.35;margin-top:15px;min-height:2.7em;font-size:14px;font-weight:650}
+.note svg{color:var(--teal)}
+.note.bad svg{color:inherit}
+.note.happy{color:var(--teal)}
+.note span{max-width:485px}
+.ticket{position:relative;padding:0 clamp(20px,2.3vw,30px) 21px;background:var(--light);border:1.75px solid;border-radius:5px;box-shadow:3px 4px var(--ink),0 12px 25px #5c4d2a15}
+.ticket::after{content:"";position:absolute;top:-7px;right:26px;width:14px;height:37px;border:2px solid #7d8277;border-radius:10px;box-shadow:1px 1px 0 0 #d9cdb2,inset 1px 1px 0 0 #d9cdb2;transform:rotate(7deg);pointer-events:none}
+.orderTag{display:flex;align-items:center;gap:12px;padding:14px 0 12px;border-bottom:1px dashed var(--rule)}
+.orderTag::after{content:"";width:64px;height:13px;margin-left:auto;margin-right:28px;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 4px,var(--ink) 4px 7px,transparent 7px 10px,var(--ink) 10px 12px,transparent 12px 15px,var(--ink) 15px 16px,transparent 16px 18px);opacity:.8}
+.orderTag .kicker{background:var(--salmon);color:#1d2b2d;padding:4px 7px;border-radius:3px;letter-spacing:.045em}
+.illustration{position:relative}
+.illustration>svg{width:100%;height:clamp(130px,21vh,196px);margin:2px 0 0}
+#stamp{position:absolute;right:-11px;bottom:2px;font:900 19px/1 var(--mono);padding:6px 8px;letter-spacing:.06em;border:3px double currentColor;color:var(--teal);background:#fff8e6ed;transform:rotate(-9deg);animation:press .28s ease-out}
+.ticket h2,.dialog-head h2,#miniTitle,.finish-title{font:900 clamp(26px,2.6vw,32px)/1.07 var(--slab);letter-spacing:-.045em}
+#story{font:500 15px/1.43 var(--sans);margin-top:7px}
+.ledger{margin:15px 0 12px}
+.ledger .row{border-bottom:1px dotted var(--rule);padding:5px 1px;min-height:33px;font-size:14px;font-weight:700;gap:7px}
+.ledger .head{padding:0 0 5px;border-bottom:1.5px solid var(--ink);min-height:auto;color:var(--faint)}
+.ledger .price,.money{margin-left:auto;font:700 14px/1.3 var(--mono);letter-spacing:-.04em}
+.ledger .line-name{display:flex;gap:9px;align-items:center}
+.ledger .line-name svg{width:22px;height:22px;flex:none}
+.ledger .lamp{border-radius:50%;border:1.5px solid var(--ink);background:#e5ddc1;width:13px;height:13px;flex:none;display:inline-grid;place-items:center}
+.lamp.done{background:var(--teal);color:white}
+.lamp svg{width:11px;height:11px}
+.rates{font:600 13px/1.55 var(--mono);display:flex;gap:5px;flex-wrap:wrap;justify-content:space-between}
+.rates b{font-weight:900}
+.balance{border-top:1.5px solid;margin-top:10px;padding-top:13px}
+#foil{font-size:13px;display:flex;align-items:center;gap:5px;font-weight:750}
+#foil svg{width:19px;height:19px;color:#995909}
+#foil.earned{color:#83510a}
+.textbtn{border:none;background:none;box-shadow:none;justify-content:center;padding:5px 0;gap:5px;font-size:13px;font-weight:750;text-decoration:underline;text-underline-offset:3px;color:var(--teal)}
+.textbtn:active{transform:none}
+.textbtn.danger{color:#9e371d}
+#personal{font:700 12px var(--mono);white-space:nowrap}
+#reply{color:var(--teal);font-weight:700;font-size:14px;border-top:1px dashed var(--rule);margin-top:15px;padding-top:12px}
+.nextbar{display:flex;gap:10px;margin-top:13px}
+.nextbar .action{width:100%}
+#restore{margin-top:5px}
+.foot{padding:11px 0 19px;border-top:1px solid #77816c;display:flex;gap:12px;align-items:center;justify-content:space-between;color:var(--faint)}
+.foot span{display:inline-flex;gap:7px;align-items:center}
+.foot svg{width:16px;height:16px}
+#miniOrder,#backToBoard,#pocketBill,#pocketReply{display:none}
+dialog{background:var(--light);color:var(--ink);width:min(94vw,670px);max-width:calc(100vw - 20px);padding:0;max-height:92svh;overscroll-behavior:contain;border:2px solid;border-radius:10px;box-shadow:5px 6px var(--ink),0 25px 100px #131c1b42}
+dialog::backdrop{background:#0e2829a6}
+.dialog-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 24px;background:var(--light);border-bottom:2px solid;z-index:2}
+.dialog-head p{margin-bottom:5px;color:var(--teal)}
+.exit{display:grid;place-items:center;padding:6px;min-height:38px;min-width:38px}
+.inner{padding:20px 24px 24px}
+.orderList{margin-top:15px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.jobButton{padding:10px 10px 10px 12px;display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;gap:8px;border:1.5px solid;border-radius:5px;background:#faf0d7;text-align:left;min-height:88px}
+.jobButton[aria-current="true"]{background:#ffe5a7;box-shadow:inset 0 0 0 2px currentColor}
+.jobButton strong,.jobButton small{display:block}
+.jobButton strong{font:900 18px/1.1 var(--slab);letter-spacing:-.03em;margin:4px 0}
+.jobButton small{font:700 11px/1.15 var(--mono);color:#506158}
+.jobButton .number{font:800 11px/1 var(--mono);color:var(--teal)}
+.jobButton .number.done{background:var(--teal);color:var(--light);padding:2px 5px;border-radius:3px}
+.jobButton .number.gold{background:var(--gold);color:var(--ink)}
+.endline{margin-top:21px;border-top:1px dashed var(--rule);padding-top:14px;flex-wrap:wrap}
+.endline .action{margin-left:auto}
+#manual{width:min(94vw,754px)}
+.page-grid{display:grid;grid-template-columns:1fr 1fr;gap:23px}
+.diagram{display:block;width:100%;height:auto;margin:0 0 12px;border-radius:6px}
+.page-grid h3{font:900 20px/1.15 var(--slab);letter-spacing:-.025em;margin-bottom:7px}
+.page-grid h3 b{font:700 14px var(--mono);color:var(--orange);margin-right:8px}
+.page-grid p,#orders p,#reset p,#finish p{font-size:15px;line-height:1.45}
+.page-grid p+p,#reset p+p,#finish p+p{margin-top:10px}
+#manual .controls-text{font-size:14px}
+#manual .endline{display:block;font-size:14px}
+#manual .endline p+p{margin-top:9px}
+kbd{font:700 12px var(--mono);display:inline-block;background:var(--paper);padding:1px 5px;border:1px solid #7b806b;border-radius:3px}
+#reset,#finish{width:min(94vw,475px)}
+#reset .action{background:#a83c22;color:white}
+#finish .inner{text-align:center}
+#finish .finish-title{margin:10px auto;font-size:29px}
+#finishGraphic{margin:auto;max-width:290px}
+#finish .endline{justify-content:center}
+#finish .endline .action{margin-left:0}
+#finishStats{padding:14px 0;border-block:1px dashed var(--rule);font:700 14px var(--mono);margin:17px 0}
+@media (hover:hover){
+  .key:hover:not(:disabled),.jobButton:hover,.exit:hover,.action:hover{background:#ffda8b;color:var(--ink)}
+  .textbtn:hover{text-decoration-thickness:2px}
+}
+@media (max-height:760px) and (min-width:801px){
+  .top{padding:11px 0}
+  .brand>svg{width:50px}
+  .brand h1{font-size:40px}
+  .workspace{padding:13px 0 9px}
+  #pcb{max-height:clamp(350px,calc(100svh - 239px),535px)}
+  .illustration>svg{height:clamp(110px,20vh,146px)}
+  .ticket{padding-bottom:15px}
+  .ticket h2{font-size:26px}
+  .orderTag{padding:11px 0 8px}
+  .ledger{margin:10px 0}
+  .ledger .row{padding-block:3px;min-height:30px}
+  .ledger .head{padding-top:0;min-height:0}
+  #story{font-size:14px}
+  .balance{margin-top:7px;padding-top:9px}
+  .keys{margin-top:15px}
+  .note{margin-top:12px}
+  .foot{padding-block:8px}
+}
+@media (max-width:960px) and (min-width:801px){
+  .wrap{width:95%}
+  .workspace{grid-template-columns:minmax(0,1fr) 335px;gap:25px}
+  .keys .key{font-size:13px;gap:5px;padding-inline:5px}
+  .key svg{width:18px;height:18px}
+  .gauge{width:65px}
+  .strip .kicker{font-size:11px}
+  .ticket{padding-inline:19px}
+}
+@media (max-width:800px){
+  .wrap{width:min(92%,590px)}
+  .top{padding:13px 0;gap:7px}
+  .brand{gap:7px}
+  .brand>svg{width:42px}
+  .brand .tiny{display:none}
+  .brand h1{font-size:clamp(29px,6.6vw,36px)}
+  .tools,.keys{gap:8px}
+  .tools .key{padding:7px;min-width:39px;min-height:39px;gap:5px}
+  .tools .words{display:none}
+  .workspace{display:block;padding:11px 0 25px}
+  .bench{margin-bottom:13px}
+  #miniOrder{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+  #backToBoard{display:flex;margin:13px auto 0;padding:7px 10px}
+  #backToBoard svg{transform:rotate(180deg)}
+  #pocketBill{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 2px;margin-top:12px;font:700 clamp(10px,2.9vw,13px)/1.4 var(--mono);letter-spacing:-.02em;color:var(--faint)}
+  #pocketBill span:last-child{color:#89520d}
+  #pocketReply{display:block;color:var(--teal);font:italic 600 16px/1.35 var(--slab);border-left:3px solid;margin:9px 2px 6px;padding:1px 0 1px 11px}
+  #reply{display:none}
+  #miniOrder .mini{color:var(--teal);letter-spacing:.05em}
+  #miniTitle{font-size:23px}
+  #peek{width:70px;height:53px;display:grid;place-items:center;flex:none}
+  #peek svg{height:52px}
+  #miniOrder .textbtn{margin-left:auto;font-size:12px;white-space:nowrap;padding:9px 0}
+  .strip{margin:0 0 8px;gap:6px}
+  .strip>div{gap:6px}
+  .strip .kicker{font-size:11px}
+  .strip .reading{font-size:15px}
+  .gauge{width:clamp(40px,11vw,74px);height:11px}
+  #pcb{max-height:none}
+  .keys{margin-top:15px}
+  .keys .key{font-size:14px;gap:6px;min-height:44px}
+  .note{font-size:14px;text-align:left;justify-content:flex-start;padding:0 2px;margin-top:9px}
+  .note.happy{min-height:0}
+  .note span{max-width:none}
+  .ticket{padding-bottom:18px}
+  .ticket h2{font-size:27px}
+  .illustration>svg{height:156px}
+  .foot .mini{font-size:10px}
+  .foot .tiny{display:none}
+  .foot span:last-child{text-align:right}
+}
+@media (max-width:580px){
+  body::before{height:5px}
+  .wrap{width:93%}
+  .page-grid,.orderList{grid-template-columns:1fr}
+  .dialog-head{padding:14px 15px}
+  .dialog-head h2{font-size:25px}
+  .inner{padding:15px}
+  .jobButton{grid-template-columns:77px minmax(0,1fr);gap:13px;min-height:76px;padding:8px 11px}
+  .jobButton strong{font-size:19px}
+  .diagram{max-width:320px;margin-inline:auto}
+  .keys .key{padding:8px 5px}
+  .keys .key svg{width:17px;height:17px}
+}
+@media (max-width:400px){
+  .brand>svg{width:36px}
+  .brand h1{font-size:27px}
+  .tools{gap:6px}
+  .tools .key{min-width:36px;padding:6px;min-height:37px}
+  #count{font-size:11px;padding:3px 4px}
+  .keys{gap:6px}
+  .keys .key{font-size:13px;gap:4px}
+  .strip>div{gap:5px}
+  .strip .kicker{font-size:10px}
+  .strip .reading{font-size:14px}
+  #peek{width:55px}
+  #miniTitle{font-size:21px}
+}
+@media (max-width:350px){
+  .brand>svg,.gauge,.keys .key svg,#peek{display:none}
+  .brand h1{font-size:26px}
+  .foot{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+<defs>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/></symbol>
+<symbol id="i-stack" viewBox="0 0 24 24"><path d="M6 4h15v14H6zM3 8v13h14M10 9h7m-7 4h5"/></symbol>
+<symbol id="i-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m-6-6 6 6m0-6-6 6"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6m-5-6h10q7 0 7 8v1"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m5-6H10q-7 0-7 8v1"/></symbol>
+<symbol id="i-clear" viewBox="0 0 24 24"><path d="m3 14 11-11 7 7-11 11H9zM8 9l7 7m-5 5h11"/></symbol>
+<symbol id="i-hint" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4m-2-4v-6m-2-2 2 2 2-2"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" stroke-width="3"/></symbol>
+<symbol id="i-foil" viewBox="0 0 24 24"><path fill="#ffc354" d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></symbol>
+<symbol id="i-tip" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10v.4"/></symbol>
+<symbol id="i-disk" viewBox="0 0 24 24"><path d="M4 3h13l4 4v14H4zM8 3v6h8V3M8 21v-8h9v8"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20zM12 10v4m0 3v.2"/></symbol>
+<symbol id="i-board" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><path d="M6 8h4l4 4h4m-8 4h8"/><circle cx="6" cy="8" r="1"/><circle cx="18" cy="12" r="1"/><circle cx="10" cy="16" r="1"/></symbol>
+<pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".78" fill="#273c38" opacity=".53"/></pattern>
+<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M1 0v5" stroke="#1d3335" stroke-width="1.8"/></pattern>
+</defs>
+</svg>
+<header class="wrap top">
+  <div class="brand">
+    <svg viewBox="0 0 64 62" aria-hidden="true" fill="none" stroke="#1d3335" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+      <g transform="rotate(-9 30 31)">
+        <path d="M16 4v10M26 4v10M36 4v10M46 4v10M16 49v9M26 49v9M36 49v9M46 49v9M4 18h10M4 28h10M4 38h10M4 48h10m35-28h10M49 30h10M49 40h10M49 50h10"/>
+        <rect x="9" y="12" width="44" height="41" rx="8" fill="#1d3335"/>
+        <rect x="9" y="9" width="44" height="40" rx="8" fill="#ff8043"/>
+        <path d="M14 23v-5q0-4 5-4h14" stroke="#ffe597"/>
+        <path d="M23 23v5m16-5v5" stroke-width="4.5"/>
+        <path d="M22 35q9 10 18 0"/>
+        <path d="M15 31h4m24 0h4" stroke="#ffce76" stroke-width="2.7"/>
+      </g>
+    </svg>
+    <div><h1>Chip Shop</h1><p class="tiny">Pier 7 Radio &amp; Repair &nbsp;·&nbsp; 1975</p></div>
+  </div>
+  <nav class="tools" aria-label="Shop">
+    <button class="key" id="showOrders" aria-label="Order book" title="Order book"><span data-icon="stack"></span><span class="words">Orders</span><span id="count">0/10</span></button>
+    <button class="key" id="showManual" aria-label="Illustrated manual" title="Illustrated manual (?)"><span data-icon="book"></span><span class="words">Manual</span></button>
+    <button class="key icononly" id="sound" aria-label="Sound" aria-pressed="false" title="Turn sound on"><span data-icon="mute"></span></button>
+  </nav>
+</header>
+<main class="wrap workspace">
+  <section class="bench" aria-label="Routing bench">
+    <div id="miniOrder">
+      <div id="peek" aria-hidden="true"></div>
+      <div><p class="mini" id="miniNo"></p><h2 id="miniTitle"></h2></div>
+      <button class="textbtn" id="details">Ticket <span data-icon="down"></span></button>
+    </div>
+    <div class="strip">
+      <div><span class="kicker">Linked</span><span class="reading" id="linkCount"></span></div>
+      <div id="copper"><span class="kicker">Copper</span><span class="gauge" aria-hidden="true"><i id="gaugeFill"></i></span><span class="reading" id="moneyCount"></span></div>
+    </div>
+    <div class="board-wrap">
+      <svg id="pcb" tabindex="0" focusable="true" role="application" aria-label="Circuit board" aria-describedby="keyboardHelp" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="keys">
+      <button class="key" id="undo" title="Undo the last gesture (Ctrl or Command + Z)"><span data-icon="undo"></span>Undo</button>
+      <button class="key" id="redo" title="Redo (Ctrl or Command + Shift + Z)"><span data-icon="redo"></span>Redo</button>
+      <button class="key" id="clear" title="Clear this board. Undo brings it back."><span data-icon="clear"></span>Clear</button>
+      <button class="key accent" id="hint" aria-pressed="false"><span data-icon="hint"></span>Hint</button>
+      <button class="key accent" id="nextTop" hidden><span>Next</span><span data-icon="next"></span></button>
+    </div>
+    <div id="pocketBill"><span id="pocketCost"></span><span id="pocketTarget"></span></div>
+    <p id="note" class="note" role="status" aria-live="polite"></p>
+    <p id="pocketReply" hidden></p>
+    <p class="visually-hidden" id="keyboardHelp">Use arrows to move and Enter or Space to pick up a pad. Use the arrows to draw. Backspace trims one step. Escape puts the wire down. Press question mark for the manual.</p>
+    <p id="cursorText" class="visually-hidden" aria-live="polite"></p>
+  </section>
+  <aside class="ticket" id="ticket" aria-labelledby="jobTitle" tabindex="-1">
+    <div class="orderTag"><p class="kicker" id="jobNo"></p><p class="mini" id="location"></p></div>
+    <figure class="illustration"><div id="stamp" hidden>PASSED</div></figure>
+    <h2 id="jobTitle"></h2>
+    <p id="story"></p>
+    <div class="ledger" id="ledger"></div>
+    <div class="rates"><span><b>1¢</b> per step</span><span>+</span><span><b>2¢</b> per bend</span></div>
+    <div class="balance"><p id="foil"></p><p id="personal"></p></div>
+    <button id="restore" class="textbtn" hidden>Load best layout</button>
+    <p id="reply" hidden></p>
+    <div class="nextbar" id="nextBar" hidden><button class="action green" id="next"></button></div>
+    <button class="textbtn" id="backToBoard"><span data-icon="down"></span>Back to board</button>
+  </aside>
+</main>
+<footer class="wrap foot">
+  <span class="mini"><span data-icon="board"></span>Single-layer boards</span>
+  <span class="tiny">Match the symbols &nbsp;·&nbsp; Keep wires apart</span>
+  <span class="mini" id="saveState"></span>
+</footer>
+<dialog id="orders" aria-labelledby="ordersHeading">
+  <div class="dialog-head"><div><div class="mini">Pier 7 &nbsp; / &nbsp; Job ledger</div><h2 id="ordersHeading">Order book</h2></div><button class="exit" aria-label="Close order book" data-dismiss><span data-icon="close"></span></button></div>
+  <div class="inner">
+    <p id="orderLead"></p>
+    <div id="orderList" class="orderList"></div>
+    <div class="endline"><button class="textbtn danger" id="askReset">Erase shop progress…</button><button class="action" id="certificate" hidden>View certificate <span data-icon="next"></span></button></div>
+  </div>
+</dialog>
+<dialog id="manual" aria-labelledby="manualHeading">
+  <div class="dialog-head"><div><p class="mini">Service notes &nbsp; / &nbsp; 1975 edition</p><h2 id="manualHeading">A pocket guide to wiring</h2></div><button class="exit" aria-label="Close manual" data-dismiss><span data-icon="close"></span></button></div>
+  <div class="inner">
+    <div class="page-grid">
+      <section>
+        <svg class="diagram" viewBox="0 0 304 120" aria-hidden="true">
+          <rect width="304" height="120" fill="#176050"/>
+          <path d="M31 29H273M31 60H273M31 91H273" stroke="#96c59b" stroke-dasharray="1 39" stroke-width="5" stroke-linecap="round"/>
+          <path d="M31 29h120v62h120" stroke="#142f2b" stroke-linejoin="round" stroke-width="16" fill="none"/>
+          <path d="M31 29h120v62h120" stroke="#ff8b67" stroke-linejoin="round" stroke-width="10" fill="none"/>
+          <g fill="#ff8b67" stroke="#142f2b" stroke-width="3"><circle cx="31" cy="29" r="17"/><circle cx="271" cy="91" r="17"/></g>
+          <g fill="#142f2b"><circle cx="31" cy="29" r="6"/><circle cx="271" cy="91" r="6"/></g>
+          <g stroke="#fff9dc" stroke-width="2" stroke-linecap="round" fill="none"><path d="M77 21h29l-7-6m7 6-7 6M159 44v30l-6-7m6 7 6-7M198 83h29l-7-6m7 6-7 6"/></g>
+        </svg>
+        <h3><b>01</b> Find the twin</h3>
+        <p>Drag between two pads with the same symbol. Or tap a pad, each corner, then its twin. Straight runs fill in as you go.</p>
+        <p>Use horizontal and vertical steps. Spare holes can stay empty. With a mouse, hover over a hole to price a straight run before you lay it.</p>
+      </section>
+      <section>
+        <svg class="diagram" viewBox="0 0 304 120" aria-hidden="true">
+          <rect width="304" height="120" fill="#176050"/>
+          <g stroke="#99bd91" stroke-dasharray="1 39" stroke-linecap="round" stroke-width="5"><path d="M31 29H273M31 60H273M31 91H273"/></g>
+          <path d="M31 29h40v62h160V29h40" stroke="#142f2b" stroke-linejoin="round" stroke-width="16" fill="none"/>
+          <path d="M31 29h40v62h160V29h40" stroke="#ffd160" stroke-linejoin="round" stroke-width="10" fill="none"/>
+          <g fill="#ffd160" stroke="#142f2b" stroke-width="3"><circle cx="31" cy="29" r="17"/><circle cx="271" cy="29" r="17"/></g>
+          <path d="M31 20l9 15H22zM271 20l9 15h-18z" fill="#142f2b"/>
+          <path d="M109 51h80m-80 14h80" stroke="#d7bb8d" stroke-width="7"/>
+          <rect x="117" y="36" width="64" height="43" fill="#172a2c" rx="4"/>
+          <path d="M120 43h57" stroke="#5b6d65" stroke-width="3"/>
+          <text x="149" y="64" font-family="monospace" font-size="12" fill="#ffebba" text-anchor="middle">IC–7</text>
+        </svg>
+        <h3><b>02</b> Make room</h3>
+        <p>All the copper sits on one side. Wires cannot cross, share a hole or pass through other pads and parts.</p>
+        <p>Touch a wire to trim it there. Touch its starting pad to redraw. Tap the board rim to put a wire down. Undo brings back a whole gesture.</p>
+      </section>
+      <section>
+        <svg class="diagram" viewBox="0 0 304 105" aria-hidden="true">
+          <rect width="304" height="105" fill="#f3ddb6"/>
+          <g fill="none" stroke="#1d3335" stroke-width="5" stroke-linejoin="round"><path d="M26 24h60v57h30M180 24h30v28h30v29h30"/></g>
+          <g fill="#1d3335"><circle cx="26" cy="24" r="7"/><circle cx="116" cy="81" r="7"/><circle cx="180" cy="24" r="7"/><circle cx="270" cy="81" r="7"/></g>
+          <g fill="#f17242" stroke="#1d3335" stroke-width="2"><circle cx="86" cy="24" r="6"/><circle cx="86" cy="81" r="6"/><circle cx="210" cy="24" r="6"/><circle cx="210" cy="52" r="6"/><circle cx="240" cy="52" r="6"/><circle cx="240" cy="81" r="6"/></g>
+          <path d="M150 11v83" stroke="#a58064" stroke-dasharray="4 4"/>
+          <g fill="#1d3335" font-size="17" font-weight="bold" font-family="monospace"><text x="25" y="71">9¢</text><text x="171" y="81">13¢</text></g>
+        </svg>
+        <h3><b>03</b> Count the corners</h3>
+        <p>Each step costs 1¢. A change of direction adds 2¢. Both examples travel five steps. The left one saves 4¢ with two fewer bends.</p>
+        <p>Connect every pair within budget to pass. Match or beat the gold target for a star. There’s no clock.</p>
+      </section>
+      <section>
+        <svg class="diagram" viewBox="0 0 304 105" aria-hidden="true">
+          <rect width="304" height="105" fill="#f3ddb6"/>
+          <g transform="rotate(-7 132 51)" stroke="#1d3335" stroke-width="2.5" stroke-linejoin="round">
+            <rect x="48" y="16" width="143" height="76" rx="4" fill="#153f3d"/>
+            <rect x="45" y="12" width="143" height="76" rx="4" fill="#fff5df"/>
+            <path d="M61 31h51m-51 9h27m-27 21h34" fill="none"/>
+            <path d="M108 65h21V33h39" stroke="#e07341" stroke-width="5" stroke-dasharray="5 6" fill="none"/>
+            <circle cx="108" cy="65" r="6" fill="#f77e45"/><circle cx="168" cy="33" r="6" fill="#f77e45"/>
+          </g>
+          <g transform="translate(205 5) rotate(12 22 44)" fill="#ffbd48" stroke="#1d3335" stroke-width="3" stroke-linejoin="round"><path d="M25 14l9 18 20 3-15 14 4 21-18-10L7 70l4-21-15-14 20-3z"/><path d="M44 76v10L26 76 9 86v-9" fill="#fa7544"/></g>
+        </svg>
+        <h3><b>04</b> Borrow a blueprint</h3>
+        <p>Hint draws one suggested wire in dashes. Press again to see another. Your layout stays put. A different solution may work just as well.</p>
+        <p>Pick any job in Orders. Each keeps its own draft and cheapest passing layout.</p>
+      </section>
+    </div>
+    <div class="endline controls-text">
+      <p><b>Keyboard</b> &nbsp; Tab to the board. Move with the arrows. Press <kbd>Enter</kbd> or <kbd>Space</kbd> on a pad or wire and use the arrows to draw. <kbd>Esc</kbd> puts it down. <kbd>Backspace</kbd> trims a step.</p>
+      <p>Use <kbd>Ctrl</kbd> or <kbd>⌘</kbd> with <kbd>Z</kbd> to undo. Add <kbd>Shift</kbd> to redo. Press <kbd>?</kbd> for this guide.</p>
+    </div>
+  </div>
+</dialog>
+<dialog id="reset" aria-labelledby="resetHeading">
+  <div class="dialog-head"><h2 id="resetHeading">Empty the order book?</h2><button class="exit" aria-label="Cancel" data-dismiss><span data-icon="close"></span></button></div>
+  <div class="inner">
+    <p>This will erase every Chip Shop draft, best layout and gold star saved here. It cannot be undone.</p>
+    <div class="endline"><button class="key" id="cancelReset" data-dismiss autofocus>Keep my work</button><button class="action" id="erase">Erase all jobs</button></div>
+  </div>
+</dialog>
+<dialog id="finish" aria-labelledby="finishHeading">
+  <div class="dialog-head"><div><div class="mini">Pier 7 Radio &amp; Repair</div><h2 id="finishHeading">Certificate of service</h2></div><button class="exit" aria-label="Close certificate" data-dismiss><span data-icon="close"></span></button></div>
+  <div class="inner">
+    <div id="finishGraphic"></div>
+    <h3 class="finish-title">The whole pier is humming.</h3>
+    <p>The night ferry pulls away. From the water you can see every light you fixed, right down to the little red one in the radio shop window.</p>
+    <div id="finishStats"></div>
+    <p id="finishCopy"></p>
+    <div class="endline"><button class="action" id="backToOrders">Open the order book <span data-icon="next"></span></button></div>
+  </div>
+</dialog>
+<noscript>Turn on JavaScript to play Chip Shop offline.</noscript>
+<script>
+(() => {
+'use strict'
+const $ = id => document.getElementById(id)
+const icon = name => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><use href="#i-' + name + '"/></svg>'
+document.querySelectorAll('[data-icon]').forEach(node => node.outerHTML = icon(node.dataset.icon))
+const two = n => String(n).padStart(2,'0')
+const letters = 'ABCDEFGH'
+const nets = [
+  {name:'coral circle', color:'#ff875f', shape:'<circle r="7"/>'},
+  {name:'yellow triangle', color:'#ffd359', shape:'<path d="M0-9 9 7H-9Z"/>'},
+  {name:'blue square', color:'#72e3f4', shape:'<rect x="-7" y="-7" width="14" height="14" rx="1"/>'},
+  {name:'lilac diamond', color:'#e0afff', shape:'<path d="M0-10 9 0 0 10-9 0Z"/>'},
+  {name:'cream cross', color:'#fff3cb', shape:'<path d="M-3-9h6v6h6v6H3v6h-6V3h-6v-6h6Z"/>'}
+]
+
+// Orthogonal waypoints double as the service manual's reference layouts.
+// Each foil price comes from the same copper calculation as the player's bill.
+const catalogue = [
+  {
+    title:'Pocket radio', place:'Bait stall', w:6, h:5, spare:5,
+    story:'The first boat leaves at five. The bait stall needs the shipping forecast before the kettle boils.',
+    reply:'A crackle, then the forecast. Light winds all morning. The kettle gives a whistle right on cue.',
+    signals:['Tuner','Dial lamp','Speaker'],
+    lines:['A1 D1 D2 F2','A3 C3 C5','D3 F3 F5'],
+    parts:'B2r E1u E4c A5u',
+    tip:'Drag between matching symbols, or tap a pad and each corner. No crossings.'
+  },
+  {
+    title:'Tide clock', place:'Slipway', w:6, h:5, spare:5,
+    story:'Somebody painted HIGH WATER on the wall last spring. This brass dial should give the boatyard a little more warning.',
+    reply:'The hand inches up. A row of freshly painted dinghies rolls clear of the incoming tide.',
+    signals:['Float switch','Motor','Chime'],
+    lines:['B2 B1 F1 F4 E4','A1 A5 D5 D3 C3','C2 E2 E3'],
+    parts:'B3u C4c F5r',
+    tip:'A long straight run can cost less than a short zigzag. Each bend adds 2¢.'
+  },
+  {
+    title:'Vacancy sign', place:'Dune motel', w:6, h:5, spare:4,
+    story:'The last bus gets in after dark. Seven feet of red glass are meant to tell the passengers there’s a warm bed upstairs.',
+    reply:'The letters blink on in sequence. A suitcase bumps up the wooden stairs.',
+    signals:['Transformer','Timer','Letter bank','Arrow'],
+    lines:['A1 A5 D5 D4','B2 B4 C4','C3 E3 E5 F5','C1 F1 F3'],
+    parts:'B1c D2u F4r',
+    tip:'A pad belongs to its own wire. Leave the lilac diamonds room along the roof.'
+  },
+  {
+    title:'Tape deck', place:'Skate rink', w:7, h:6, spare:4,
+    story:'There’s one good copy of the Friday night skate mix. The rink would like to hear side B just once before summer ends.',
+    reply:'The reels turn. Four skaters take the first corner together and the floorboards start to sing.',
+    signals:['Play head','Capstan','Bass boost','Counter'],
+    lines:['B2 F2 F5 C5','A4 A1 G1 G4','C3 E3 E4 D4','A5 B5 B6 G6'],
+    parts:'B3u C4r A6c G5u',
+    tip:'Try the outside pairs first. Tap a wire to cut it back to that hole.'
+  },
+  {
+    title:'Fare printer', place:'Ferry hut', w:7, h:6, spare:4,
+    story:'Two rolls of pink paper and a queue all the way to the ice machine. The ferry needs a ticket for every bicycle, too.',
+    reply:'The printer chatters through the queue. The final fare is one bicycle with a dog in the basket.',
+    signals:['Paper feed','Fare keys','Print head','Cutter','Bell'],
+    lines:['A2 C2 C1 F1','B3 B5 F5 F6','D2 G2 G4','A4 A6 D6','C3 F3 F4 D4'],
+    parts:'B1r C4c G5u E6c',
+    tip:'Five pairs this time. The cream crosses need a way around the part at C4.'
+  },
+  {
+    title:'Token meter', place:'Arcade', w:7, h:6, spare:4,
+    story:'The change machine has been paying out one token at a time, then taking a long rest. A crowd has gathered with quarters.',
+    reply:'Five brass tokens clatter into the tray. Seconds later the little mechanical horses are off and running.',
+    signals:['Coin gate','Hopper','Counter','Return lever'],
+    lines:['D2 B2 B5 F5 F3','A6 G6 G2 E2','C3 C4 E4 E3','A3 A1 G1'],
+    parts:'D3c A5r A4u',
+    tip:'The middle pair has to bend around the capacitor. Make a pocket for it.'
+  },
+  {
+    title:'Deck pager', place:'Boat club', w:7, h:6, spare:3,
+    story:'The lunch bell can’t compete with a dozen outboard motors. The cook wants a buzzer that clips to a life jacket.',
+    reply:'A dozen pockets buzz in unison. Twelve bowls of chowder are gone before the crackers go soft.',
+    signals:['Receiver','Tone filter','Buzzer','Battery'],
+    lines:['A1 A4 C4 C2 F2','B3 B1 G1 G3 E3','D3 D5 B5 B6','E4 G4 G6 D6'],
+    parts:'A6c C6u F5r E5u',
+    tip:'A pad tucked inside another route may need an exit along the rim.'
+  },
+  {
+    title:'Weather fax', place:'Airstrip', w:8, h:7, spare:3,
+    story:'The mail plane is waiting on a chart. Yesterday’s rain came out as a long blue stripe down the middle of the ocean.',
+    reply:'Isobars curl into shape on the damp paper. The mail sacks go aboard and the propeller spins up.',
+    signals:['Aerial','Sync pulse','Paper drum','Stylus','Dryer'],
+    lines:['B3 B1 H1 H6 F6','A1 A7 E7 E5 C5','C3 C2 G2 G5 F5','C4 E4 E3 F3','B4 B6 D6'],
+    parts:'D3u H7c F4r G7r',
+    tip:'Two routes can travel side by side. Save the top and bottom edges for the long runs.'
+  },
+  {
+    title:'Fog signal', place:'Breakwater', w:8, h:7, spare:3,
+    story:'When the fog rolls in, the end of the pier disappears first. A low note every twenty seconds points the fishing boats home.',
+    reply:'A deep note rolls out over the bay. Somewhere in the white, three short whistles answer.',
+    signals:['Mist sensor','Oscillator','Horn relay','Timer','Pilot lamp'],
+    lines:['A2 D2 D5 B5 B6','C3 B3 B4 A4 A7 E7 E6','F6 H6 H1 C1','F3 F2 G2 G5 E5','E2 E4 F4'],
+    parts:'A1c C4u D6c G7r A3r',
+    tip:'Look for trapped pads. The triangle at C3 and the square at C1 need different ways out.'
+  },
+  {
+    title:'Beacon relay', place:'North light', w:8, h:7, spare:2,
+    story:'The lighthouse still turns by clockwork. A new relay will light its spare bulb the instant the first one goes dark.',
+    reply:'A white beam sweeps across the shop window. For the first time in weeks the keeper sits down with a book.',
+    signals:['Main bulb','Test switch','Backup lamp','Lens motor','Watch bell'],
+    lines:['A1 A6 C6 C3 E3 E5 F5','B4 B1 C1','D4 D6 G6 G2 F2 F4','D2 D1 H1 H5','H6 H7 C7'],
+    parts:'B5r C2c E2u A7u',
+    tip:'The last board is a tight fit. The circle at A1 needs the left edge all to itself.'
+  }
+]
+function bill(path) {
+  let bends = 0
+  for (let i=2;i<path.length;i++) if (path[i]-path[i-1] !== path[i-1]-path[i-2]) bends++
+  const steps = Math.max(0,path.length-1)
+  return {steps,bends,cost:steps+2*bends}
+}
+function compile(job) {
+  const pos = address => letters.indexOf(address[0]) + (Number(address[1])-1)*job.w
+  const solution = job.lines.map(line => {
+    const points = line.split(' ').map(pos)
+    const result = [points[0]]
+    for (let i=1;i<points.length;i++) {
+      const diff = points[i] - points[i-1]
+      const unit = Math.abs(diff)%job.w === 0 ? job.w : 1
+      for (let j=1;j<=Math.abs(diff)/unit;j++) result.push(points[i-1]+j*unit*Math.sign(diff))
+    }
+    return result
+  })
+  const pads = new Map(), parts = new Map()
+  solution.forEach((path,n) => {
+    pads.set(path[0],n)
+    pads.set(path[path.length-1],n)
+  })
+  job.parts.split(' ').forEach(part => parts.set(pos(part),part[2]))
+  const foil = solution.reduce((sum,path) => sum+bill(path).cost,0)
+  return {...job,pads,parts,solution,foil,limit:foil+job.spare}
+}
+const jobs = catalogue.map(compile)
+const total = jobs.length
+const coffee = '#1d3335', cream = '#fff5db', red = '#f87843', amber = '#ffc54f', turquoise = '#66b6a3', shady = '#356460', pale = '#e9c899'
+const repeat = (count,fn) => Array.from({length:count},(_,i)=>fn(i)).join('')
+const rect = (x,y,w,h,fill,r=2,s=2.8) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke-width="${s}"/>`
+const circle = (x,y,r,fill,s=2.8) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke-width="${s}"/>`
+const line = (d,fill='none',s=2.8) => `<path d="${d}" fill="${fill}" stroke-width="${s}"/>`
+const label = (x,y,size,words,fill=coffee) => `<text x="${x}" y="${y}" font-family="ui-monospace,monospace" font-size="${size}" text-anchor="middle" stroke="none" fill="${fill}" font-weight="900">${words}</text>`
+const vents = (x,y,n,pitch,width,h,fill=coffee) => repeat(n,i => rect(x+i*pitch,y,width,h,fill,width/2,0))
+const knob = (x,y,r,fill=cream,tilt=20) => `<g transform="translate(${x} ${y}) rotate(${tilt})">${circle(0,0,r,fill)}${circle(0,0,r*.58,pale,1.3)}${line('M0 '+(-r+1)+'v'+r,'none',2)}</g>`
+const sparkle = (x,y,s=1) => `<g transform="translate(${x} ${y}) scale(${s})">${line('M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z',amber,1.9)}</g>`
+function art(i,small=false) {
+  const outer = (screen,description) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${small?'54 0 218 162':'0 0 330 162'}" role="img" aria-label="${description}" stroke="${coffee}" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g stroke="none">
+      <path d="M75 132a75 64 0 1 1 151-27v27z" fill="#ffe2a1"/>
+      <circle cx="209" cy="68" r="52" fill="url(#dots)" opacity=".55"/>
+      <path d="M35 126h260v5H35zM65 136h198v4H65z" fill="#cfceb0"/>
+      <ellipse cx="168" cy="140" rx="96" ry="7" fill="url(#hatch)" opacity=".72"/>
+    </g>
+    ${small?'':sparkle(40,61,.96)+sparkle(280,84,.75)+sparkle(298,40,.5)+line('M41 100h20m-29 6h13m210-74h10m-5-5v10','none',2)}
+    <g>${screen}</g>
+  </svg>`
+  switch(i) {
+    case 0:
+      return outer(
+        line('M206 50 259 8','none',4)+line('M230 32 259 8', 'none',1.5)+circle(259,8,2,red,2)+
+        line('M94 51V32q0-12 11-12h75q11 0 11 12v18h-8V33q0-5-5-5h-71q-5 0-5 5v18Z',shady)+
+        rect(94,132,22,10,coffee,3)+rect(208,132,22,10,coffee,3)+
+        rect(91,44,154,91,shady,10)+rect(78,44,157,91,red,10)+
+        line('M87 52h133','none',1.7)+
+        rect(86,58,140,66,cream,6)+rect(93,64,68,54,pale,4,2)+
+        circle(127,91,24,shady,2)+circle(127,91,19,'url(#dots)',0)+
+        repeat(8,n=>line('M100 '+(71+n*5.7)+'h54','none',3.3))+
+        rect(170,65,49,21,coffee,2)+rect(174,69,41,12,turquoise,1,0)+
+        vents(177,70,9,4,1.5,4)+rect(200,68,2,13,amber,0,0)+
+        knob(183,104,11,amber,-36)+knob(208,104,9,cream,40)+
+        rect(201,38,12,6,cream,1,2)+rect(92,126,37,5,coffee,2,0),
+        'A persimmon pocket radio with a hinged handle, gold tuning knob and telescoping aerial.')
+    case 1:
+      return outer(
+        line('M115 117l-12 21h123l-12-21Z',shady)+rect(95,134,139,8,pale,3)+
+        circle(174,75,61,shady)+circle(163,75,61,amber)+circle(163,75,51,pale)+circle(163,75,46,cream,2)+
+        repeat(24,n=>`<g transform="rotate(${n*15} 163 75)">${line('M163 33v'+(n%3===0?8:4),'none',n%3===0?2.7:1.3)}</g>`)+
+        line('M128 85q9-8 18 0t18 0 18 0 17 0v5q-18 25-35 22-24 0-36-27Z',turquoise,1.8)+
+        line('M142 96q5-4 11 0t11 0 11 0 11 0','none',1.5)+
+        label(163,51,9,'HIGH')+label(163,105,8,'LOW')+
+        line('M154 80l39-31-26 31-9 5z',red,2)+circle(163,75,5,amber,2)+
+        knob(237,73,9,cream,15)+line('M78 80q7-4 14 0m-21 8q7-4 14 0','none',2),
+        'A brass tide clock, with a red needle climbing above painted waves.')
+    case 2:
+      return outer(
+        rect(124,76,15,62,turquoise)+rect(198,76,15,62,turquoise)+
+        rect(104,135,125,7,shady,2)+
+        line('M77 46l160-16 13 64-160 17Z',shady)+line('M71 38l159-16 13 64-159 17Z',red)+
+        line('M78 44l147-15 10 51-146 15Z',coffee,2)+
+        `<g transform="rotate(-6 158 65)">${label(157,58,12,'✦  MOTEL  ✦',amber)}${label(157,79,22,'VACANCY','#ff967d')}</g>`+
+        repeat(10,k=>circle(89+14*k,40-1.42*k,1.85,cream,0))+
+        line('M115 102h102V91l38 20-38 20v-11H115Z',amber)+
+        repeat(8,k=>circle(128+13*k,111,2.4,cream,1.5))+
+        sparkle(91,29,1.2),'A slanted red motel sign with a glowing yellow arrow and a row of tiny bulbs.')
+    case 3:
+      return outer(
+        rect(89,34,162,100,shady,8)+rect(78,40,162,100,pale,7)+
+        rect(84,46,150,87,cream,4,1.6)+rect(94,53,95,58,coffee,4)+
+        line('M101 103V65l8-6h65l8 6v38Z',turquoise,1.6)+
+        rect(106,66,70,25,cream,5,1.7)+rect(120,74,42,10,coffee,1,1.2)+
+        repeat(2,k=>circle(119+44*k,79,8,amber,2)+circle(119+44*k,79,3,cream,1.5))+
+        line('M113 103l6-8h45l6 8',pale,1.7)+
+        repeat(6,k=>rect(95+16*k,116,14,12,k===0?red:k===2?turquoise:pale,1,1.6))+
+        rect(196,55,31,20,amber,2,2)+line('M210 72l9-12','none',2)+
+        knob(211,91,11,red,-30)+vents(198,111,5,6,3,15)+
+        line('M59 55v-28l24-6v22')+circle(54,55,5,coffee)+circle(78,43,5,coffee)+
+        line('M245 28V12l12-3')+circle(241,28,4,coffee),
+        'A portable cream cassette recorder playing a teal tape, with little musical notes.')
+    case 4:
+      return outer(
+        line('M92 76l22-27h111l20 30v57H92Z',shady)+
+        line('M121 71V26q0-13 13-13h56q13 0 13 13v43Z','#ffc1a8')+
+        line('M127 20h70M129 54h66M129 60h66','none',1.6)+label(162,35,12,'FERRY')+label(162,47,9,'ONE WAY')+
+        rect(83,71,153,66,turquoise,7)+rect(97,66,125,10,coffee,4)+
+        rect(91,84,86,42,cream,4)+
+        repeat(3,r=>repeat(5,k=>rect(96+15.5*k,89+11*r,12,8,k===4?red:pale,2,1.6)))+
+        rect(184,84,43,20,coffee,4)+label(205,98,14,'25¢','#a4e7b0')+
+        knob(204,119,10,amber,35)+line('M236 87l19-20','none',5)+circle(256,65,8,red),
+        'A turquoise ticket printer with an orange lever and a fresh pink ferry ticket.')
+    case 5:
+      return outer(
+        rect(112,16,120,126,shady,11)+rect(101,16,118,126,amber,11)+
+        rect(108,23,104,109,red,7,2)+rect(115,31,90,35,cream,4,2)+label(160,47,15,'TOKENS')+label(160,59,9,'5 FOR 25¢')+
+        rect(119,74,81,40,pale,5)+rect(133,81,8,24,coffee,3,1.6)+
+        knob(175,94,15,turquoise,45)+rect(127,120,67,13,coffee,4)+
+        repeat(3,k=>circle(139+22*k,132,9,amber,1.6)+circle(139+22*k,132,5,'none',1))+
+        repeat(3,k=>rect(228,135-6*k,30,6,amber,3,1.6))+
+        circle(243,113,13,amber,2)+label(243,118,14,'★')+sparkle(81,82,.83),
+        'A red and yellow token dispenser with a handful of brass arcade tokens.')
+    case 6:
+      return outer(
+        line('M121 48V29q0-10 10-10h64q10 0 10 10v17h-10V32q0-4-4-4h-56q-4 0-4 4v16Z',shady)+
+        rect(103,46,137,90,shady,12)+rect(92,46,137,90,cream,12)+
+        rect(103,57,114,31,coffee,5)+label(154,79,19,'LUNCH',amber)+circle(202,72,5,red,1.5)+
+        vents(111,98,12,6,3,25)+rect(190,98,22,23,red,5)+
+        line('M86 46l-12-12M78 58l-17-4M83 69l-18 6M242 44l12-14M247 54l17-4M247 67l17 6','none',3)+
+        line('M222 136q35-2 37-30t16-10','none',4)+circle(278,97,5,red),
+        'A cream pager buzzing on its belt clip with LUNCH lit in amber.')
+    case 7:
+      return outer(
+        line('M86 58l31-31h116l20 28v73l-22 12H86Z',shady)+
+        rect(78,53,154,86,pale,6)+rect(85,59,139,72,cream,4,1.8)+
+        rect(95,63,118,13,coffee,3)+
+        line('M106 69 98 21l8 3 6-5 7 3 7-5 8 4 9-5 9 4 8-4 9 5 10-4 8 4 11-4 7 52Z','#f8efd3',2)+
+        line('M108 38q12-12 23-3t31 0q14-7 29-3M110 52q15-9 30-1t25-2 29-1M115 62q14-6 28 0t24-1 27-1','none',1.4)+
+        circle(152,36,7,'none',1.3)+label(152,39,9,'L')+
+        rect(97,91,63,24,coffee,3)+line('M101 105h10l4-8 5 12 7-7h27','none',2).replace('<path','<path stroke="#bce291"')+
+        knob(181,104,13,amber,-28)+circle(208,99,5,red,1.7)+circle(208,112,4,turquoise,1.7)+
+        vents(237,69,3,4,2,38),
+        'A weather chart scrolling out of a beige facsimile machine with a little green waveform.')
+    case 8:
+      return outer(
+        rect(131,89,61,48,turquoise,5)+rect(103,128,121,13,shady,4)+
+        rect(85,50,82,56,shady,8)+rect(94,54,64,48,turquoise,8)+
+        vents(98,63,7,6,3,29)+
+        line('M148 54q44 0 76-36v119q-31-36-76-36Z',amber)+
+        line('M157 66q39-3 59-26M157 88q38 2 59 23','none',1.7)+
+        '<ellipse cx="224" cy="77" rx="24" ry="60" fill="#f87843" stroke-width="3"/><ellipse cx="224" cy="77" rx="16" ry="48" fill="#1d3335" stroke-width="2"/>'+
+        '<ellipse cx="221" cy="77" rx="7" ry="23" fill="#ffc54f" stroke-width="2"/>'+
+        line('M256 59q10 17 0 34M266 48q17 29 0 56M277 37q24 40 0 78','none',3.2)+
+        circle(161,117,6,red,1.8),
+        'A brass foghorn with a scarlet bell and a rumble of sound waves over the water.')
+    default:
+      return outer(
+        line('M26 40l116 11v17L26 85ZM304 28 189 52v14l115 8Z','#ffcf59',0)+
+        line('M66 110h56m80 0h62M42 117h62m117 0h67','none',1.4)+
+        line('M138 60h52l14 78h-79Z',cream)+
+        line('M134 83h60l4 24h-68Z',red,2)+
+        rect(130,32,68,40,shady,3)+rect(137,37,54,29,amber,1)+
+        line('M155 37v29m18-29v29','none',2)+circle(164,51,6,cream,1.5)+
+        line('M123 32 164 10l42 22Z',red)+line('M164 10V4','none',3)+
+        rect(120,68,88,8,shady,3)+rect(156,116,17,22,shady,4)+
+        line('M77 141l13-12 14-1 7-9 21 5 10 17ZM189 142l17-23 13 5 7-2 15 13 14 7Z',turquoise)+
+        line('M48 91q7-4 14 0t14 0 14 0M226 98q7-4 14 0t14 0 14 0','none',1.8)+sparkle(239,38,.78),
+        'The red-striped lighthouse sending twin golden beams over the breakwater.')
+  }
+}
+
+// A draft and the cheapest accepted layout are kept separately for each order.
+const storeKey = 'pier7.chip-shop.layouts.v1'
+const blank = job => job.signals.map(()=>[])
+const copy = paths => paths.map(path=>path.slice())
+const shape = paths => JSON.stringify(paths.map(path=>path.length>1 ? path : []))
+const inside = (job,p) => Number.isInteger(p) && p>=0 && p<job.w*job.h
+const adjacent = (job,a,b) => Math.abs(a%job.w-b%job.w)+Math.abs(Math.floor(a/job.w)-Math.floor(b/job.w))===1
+function connected(job,path) {
+  return path.length>1 && job.pads.has(path[path.length-1]) && job.pads.get(path[path.length-1])===job.pads.get(path[0])
+}
+function tally(job,paths) {
+  const values = paths.map(bill)
+  const linked = paths.filter(path=>connected(job,path)).length
+  const cost = values.reduce((n,value)=>n+value.cost,0)
+  const steps = values.reduce((n,value)=>n+value.steps,0)
+  const bends = values.reduce((n,value)=>n+value.bends,0)
+  const passed = linked===paths.length && cost<=job.limit
+  return {linked,values,cost,steps,bends,passed}
+}
+function valid(job,paths) {
+  if (!Array.isArray(paths) || paths.length!==job.signals.length) return false
+  const used = new Set()
+  return paths.every((path,n)=>{
+    if (!Array.isArray(path) || path.length>job.w*job.h) return false
+    if (path.length && job.pads.get(path[0])!==n) return false
+    for (let k=0;k<path.length;k++) {
+      const p=path[k]
+      if (!inside(job,p) || used.has(p) || job.parts.has(p)) return false
+      if (k && !adjacent(job,p,path[k-1])) return false
+      if (job.pads.has(p) && (job.pads.get(p)!==n || (k!==0 && k!==path.length-1))) return false
+      used.add(p)
+    }
+    return true
+  })
+}
+function fresh() {
+  return {v:1,current:0,audio:false,orders:jobs.map(job=>({draft:blank(job),best:null}))}
+}
+let writable=true
+function read() {
+  const data = fresh()
+  let raw
+  try { raw=localStorage.getItem(storeKey) }
+  catch { writable=false;return data }
+  if (!raw) return data
+  let old
+  try { old=JSON.parse(raw) } catch { return data }
+  if (old?.v!==1 || !Array.isArray(old.orders)) return data
+  if (Number.isInteger(old.current) && jobs[old.current]) data.current=old.current
+  data.audio=old.audio===true
+  jobs.forEach((job,i)=>{
+    const rec=old.orders[i], dest=data.orders[i]
+    if (valid(job,rec?.draft)) dest.draft=rec.draft
+    if (valid(job,rec?.best) && tally(job,rec.best).passed) dest.best=rec.best
+    const draft=tally(job,dest.draft)
+    if (draft.passed && (!dest.best || draft.cost<tally(job,dest.best).cost)) dest.best=copy(dest.draft)
+  })
+  return data
+}
+let data=read()
+function save() {
+  try {
+    localStorage.setItem(storeKey,JSON.stringify(data))
+    writable=true
+  } catch { writable=false }
+  $('saveState').innerHTML=icon(writable?'disk':'alert')+(writable?'Saved locally':'Session only')
+  $('saveState').title=writable?'Your drafts and records are saved in this browser.':'Local storage is unavailable. Keep this window open to keep playing.'
+}
+let audioContext=null
+function soundUI() {
+  $('sound').innerHTML=icon(data.audio?'volume':'mute')
+  $('sound').setAttribute('aria-pressed',String(data.audio))
+  $('sound').title=data.audio?'Turn sound off':'Turn sound on'
+}
+function unlockSound() {
+  if (!data.audio) return
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext
+    if (!audioContext) audioContext = new Audio()
+    if (audioContext.state==='suspended') audioContext.resume().catch(()=>{})
+  } catch {
+    data.audio=false
+    soundUI()
+    $('sound').title='Audio unavailable'
+  }
+}
+function chirp(freq,duration=.08,wait=0,volume=.032) {
+  if (!data.audio || !audioContext) return
+  try {
+    const osc=audioContext.createOscillator(), gain=audioContext.createGain()
+    const start=audioContext.currentTime+wait
+    osc.type='triangle'
+    osc.frequency.setValueAtTime(freq,start)
+    gain.gain.setValueAtTime(.0001,start)
+    gain.gain.exponentialRampToValueAtTime(volume,start+.007)
+    gain.gain.exponentialRampToValueAtTime(.0001,start+duration)
+    osc.connect(gain).connect(audioContext.destination)
+    osc.start(start)
+    osc.stop(start+duration+.01)
+  } catch {}
+}
+function chime() {
+  ;[392,493.88,587.33,783.99].forEach((freq,i)=>chirp(freq,.33,i*.08,.052))
+}
+const historyByJob=jobs.map(()=>({past:[],future:[]}))
+let index=data.current, job=jobs[index], routes=copy(data.orders[index].draft)
+let active=-1, hint=-1, cursor=0, drag=null, hover=-1, notice='', isError=false
+const pitch=66, originX=59, originY=57
+const xy = p => [originX+(p%job.w)*pitch, originY+Math.floor(p/job.w)*pitch]
+const locationOf = p => letters[p%job.w]+(1+Math.floor(p/job.w))
+const last = arr => arr[arr.length-1]
+const addressOf = path => path.map(p=>xy(p).join(',')).join(' ')
+const colorOf = n => nets[n].color
+const padInk='#132f30'
+function medallion(n) {
+  return `<svg viewBox="-21 -21 42 42" aria-hidden="true"><circle r="18.5" fill="${colorOf(n)}" stroke="${padInk}" stroke-width="3"/><g fill="${padInk}">${nets[n].shape}</g></svg>`
+}
+function screw(x,y,a) {
+  return `<g transform="translate(${x} ${y}) rotate(${a})" stroke="#0d3b35">${circle(0,0,10,'#dab068',2.5)}${circle(0,0,7,'#ebd593',1.2)}${line('M-5 0H5','none',2.8)}</g>`
+}
+function component(type,p) {
+  const [x,y]=xy(p)
+  let piece
+  if (type==='r') {
+    piece=line('M-24 0H24','none',6).replace('<path','<path stroke="#d7cc9d"')+
+       circle(-24,0,4.5,'#c7ae70',1.8)+circle(24,0,4.5,'#c7ae70',1.8)+
+       rect(-17,-9,34,18,'#e6bc81',5,2.3)+
+       rect(-11,-9,4,18,'#aa4b31',0,0)+rect(-3,-9,4,18,'#213d38',0,0)+rect(7,-9,4,18,'#a96229',0,0)+
+       rect(-13,-6,25,2,'#fff2b88a',0,0)
+  } else if (type==='u') {
+    piece=rect(-23,-17,46,34,'#0c382f',3,0)+
+      repeat(4,k=>rect(-23,-15+9*k,46,5.2,'#d4c38e',1,1.3))+
+      rect(-16,-20,32,40,'#102326',4,2)+rect(-15,-19,30,34,'#30434a',3,0)+
+      rect(-12,-17,24,2.2,'#67736c',1,0)+
+      line('M-6-20a6 6 0 0 0 12 0','#102526',1)+
+      circle(-10,10,1.8,'#beccaa',0)+label(0,5,10,'IC','#d2d3ac')
+  } else {
+    piece=circle(0,0,21,'#c6af71',2.5)+circle(0,1,18,'#20343d',2)+
+      circle(0,-3,16,'#57727a',2)+circle(0,-3,12,'#bec9be',2)+
+      line('M-7-8 7 2M-7 2 7-8','none',1.5)+line('M-14 8l6 5','none',2.5).replace('<path','<path stroke="#f1c858"')
+  }
+  return `<g transform="translate(${x} ${y})" stroke="#102d2b" stroke-linecap="round" stroke-linejoin="round"><rect x="-25" y="-25" width="50" height="50" rx="6" stroke="#a9cdb0" opacity=".66" stroke-dasharray="7 3" fill="#326e5a" stroke-width="1.5"/><g transform="translate(0 3)" opacity=".34">${type==='c'?circle(0,0,21,'#062522',0):rect(-20,-14,40,30,'#062522',4,0)}</g>${piece}</g>`
+}
+function panel() {
+  const w=(job.w-1)*pitch+118, h=(job.h-1)*pitch+132
+  const m=w/2, bottom=h-21, right=w-3
+  const frame=`M17 3H${right-14}L${right} 17V${bottom-14}l-14 14H${m+83}v12l-5 5H${m-78}l-5-5v-12H17L3 ${bottom-14}V17Z`
+  let lanes=''
+  for (let c=0;c<job.w;c++) {
+    const x=originX+c*pitch
+    lanes+=label(x,21,11,letters[c],'#c6dfbd')
+    lanes+=line(`M${x} ${originY}v${(job.h-1)*pitch}`,'none',1)
+  }
+  for (let r=0;r<job.h;r++) {
+    const y=originY+r*pitch
+    lanes+=label(18,y+4,11,String(r+1),'#c6dfbd')
+    lanes+=line(`M${originX} ${y}h${(job.w-1)*pitch}`,'none',1)
+  }
+  const inW=(job.w-1)*pitch,inH=(job.h-1)*pitch
+  let vias='',parts='',copper=''
+  for (let p=0;p<job.w*job.h;p++) {
+    const [x,y]=xy(p)
+    if (job.parts.has(p)) parts+=component(job.parts.get(p),p)
+    else if (!job.pads.has(p)) {
+      vias+=`<g transform="translate(${x} ${y})"><circle r="8.5" fill="#0d3c36"/><circle r="6.9" fill="#c6a969"/><circle r="5.3" fill="#ebcf8e"/><circle r="3.85" fill="#103f38"/><path d="M-1.6 2.2h3.2" stroke="#357366" stroke-width="1.1"/></g>`
+    }
+    if (p%job.w<job.w-1 && Math.floor(p/job.w)<job.h-1) {
+      copper+=`<path d="M${x+30} ${y+33}h6m-3-3v6" stroke="#a4cf9d" opacity=".5" stroke-width="1.2"/>`
+    }
+  }
+  const fingers=repeat(14,k=>{
+    const x=m-74+k*10.75
+    return rect(x,bottom-9,7.8,24,'#edbb61',1.3,0)+rect(x+1.25,bottom-7,1.6,20,'#ffe093',.4,0)+
+      line(`M${x+3.9} ${bottom-9}v-4`,'none',1.7)
+  })
+  const edge=repeat(3,k=>{
+    const a=11+4*k
+    return line(`M${a+23} ${bottom-a}h${m-140}l7 7h15 M${w-a-23} ${bottom-a}h-${m-140}l-7 7h-15 M${w-a} 40v${bottom-93}l-8 8v9 M33 ${a}h10l10 10h${w-121}l9-10h20`,'none',1.4)
+  })
+  $('pcb').setAttribute('viewBox',`0 0 ${w} ${h+4}`)
+  $('pcb').setAttribute('aria-label',`${job.title} circuit board, ${job.w} columns by ${job.h} rows. ${job.solution.map((path,n)=>nets[n].name+' at '+locationOf(path[0])+' and '+locationOf(last(path))).join('. ')}.`)
+  $('pcb').innerHTML=`
+    <defs>
+      <linearGradient id="plating" x2="0.75" y2="1"><stop stop-color="#217562"/><stop offset="1" stop-color="#145144"/></linearGradient>
+      <pattern id="pcbgrain" patternUnits="userSpaceOnUse" width="6" height="6"><circle cx="2" cy="2" r=".65" fill="#cae7bc" opacity=".13"/><circle cx="5" cy="5" r=".5" fill="#092f2b" opacity=".18"/></pattern>
+    </defs>
+    <g stroke="#132e2e" stroke-width="3.3" stroke-linejoin="round">
+      <path d="${frame}" fill="#082f2b" transform="translate(0 5)"/>
+      <path d="${frame}" fill="url(#plating)"/>
+      <path d="${frame}" fill="url(#pcbgrain)" stroke="none"/>
+      <path d="M7 ${bottom-17}V19L19 7H${right-16}l11 11" stroke="#64a684" fill="none" stroke-width="2.5"/>
+      <path d="M7 ${bottom-16}l12 12H${m-88}m176 0H${w-19}l12-12V21" stroke="#0c4239" fill="none" stroke-width="2.5"/>
+    </g>
+    <g stroke="#a2c293" opacity=".35" fill="none">${edge}</g>
+    <g stroke="#cdab65">${fingers}</g>
+    <g stroke="#8eb593" opacity=".73" fill="none" stroke-dasharray="3 5">${lanes}</g>
+    <rect x="29" y="27" width="${inW+60}" height="${inH+60}" rx="7" stroke="#bad9ab" stroke-width="1.3" opacity=".52" fill="none"/>
+    <path d="M29 42V27h15M${w-44} 27h15v15M29 ${bottom-40}v16h15M${w-44} ${bottom-24}h15v-16" stroke="#c3deb0" fill="none" stroke-width="2.4"/>
+    ${screw(19,18,-34)+screw(w-19,18,33)+screw(19,bottom-17,21)+screw(w-19,bottom-17,-41)}
+    ${rect(39,bottom-20,73,14,'#145447',1,0)+label(75,bottom-9,11,'CS–'+two(index+1)+' A','#c5dcac')}
+    ${rect(w-115,bottom-20,71,14,'#154e42',1,0)+label(w-80,bottom-9,10,'PIER 7','#c5dcac')}
+    ${copper}${vias}${parts}
+    <g id="circuit"></g><g id="pointerLayer" fill="none" pointer-events="none"></g>`
+}
+function mark(p) {
+  const [x,y]=xy(p)
+  return `<path d="M${x-26} ${y-13}v-13h13m26 0h13v13m0 26v13h-13m-26 0h-13v-13" stroke-linecap="round"/>`
+}
+function estimate() {
+  if (drag || active<0 || hover<0 || hint>=0) return ''
+  const path=routes[active], from=last(path)
+  if (path.includes(hover)) return ''
+  const [x,y]=xy(from), [u,v]=xy(hover)
+  if (x!==u && y!==v) return ''
+  const jump=Math.sign(hover-from)*(x===u?job.w:1)
+  const preview=path.slice()
+  for (let p=from+jump;p!==hover+jump;p+=jump) {
+    if (obstacle(p) || path.includes(p) || (p!==hover && job.pads.has(p))) return ''
+    preview.push(p)
+  }
+  const extra=bill(preview).cost-bill(path).cost
+  const expensive=tally(job,routes).cost+extra>job.limit
+  const tint=expensive?'#ff8b67':colorOf(active)
+  const dx=Math.sign(u-x), dy=Math.sign(v-y)
+  const gap=job.pads.has(hover)?24:12
+  const sx=x+dx*gap, sy=y+dy*gap, ex=u-dx*gap, ey=v-dy*gap
+  const tagX=u+(dx===0?(u>originX+pitch*job.w/2?-43:43):0)
+  const tagY=v+(dx===0?0:job.pads.has(hover)?-32:-24)
+  return `<g stroke="#102d2b">
+    <path d="M${sx} ${sy}L${ex} ${ey}" stroke="${tint}" stroke-dasharray="3 7" stroke-width="5" stroke-linecap="round" opacity=".92"/>
+    ${rect(tagX-20,tagY-10,40,20,tint,5,1.8)}${label(tagX,tagY+4,12,'+'+extra+'¢')}
+  </g>`
+}
+function pointerMarks() {
+  $('pointerLayer').innerHTML=`<g class="focus-mark" stroke="#fffeda" stroke-width="3">${mark(cursor)}</g>`+
+    (hover>=0 && !drag && !job.parts.has(hover)?`<g stroke="#e4f6c0" opacity=".85" stroke-width="2.4">${mark(hover)}</g>`:'')+estimate()
+}
+function pad(p,n) {
+  const [x,y]=xy(p)
+  const selected=active===n, closed=connected(job,routes[n])
+  const color=colorOf(n)
+  return `<g transform="translate(${x} ${y})">
+    ${selected?`<circle class="pulse" r="26.2" fill="none" stroke="${color}" stroke-width="2.6" stroke-dasharray="8 4"/>`:''}
+    <circle cy="3" r="22.4" fill="#0b332f" opacity=".86"/>
+    <circle r="21.4" fill="${closed?'#fff5ce':'#c6b577'}" stroke="#102d2b" stroke-width="2.6"/>
+    <circle r="17.5" fill="${color}" stroke="${padInk}" stroke-width="2"/>
+    <path d="M-13-6Q-8-16 3-14" stroke="#fff" opacity=".64" fill="none" stroke-width="2" stroke-linecap="round"/>
+    <g fill="${padInk}">${nets[n].shape}</g>
+    ${closed?'<circle cx="14" cy="-14" r="7" fill="#fff7d4" stroke="#102d2b" stroke-width="1.6"/><path d="m11-14 2 2 4-5" fill="none" stroke="#0f5945" stroke-width="2.2" stroke-linecap="round"/>':''}
+  </g>`
+}
+function redraw() {
+  let drawn='',pads=''
+  routes.forEach((path,n)=>{
+    if (path.length<2) return
+    const points=addressOf(path),color=colorOf(n),closed=connected(job,path)
+    const [tx,ty]=xy(last(path))
+    drawn+=`<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="${points}" stroke="#0a332d" stroke-width="20" transform="translate(0 2)" opacity=".65"/>
+      <polyline points="${points}" stroke="#132f30" stroke-width="17"/>
+      <polyline points="${points}" stroke="${color}" stroke-width="12.5"/>
+      <polyline points="${points}" stroke="#fff9dc" stroke-width="2.8" transform="translate(0 -3)" opacity=".42"/>
+      ${closed?`<polyline class="trace-light" points="${points}" stroke="#fffce5" stroke-width="3.4" opacity=".85"/>`:
+        `<circle cx="${tx}" cy="${ty}" r="11" stroke="${padInk}" stroke-width="2.4" fill="${color}"/><circle cx="${tx}" cy="${ty}" r="4" fill="${padInk}"/>`}
+    </g>`
+  })
+  if (active>=0) {
+    const head=last(routes[active])
+    const [x,y]=xy(head)
+    if (routes[active].length>1) drawn+=`<circle class="pulse" cx="${x}" cy="${y}" r="17" stroke="${colorOf(active)}" fill="none" stroke-width="2.5"/>`
+    for (const p of [head-1,head+1,head-job.w,head+job.w]) {
+      if (!inside(job,p) || !adjacent(job,p,head) || job.pads.has(p) || job.parts.has(p) || routes.some(path=>path.includes(p))) continue
+      const [x2,y2]=xy(p)
+      drawn+=`<circle cx="${x2}" cy="${y2}" r="13.5" stroke="${colorOf(active)}" opacity=".88" stroke-width="2.2" fill="none"/>`
+    }
+  }
+  if (hint>=0) {
+    const points=addressOf(job.solution[hint])
+    drawn+=`<g stroke-linecap="round" stroke-linejoin="round" fill="none"><polyline points="${points}" stroke="#132d2b" stroke-width="11" opacity=".75"/><polyline class="ghost" points="${points}" stroke="${colorOf(hint)}" stroke-width="6.5"/></g>`
+  }
+  job.pads.forEach((n,p)=>{ pads+=pad(p,n) })
+  $('circuit').innerHTML=drawn+pads
+  pointerMarks()
+}
+
+function bookStats() {
+  let passed=0,stars=0,cost=0
+  data.orders.forEach((entry,k)=>{
+    if (!entry.best) return
+    const price=tally(jobs[k],entry.best).cost
+    passed++
+    cost+=price
+    if (price<=jobs[k].foil) stars++
+  })
+  return {passed,stars,cost}
+}
+function setNote(message,mode='') {
+  const box=$('note')
+  if (box.textContent===message && box.dataset.mode===mode) return
+  box.dataset.mode=mode
+  box.className='note '+mode
+  box.innerHTML=icon(mode==='bad'?'alert':mode==='happy'?'check':mode==='hint'?'hint':'tip')+'<span></span>'
+  box.lastElementChild.textContent=message
+}
+function say(message='',error=false) {
+  notice=message
+  isError=error
+}
+function headsUp(report) {
+  if (report.passed) {
+    const award=report.cost<=job.foil?'Gold star earned.':'Job passed.'
+    setNote(`${award} ${report.steps} steps and ${report.bends} bends used ${report.cost}¢.`,'happy')
+  } else if (notice) setNote(notice,isError?'bad':'')
+  else if (hint>=0) {
+    const words=job.lines[hint].split(' ').join(' → ')
+    const tail=hint===last(hintOrder())?'Tap Hint to hide.':'Tap Hint for the next wire.'
+    setNote(`${job.signals[hint]} · ${words}. ${tail}`,'hint')
+  } else if (report.cost>job.limit) {
+    setNote(`${report.cost-job.limit}¢ over budget. Trim a wire or straighten a bend to save 2¢.`,'bad')
+  } else if (active>=0) {
+    const path=routes[active],dest=job.solution[active]
+    const end=dest[0]===path[0]?last(dest):dest[0]
+    setNote(`${job.signals[active]} · Reach ${locationOf(end)}. Tap a corner or drag. Each bend adds 2¢.`)
+  } else if (report.linked) {
+    setNote(`${job.limit-report.cost}¢ left. ${report.linked===routes.length-1?'One pair to go.':'Each step costs 1¢ and each bend adds 2¢.'}`)
+  } else setNote(job.tip)
+}
+function update() {
+  const report=tally(job,routes), rec=data.orders[index], best=rec.best?tally(job,rec.best).cost:null
+  const history=historyByJob[index]
+  const progress=bookStats(), finished=progress.passed===total
+  const exceeds=report.cost>job.limit
+  $('linkCount').textContent=report.linked+' / '+routes.length
+  $('moneyCount').textContent=report.cost+'¢ / '+job.limit+'¢'
+  $('pocketCost').textContent=`${report.steps} step${report.steps===1?'':'s'} × 1¢ + ${report.bends} bend${report.bends===1?'':'s'} × 2¢`
+  $('pocketTarget').textContent='★ '+job.foil+'¢'
+  $('pocketReply').hidden=!report.passed
+  $('gaugeFill').style.width=Math.min(100,100*report.cost/job.limit)+'%'
+  $('copper').classList.toggle('over',exceeds)
+  $('copper').title=report.steps+' steps + '+report.bends+' bends at 2¢ each'
+  $('ledger').innerHTML='<div class="row head"><span class="mini">Circuit</span><span class="mini">Cost</span></div>'+
+    routes.map((path,n)=>{
+      const closed=connected(job,path)
+      const val=report.values[n]
+      return `<div class="row" title="${val.steps} steps, ${val.bends} bends">
+        <span class="line-name">${medallion(n)}<span class="visually-hidden">${nets[n].name}</span>${job.signals[n]}</span>
+        <span class="price">${val.cost?val.cost+'¢':'—'}</span>
+        <span class="lamp ${closed?'done':''}">${closed?icon('check'):''}<span class="visually-hidden">${closed?'Connected':'Open'}</span></span>
+      </div>`
+    }).join('')
+  $('foil').classList.toggle('earned',best!==null && best<=job.foil)
+  $('foil').innerHTML=icon('foil')+`<span>${best!==null && best<=job.foil?'Gold earned':'Gold target'} · ${job.foil}¢</span>`
+  $('personal').textContent=best===null?'Best —':'Best '+best+'¢'
+  $('restore').hidden=!rec.best || shape(routes)===shape(rec.best)
+  $('count').textContent=progress.passed+'/'+total
+  $('showOrders').setAttribute('aria-label',`Order book, ${progress.passed} of ${total} jobs passed`)
+  $('undo').disabled=!history.past.length
+  $('redo').disabled=!history.future.length
+  $('clear').disabled=!routes.some(path=>path.length>0)
+  $('hint').classList.toggle('on',hint>=0)
+  $('hint').setAttribute('aria-pressed',String(hint>=0))
+  $('hint').title=hint<0?'Show a reference route':hint===last(hintOrder())?'Hide hint':'Show the next reference route'
+  $('hint').hidden=report.passed
+  $('nextTop').hidden=!report.passed
+  $('nextTop').firstElementChild.textContent=finished?'Finish':'Next'
+  $('nextBar').hidden=!report.passed
+  $('reply').hidden=!report.passed
+  $('next').innerHTML=(finished?'View certificate':'Next order')+icon('next')
+  $('stamp').hidden=!report.passed
+  $('stamp').textContent=report.cost<=job.foil?'★ PASSED':'PASSED'
+  headsUp(report)
+  redraw()
+}
+function mount() {
+  job=jobs[index]
+  routes=copy(data.orders[index].draft)
+  active=hint=hover=-1
+  cursor=job.solution[0][0]
+  say()
+  $('miniNo').textContent='Order '+two(index+1)+' / '+two(total)
+  $('jobNo').textContent='Order '+two(index+1)
+  $('location').textContent=job.place
+  $('miniTitle').textContent=$('jobTitle').textContent=job.title
+  $('story').textContent=job.story
+  $('pocketReply').textContent=$('reply').textContent=job.reply
+  $('peek').innerHTML=art(index,true)
+  const figure=document.querySelector('.illustration')
+  figure.querySelector('svg')?.remove()
+  figure.insertAdjacentHTML('afterbegin',art(index))
+  panel()
+  update()
+}
+function snapshot() {
+  return {paths:copy(routes),active,cursor}
+}
+function rollback(state) {
+  routes=copy(state.paths)
+  active=state.active
+  cursor=state.cursor
+  hint=-1
+  hover=-1
+  say()
+}
+function writeDraft(before) {
+  const rec=data.orders[index]
+  const result=tally(job,routes)
+  rec.draft=routes.map(path=>path.length>1?path.slice():[])
+  if (result.passed) {
+    hint=-1
+    if (!rec.best || result.cost<tally(job,rec.best).cost) rec.best=copy(routes)
+    if (!tally(job,before.paths).passed) chime()
+  }
+  save()
+}
+function remember(before) {
+  if (shape(before.paths)!==shape(routes)) {
+    const stack=historyByJob[index]
+    stack.past.push(before)
+    if (stack.past.length>100) stack.past.shift()
+    stack.future=[]
+    writeDraft(before)
+  }
+  update()
+}
+function rewind(redo=false) {
+  if (drag) return
+  const stack=historyByJob[index],from=redo?stack.future:stack.past,to=redo?stack.past:stack.future
+  if (!from.length) return
+  const before=snapshot()
+  to.push(before)
+  rollback(from.pop())
+  writeDraft(before)
+  update()
+  chirp(redo?392:260,.09)
+}
+function release() {
+  if (active>=0 && routes[active].length===1) routes[active]=[]
+  active=-1
+  say()
+}
+function clearBoard() {
+  if (drag) return
+  const before=snapshot()
+  release()
+  hint=-1
+  routes=blank(job)
+  say('Board cleared. Undo brings back your layout.')
+  remember(before)
+  chirp(190,.16)
+}
+function restore() {
+  if (drag || !data.orders[index].best) return
+  const before=snapshot()
+  release()
+  hint=-1
+  routes=copy(data.orders[index].best)
+  remember(before)
+}
+function hintOrder() {
+  // An earlier connection can occupy a needed hole, so keep its blueprint available.
+  const open=[], closed=[]
+  routes.forEach((path,n)=>(connected(job,path)?closed:open).push(n))
+  return open.concat(closed)
+}
+function showHint() {
+  if (drag) return
+  say()
+  const order=hintOrder()
+  hint=order[order.indexOf(hint)+1] ?? -1
+  update()
+  chirp(hint<0?294:523,.12)
+}
+function changeJob(number) {
+  if (drag) stopDrag(false)
+  index=data.current=number
+  save()
+  mount()
+  window.scrollTo(0,0)
+}
+function nextOrder() {
+  if (drag || !tally(job,routes).passed) return
+  for (let k=1;k<=total;k++) {
+    const candidate=(index+k)%total
+    if (!data.orders[candidate].best) {
+      changeJob(candidate)
+      return
+    }
+  }
+  certificate()
+}
+function describe(p) {
+  if (!inside(job,p)) return ''
+  let type='empty hole'
+  if (job.parts.has(p)) type='fixed component'
+  else if (job.pads.has(p)) type=nets[job.pads.get(p)].name+' pad'
+  else {
+    const owner=routes.findIndex(path=>path.includes(p))
+    if (owner>=0) type=nets[owner].name+' wire'
+  }
+  const tallyNow=tally(job,routes)
+  return `${locationOf(p)}, ${type}. ${active<0?'':job.signals[active]+' selected. '}${tallyNow.cost} of ${job.limit} cents. ${tallyNow.linked} of ${routes.length} connected.`
+}
+function announce() {
+  $('cursorText').textContent=describe(cursor)
+}
+function ownerOf(p) {
+  return job.pads.has(p)?job.pads.get(p):routes.findIndex(path=>path.includes(p))
+}
+function obstacle(p) {
+  if (job.parts.has(p)) return 'That part is fixed. Go around it.'
+  const owner=ownerOf(p)
+  if (owner>=0 && owner!==active) return 'That hole belongs to '+job.signals[owner]+'. Leave each wire its own space.'
+  return ''
+}
+function step(p) {
+  if (active<0 || !inside(job,p)) return false
+  const path=routes[active]
+  if (!adjacent(job,last(path),p)) return false
+  const blocked=obstacle(p)
+  if (blocked) {
+    say(blocked,true)
+    return false
+  }
+  say()
+  const back=path.indexOf(p)
+  if (back>=0) {
+    path.length=back+1
+    chirp(247,.055,0,.026)
+  } else {
+    path.push(p)
+    if (job.pads.has(p)) {
+      if (hint===active) hint=-1
+      chirp(523.25+active*65,.19)
+      chirp(783.99+active*65,.15,.06)
+      active=-1
+    } else chirp(280+(path.length%5)*30,.055,0,.024)
+  }
+  cursor=p
+  return true
+}
+// Taps specify turning points. A drag can sample multiple holes per pointer event.
+function extend(p,isDrag=false) {
+  if (active<0 || !inside(job,p)) return
+  const path=routes[active]
+  if (p===last(path)) return
+  const dx=p%job.w-last(path)%job.w,dy=Math.floor(p/job.w)-Math.floor(last(path)/job.w)
+  if (!isDrag && dx && dy) {
+    say('Turn at a hole first. Tap along the same row or column.',true)
+    return
+  }
+  let x=dx,y=dy
+  while ((x || y) && active>=0) {
+    const tip=last(path)
+    let horizontal=Math.abs(x)>=Math.abs(y)
+    if (x && y && isDrag) {
+      const alongX=tip+Math.sign(x),alongY=tip+Math.sign(y)*job.w
+      if (obstacle(horizontal?alongX:alongY) && !obstacle(horizontal?alongY:alongX)) horizontal=!horizontal
+    }
+    const jump=horizontal?Math.sign(x):Math.sign(y)*job.w
+    if (!step(tip+jump)) return
+    if (horizontal) x-=jump
+    else y-=Math.sign(jump)
+  }
+}
+function select(p) {
+  if (!inside(job,p)) return
+  const owner=ownerOf(p)
+  if (job.parts.has(p)) {
+    say('That part is fixed. Choose a pad or an open hole.',true)
+    return
+  }
+  if (owner<0) {
+    if (active>=0) extend(p)
+    else say('Start at a colored pad. Then drag or tap each corner of your wire.',true)
+    return
+  }
+  if (active===owner && job.pads.has(p) && routes[owner][0]!==p) {
+    extend(p)
+    return
+  }
+  const onPad=job.pads.has(p)
+  if (active!==owner) release()
+  say()
+  cursor=p
+  active=owner
+  if (onPad) routes[owner]=[p]
+  else routes[owner].length=routes[owner].indexOf(p)+1
+  chirp(340+owner*45,.08)
+}
+const pcb=$('pcb')
+function cellAt(event) {
+  const matrix=pcb.getScreenCTM()
+  if (!matrix) return -1
+  const local=pcb.createSVGPoint()
+  local.x=event.clientX
+  local.y=event.clientY
+  const point=local.matrixTransform(matrix.inverse())
+  const x=Math.round((point.x-originX)/pitch),y=Math.round((point.y-originY)/pitch)
+  if (x<0 || x>=job.w || y<0 || y>=job.h) return -1
+  return y*job.w+x
+}
+function follow(event) {
+  if (!drag || drag.id!==event.pointerId || active<0) return
+  const p=cellAt(event)
+  if (p<0 || p===drag.last) return
+  drag.last=p
+  extend(p,true)
+  update()
+}
+function stopDrag(cancel) {
+  if (!drag) return
+  const was=drag
+  drag=null
+  if (pcb.hasPointerCapture(was.id)) pcb.releasePointerCapture(was.id)
+  if (cancel) {
+    rollback(was.before)
+    update()
+  } else remember(was.before)
+}
+pcb.addEventListener('pointerdown',event=>{
+  if (drag || !event.isPrimary || event.button!==0) return
+  const p=cellAt(event)
+  if (p<0) {
+    release()
+    update()
+    return
+  }
+  event.preventDefault()
+  pcb.focus({preventScroll:true})
+  unlockSound()
+  hover=-1
+  drag={id:event.pointerId,before:snapshot(),last:p}
+  pcb.setPointerCapture(event.pointerId)
+  select(p)
+  update()
+})
+pcb.addEventListener('pointermove',event=>{
+  if (drag) follow(event)
+  else if (event.pointerType==='mouse') {
+    const p=cellAt(event)
+    if (p!==hover) {
+      hover=p
+      pointerMarks()
+    }
+  }
+})
+pcb.addEventListener('pointerleave',()=>{
+  hover=-1
+  pointerMarks()
+})
+pcb.addEventListener('pointerup',event=>{
+  if (!drag || event.pointerId!==drag.id) return
+  follow(event)
+  stopDrag(false)
+})
+pcb.addEventListener('pointercancel',event=>{
+  if (drag?.id===event.pointerId) stopDrag(true)
+})
+pcb.addEventListener('lostpointercapture',event=>{
+  if (drag?.id===event.pointerId) stopDrag(false)
+})
+pcb.addEventListener('contextmenu',event=>event.preventDefault())
+pcb.addEventListener('focus',announce)
+pcb.addEventListener('keydown',event=>{
+  if (drag || event.altKey || event.ctrlKey || event.metaKey) return
+  const key=event.key
+  const dirs={ArrowLeft:-1,ArrowRight:1,ArrowUp:-job.w,ArrowDown:job.w}
+  if (!Object.hasOwn(dirs,key) && !['Enter',' ','Escape','Backspace'].includes(key)) return
+  event.preventDefault()
+  event.stopPropagation()
+  unlockSound()
+  const before=snapshot()
+  hover=-1
+  if (Object.hasOwn(dirs,key)) {
+    const dest=cursor+dirs[key]
+    if (inside(job,dest) && adjacent(job,cursor,dest)) {
+      if (active>=0) step(dest)
+      else {
+        cursor=dest
+        say()
+      }
+    }
+  } else if (key==='Escape') release()
+  else if (key==='Backspace') {
+    if (active<0) rewind()
+    else if (routes[active].length>1) step(routes[active][routes[active].length-2])
+    else release()
+    if (before.active<0) {
+      announce()
+      return
+    }
+  } else if (!event.repeat) {
+    if (active>=0 && last(routes[active])===cursor) release()
+    else select(cursor)
+  }
+  remember(before)
+  announce()
+})
+function openDialog(id) {
+  if (drag) stopDrag(false)
+  $(id).showModal()
+  $(id).scrollTop=0
+}
+function orderBook() {
+  const summary=bookStats()
+  $('orderLead').textContent=`${summary.passed} of ${total} passed · ${summary.stars} gold ${summary.stars===1?'star':'stars'}. Pick any ticket to work on it.`
+  $('orderList').innerHTML=jobs.map((spec,i)=>{
+    const rec=data.orders[i], price=rec.best?tally(spec,rec.best).cost:null
+    const gold=price!==null && price<=spec.foil
+    const status=price===null?(rec.draft.some(path=>path.length>1)?'Draft':'Open'):(gold?'★ Gold':'Passed')
+    return `<button type="button" class="jobButton" data-job="${i}" aria-current="${index===i}"><span aria-hidden="true">${art(i,true)}</span>
+      <span><span class="number ${price===null?'':gold?'gold':'done'}">${two(i+1)} · ${status}</span>
+      <strong>${spec.title}</strong><small>${price===null?spec.w+' × '+spec.h+' · '+spec.limit+'¢ limit':'Best '+price+'¢ · Gold '+spec.foil+'¢'}</small></span></button>`
+  }).join('')
+  $('certificate').hidden=summary.passed!==total
+  openDialog('orders')
+}
+function certificate() {
+  const summary=bookStats()
+  $('finishGraphic').innerHTML=art(9)
+  $('finishStats').textContent=`${summary.passed} jobs · ${summary.stars} gold stars · ${summary.cost}¢ of copper`
+  $('finishCopy').textContent=summary.stars===total?'A gold star on every ticket. The last scrap of copper goes back in the tin.':'All ten repairs are in service. Revisit any ticket to try for a gold star.'
+  openDialog('finish')
+  chime()
+}
+document.addEventListener('keydown',event=>{
+  if (document.querySelector('dialog[open]') || drag || event.altKey) return
+  if (event.key==='?' && !event.ctrlKey && !event.metaKey) {
+    event.preventDefault()
+    openDialog('manual')
+  } else if (event.ctrlKey || event.metaKey) {
+    const key=event.key.toLowerCase()
+    if (key==='z' || key==='y') {
+      event.preventDefault()
+      rewind(key==='y' || event.shiftKey)
+    }
+  }
+})
+document.querySelectorAll('[data-dismiss]').forEach(button=>{
+  button.addEventListener('click',()=>button.closest('dialog').close())
+})
+$('showOrders').addEventListener('click',orderBook)
+$('showManual').addEventListener('click',()=>openDialog('manual'))
+$('sound').addEventListener('click',()=>{
+  data.audio=!data.audio
+  unlockSound()
+  soundUI()
+  save()
+  chirp(523,.11)
+  chirp(659,.14,.08)
+})
+$('undo').addEventListener('click',()=>rewind())
+$('redo').addEventListener('click',()=>rewind(true))
+$('clear').addEventListener('click',clearBoard)
+$('restore').addEventListener('click',restore)
+$('hint').addEventListener('click',showHint)
+$('next').addEventListener('click',nextOrder)
+$('nextTop').addEventListener('click',nextOrder)
+$('details').addEventListener('click',()=>{
+  $('ticket').focus({preventScroll:true})
+  $('ticket').scrollIntoView({block:'start'})
+})
+$('backToBoard').addEventListener('click',()=>{
+  pcb.focus({preventScroll:true})
+  window.scrollTo(0,0)
+})
+$('orderList').addEventListener('click',event=>{
+  const button=event.target.closest('button[data-job]')
+  if (!button) return
+  $('orders').close()
+  changeJob(Number(button.dataset.job))
+})
+$('certificate').addEventListener('click',()=>{
+  $('orders').close()
+  certificate()
+})
+$('backToOrders').addEventListener('click',()=>{
+  $('finish').close()
+  orderBook()
+})
+$('askReset').addEventListener('click',()=>openDialog('reset'))
+$('erase').addEventListener('click',()=>{
+  $('reset').close()
+  $('orders').close()
+  const audio=data.audio
+  data=fresh()
+  data.audio=audio
+  historyByJob.forEach(stack=>{stack.past=[];stack.future=[]})
+  try { localStorage.removeItem(storeKey) } catch { writable=false }
+  changeJob(0)
+  setNote(writable?'Order book cleared. The first radio is back on the bench.':'This session is clear. The browser could not confirm changes to local storage.',writable?'':'bad')
+})
+window.addEventListener('blur',()=>stopDrag(false))
+window.addEventListener('pagehide',()=>stopDrag(false))
+soundUI()
+mount()
+save()
+})()
+</script>
+</body>
+</html>

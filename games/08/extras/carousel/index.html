@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Turn a celestial carousel of tiny hand-drawn treasures. Match each spoke, wake the sleeping sun and recover 18 lost patterns in this offline puzzle from Dead Internet.">
+<meta name="theme-color" content="#101522">
+<title>Carousel Cache · Dead Internet</title>
+<style>
+:root{color-scheme:dark;--ink:#fff1cf;--gold:#ffce79;--quiet:#adb2c6;--sea:#7de4ce;--line:#394056;--panel:#1b2234;--mono:ui-monospace,Menlo,Consolas,monospace;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:#101522}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}body{min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 29% 42%,#1d3343,transparent 52%),radial-gradient(ellipse at 100% 100%,#261f38,transparent 53%);padding:0 max(env(safe-area-inset-left),4vw) max(env(safe-area-inset-bottom),16px)}
+button{color:inherit;background:none;border:0;cursor:pointer;font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:43px;border-radius:12px;padding:0 12px;touch-action:manipulation;transition:background .16s,transform .15s,color .15s}
+button:hover{background:#ffffff10;color:white}button:active{transform:translateY(2px)}button:disabled{opacity:.37;cursor:default;transform:none}button:focus-visible,svg:focus-visible{outline:2px solid var(--sea);outline-offset:3px}svg{display:block}button svg{width:20px;height:20px;flex-shrink:0}[hidden]{display:none!important}
+header,main{max-width:1220px;margin:auto}header,.brand,nav,.stats,.tools,.level,.dialoghead{display:flex;align-items:center}header{justify-content:space-between;height:76px;border-bottom:1px solid #ffffff16}.brand{gap:10px;font-weight:900;letter-spacing:-.6px;font-size:17px}.brand svg{width:31px;height:31px;color:var(--gold)}nav{gap:5px;font-size:14px;color:#d9dbea}#sound{min-width:44px;padding:0}#sound[aria-pressed=true]{color:var(--gold)}
+main{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(338px,1fr);align-content:center;align-items:center;gap:0 5%;min-height:calc(100svh - 98px);padding:22px 0}
+.intro,.console{grid-column:2;max-width:410px;width:100%;justify-self:center}.intro{align-self:end}.console{align-self:start}.instrument{grid-column:1;grid-row:1/3;position:relative;max-width:min(100%,calc(100svh - 105px));width:100%;justify-self:center}#dial{width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;overflow:visible;border-radius:50%;filter:drop-shadow(0 13px 15px #05091055)}#dial:active{cursor:grabbing}
+h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:normal;line-height:1.04}h1{font-size:clamp(43px,4.5vw,64px);letter-spacing:-.06em;white-space:nowrap}h1 em{color:var(--gold);font-weight:normal}h2{font-size:32px;letter-spacing:-1px}.level{font:600 12px var(--mono);letter-spacing:1.5px;text-transform:uppercase;gap:12px;margin:0 0 15px;color:var(--gold)}.level:before{content:"";width:24px;height:1px;background:currentColor}#objective{color:#c6cadd;font-size:16px;margin:15px 0 20px;max-width:37ch}
+.stats{gap:18px;border-block:1px solid var(--line);padding:13px 0;justify-content:space-between;font-size:14px;color:var(--quiet);font-variant-numeric:tabular-nums}.stats b{font:600 15px var(--mono);color:var(--ink)}#matched{color:var(--sea)}#ticks{display:flex;gap:4px;flex:1;max-width:125px}#ticks i{display:block;flex:1;height:5px;background:#41485e;border-radius:4px}#ticks .on{background:var(--sea);box-shadow:0 0 8px #64e6c64a}
+#controls{display:grid;gap:10px;margin:19px 0 12px}.row{display:grid;grid-template-columns:58px 1fr 58px;gap:4px;padding:4px;border-radius:17px;background:#1a2132;border:1px solid #394057;box-shadow:0 3px 0 #090e1b}.row.active{border-color:#e2af62;background:#302a2c;box-shadow:0 3px 0 #090e1b,inset 0 0 0 1px #ffc87226}.turn{background:#2b344b;color:#e3e7f2;box-shadow:inset 0 1px #ffffff12,0 2px 0 #0004}.turn svg{width:23px;height:23px}.active .turn{background:#514037;color:#ffdc95}.turn:hover,.active .turn:hover,.turn.advice{background:var(--gold);color:#322417}.select{font-weight:600;gap:10px;letter-spacing:.1px}.select svg{color:#929cb9}.active .select svg{color:var(--gold)}.tools{justify-content:space-between;gap:4px;color:#c3c9df;font-size:14px}.tools button{flex:1;padding:0 6px}.tools #hint{color:var(--gold)}
+#status{font-size:14px;min-height:42px;margin-top:8px;text-align:center;color:var(--quiet)}#status.tip{color:var(--gold)}#success{margin:19px 0;text-align:center;background:linear-gradient(145deg,#244449,#1b263b);padding:21px;border-radius:20px;border:1px solid #76e3ca70}#success p{margin:9px auto 16px;color:#cfdcde}.primary{background:var(--gold);color:#292032;font-weight:700;width:100%;min-height:48px;box-shadow:0 3px #be8344}.primary:hover{color:#261d2d;background:#ffe0a6}
+dialog{background:#181f30;border:1px solid #4f5970;color:var(--ink);padding:25px;border-radius:22px;width:min(440px,93vw);box-shadow:0 24px 80px #0008;max-height:90svh}dialog::backdrop{background:#070914bc;backdrop-filter:blur(6px)}.dialoghead{justify-content:space-between;gap:10px;margin-bottom:15px}.dialoghead button{font-size:25px;width:43px}dialog p{margin:12px 0;color:#d1d6e5}dialog b{color:var(--gold)}#levels{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:16px 0}#levels button{padding:0;border:1px solid var(--line);font:600 15px var(--mono);aspect-ratio:1;min-height:0}#levels .done{background:#234546;color:var(--sea)}#levels [aria-current]{border-color:var(--gold);color:var(--gold)}#saveInfo{font-size:13px;color:var(--quiet)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rotor,.upright{transform-origin:0 0;transition:transform .32s cubic-bezier(.2,.82,.22,1.13)}.dragging .rotor,.dragging .upright{transition:none}.awake{animation:wake .64s cubic-bezier(.17,.8,.24,1.28) both}.halo{animation:orbit 32s linear infinite}.twinkle{animation:pulse 2.8s ease-in-out infinite alternate}.glint{animation:pulse 1.15s ease-in-out infinite alternate}@keyframes orbit{to{transform:rotate(360deg)}}@keyframes pulse{from{opacity:.34}to{opacity:1}}@keyframes wake{from{opacity:0;transform:scale(.3) rotate(-35deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@media(max-width:800px){body{padding-inline:4vw}header{height:60px}.brand{font-size:15px;gap:6px}.brand svg{width:27px}nav{gap:2px}nav button{padding:0 9px}nav span{display:none}main{display:flex;flex-direction:column;justify-content:center;min-height:0;padding:16px 0 0;gap:0}.intro,.console{max-width:490px}.intro{text-align:center}.level{justify-content:center;margin-bottom:6px;font-size:11px}.level:before{display:none}h1{font-size:clamp(36px,8vw,48px)}#objective{font-size:14px;margin:8px auto 4px;max-width:43ch}.instrument{width:min(97vw,52svh,510px);max-width:100vw;flex:none;margin:0 auto;align-self:center}.stats{padding:9px 3px;font-size:13px;gap:12px}#controls{gap:7px;margin:12px 0 8px}.row{padding:3px;grid-template-columns:62px 1fr 62px}.tools button{font-size:14px}#status{font-size:13px;margin:3px auto 0;min-height:22px}}
+@media(max-width:800px) and (max-height:760px){header{height:49px}main{padding-top:10px}.instrument{width:min(96vw,46svh)}#objective{font-size:13px}h1{font-size:32px}.level{margin-bottom:4px}.row{padding:2px}#controls{margin:8px 0 5px;gap:5px}.stats{padding:6px 2px}}
+@media(min-width:801px) and (max-height:705px){header{height:57px}main{padding:14px 0;min-height:calc(100svh - 77px)}h1{font-size:43px}.level{margin-bottom:10px}#objective{margin:10px 0 13px}#controls{margin:12px 0 8px;gap:8px}.stats{padding:10px 0}#status{min-height:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="currentColor" d="M5 8Q18-2 31 8Q38 22 28 26L27 32H9L8 26Q-1 22 5 8Z"/><g fill="#13192a"><ellipse cx="11" cy="17" rx="4" ry="5"/><ellipse cx="25" cy="17" rx="4" ry="5"/><path d="M18 20l-3 5h6ZM13 29h3v4h-3zm7 0h3v4h-3z"/></g></svg>DEAD INTERNET</div>
+<nav aria-label="Game options">
+<button id="sound" aria-label="Sound" title="Sound" aria-pressed="false"></button>
+<button id="collection" aria-label="Choose a pattern" title="Choose a pattern"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Patterns</span></button>
+<button id="help" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2q-2 1-2 3M12 17v.2"/></svg><span>How to play</span></button>
+</nav>
+</header>
+<main>
+<section class="intro">
+<p class="level" id="level"></p>
+<h1>Carousel <em>Cache</em></h1>
+<p id="objective"></p>
+</section>
+<div class="instrument">
+<svg id="dial" viewBox="-350 -350 700 700" role="img" aria-label="Treasure carousel" aria-describedby="description">
+<defs>
+<radialGradient id="face"><stop stop-color="#293a51"/><stop offset=".76" stop-color="#18243a"/><stop offset="1" stop-color="#101829"/></radialGradient>
+<linearGradient id="brass" x2=".7" y2="1"><stop stop-color="#ffecb6"/><stop offset=".3" stop-color="#ce9751"/><stop offset=".55" stop-color="#80573a"/><stop offset=".82" stop-color="#eab96d"/><stop offset="1" stop-color="#9f7243"/></linearGradient>
+<linearGradient id="sun" x2=".3" y2="1"><stop stop-color="#fff5aa"/><stop offset="1" stop-color="#ff9e56"/></linearGradient>
+<path id="spark" d="M0-12Q1-1 9 0Q1 1 0 12Q-1 1-9 0Q-1-1 0-12Z"/>
+<g id="smile" fill="none" stroke="#43283a" stroke-width="2.4" stroke-linecap="round"><path d="M-7-2v2M7-2v2M-2 2q2 3 4 0"/></g>
+<g id="art0"><path fill="#fabc47" d="M-5-16Q0-28 5-16L9-9 19-7Q27-5 20 3L13 9 14 17Q15 25 6 20L0 17-9 21Q-17 24-15 14L-13 8-21 1Q-26-6-17-7L-8-9Z"/><path fill="#ffdf72" stroke="none" d="M-5-13Q0-23 4-13L8-6 18-4 9 4 5 13-7 12-17-4-8-6Z"/><use href="#smile" y="2"/><path d="M-4-10l3-5" stroke="#fff4ba" stroke-width="3"/></g>
+<g id="art1"><path fill="#92d47a" d="M4-13Q-7-26-18-15Q-8-5 4-13Z"/><path d="M-11 5Q-1-4 5-19Q13-13 12 3" fill="none"/><circle fill="#df486a" cx="-10" cy="9" r="11.5"/><circle fill="#ff6878" cx="11" cy="8" r="11.5"/><path d="M-16 7l3-3M5 6l3-3" stroke="#ffd1bf" stroke-width="3"/><path d="M-10 11v1m5-2v1M10 10v1m5-2v1"/></g>
+<g id="art2"><path fill="#62cebf" d="M12-6Q27-20 23-10L20 0Q30 19 13 8Q-4 24-23 1Q-10-22 12-6Z"/><path d="M-9-10Q-1-23 8-9M-4 7Q5 7 6-2Q-4-3-4 7Z" fill="#498fc2"/><path d="M-13 0v1M-21 4q6 1 6 4" fill="none"/><path d="M-6-6l5-1" stroke="#c6fff0"/><circle cx="17" cy="-16" r="3" fill="#a2e8ff"/></g>
+<g id="art3"><path fill="#ffebbc" d="M-8 1Q-22 24 0 22Q20 23 9 1Z"/><path fill="#fb8262" d="M-22 0Q-17-22 0-21Q17-21 22-1Q24 6 13 5Q-2 2-14 6Q-24 7-22 0Z"/><g fill="#fff2cd" stroke="none"><circle cx="-10" cy="-8" r="4.3"/><circle cx="3" cy="-14" r="4"/><circle cx="12" cy="-4" r="3.5"/></g><use href="#smile" transform="translate(0 12) scale(.8)"/></g>
+<g id="art4"><path fill="#b3a5fa" d="M2-16Q14-26 20-12Q22-6 17-1Q31 10 14 16Q7 17 2 12Q-4 27-16 17Q-24 11-16 2Q-31-9-16-16Q-8-19-4-11Z"/><circle r="11" fill="#ffce6b"/><use href="#smile" transform="scale(.8)"/></g>
+<g id="art5"><path d="M0 5Q-26 6-21-19Q-3-18 0-4Q6-23 22-18Q22 1 2 5L2 12H-1Z" fill="#8cd284"/><path d="M-11-8L0 3 13-10" fill="none"/><path fill="#efa667" d="M-13 6H14L11 19Q1 23-10 19Z"/><rect x="-16" y="3" width="32" height="7" rx="3" fill="#ffcc83"/><use href="#smile" transform="translate(0 15) scale(.66)"/></g>
+</defs>
+<g id="case"></g><g id="rays"></g><g id="rings"></g><g id="hub"></g>
+</svg>
+<p id="description" class="sr"></p>
+</div>
+<section class="console" aria-label="Puzzle controls">
+<div class="stats"><span><b id="matched"></b> spokes</span><div id="ticks" aria-hidden="true"></div><span><b id="moves">0</b> turns</span></div>
+<div id="controls"></div>
+<div id="success" hidden><h2 id="prize"></h2><p id="result"></p><button id="next" class="primary">Next pattern</button></div>
+<div class="tools">
+<button id="undo" title="Undo (Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 10l6 6M4 10h10q7 0 7 6t-7 5"/></svg>Undo</button>
+<button id="reset" title="Reset pattern (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8.4 8.4 0 1 1 1 7M4 4v6h6"/></svg>Reset</button>
+<button id="hint" title="Hint (H)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 16c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8ZM10 20h4M11 23h2"/></svg>Hint</button>
+</div>
+<p id="status" role="status"></p>
+</section>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+<div class="dialoghead"><h2 id="modalTitle"></h2><button id="close" aria-label="Close">×</button></div>
+<div id="guide">
+<p>Drag a ring around the sun or use its arrows. The diamond settings on the rim stay fixed.</p>
+<p>Read each spoke from the rim to the center. <b>Match the same treasure</b> along the whole spoke to light it up. Light every spoke to wake the sun.</p>
+<p>Later patterns have little hollow beads. Skip them when matching. Each spoke needs at least two treasures.</p>
+<p><b>↑ ↓</b> select a ring · <b>← →</b> turn it<br><b>Z</b> undo · <b>R</b> reset · <b>H</b> hint</p>
+<p>Each notch counts as one turn. Undo reverses your last drag or button press.</p>
+</div>
+<div id="archive" hidden><p id="summary"></p><div id="levels"></div><p id="saveInfo"></p></div>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), dial=$('dial'), mod=(x,n)=>(x%n+n)%n;
+const titles=['First light','Berry patch','Tide pool','Fairy ring','Flower moon','Little orchard','Sea glass','Daybreak','Wild honey','Stardust','Half tide','Velvet dusk','Ghost garden','Low orbit','Moon garden','Afterglow','Eclipse','Midnight sun'];
+const treasures=['star','cherries','fish','mushroom','flower','sprout'], colors=['#ffda79','#ff9ba5','#83e4d7','#ffab85','#cbb9ff','#a2e49a'];
+const key='dead-internet.carousel.v1';
+let memory={index:0,best:{},games:{}},saved=true;
+try{
+ const seen=JSON.parse(localStorage.getItem(key));
+ if(seen&&Number.isInteger(seen.index)&&titles[seen.index]&&seen.best&&seen.games)memory=seen;
+}catch{saved=false}
+let level,n,count,radii,names,angle,tiles,start,solutions,pos,active,history,won,drag=null,rotors,lit,turns;
+const round=x=>Math.round(x*100)/100, point=(r,a)=>[round(r*Math.sin(a*Math.PI/180)),round(-r*Math.cos(a*Math.PI/180))];
+const loop=(length,fn)=>Array.from({length},(_,i)=>fn(i)).join('');
+const circle=(r,fill,stroke='none',w=1)=>'<circle r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>';
+const group=(a,html)=>'<g transform="rotate('+a+')">'+html+'</g>';
+const shift=(x,y,html)=>'<g transform="translate('+x+' '+y+')">'+html+'</g>';
+const star=(x,y,s,c)=>'<use href="#spark" transform="translate('+x+' '+y+') scale('+s+')" fill="'+c+'"/>';
+const svg=inside=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+inside+'</svg>';
+const arrow=d=>svg('<path transform="'+(d<0?'translate(24 0) scale(-1 1)':'translate(0 0)')+'" d="M20 10a8.3 8.3 0 1 0-1.6 7M20 4v6h-6"/>');
+let audio=null,sound=false;
+function tone(freq,duration=.16,delay=0){
+ if(!audio||!sound)return;
+ const t=audio.currentTime+delay,osc=audio.createOscillator(),gain=audio.createGain();
+ osc.frequency.value=freq;gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(.07,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+duration+.01);
+}
+function soundIcon(){
+ $('sound').setAttribute('aria-pressed',String(sound));
+ $('sound').innerHTML=svg('<path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="'+(sound?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 9l6 6m-6 0 6-6')+'"/>');
+}
+$('sound').onclick=()=>{
+ try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();sound=!sound;tone(659)}catch{sound=false;$('sound').disabled=true}
+ soundIcon();
+};
+function save(){
+ memory.index=level;memory.games[level]={pos:pos.map(v=>mod(v,n)),history,active,turns};
+ try{localStorage.setItem(key,JSON.stringify(memory));saved=true}catch{saved=false}
+}
+function valid(spoke,p){
+ let value=-1,total=0;
+ for(let row=0;row<=count;row++){
+  const item=tiles[row][mod(spoke-(p[row]||0),n)];
+  if(item<0)continue;
+  if(value!==-1&&value!==item)return false;
+  value=item;total++;
+ }
+ return total>=2;
+}
+function solved(p){
+ for(let j=0;j<n;j++)if(!valid(j,p))return false;
+ return true;
+}
+function pattern(){
+ n=[6,6,6,7,7,8,6,7,8,8,8,9,9,9,10,10,10,10][level];
+ count=level<6?2:3;angle=360/n;
+ radii=count===2?[220,126]:[231,166,101];names=count===2?['Outer','Inner']:['Outer','Middle','Inner'];
+ const symbols=['012012','010201','012103','0132102','2304120','01031203','124032','3124524','04230415','13241324','40423152','142351024','213243120','453104531','0311245032','4143041532','2435013210','5013423510'][level];
+ tiles=Array.from({length:count+1},()=>Array.from(symbols,Number));
+ if(level>=4&&level!==6){
+  for(let j=0;j<n;j++){
+   if((j+level)%3===0&&level<10)continue;
+   const missing=level<7?j%2:level<10?(j+level)%3:(j%2===0||level>=14?count:(j+level)%count);
+   tiles[missing][j]=-1;
+   if(level>=12&&(j+level)%3!==0)tiles[(j*5+level+1)%count][j]=-1;
+  }
+ }
+ solutions=[];
+ for(let code=0;code<n**count;code++){
+  const p=radii.map((_,k)=>Math.floor(code/n**k)%n);
+  if(solved(p))solutions.push(p);
+ }
+ start=level===0?[1,0]:radii.map((_,i)=>((i+level)%2?-1:1)*(1+mod(level*3+i*2+Math.floor(level/3),Math.floor(n/2))));
+ if(solved(start)){
+  for(let k=1;k<n;k++){start[0]++;if(!solved(start))break}
+ }
+}
+function casing(){
+ const brass='url(#brass)';
+ $('case').innerHTML=loop(28,i=>{
+  const [x,y]=point(361+(i*61)%75,i*137.5);
+  return Math.max(Math.abs(x),Math.abs(y))<339?'<g class="twinkle" style="animation-delay:-'+i*.31+'s">'+star(x,y,.4+i%4*.25,'#f8cf87')+'</g>':'';
+ })+circle(331,'#0e1321',brass,3)+circle(324,'url(#face)',brass,6)+circle(314,'none','#b68c54',1.5)
+ +loop(120,i=>group(i*3,'<path d="M0 -320v'+(i%5?5:10)+'" stroke="'+(i%5?'#80654c':'#f6d79a')+'" stroke-width="'+(i%5?1:2)+'"/>'))
+ +loop(4,i=>group(i*90,'<path d="M-12-323 0-344 12-323 0-310Z" fill="url(#brass)" stroke="#ffdf94" stroke-width="1.3"/><path d="M-5-326 0-336 5-326 0-318Z" fill="#243548"/>'))
+ +circle(263,'none','#a67e52',1.5)+circle(258,'none','#634e41',1)
+ +loop(n,i=>group((i+.5)*angle,'<path d="M0-309V-270" stroke="#997548"/>'+star(0,-289,.86,'#e1b979')+'<path d="M0-251V-83" stroke="#8fa3ba" stroke-opacity=".15" stroke-dasharray="2 7" stroke-width="2"/>'))
+ +radii.map((r,i)=>circle(r,'none','#101726',count===3?59:74)+circle(r,'none','#29374c',count===3?55:70)+'<circle id="band'+i+'" r="'+r+'" fill="none" stroke="#efbd72" stroke-width="'+(count===3?55:70)+'" opacity="0"/>'+circle(r,'none','#53647c',1.5)).join('');
+}
+function tile(item,r,index,fixed){
+ const [x,y]=point(r,index*angle),size=fixed?27:count===3?27:33;
+ let mark=item<0?circle(12,'#141d2e','#b6ad98',2)+circle(6,'none','#667284',1.5):
+  (fixed?'<path d="M0-36 36 0 0 36-36 0Z" fill="url(#brass)" stroke="#ffe0a2" stroke-width="1.8"/>':'')
+  +shift(0,3,circle(size+1,'#0c1222'))+circle(size,'#1c2438',fixed?'#f0cb82':colors[item],2.2)
+  +circle(size-3,colors[item])+'<circle r="'+(size-3)+'" fill="#fff6dc" opacity=".64"/>'
+  +'<g transform="scale('+size/28+')" stroke="#43283a" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"><use href="#art'+item+'"/></g>';
+ return shift(x,y,'<g class="upright">'+mark+'</g>');
+}
+function build(){
+ casing();
+ $('rings').innerHTML=tiles.map((row,i)=>'<g class="'+(i===count?'fixed':'rotor')+'">'+row.map((item,k)=>tile(item,radii[i]||289,k,i===count)).join('')+'</g>').join('');
+ rotors=Array.from(dial.querySelectorAll('.rotor'));
+ $('controls').innerHTML=names.map((name,i)=>{
+  const turn=d=>'<button class="turn" data-dir="'+d+'" aria-label="Turn '+name.toLowerCase()+' ring '+(d<0?'counterclockwise':'clockwise')+'">'+arrow(d)+'</button>';
+  return '<div class="row" data-ring="'+i+'">'+turn(-1)+'<button class="select" aria-label="Select '+name.toLowerCase()+' ring">'+svg(radii.map((r,k)=>'<circle cx="12" cy="12" r="'+(10-k*3.5)+'" stroke-width="'+(k===i?2.2:1.2)+'" opacity="'+(i===k?1:.4)+'"/>').join(''))+name+' ring</button>'+turn(1)+'</div>';
+ }).join('');
+}
+function paintHub(){
+ const sleep=circle(57,'#121b30','url(#brass)',3)+circle(49,'none','#80694f',1)+star(21,-22,.83,'#ffecb6')+star(31,-4,.4,'#e6b56f')+star(4,-32,.38,'#ffecb6')
+ +'<path d="M-6-34Q-15-13 4 4Q18 16 34 8A35 35 0 1 1-6-34Z" fill="url(#sun)" stroke="#ffe8b1" stroke-width="2.5"/><path d="M-27 4q6 8 12 0m-6 3-2 4M-12 17q4 5 9 1" stroke="#6b402a" stroke-width="3" stroke-linecap="round" fill="none"/>';
+ const awake='<g class="awake"><g class="halo">'+loop(12,i=>group(i*30,'<path d="M-9-36 Q-5-47 0-'+(i%2?54:64)+'Q5-47 9-36Z" fill="url(#sun)" stroke="#ffe2a1" stroke-width="1.5"/>'))+'</g>'+circle(39,'url(#sun)','#fff1bb',3)+'<g fill="#f28868"><ellipse cx="-23" cy="9" rx="8" ry="5"/><ellipse cx="23" cy="9" rx="8" ry="5"/></g><path d="M-23 0q6-11 13 0M10 0q7-11 13 0M-8 9q8 11 16 0" fill="none" stroke="#623431" stroke-width="4" stroke-linecap="round"/>'+star(0,-22,.63,'#fffada')+'</g>';
+ $('hub').innerHTML=circle(68,'#11192a','url(#brass)',2)+(won?awake:sleep);
+}
+function rotate(i,value){
+ const a=value*angle,el=rotors[i];
+ el.style.transform='rotate('+a+'deg)';
+ el.querySelectorAll('.upright').forEach(t=>t.style.transform='rotate('+(-a)+'deg)');
+}
+function select(i){
+ active=i;
+ document.querySelectorAll('.row').forEach((el,k)=>{
+  el.classList.toggle('active',k===i);el.querySelector('.select').setAttribute('aria-pressed',String(i===k));
+  $('band'+k).setAttribute('opacity',i===k&&!won?.21:0);
+ });
+}
+function message(text,tip=false){
+ $('status').textContent=text;$('status').classList.toggle('tip',tip);
+ document.querySelectorAll('.advice').forEach(el=>el.classList.remove('advice'));
+}
+function draw(played=false){
+ const previous=lit;
+ lit=Array.from({length:n},(_,i)=>valid(i,pos));
+ const total=lit.filter(Boolean).length;
+ won=total===n;
+ pos.forEach((v,i)=>rotate(i,v));select(active);
+ $('rays').innerHTML=loop(n,i=>group(i*angle,lit[i]?'<path d="M0-65V-307" stroke="#78ffde" opacity=".17" stroke-width="15" stroke-linecap="round"/><path d="M0-65V-307" stroke="#87ffde" stroke-width="5"/>'+star(0,-316,.85,'#91ffde'):'<path d="M0-68V-294" stroke="#8c9ab7" opacity=".55" stroke-dasharray="3 5" stroke-width="2"/>'));
+ $('matched').textContent=total+' / '+n;$('moves').textContent=turns;
+ $('ticks').innerHTML=lit.map(on=>'<i class="'+(on?'on':'')+'"></i>').join('');
+ $('description').textContent='Clockwise from the top. '+tiles.map((row,i)=>(names[i]||'Fixed rim')+': '+row.map((_,j)=>treasures[row[mod(j-(pos[i]||0),n)]]||'bead').join(', ')).join('. ');
+ $('undo').disabled=!history.length;$('hint').disabled=won;$('success').hidden=!won;$('controls').hidden=won;
+ paintHub();
+ if(won){
+  memory.best[level]=Math.min(memory.best[level]??Infinity,turns);
+  $('prize').textContent=level===titles.length-1?'Midnight sun restored!':'Sun awakened!';
+  $('result').textContent=turns+' '+(turns===1?'turn':'turns')+' · Best '+memory.best[level]+' · '+Object.keys(memory.best).length+' of 18 found';
+  $('next').textContent=level===17?'View collection':'Next pattern →';
+  message('All '+n+' spokes connected.',true);
+  if(played){[523,659,784,1047].forEach((f,i)=>tone(f,.55,i*.11));$('next').focus({preventScroll:true})}
+ }else{
+  message('Drag a ring or use the arrows to turn it.');
+  if(played)tone(previous&&total>previous.filter(Boolean).length?784:330+active*55);
+ }
+ save();
+}
+function load(index,fresh=false){
+ level=index;pattern();
+ const game=!fresh&&memory.games[level];
+ const ok=game&&Array.isArray(game.pos)&&game.pos.length===count&&game.pos.every(Number.isSafeInteger)&&Array.isArray(game.history)&&Number.isSafeInteger(game.turns);
+ pos=ok?game.pos.slice():start.slice();history=ok?game.history:[];turns=ok?game.turns:0;active=ok&&names[game.active]?game.active:0;
+ $('level').textContent=String(level+1).padStart(2,'0')+' / 18 · '+titles[level];
+ $('objective').textContent=tiles.some(row=>row.includes(-1))?'Match treasures along every spoke. Ignore hollow beads. Each spoke needs two or more treasures.':'Match treasures along every spoke to wake the sun. The outermost rim stays fixed.';
+ build();draw();
+}
+function move(i,d){
+ if(won||drag)return;
+ if(!d){rotate(i,pos[i]);return}
+ history.push([i,d]);pos[i]+=d;turns+=Math.abs(d);active=i;draw(true);
+}
+function undo(){
+ if(!history.length||drag)return;
+ const [i,d]=history.pop();pos[i]-=d;turns-=Math.abs(d);active=i;draw();
+}
+function hint(){
+ if(won||drag)return;
+ let best=Infinity,steps;
+ for(const solution of solutions){
+  const ds=solution.map((v,i)=>mod(v-pos[i]+Math.floor(n/2),n)-Math.floor(n/2));
+  const cost=ds.reduce((a,b)=>a+Math.abs(b),0);
+  if(cost<best){best=cost;steps=ds}
+ }
+ const i=steps.findIndex(Boolean),d=steps[i];select(i);
+ message('Turn the '+names[i].toLowerCase()+' ring '+Math.abs(d)+' '+(Math.abs(d)===1?'notch':'notches')+' '+(d<0?'counterclockwise.':'clockwise.'),true);
+ document.querySelectorAll('.row')[i].querySelector('[data-dir="'+Math.sign(d)+'"]').classList.add('advice');
+}
+$('controls').onclick=e=>{
+ const b=e.target.closest('button');if(!b||drag)return;
+ const i=Number(b.parentElement.dataset.ring);
+ if(b.dataset.dir)move(i,Number(b.dataset.dir));else{select(i);message(names[i]+' ring selected.');save()}
+};
+function coords(e){
+ const b=dial.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
+ return [Math.hypot(x,y)*700/b.width,Math.atan2(y,x)*180/Math.PI];
+}
+dial.addEventListener('pointerdown',e=>{
+ if(won||drag||e.button!==0)return;
+ const [r,a]=coords(e);if(r<68||r>260)return;
+ const i=radii.reduce((best,v,k)=>Math.abs(r-v)<Math.abs(r-radii[best])?k:best,0);
+ dial.setPointerCapture(e.pointerId);drag={id:e.pointerId,i,a,delta:0};select(i);message(names[i]+' ring selected.');
+ dial.classList.add('dragging');
+});
+dial.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const [r,a]=coords(e);
+ if(r>35)drag.delta+=mod(a-drag.a+180,360)-180;
+ drag.a=a;rotate(drag.i,pos[drag.i]+drag.delta/angle);
+});
+function endDrag(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ const {i,delta}=drag;drag=null;dial.classList.remove('dragging');
+ const d=e.type==='pointerup'?Math.round(delta/angle):0;
+ move(i,d);if(!d)save();
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])dial.addEventListener(type,endDrag);
+$('undo').onclick=undo;$('reset').onclick=()=>{if(!drag)load(level,true)};$('hint').onclick=hint;
+function modal(archive){
+ if(drag)return;
+ $('modalTitle').textContent=archive?'Patterns':'How to play';
+ $('guide').hidden=archive;$('archive').hidden=!archive;
+ if(archive){
+  $('summary').textContent=Object.keys(memory.best).length+' of 18 suns awakened. Choose a pattern to resume.';
+  $('levels').innerHTML=titles.map((title,i)=>'<button data-index="'+i+'" '+(i===level?'aria-current="true" ':'')+(memory.best[i]!=null?'class="done" ':'')+(i&&memory.best[i-1]==null?'disabled ':'')+'title="'+title+'" aria-label="'+title+(memory.best[i]!=null?', best '+memory.best[i]+' turns':'')+'">'+String(i+1).padStart(2,'0')+'</button>').join('');
+  $('saveInfo').textContent=saved?'Saved in this browser. Reset a solved pattern to play it again.':'Storage unavailable. Progress lasts for this session.';
+ }
+ $('modal').showModal();
+}
+$('levels').onclick=e=>{const b=e.target.closest('button');if(b){$('modal').close();load(Number(b.dataset.index))}};
+$('collection').onclick=()=>modal(true);$('help').onclick=()=>modal(false);$('close').onclick=()=>$('modal').close();
+$('next').onclick=()=>{if(level===17)modal(true);else load(level+1)};
+document.addEventListener('keydown',e=>{
+ if(drag||$('modal').open||e.altKey||e.ctrlKey||e.metaKey)return;
+ const k=e.key.toLowerCase();
+ if(k==='z')undo();
+ else if(k==='r')load(level,true);
+ else if(k==='h')hint();
+ else if(k==='?')modal(false);
+ else if(won)return;
+ else if(k==='arrowleft'||k==='arrowright')move(active,k==='arrowleft'?-1:1);
+ else if(k==='arrowup'||k==='arrowdown'||/^[123]$/.test(k)){
+  select(k.startsWith('arrow')?mod(active+(k==='arrowup'?-1:1),count):Math.min(count-1,Number(k)-1));message(names[active]+' ring selected.');save();
+ }else return;
+ e.preventDefault();
+});
+soundIcon();load(memory.index);
+</script>
+</body>
+</html>

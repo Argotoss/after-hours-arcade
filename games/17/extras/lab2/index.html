@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cold Circuit — BLACK BOX · The Flying Nursery</title>
+<meta name="description" content="A six-turn botanical strategy game. Share dwindling power between glowing orchid beds, an observatory camera and a lighthouse display aboard a floating nursery.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f6f0dc;--muted:#a2b9b6;--gold:#ffca7b;--mint:#81e7cd;--line:#344b4b;--danger:#ff998b;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{margin:0;color:var(--ink);font:15px/1.45 system-ui,sans-serif;background:radial-gradient(ellipse at 38% 30%,#183337,transparent 65%),#081315;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,#c8ffff04 0 1px,transparent 1px 5px)}
+main{width:min(1180px,94%);margin:auto;padding:0 0 24px}
+button{color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
+button:hover:not(:disabled){filter:brightness(1.2)}
+button:focus-visible{outline:2px solid white;outline-offset:3px}
+button:disabled{cursor:default}
+.row,header,.mast,.deck,.name,.split,.forecast,.tools{display:flex;align-items:center}
+.split,header,.mast,.name{justify-content:space-between}
+.row{gap:9px}
+header{height:61px;border-bottom:1px solid var(--line)}
+.brand,.eyebrow,.small,.watch,.channel button,.badge,kbd{font:600 11px/1.4 var(--mono);letter-spacing:1.45px;text-transform:uppercase}
+.brand{font-size:14px;letter-spacing:2.6px}
+.brand span{color:var(--muted);font-size:11px;letter-spacing:1.4px;margin-left:9px;padding-left:17px;border-left:1px solid var(--line)}
+.tools{gap:18px;font-size:13px;color:#c5d5d0}
+.tools button{display:flex;gap:7px;align-items:center}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mast{padding:21px 0;gap:14px}
+h1,h2,p{margin:0}
+h1,h2,.sceneTitle{font:normal clamp(40px,4.7vw,65px)/1 Georgia,serif;letter-spacing:-.05em}
+h1 i{color:var(--gold);font-weight:normal}
+.eyebrow{color:var(--muted)}
+.forecast{gap:5px}
+.watch{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;width:clamp(53px,6.1vw,80px);background:#102225;border:1px solid #2e4545;border-radius:7px;color:var(--muted);letter-spacing:1px;font-size:10px}
+.watch b{display:flex;align-items:center;gap:8px;color:#e3e8d9;font-size:14px;letter-spacing:0}
+.watch.current{background:#3b3326;border-color:#dcaa63;color:var(--gold);box-shadow:inset 0 0 12px #ebb86312}
+.current b{color:var(--gold)}
+.past{opacity:.55}
+.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);grid-template-areas:"window panel" "controls panel";gap:14px}
+.box{border:1px solid #405858;border-radius:14px;box-shadow:0 8px 24px #0003,inset 0 1px #efffff0c;background:linear-gradient(145deg,#192e30,#101e21)}
+.window{grid-area:window;position:relative;overflow:hidden;isolation:isolate;min-height:clamp(320px,43vh,428px);background:#061a26;border-color:#587070}
+#art{position:absolute;width:100%;height:100%;inset:0;z-index:-2}
+.window:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 5px #04141988,inset 0 0 50px #031318b0;z-index:-1;background:linear-gradient(transparent 55%,#05161738 65%,#051416fc)}
+.tag{position:absolute;top:17px;left:19px;color:#deeee7;border:1px solid #a6cdcc52;border-radius:4px;padding:5px 9px;background:#061b22ba;backdrop-filter:blur(8px)}
+.tag:before{content:"";background:var(--mint);display:inline-block;width:6px;height:6px;border-radius:50%;box-shadow:0 0 8px var(--mint);margin:0 7px 1px 0}
+.weather{position:absolute;bottom:21px;left:25px;right:20px}
+.sceneTitle{font-size:clamp(29px,3vw,42px);letter-spacing:-1px;margin:6px 0 9px;text-shadow:0 2px 6px #000}
+.weather .eyebrow,.gold{color:var(--gold)}
+#effect{color:#ebf3ee;font-size:14px}
+.deck{grid-area:controls;padding:18px 0;gap:0;align-items:stretch}
+.channel{width:33.333%;padding:0 clamp(12px,1.4vw,20px);display:flex;flex-direction:column;justify-content:center;gap:11px}
+.channel+.channel{border-left:1px solid var(--line)}
+.name{gap:4px;font-weight:600;font-size:14px;line-height:1.25}
+.name .row{gap:7px}
+.channel .icon{color:var(--mint);width:22px;height:22px}
+.boost .icon,.boost .output{color:var(--gold)}
+kbd{font-size:10px;display:inline-block;border:1px solid #60737177;border-bottom-width:2px;border-radius:4px;padding:1px 5px;letter-spacing:0;color:var(--muted)}
+.switch{display:flex;gap:4px;background:#061113;padding:4px;border-radius:8px;border:1px solid #374f4e;box-shadow:inset 0 3px 4px #0009}
+.channel button{flex:1;background:linear-gradient(#2c4245,#1a2c2e);height:44px;border:1px solid #445857;border-bottom:3px solid #0e2021;border-radius:5px;font-size:15px;letter-spacing:0;color:#b1c2bf;position:relative}
+.channel button[aria-pressed=true]{color:#092725;border-color:#a6f3e0;border-bottom-color:#49887f;background:linear-gradient(#a6ecda,#67c7b1);box-shadow:0 0 12px #81e7cd33}
+.boost button[aria-pressed=true]{color:#342410;background:linear-gradient(#ffdf9a,#e8a84f);border-color:#ffe7b0;border-bottom-color:#99642f;box-shadow:0 0 14px #ffbd6130}
+.channel button[aria-pressed=true]:after{content:"";position:absolute;left:38%;right:38%;height:2px;background:currentColor;bottom:5px;opacity:.5}
+.output{color:var(--mint);font:12px var(--mono);text-align:center}
+.panel{grid-area:panel;padding:clamp(18px,2vw,27px);display:flex;flex-direction:column;justify-content:space-between;gap:19px}
+.power{border-bottom:1px solid var(--line);padding-bottom:20px}
+.big{font:normal 50px/1 Georgia,serif;color:var(--gold);margin-right:5px}
+#total{font:12px var(--mono);color:var(--muted)}
+#cells,.track{display:flex;gap:4px;margin:14px 0 10px}
+#cells span,.track span{height:16px;flex:1;border-radius:2px;background:#081718;box-shadow:inset 0 0 0 1px #3a5150}
+#cells .used{background:#816d4b}
+#cells .saved{background:#ffcb78;box-shadow:0 0 8px #fbc06832}
+#cells span:nth-child(2){margin-right:5px}
+.note{font-size:13px;color:var(--muted)}
+.goals{display:grid;gap:16px}
+.goal{font-size:14px}
+.goal b{font:600 14px var(--mono)}
+.goal em{font:normal 12px var(--mono);color:var(--mint);margin-left:auto;margin-right:12px}
+.track{margin:8px 0 0}
+.track span{height:8px}
+.track .earned{background:var(--mint);box-shadow:0 0 7px #70edcc22}
+.track .planned{background:repeating-linear-gradient(-50deg,#62bea8 0 2px,#2a524e 2px 5px)}
+footer{display:grid;gap:13px}
+#log{font-size:13px;color:#bdcfca;line-height:1.55;min-height:40px}
+.action{width:100%;background:linear-gradient(#ffda94,#efaf5f);color:#211b11;border-radius:7px;box-shadow:inset 0 1px #fff3cc,0 3px 0 #9c662e;min-height:52px;padding:0 18px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.action:disabled{opacity:.45}
+.alert{color:var(--danger)!important}
+dialog{background:#14282a;color:var(--ink);border:1px solid #56706d;border-radius:16px;width:min(92vw,490px);padding:26px;box-shadow:0 22px 100px #0009}
+dialog::backdrop{background:#031011ce;backdrop-filter:blur(6px)}
+h2{font-size:36px;margin:10px 0 18px}
+dialog p{margin:13px 0;font-size:14px;color:#c9d9d4}
+dialog .action{margin-top:22px}
+.line{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:8px 0;border-bottom:1px solid var(--line)}
+.close{font-size:24px;line-height:1;padding:2px 5px}
+#snow{animation:drift 8s linear infinite}
+@keyframes drift{from{transform:translate(24px,-75px)}to{transform:translate(0,0)}}
+@media(min-width:901px) and (max-height:750px){header{height:48px}.mast{padding:14px 0}.window{min-height:310px}.panel{padding:18px;gap:14px}.deck{padding:14px 0}.goals{gap:12px}}
+@media(max-width:1000px){.name kbd{display:none}.name{font-size:13px}.channel{padding:0 9px}}
+@media(max-width:900px){
+main{max-width:740px}.layout{grid-template-columns:1fr;grid-template-areas:"window" "controls" "panel";gap:10px}.panel{display:grid;grid-template-columns:1fr 1fr}.power{border:0;padding:0}footer{grid-column:1/-1;display:flex;align-items:center}.action{max-width:280px}.window{min-height:345px}.watch{width:50px}.watch b{gap:3px}.mast{padding:15px 0}.name{font-size:14px}.channel{padding:0 14px}}
+@media(max-width:640px){
+header{height:49px}.brand span,.tools span{display:none}.mast{display:block;padding:11px 0}.forecast{margin-top:12px}.watch{flex:1;padding:5px 0;gap:1px}.watch b{font-size:12px}.watch .icon{width:16px;height:16px}.window{min-height:clamp(229px,59vw,320px)}.weather{left:16px;bottom:14px;right:12px}.sceneTitle{font-size:27px;margin:2px 0 4px}.tag{top:11px;left:12px;font-size:9px}#effect{font-size:12px}.deck{padding:11px 0}.channel{padding:0 6px;gap:7px}.name .row{gap:3px;flex-direction:column;text-align:center;width:100%}.name{font-size:12px}.channel .icon{width:19px;height:19px}.channel button{font-size:13px;height:38px}.switch{padding:2px;gap:2px}.output{font-size:10px}.panel{display:flex;gap:15px;padding:15px}.big{font-size:33px}#cells{margin:7px 0}#cells span{height:10px}.goals{gap:9px}.track{margin-top:4px}.track span{height:6px}footer{display:grid;gap:9px}.action{max-width:none}#log{min-height:0}.note{font-size:12px}.goal{font-size:13px}.line{font-size:12px}dialog{padding:20px}}
+@media(prefers-reduced-motion:reduce){#snow{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i0" viewBox="0 0 24 24"><path d="M12 14C3 14-1 1 9 7c0-7 6-7 6 0 10-6 6 7-3 7Zm0-1v9M4 16q7 0 8 6-7 0-8-6Zm16-1q-6 0-8 6 7 0 8-6Z"/><circle cx="12" cy="10" r="2"/></symbol>
+<symbol id="i1" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/><path d="M18 10h1"/></symbol>
+<symbol id="i2" viewBox="0 0 24 24"><path d="M5 22h14M8 22l2-12h4l2 12M8 10h8V6l-4-4-4 4ZM8 6h8M2 5l3 2-3 2m20-4-3 2 3 2M9 17l6-3"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="m14 2-11 12h8l-1 8 11-13h-8Z"/></symbol>
+</defs></svg>
+<main>
+<header>
+<div class="brand row"><svg width="29" height="31" viewBox="0 0 29 31" fill="none" stroke="#f8cd85" stroke-width="1.7"><path d="M14 1 27 8v15l-13 7L1 23V8Z M1 8l13 8 13-8M14 16v14M8 5l13 7v7l-7 4-7-4v-7l13-8"/></svg>BLACK BOX <span>Nursery &nbsp; / &nbsp; 02</span></div>
+<div class="tools"><button id="guide" aria-label="Field guide"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3h.01"/></svg>Field guide</button><button id="reset" aria-label="Restart game"><svg class="icon" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg><span>Restart</span></button></div>
+</header>
+<div class="mast"><h1>Cold <i>Circuit</i></h1><nav id="forecast" class="forecast" aria-label="Six-turn forecast, select for details"></nav></div>
+<div class="layout">
+<section class="window" aria-label="The flying nursery">
+<svg id="art" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Glowing orchids above an icy mountain sea, facing a golden lighthouse under the northern lights" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#051827"/><stop offset=".44" stop-color="#155261"/><stop offset=".71" stop-color="#83bfbb"/><stop offset="1" stop-color="#33596a"/></linearGradient>
+<linearGradient id="veil" x2=".22" y2="1"><stop stop-color="#4affce" stop-opacity="0"/><stop offset=".48" stop-color="#32c9ae" stop-opacity=".16"/><stop offset="1" stop-color="#6bffd3" stop-opacity=".85"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#ffe4a3" stop-opacity=".86"/><stop offset="1" stop-color="#ffcb7c" stop-opacity="0"/></radialGradient>
+<radialGradient id="aura"><stop stop-color="#68ffe0" stop-opacity=".68"/><stop offset="1" stop-color="#15e0c3" stop-opacity="0"/></radialGradient>
+<linearGradient id="ray"><stop stop-color="#fff5be" stop-opacity="0"/><stop offset="1" stop-color="#ffdb7b" stop-opacity=".85"/></linearGradient>
+<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#73a8ab"/><stop offset=".45" stop-color="#1b5965"/><stop offset="1" stop-color="#092b36"/></linearGradient>
+<linearGradient id="leaf" x2=".2" y2="1"><stop stop-color="#61c9ae"/><stop offset=".33" stop-color="#166d62"/><stop offset=".72" stop-color="#0a3738"/><stop offset="1" stop-color="#03191e"/></linearGradient>
+<linearGradient id="stem"><stop stop-color="#184d42"/><stop offset=".54" stop-color="#419d75"/><stop offset="1" stop-color="#b9edaf"/></linearGradient>
+<radialGradient id="petal" cx=".2" cy=".9" r=".95"><stop stop-color="#164351"/><stop offset=".25" stop-color="#137b80"/><stop offset=".56" stop-color="#33cfbe"/><stop offset=".81" stop-color="#97f5d6"/><stop offset="1" stop-color="#f8ffe1"/></radialGradient>
+<linearGradient id="back" x2=".1" y2="1"><stop stop-color="#dffff3"/><stop offset=".32" stop-color="#89daca"/><stop offset=".7" stop-color="#309591"/><stop offset="1" stop-color="#0c454f"/></linearGradient>
+<linearGradient id="lip" x2="0" y2="1"><stop stop-color="#ffefb9"/><stop offset=".36" stop-color="#ffbb67"/><stop offset=".65" stop-color="#ed7863"/><stop offset="1" stop-color="#732f42"/></linearGradient>
+<linearGradient id="tower"><stop stop-color="#ffe8b3"/><stop offset=".44" stop-color="#bebc9b"/><stop offset=".48" stop-color="#517276"/><stop offset="1" stop-color="#142d3d"/></linearGradient>
+<filter id="blur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/></filter>
+<g id="wing">
+<path d="M1 3C10-28 30-58 57-49 74-44 66-29 75-16 84 1 62 22 42 17 24 11 19 2 1 3Z" fill="url(#petal)" stroke="#d7ffe8" stroke-width="1.25"/>
+<path d="M5 0Q35-22 60-41M7 0Q38-12 67-22M9 0Q37-7 69-5M8 1Q44-2 57 13M7-2Q31-36 41-45" stroke="#14697b" stroke-width=".85" fill="none" opacity=".52"/>
+<path d="M7 0Q41-21 62-36M12 0Q36-9 68-14M8 1Q46-4 68 4" stroke="#d9fff0" stroke-width="1.4" fill="none" opacity=".65"/>
+<g fill="#e1fff0"><circle cx="27" cy="-19" r="1.7"/><circle cx="37" cy="-16" r="1.2"/><circle cx="47" cy="-23" r="1.4"/><circle cx="49" cy="-8" r="1.1"/><circle cx="59" cy="-12" r="1.5"/><circle cx="35" cy="3" r="1.6"/></g>
+</g>
+<g id="sepal">
+<path d="M0 4Q-35-42-9-67Q2-78 12-67Q37-43 0 4Z" fill="url(#back)" stroke="#aeffdc" stroke-width="1.4"/>
+<path d="M0 1Q-9-44 1-66M1-7Q13-35 7-53M-4-10Q-18-32-14-49" fill="none" stroke="#e6ffeb" opacity=".68"/>
+</g>
+<g id="orchid">
+<circle r="106" fill="url(#aura)" opacity=".55"/>
+<use href="#sepal"/><use href="#sepal" transform="rotate(134) scale(1.05 .94)"/><use href="#sepal" transform="rotate(-134) scale(1.05 .94)"/>
+<use href="#wing"/><use href="#wing" transform="scale(-1 1)"/>
+<path d="M-25 9Q-19-6 0-5T25 9Q9 5 19 25Q23 39 5 44L0 41-5 44Q-23 39-19 25Q-9 5-25 9Z" fill="url(#lip)" stroke="#ffe0a6" stroke-width="1.5"/>
+<path d="M-17 26Q-1 16 17 26Q12 38 0 35Q-11 38-17 26Z" fill="#792b45"/>
+<path d="M-11 22Q-3 15-13 6L0 12 13 6Q3 15 11 22L0 31Z" fill="#ffb745"/>
+<path d="M-7 7Q-17-10 0-15Q17-10 7 7L0 13Z" fill="#fff9cd" stroke="#ffdb80"/>
+<ellipse cy="5" rx="6" ry="5" fill="#99442b"/><circle cy="1" r="4" fill="#ffe790"/>
+<path d="M-14 3l-5 2m4 3-3 2m32-7 5 2m-4 3 3 2M-6 23l-2 3m14-3 2 3" stroke="#9e4140" stroke-width="2.4" stroke-linecap="round"/>
+<circle r="28" fill="url(#halo)" opacity=".55"/>
+</g>
+<g id="bud"><path d="M0 1Q-23-9-13-31Q-8-42 2-38Q27-24 0 1Z" fill="url(#back)" stroke="#adfcd1"/><path d="M0 0Q-10-12-3-33Q3-15 0 0" fill="#227567"/><path d="M-10-29Q-18-14-2-5" fill="none" stroke="#eeffc4" stroke-width="2"/></g>
+<g id="blade"><path d="M0 0Q10-118 64-151Q96-169 106-201Q119-60 0 0Z" fill="url(#leaf)" stroke="#38877c"/><path d="M0 0Q34-92 85-147L104-195Q71-137 36-127Q19-91 0 0" fill="#061e27" opacity=".45"/><path d="M0 0Q29-98 80-143L104-194" fill="none" stroke="#8bd3a9" opacity=".58"/></g>
+<path id="pine" d="M0 0l-7 1 4-8-3 1 4-8-2 1 4-12 4 12-2-1 4 8-3-1 4 8Z" fill="#0b2831"/>
+</defs>
+<path fill="url(#sky)" d="M0 0H800V400H0Z"/>
+<g id="stars"></g>
+<g id="aurora">
+<path d="M120 133Q277 36 405 78T718-9L716-71H125Z" fill="url(#veil)" filter="url(#blur)"/>
+<path d="M244 121Q374 31 463 77T765-5V-54H284Z" fill="url(#veil)" opacity=".6"/>
+<path d="M248 120Q381 34 463 77T765-5" stroke="#81ead6" opacity=".3" fill="none"/>
+</g>
+<circle cx="509" cy="107" r="88" fill="url(#halo)" opacity=".37"/>
+<circle cx="509" cy="107" r="27" fill="#fff4cc"/><path d="M474 113h73l-27 4h-48l-23-2Z" fill="#b0d7cc" opacity=".56"/>
+<path d="M0 238 73 173 116 208 212 129 276 201 326 172 379 214 435 180 456 189 524 136 561 177 581 170 625 202 722 108 758 144 800 131V284H0Z" fill="#6095a0"/>
+<path d="m457 190 67-54 37 41-26-17-4 8-10-19-19 33 4-20Zm172 9 93-91 36 36-33-20 1 12-10-9-16 35-2-15-30 30Z" fill="#c0dcd2"/>
+<path d="m524 137 6 36 22 25-12 8 34 41 80-6-44-44-29-27-19 9Z" fill="#396a7b"/>
+<path d="M0 254 192 172 281 243 348 204 377 221 421 188 465 230 491 215 525 235 568 218 591 234 654 187 697 205 776 145 800 171V280H0Z" fill="#275b6c"/>
+<path d="m374 223 47-35 44 42-39-22-9-11-3 12-13-1Zm326-20 76-58 24 26-21-9-4-8-12 23-8-5Z" fill="#a0c6c6"/>
+<path d="M0 251Q313 215 423 246T800 227V267H0" fill="#b4e2d4" opacity=".38" filter="url(#blur)"/>
+<path d="M0 257H800V400H0Z" fill="url(#sea)"/><g id="ripples"></g>
+<path d="m800 191-72 27-44-3-28-15-52 2-30 18-12 24-37 12-17 17-28 6 52 6 34-6 47 7 51-4 51 9 85-6Z" fill="#0e303e"/>
+<path d="m577 219 27-17 52-2 30 16-43-6-52 7-19 16Zm-62 54 10-17 37-12-12 9-17 2Z" fill="#72989b"/>
+<path d="m590 218-25 36-23 9 15 9 45-16-18-2 22-38Zm51-6-21 33 14 17 21-35Z" fill="#1d4855"/>
+<g id="forest"></g>
+<g transform="translate(623 139)">
+<path d="M-9 4H9L16 65H-16Z" fill="url(#tower)" stroke="#132e34" stroke-width="2"/>
+<path d="M-12 30 11 20l1 11-25 10Z" fill="#973f34"/>
+<path d="M-15 0H15V6H-15ZM-12-16H12V0H-12Z" fill="#132f37"/>
+<path d="M-15-15 0-29 15-15Z" fill="#a16149"/><path d="M0-29 15-15H4Z" fill="#472e2c"/>
+<path d="M0-36v9m-17 29v-8h34v8M-5 49v14h9V49Z" stroke="#122d35" stroke-width="2" fill="#122d35" fill-opacity=".4"/>
+<path d="M-9-13H9V-2H-9Z" fill="#ffd57d"/><path d="M-4-13v11m8-11v11" stroke="#8e613b" stroke-width="2"/>
+<g id="lamp"><path d="M-290-31-2-11V-6L-290 42Z" fill="url(#ray)" opacity=".65"/><path d="M-4-10 195-45V7L0-6Z" fill="#ffe29d" opacity=".2"/><circle cy="-8" r="44" fill="url(#halo)"/><circle cy="-8" r="6" fill="#fffadb"/></g>
+</g>
+<g id="camera" transform="translate(509 107)" stroke="#fff9cc" fill="none" opacity=".68"><circle r="48" stroke-dasharray="1 6"/><path d="M-43-26v-17h17m52 0h17v17m0 52v17H26m-52 0h-17V26M0-54v14M0 40v14M40 0h14M-54 0h14"/></g>
+<g id="snow"></g>
+<path d="M0 0H800V400H0Z" filter="url(#grain)" opacity=".085"/>
+<path d="M800 23Q746 97 735 225T681 400H800V365Q743 357 765 219T800 111" fill="#071b22" opacity=".88"/>
+<path d="M800 24Q746 97 735 225T681 400" stroke="#b79262" stroke-width="3" fill="none"/>
+<g transform="translate(160 417)">
+<use href="#blade" transform="rotate(-80) scale(1.8)"/><use href="#blade" transform="rotate(-30) scale(1.28)"/><use href="#blade" transform="rotate(15) scale(1.45)"/><use href="#blade" transform="rotate(47) scale(1.27)"/>
+</g>
+<g fill="none" stroke-linecap="round" stroke="url(#stem)">
+<path d="M110 411C168 308 99 108 230 98Q320 76 377 146" stroke-width="7"/>
+<path d="M191 408Q155 233 315 199Q387 181 423 226M150 274Q107 164 69 162M163 203Q139 101 100 104" stroke-width="5"/>
+<path d="M295 99Q307 61 343 65M365 195Q397 163 427 181M148 221Q92 209 83 239" stroke-width="3"/>
+</g>
+<use href="#bud" transform="translate(345 65) rotate(106) scale(.74)"/><use href="#bud" transform="translate(377 146) rotate(120) scale(.83)"/>
+<use href="#bud" transform="translate(423 226) rotate(136) scale(.74)"/><use href="#bud" transform="translate(427 181) rotate(113) scale(.58)"/>
+<use href="#bud" transform="translate(100 104) rotate(-115) scale(.76)"/><use href="#bud" transform="translate(83 239) rotate(-135) scale(.95)"/>
+<g id="flowers">
+<use href="#orchid" transform="translate(81 165) rotate(-27) scale(.74)"/>
+<use href="#orchid" transform="translate(302 115) rotate(22) scale(.82)"/>
+<use href="#orchid" transform="translate(317 221) rotate(12) scale(1.08)"/>
+<use href="#orchid" transform="translate(194 129) rotate(-14) scale(1.24)"/>
+<use href="#orchid" transform="translate(171 243) rotate(-22) scale(.93)"/>
+</g>
+<g transform="translate(119 434)"><use href="#blade" transform="rotate(-61) scale(1.25)"/><use href="#blade" transform="rotate(-14) scale(.98)"/><use href="#blade" transform="rotate(39) scale(1.55)"/></g>
+<g transform="translate(812 464) scale(-1 1)"><use href="#blade" transform="rotate(21) scale(1.4)"/><use href="#blade" transform="rotate(-14) scale(1.2)"/><use href="#blade" transform="rotate(55) scale(1.2)"/></g>
+</svg>
+<div class="tag small" id="turn"></div>
+<div class="weather"><div id="phase" class="eyebrow"></div><h2 class="sceneTitle" id="weather"></h2><p id="effect"></p></div>
+</section>
+<section class="deck box" aria-label="Allocate power" id="controls"></section>
+<aside class="panel box" aria-label="Nursery instruments">
+<section class="power">
+<div class="split"><div class="eyebrow">Available power</div><svg class="icon gold"><use href="#bolt"/></svg></div>
+<div class="split"><span class="big" id="available"></span><span id="total"></span></div>
+<div id="cells" aria-hidden="true"></div>
+<div class="split note"><span id="remaining"></span><span>Final minimum <strong class="gold">2</strong></span></div>
+</section>
+<section class="goals"><div class="split"><div class="eyebrow">Final targets</div><span class="note">Striped = preview</span></div><div id="g0"></div><div id="g1"></div><div id="g2"></div></section>
+<footer><div role="status" id="log"></div><button class="action" id="next"></button></footer>
+</aside>
+</div>
+</main>
+<dialog id="modal" aria-labelledby="heading"><div class="split"><div class="eyebrow gold">Black box &nbsp; / &nbsp; Cold circuit</div><button class="close" id="close" aria-label="Close">×</button></div><h2 id="heading"></h2><div id="content"></div><button class="action" id="confirm"></button></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const icon=i=>'<svg class="icon" aria-hidden="true"><use href="#i'+i+'"/></svg>';
+const names=['Orchid beds','Observatory','Lighthouse'], full=['Orchid beds','Observatory camera','Lighthouse display'], units=['growth','frames','signals'], targets=[10,6,6];
+const sun=[4,3,2,2,1,0], skies=['Honey dawn','Clear blue','Rolling mist','Violet dusk','Silver frost','Polar night'];
+const hours=['First light','Morning','High noon','Evening','Nightfall','Midnight'];
+let t,store,points,route,order,message,done,score;
+let seed=121;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+function draw(group,n,fn){let s='';for(let i=0;i<n;i++)s+=fn(i);$(group).innerHTML=s}
+draw('stars',160,()=>'<circle cx="'+rand()*800+'" cy="'+rand()*210+'" r="'+(.25+rand()*1.05)+'" fill="#efffed" opacity="'+(.25+rand()*.75)+'"/>');
+draw('ripples',95,()=>'<path d="M'+rand()*800+' '+(257+rand()*91)+'h'+(rand()*51+2)+'" stroke="#c2ded2" opacity="'+(.05+rand()*.44)+'"/>');
+draw('forest',44,i=>'<use href="#pine" transform="translate('+(668+rand()*143)+' '+(221+rand()*40)+') scale('+(.56+rand()*1.8)+')"/>');
+draw('snow',200,()=>'<circle cx="'+rand()*850+'" cy="'+rand()*480+'" r="'+(rand()*1.9+.3)+'" fill="#defcfa" opacity="'+(.3+rand()*.67)+'"/>');
+$('controls').innerHTML=names.map((name,i)=>'<div class="channel" id="ch'+i+'"><div class="name"><span class="row">'+icon(i)+name+'</span><kbd>'+(i+1)+'</kbd></div><div class="switch" role="group" aria-label="'+full[i]+' power">'+[0,1,2].map(p=>'<button data-i="'+i+'" data-p="'+p+'" aria-label="'+full[i]+', '+p+' power">'+p+'</button>').join('')+'</div><div class="output" id="out'+i+'"></div></div>').join('');
+function shuffled(){let a=[0,1,2];for(let i=2;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function begin(replay=false){
+ t=0;store=4;points=[0,0,0];route=[1,1,1];done=false;
+ order=replay?[...shuffled(),...shuffled()]:[0,1,2,0,1,2];
+ message='Route 0–2 power per switch. Meet all three targets and keep 2 power after turn six.';
+ render();
+}
+function income(){return done?0:sun[t]}
+function balance(){return store+income()-route.reduce((a,b)=>a+b,0)}
+function gain(i){return done?0:!i&&t>=4&&!route[0]&&points[0]>0?-1:route[i]*(i===order[t]?2:1)}
+function signed(n){return n<0?'−'+(-n):'+'+n}
+function render(){
+ const remaining=balance(),available=store+income();
+ $('forecast').innerHTML=order.map((i,k)=>'<button class="watch '+(k<t||done?'past':k===t?'current':'')+'" data-k="'+k+'" title="'+skies[k]+' · '+full[i]+' ×2 · +'+sun[k]+' power" aria-label="Turn '+(k+1)+', '+skies[k]+', '+full[i]+' double, plus '+sun[k]+' power" '+(k===t&&!done?'aria-current="step"':'')+'>'+(k<t||done?'✓ ':'Turn ')+(k+1)+'<b>'+icon(i)+' +'+sun[k]+'</b></button>').join('');
+ $('turn').textContent=done?'Crossing complete':'Turn 0'+(t+1)+' / 06';
+ $('phase').textContent=done?'Final score · '+score+' / 100':hours[t]+'  /  +'+income()+' power';
+ $('weather').textContent=done?outcome()[0]:skies[t];
+ $('effect').textContent=done?'All six turns recorded.':full[order[t]]+' ×2 output'+(t>=4?' · Idle beds lose 1 growth.':'');
+ $('available').textContent=available;
+ $('total').textContent=done?'Final reserve':store+' stored + '+income()+' sky';
+ $('remaining').innerHTML=remaining<0?'<b class="alert">'+(-remaining)+' over budget</b>':'After routing <b class="'+(remaining<2?'alert':'gold')+'">'+remaining+'</b>';
+ $('cells').innerHTML=Array.from({length:16},(_,i)=>'<span class="'+(i<remaining?'saved':i<available?'used':'')+'"></span>').join('');
+ for(let i=0;i<3;i++){
+  const g=gain(i),n=points[i],target=targets[i];
+  $('ch'+i).classList.toggle('boost',i===order[t]&&!done);
+  $('out'+i).textContent=done?'Closed':signed(g)+' '+units[i]+(i===order[t]?' ×2':'');
+  $('out'+i).classList.toggle('alert',g<0);
+  $('ch'+i).querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.p===route[i]);b.disabled=done});
+  $('g'+i).innerHTML='<div class="goal split"><span>'+['Orchid growth','Camera frames','Light signals'][i]+'</span><em class="'+(g<0?'alert':'')+'">'+(done?'':signed(g))+'</em><b>'+(n>=target?'✓ ':'')+n+' <span class="note">/ '+target+'</span></b></div><div class="track" aria-hidden="true">'+Array.from({length:target},(_,j)=>'<span class="'+(j<Math.min(n,n+g)?'earned':j<Math.max(n,n+g)?'planned':'')+'"></span>').join('')+'</div>';
+ }
+ $('art').style.background='#061a26';
+ $('aurora').style.opacity=[.9,.7,.25,1,.65,.36][t];
+ $('snow').style.opacity=[0,0,.07,.15,.64,1][t];
+ $('camera').style.opacity=done?points[1]/8:route[1]*.45;
+ $('lamp').style.opacity=done?points[2]/6:[.04,.68,1][route[2]];
+ $('flowers').style.filter='brightness('+(done?.65+Math.min(points[0],10)*.06:.71+route[0]*.28)+')';
+ $('art').style.filter=['none','hue-rotate(10deg)','saturate(.6)','hue-rotate(27deg) brightness(.93)','saturate(.75) brightness(.88)','brightness(.76)'][t];
+ $('log').textContent=done?outcome()[1]:remaining<0?'Reduce the switches by '+(-remaining)+' power to continue.':t===5?(remaining<2?'This route leaves too little reserve.':targets.every((v,i)=>points[i]+gain(i)>=v)?'All targets in reach. Finish the crossing.':'This route will miss a target. Check the striped preview.'):message;
+ $('log').classList.toggle('alert',remaining<0||(!done&&t===5&&remaining<2));
+ $('next').disabled=remaining<0;
+ $('next').innerHTML='<span>'+(done?'View results':t===5?'Finish crossing':'End turn '+(t+1))+'</span><span aria-hidden="true">→</span>';
+}
+function advance(){
+ if(done){results();return}
+ if(balance()<0)return;
+ const changes=route.map((_,i)=>gain(i));
+ store=balance();
+ points=points.map((v,i)=>v+changes[i]);
+ message='Turn '+(t+1)+' · '+changes.map((v,i)=>signed(v)+' '+units[i]).join(', ')+'. '+store+' power carried forward.';
+ if(t===5){
+  done=true;route=[0,0,0];
+  score=points.reduce((s,n,i)=>s+4*Math.min(n,targets[i]),0)+3*Math.min(4,store);
+  render();results();return;
+ }
+ t++;route=[0,0,0];render()
+}
+function outcome(){
+ if(store<2)return ['Power faded','The glasshouse went dark. Keep at least 2 power in reserve next time.'];
+ if(points[0]<10)return ['Sleeping garden','The orchids survived as buds. They needed '+(10-points[0])+' more growth to open.'];
+ if(points[1]<6)return ['Missing stars','The flowers opened, but the observatory missed '+(6-points[1])+' frames of the sky.'];
+ if(points[2]<6)return ['Silent shore','The orchids bloomed beyond the reach of the lighthouse display. The signal sequence was incomplete.'];
+ return score===100?['Aurora bloom','A perfect crossing. The nursery glows under a complete star map, with four power to spare.']:['Safe harbor','You made it. The orchids opened, the sky was recorded and the lighthouse welcomed the nursery home.'];
+}
+const modal=$('modal');
+function openCard(title,html,action,callback){
+ $('heading').textContent=title;$('content').innerHTML=html;
+ $('confirm').innerHTML='<span>'+action+'</span><span>→</span>';
+ $('confirm').onclick=()=>{modal.close();if(callback)callback()};
+ modal.showModal();
+}
+function results(){
+ const o=outcome();
+ openCard(o[0],'<div class="big">'+score+' <small class="note">/ 100</small></div><p>'+o[1]+'</p>'+[...points,store].map((v,i)=>'<div class="line"><span>'+['Orchid growth','Camera frames','Light signals','Reserve'][i]+'</span><b class="'+(v>=(targets[i]||2)?'gold':'alert')+'">'+v+' / '+(targets[i]||2)+'</b></div>').join('')+'<p>Replay shuffles the double-output windows. Each instrument still gets two.</p>','Play again',()=>begin(true));
+}
+function guide(k){
+ openCard('Field guide','<p>Your flying nursery has six turns before the polar night. Grow <b>10 orchid growth</b>, capture <b>6 camera frames</b>, send <b>6 lighthouse signals</b> and finish with <b>2 power</b> left.</p><p>Sky power arrives at the start of each turn. Spend 0, 1 or 2 per instrument. Each power adds one point, or two for the gold instrument. Unused power carries over. Switches reset after each turn.</p><div class="eyebrow gold">Forecast &nbsp; / &nbsp; double output</div>'+order.map((v,i)=>'<div class="line '+(i===k?'gold':'')+'"><span>'+(i+1)+' · '+skies[i]+'</span><span>'+names[v]+' ×2 &nbsp; +'+sun[i]+'</span></div>').join('')+'<p>On turns 5 and 6, unpowered beds lose one growth. Each point up to its target scores 4. Each remaining power scores 3, up to 4 power.</p><p>Press 1, 2 or 3 to cycle the matching switch, Enter to end a turn and ? for this guide. Tab and Space operate individual buttons.</p>','Back to the nursery');
+}
+$('controls').onclick=e=>{const b=e.target.closest('button');if(!b||done)return;route[+b.dataset.i]=+b.dataset.p;render()};
+$('next').onclick=advance;
+$('forecast').onclick=e=>{const b=e.target.closest('button');if(b)guide(+b.dataset.k)};
+$('guide').onclick=()=>guide(t);
+$('close').onclick=()=>modal.close();
+$('reset').onclick=()=>{if(done)begin(true);else openCard('Restart crossing?','<p>This clears your progress and returns to the first turn with the same forecast.</p>','Restart',()=>{let keep=order;begin();order=keep;render()})};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||modal.open||e.repeat)return;
+ if(e.key==='?'){e.preventDefault();guide(t)}
+ else if(!done&&['1','2','3'].includes(e.key)){e.preventDefault();let i=+e.key-1;route[i]=(route[i]+1)%3;render()}
+ else if(e.key==='Enter'&&(document.activeElement===document.body||$('controls').contains(document.activeElement))){e.preventDefault();advance()}
+});
+begin();
+</script>
+</body>
+</html>

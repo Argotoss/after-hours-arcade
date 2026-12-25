@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1826">
+<meta name="description" content="Get Rookfield FC ready for kick-off in Floodlight Fix, a night-time circuit puzzle. Flip linked switches and light all four towers without overloading the fuse box.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Floodlight Fix · Rookfield FC</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ffcb45' d='M3 2h34v23L20 39 3 25z'/%3E%3Cpath fill='%230e1826' d='M21 5L10 22h8l-1 11 13-18h-9z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffca43;--ink:#0c1624;--paper:#fff6dd;--dim:#b3c2d0;--mono:'SFMono-Regular',Menlo,Consolas,monospace;--display:Impact,Haettenschweiler,'Arial Narrow','Arial Black',sans-serif}
+body{margin:0;color:var(--paper);font:15px/1.4 'Helvetica Neue',Arial,sans-serif;background:radial-gradient(ellipse at 50% 12%,#253852,transparent 72%),#0b1421;min-height:100svh}
+main{width:min(1080px,94%);margin:auto;padding:clamp(12px,3vh,36px) 0 24px}
+button{color:inherit;font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;border:none;background:none;padding:0}
+button:focus-visible{outline:3px solid #8ce5ff;outline-offset:3px;z-index:3}
+button:disabled{cursor:default}
+header,.brand,.tools,nav,.line,.actions,.meter,.status,.title,.readings{display:flex;align-items:center}
+header,.line,.status{justify-content:space-between}
+header{margin-bottom:17px;gap:14px}
+.brand{gap:14px}
+.crest{width:53px;filter:drop-shadow(0 3px 0 #081321)}
+h1,h2,p{margin:0}
+h1{font:italic 400 clamp(30px,3.8vw,48px)/1 var(--display);letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;text-shadow:0 3px #070d18}
+em{color:var(--gold);font:inherit}
+.small{font:700 11px/1.3 var(--mono);letter-spacing:1.75px;text-transform:uppercase;color:var(--dim)}
+.brand .small{color:var(--gold);letter-spacing:3.3px;padding-left:4px;margin-bottom:3px}
+.tools,nav,.actions{gap:8px}
+nav{margin-left:auto;margin-right:15px}
+nav .small{margin-right:5px}
+.key,nav button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;border:1px solid #526276;border-radius:7px;background:linear-gradient(#2c3e55,#213047);box-shadow:0 3px 0 #08101b,inset 0 1px #ffffff12;font-size:14px;white-space:nowrap}
+.key svg,.line svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#sound,#close{width:42px;padding:0}
+nav button{min-height:34px;width:34px;padding:0;font:700 14px var(--mono);border-color:#425267;color:#d9e3ed}
+nav button.done{color:#8ae5b3;border-color:#4b9d88}
+nav [aria-current=true],.key.primary{color:#151c26;background:linear-gradient(#ffda65,#f8b733);border-color:#ffd772;box-shadow:0 3px #95571d,inset 0 1px #fff3ae}
+.key:active,nav button:active{transform:translateY(2px);box-shadow:none}
+@media(hover:hover){.key:hover,nav button:hover,.switch:enabled:hover .bezel{filter:brightness(1.16)}}
+.machine{border-radius:16px;box-shadow:0 20px 50px #01081170,0 6px #060e19,0 0 0 1px #46556a;overflow:hidden;background:#162337}
+.window{position:relative;background:#152947;border-bottom:5px solid #0b1420;overflow:hidden}
+#ground{width:100%;height:auto;display:block}
+.window:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 24px #040b1e80;pointer-events:none}
+#ground .power{opacity:0;transition:opacity .28s}
+#ground .lit .power,.win #celebrate{opacity:1}
+#ground .tag{fill:#16263b;stroke:#e6e3d3;stroke-width:2}
+#ground .letter{fill:#fff6de;font:900 20px Arial;text-anchor:middle}
+#ground .lit .tag{fill:#ffcd4c;stroke:#fff4bb}
+#ground .lit .letter{fill:#132136}
+#celebrate{opacity:0}
+.win #celebrate{animation:rise .75s ease-out}
+@keyframes rise{from{transform:translateY(48px);opacity:0}}
+.panel{position:relative;padding:0 30px 20px;background:repeating-linear-gradient(0deg,#fff1 0,transparent .6px,transparent 4px),linear-gradient(115deg,#314459,#233348 50%,#1b2b40);box-shadow:inset 0 2px #637080}
+.screw{position:absolute;width:10px;height:10px;background:linear-gradient(135deg,#8392a2,#253345);border-radius:50%;box-shadow:0 0 0 1px #101a28,0 2px #ffffff30;top:12px;left:11px}
+.screw:before{content:'';position:absolute;width:8px;height:2px;left:1px;top:4px;background:#111c29;transform:rotate(-40deg)}
+.screw:nth-child(even){right:11px;left:auto;transform:rotate(85deg)}
+.screw:nth-child(n+3){top:auto;bottom:12px}
+.line{min-height:69px;gap:10px}
+.title{gap:10px}
+.title svg{color:#152036;background:var(--gold);border-radius:4px;width:29px;height:29px;padding:4px;stroke:none;fill:currentColor}
+h2{font:400 25px/1 var(--display);text-transform:uppercase;letter-spacing:.55px}
+.readings{gap:20px}
+.meter{gap:10px;font:700 14px var(--mono);white-space:nowrap}
+.meter b{color:var(--gold)}
+#bars{display:flex;gap:3px;background:#0b1521;padding:5px 6px;border-radius:5px;box-shadow:0 1px #ffffff34,inset 0 2px 3px #030811}
+#bars i{width:14px;height:12px;border-radius:1px;background:#304057}
+#bars i.hot{background:#ffcb4b;box-shadow:0 0 7px #ffae3455}
+.trip #bars i{background:#ff765c;box-shadow:0 0 7px #ee462e}
+.trip #amps,.trip #message{color:#ffac93}
+#board{display:grid;grid-template-columns:repeat(6,1fr);background:#101b2a;border-radius:9px;overflow:hidden;border:2px solid #0f1825;box-shadow:0 2px #718092,inset 0 4px 8px #0005;gap:2px}
+.switch{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;gap:11px;padding:15px 3px 13px;background:linear-gradient(90deg,#ffffff06,transparent 8% 93%,#0001),linear-gradient(#26374c,#1c2b40);box-shadow:inset 0 1px 1px #ffffff2e}
+.switch[aria-pressed=true]{background:radial-gradient(ellipse at center,#65523c,#28374a 75%)}
+.switch:focus-visible,.switch.suggest{outline-offset:-4px}
+.switch.suggest{outline:2px dashed var(--gold)}
+.contacts{display:flex;gap:6px;position:relative;padding:0 3px;justify-content:center}
+.pin{font:800 15px/25px var(--mono);border-radius:50%;width:26px;height:26px;background:#111f30;color:#d3dfea;box-shadow:inset 0 0 0 1.5px #6d8197,0 1px #ffffff38}
+.pin.hot{color:#172130;box-shadow:0 0 10px #ffc03433,inset 0 0 0 1.5px #ffe89c;background:#ffca45}
+.fuse{position:relative;width:52px;height:13px;border:1px solid #081421;border-radius:3px;background:linear-gradient(#526674,#c1d5dc 33%,#455665 50%,#1c2c3e 85%);box-shadow:0 2px 2px #0e1625}
+.fuse:before,.fuse:after{content:'';position:absolute;top:-2px;bottom:-2px;width:9px;left:-1px;border-radius:2px;background:linear-gradient(#9b6848,#ffdc9b 27%,#b47a4e 58%,#513d32);box-shadow:0 0 0 1px #101925}
+.fuse:after{right:-1px;left:auto}
+.fuse i{position:absolute;left:8px;right:8px;top:5px;height:2px;background:#97a9b5}
+[aria-pressed=true] .fuse i{background:#fffbce;box-shadow:0 0 6px 3px #ffae32}
+.bezel{border-radius:10px;background:linear-gradient(130deg,#09101a,#354253);padding:6px 8px;box-shadow:0 1px 1px #778393,0 -1px 1px #101a29,inset 0 2px 5px #030912}
+.rocker{display:flex;flex-direction:column;align-items:center;justify-content:space-around;border:2px solid #070f1c;width:64px;height:79px;border-radius:7px;background:linear-gradient(#8d9bac 0%,#61738a 5%,#46576e 42%,#344459 61%,#283a50 91%,#162337 93%);box-shadow:inset 2px 0 #ffffff1a,inset -2px 0 #080f1c44,0 4px 4px #010915;transition:transform .11s}
+.rocker:before,.rocker:after{content:'';width:3px;height:13px;border-radius:3px;background:#ecf0ea;box-shadow:0 1px 1px #0e1a2c}
+.rocker:after{width:10px;height:10px;border:2px solid #e5e9e9;background:none;border-radius:50%;margin-bottom:3px}
+[aria-pressed=true] .rocker{background:linear-gradient(#975319 0 5%,#d0811f 7%,#ffb72b 43%,#ffd965 88%,#ffed97 96%,#b2701c);box-shadow:inset 2px 0 #fff4,inset -2px 0 #7f471888,0 0 16px #ffb82c2e}
+[aria-pressed=true] .rocker:before{background:#4b3019;box-shadow:none}
+[aria-pressed=true] .rocker:after{border-color:#4b3019;box-shadow:none}
+.switch:enabled:active .rocker{transform:scale(.94)}
+.label{display:flex;align-items:center;gap:12px;font:700 14px var(--mono);color:#e4e6df}
+.label b{background:#122032;color:#cdd7de;box-shadow:0 1px #46586c;border-radius:3px;padding:2px 6px;font-size:12px}
+.status{margin-top:17px;gap:16px;min-height:40px}
+#message{font-size:15px;color:#dee7ef}
+.win #message,.hinting #message{color:#ffdb78;font-weight:700}
+[hidden]{display:none!important}
+dialog{background:#1b2b40;color:var(--paper);border:1px solid #53667c;padding:25px;border-radius:15px;max-width:min(440px,92vw);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#050a16c9}
+dialog .line{min-height:40px}
+dialog p{margin:17px 0;color:#d7e1ee}
+dialog strong{color:var(--gold)}
+dialog .primary{width:100%}
+@media(max-width:850px){
+main{width:96%}nav{gap:5px;margin-right:0}nav .small,.helpText{display:none}
+#help{width:42px;padding:0}.panel{padding:0 21px 17px}.screw{left:6px;width:9px;height:9px}.screw:nth-child(even){right:6px}
+.contacts{gap:3px}.pin{width:23px;height:23px;line-height:22px;font-size:14px}.readings{gap:10px}.meter{gap:7px}#bars i{width:10px}
+}
+@media(max-width:680px){
+main{width:100%;padding:12px 0 14px}header{flex-wrap:wrap;margin:0 13px 11px;gap:10px}
+.brand{gap:8px}.crest{width:37px}.brand .small{font-size:9px;letter-spacing:2px;margin:0 0 2px}h1{font-size:clamp(23px,7vw,34px)}
+nav{order:3;justify-content:space-between;width:100%;gap:7px}nav button{flex:1;min-height:32px}nav .small{display:block;font-size:10px}
+#sound,#help{width:36px;min-height:37px}.tools{gap:6px}
+.machine{border-radius:0}.window{border-bottom-width:3px}
+#ground{width:121%;margin-left:-10.5%}
+.panel{padding:0 10px 12px}.screw{display:none}
+.line{min-height:53px;gap:5px}h2{font-size:clamp(16px,4.6vw,22px);letter-spacing:0}
+.title{gap:6px}.title svg{width:21px;height:21px;padding:2px}
+.readings{gap:8px}.meter{font-size:12px;gap:4px}.meter .small{font-size:9px;letter-spacing:.6px}
+#bars{gap:2px;padding:4px}#bars i{height:10px;width:6px}
+#board{grid-template-columns:repeat(3,1fr)}.switch{padding:9px 2px;gap:7px}
+.bezel{padding:4px 6px;border-radius:8px}.rocker{height:58px;width:51px}
+.fuse{width:44px;height:10px}.fuse i{top:4px}.label{font-size:12px;gap:9px}.label b{font-size:11px}
+.status{flex-wrap:wrap;gap:8px;margin:12px 3px 0}#message{font-size:14px;min-height:39px;flex:1 0 100%}
+.actions{width:100%}.actions button{flex:1;padding:0 9px}
+}
+@media(max-width:385px){.meter .small.load,.title svg{display:none}.meter{font-size:11px}nav .small{display:none}.status{gap:6px}}
+@media(min-width:681px) and (max-height:790px){
+main{padding-top:12px;max-width:min(1080px,137vh)}header{margin-bottom:11px}
+.line{min-height:56px}.switch{gap:8px;padding:10px 2px}.rocker{height:67px}.status{margin-top:13px}.panel{padding-bottom:15px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.paused *{animation-play-state:paused!important;transition:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg class="crest" viewBox="0 0 56 65" aria-hidden="true"><path fill="#ffc540" stroke="#fff1cd" stroke-width="2" d="M3 5L28 2 53 5V34Q53 51 28 63 3 51 3 34Z"/><path fill="#142338" d="M6 8L28 5 50 8V17H6ZM9 31L22 22 34 21 41 26 39 33 46 39 37 39 42 45 28 55 17 48 24 31Z"/><path fill="#ffc540" d="M23 26h6l-4 3Z"/><path stroke="#ffcd55" stroke-width="2" d="M10 12h9m18 0h9m-23 0h10"/></svg>
+<div><div class="small">Rookfield FC</div><h1>Floodlight <em>Fix</em></h1></div>
+</div>
+<nav id="levels" aria-label="Select level"><span class="small">Level</span></nav>
+<div class="tools">
+<button id="sound" class="key" aria-label="Sound" aria-pressed="false" title="Toggle sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="waves" d="M16 9l6 6m0-6-6 6"/></svg></button>
+<button class="key" id="help" aria-label="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/></svg><span class="helpText">How to play</span></button>
+</div>
+</header>
+<section class="machine" aria-label="Stadium lighting controls">
+<div class="window"><svg id="ground" viewBox="0 0 1100 332" role="img" aria-label="Rookfield stadium at dusk"></svg></div>
+<div class="panel">
+<i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i>
+<div class="line">
+<div class="title"><svg viewBox="0 0 24 24"><path d="M13 1L4 14h7l-1 9 10-14h-8z"/></svg><h2 id="name"></h2></div>
+<div class="readings">
+<div class="meter"><b id="count"></b><span class="small">lit</span></div>
+<div class="meter"><span class="small load">Load</span><span id="bars" aria-hidden="true"></span><b id="amps"></b></div>
+</div>
+</div>
+<div id="board" role="group" aria-label="Six circuit switches"></div>
+<div class="status">
+<p id="message" role="status" aria-live="polite"></p>
+<div class="actions">
+<button class="key" id="reset"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.6 7M4 4v6h6"/></svg>Reset</button>
+<button class="key" id="hint"><svg viewBox="0 0 24 24"><path d="M9 16c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8zm0 3h6m-5 3h4"/></svg>Hint</button>
+<button class="key primary" id="next" hidden></button>
+</div>
+</div>
+</div>
+</section>
+<noscript>Enable JavaScript to switch on the floodlights. This game runs offline.</noscript>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="line"><h2 id="guideTitle">How to play</h2><button class="key" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button></div>
+<p>Rookfield need <strong>all four towers lit</strong> for kick-off. Each rocker controls the letters above it. Amber letters show which towers are shining.</p>
+<p><strong>Flip a switch either way</strong> to reverse every lamp it connects to. If A is on and B is off, flipping an A B switch turns A off and B on.</p>
+<p>Each amber rocker draws the amps printed below it. The main fuse blocks any move over the limit. Turn a rocker off to free up power.</p>
+<p>Use keys <strong>1–6</strong> or tap the rockers. Hint marks the next switch on a shortest route. Reset restarts this level.</p>
+<button class="key primary" id="play">Back to the ground</button>
+</dialog>
+<script>
+(()=>{
+
+'use strict';
+const $=id=>document.getElementById(id);
+const letters='ABCD', machine=document.querySelector('.machine');
+const levels=[
+  ['Warm-up',4,1,'A1 BC2 AC2 D1 BD2 C2'],
+  ['Away end',4,9,'AD2 BC3 B1 AC2 CD2 A1'],
+  ['Crossed wires',6,24,'AB2 AC2 AD2 B3 C2 D2'],
+  ['Extra time',4,17,'ABC3 BD2 CD2 AC3 B1 A1'],
+  ['Night shift',4,17,'ABC3 A1 AC1 ABD3 B1 AD1'],
+  ['Cup final',5,6,'ABC2 ABD1 AB4 ACD1 BCD1 CD4']
+].map(([name,limit,start,wires])=>({name,limit,start,switches:wires.split(' ').map(code=>{
+  const names=code.slice(0,-1).split('');
+  return {names,amps:Number(code.slice(-1)),mask:names.reduce((m,c)=>m|1<<letters.indexOf(c),0)};
+})}));
+const done=new Set(),nav=[],buttons=[];
+let level,index,state,moves,won,sound=false,audio;
+function stadium(){
+  let seed=819;
+  const r=n=>Math.floor(((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)*n);
+  const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+  const rect=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+  const path=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+  const line=(d,c,w=1)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+  const spot=(x,y,a,b,c)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"/>`;
+  const label=(x,y,t,c,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="${c}" font-family="Impact,Arial Black,Arial,sans-serif" font-weight="900" font-size="${s}" letter-spacing="2">${t}</text>`;
+  const pair=art=>art+`<g transform="translate(1100 0) scale(-1 1)">${art}</g>`;
+  const field='M277 203H823L991 322H109Z';
+  let art=`<defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#101c40"/><stop offset=".45" stop-color="#3c487b"/><stop offset=".8" stop-color="#ae6480"/><stop offset="1" stop-color="#ffab61"/></linearGradient>
+  <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#fffdd5" stop-opacity=".63"/><stop offset=".65" stop-color="#fff3ac" stop-opacity=".14"/><stop offset="1" stop-color="#ffefa6" stop-opacity="0"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#fffad7"/><stop offset=".3" stop-color="#ffe081" stop-opacity=".62"/><stop offset="1" stop-color="#ffe06e" stop-opacity="0"/></radialGradient>
+  <radialGradient id="pool"><stop stop-color="#e6ff80" stop-opacity=".62"/><stop offset="1" stop-color="#97ec6d" stop-opacity="0"/></radialGradient>
+  <clipPath id="pitch">${path(field,'white')}</clipPath>
+  <pattern id="net" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" stroke="#bce2db" opacity=".65" fill="none"/></pattern>
+  <pattern id="terrace" width="83" height="21" patternUnits="userSpaceOnUse">
+  ${rect(0,0,83,21,'#19253b')}${many(24,i=>{
+    const x=(i%12)*7,y=i<12?2:12;
+    return rect(x,y+3,6,6,['#293b57','#ae6244','#ffbd3e','#162438','#445071','#697694'][r(6)])+rect(x+1,y,4,4,['#fdc898','#8c5744','#ce9264','#0e1930'][r(4)]);
+  })}</pattern></defs>`;
+  art+=rect(0,0,1100,174,'url(#sky)')+many(146,()=>spot(r(1100),r(100),.4+r(2)*.5,.7,'#ffffdf'));
+  art+=spot(624,39,48,48,'url(#halo)')+spot(624,39,15,15,'#fff5cf')+spot(630,34,13,13,'#273461');
+  art+=many(24,()=>{
+    const x=r(1150)-110,y=62+r(66);
+    return path(`M${x} ${y}h20l17 -5h21l10 -6h28l13 7h34l18 4z`,y>92?'#ee928d55':'#a585b02b');
+  });
+  art+=many(50,i=>{
+    const x=i*23,y=95+r(42);
+    return rect(x,y,25,80,'#3b3c58')+rect(x+3,y-4,9,4,'#3b3c58')+many(8,j=>rect(x+3+j%3*7,y+6+Math.floor(j/3)*8,3,4,r(3)?'#515072':'#eaa571'));
+  });
+  art+=path('M415 146V91H422L434 45 447 91H453V146ZM428 68H440V83H428Z','#222940')+rect(433,36,2,23,'#222940')+spot(434,105,9,9,'#ffcb7c')+line('M434 98V105L440 107','#212e45',2);
+  art+=pair(path('M46 156L51 57H62L67 156ZM76 156L78 80H88L91 156Z','#2a2a42')+rect(49,58,15,5,'#ce705c')+rect(77,81,12,4,'#cf7055')+spot(56,54,2,2,'#ff9370'));
+  art+=many(23,i=>{
+    const x=i*50-10,y=129+r(15);
+    return rect(x,y,48,43,['#322d43','#473242','#29304d'][r(3)])+rect(x+8,y-17,6,12,'#201e36')+path(`M${x-3} ${y}l14 -14h30l10 14Z`,'#1b243d')+line(`M${x+11} ${y-14}h29`,'#c37467',2)+many(6,j=>rect(x+5+j%3*14,y+4+Math.floor(j/3)*13,7,8,r(3)?'#ffb962':'#151e35'));
+  });
+  art+=pair(line('M-10 57Q119 140 252 92Q322 120 402 113','#10192e',1.8)+line('M-10 66Q119 155 252 96Q322 126 402 116','#111e34')+rect(250,80,5,96,'#141c30')+rect(240,88,24,3,'#151c2d'));
+  art+=rect(0,167,1100,166,'#101f2a');
+  art+=rect(249,153,602,46,'url(#terrace)')+path('M218 158L262 137H838L882 158Z','#152137')+line('M219 155H881','#60708b',4)+rect(237,159,626,5,'#0b1425');
+  art+=many(16,i=>rect(266+i*37,161,26,2,'#ffe5ab'));
+  art+=rect(442,132,216,26,'#101b2b')+rect(444,134,212,22,'#f8bc3d')+label(550,151,'ROOKFIELD FC','#172037',17);
+  art+=pair(path('M0 166H276L277 208 101 332H0Z','url(#terrace)')+path('M0 136L287 166 271 183 0 170Z','#152238')+path('M0 136L287 166 255 170 0 149Z','#495270')+line('M0 150L255 171 286 166','#ffb43a',4)+line('M0 175L260 185M0 200L245 202M0 227L190 235','#101a2d',4)+many(10,i=>rect(i*25,165+i,16,3,'#ffe4a0'))+path('M0 269L271 193V207L20 330H0Z','#101b31')+line('M0 269L270 193','#eab250',3));
+  art+=rect(265,190,570,13,'#d7c7a6')+many(9,i=>rect(266+i*64,191,60,11,i%2?'#253451':'#f6ae30'))+label(550,200,'RFC','#172338',9);
+  art+=path(field,'#20554e')+`<g clip-path="url(#pitch)">`+many(6,i=>path(`M${277+i*91} 203h45.5L${182.5+i*147} 322h-73.5Z`,'#276358'))+'</g>';
+  const towers=[[167,100,312,281,300],[342,44,430,221,202],[758,44,670,221,202],[933,100,788,281,300]];
+  art+=`<g clip-path="url(#pitch)">`+towers.map(([, ,x,y],i)=>`<g class="c${i}"><g class="power">${spot(x,y,i%3===0?303:260,99,'url(#pool)')}</g></g>`).join('')+'</g>';
+  art+=`<g opacity=".82">`+line('M286 209H814L944 309H156ZM550 209V309','#bddccd',2)+`<ellipse cx="550" cy="251" rx="68" ry="15" fill="none" stroke="#bddccd" stroke-width="2"/>`+spot(550,251,3,1.8,'#e1edcb')+pair(line('M258 231H354L306 280H195M237 247H282L258 266H212M331 251q46 5-11 13','#bddccd',2)+path('M238 240L205 268 189 269 218 239Z','url(#net)')+line('M238 247V228L205 253V271M238 228L219 228 188 254 205 253 238 228M188 254V271L205 271','#e8f4e3',2)+line('M286 209V194','#f9de8d',2)+path('M286 194h14l-14 7Z','#ffb321'))+'</g>';
+  art+=towers.map(([x,y,px,py,foot],i)=>{
+    const h=foot-y,n=Math.floor(h/20),near=i===0||i===3;
+    return `<g class="c${i}">`+
+      `<g transform="translate(${x} ${y})">`+
+      path('M-13 9H13L18 '+h+'H-18Z','#0a152350')+
+      line('M-12 9V'+h+'M12 9V'+h,'#0a1427',6)+
+      many(n,k=>line('M-12 '+(k*20+10)+'l24 20h-24l24 -20','#142135',3))+line('M-10 9V'+h+'M14 9V'+h,'#677084',1.5)+'</g>'+
+      `<g class="power">`+path(`M${x-30} ${y}H${x+30}L${px+214} ${py+36}H${px-214}Z`,'url(#beam)')+spot(x,y,105,85,'url(#halo)')+'</g>'+
+      `<g transform="translate(${x} ${y}) scale(${near?1.13:.93}) rotate(${i<2?5:-5})">`+
+      rect(-38,-21,76,45,'#0b1424')+rect(-36,-20,72,38,'#64728a')+rect(-34,-18,68,35,'#19263c')+
+      many(18,k=>{const a=-27.5+k%6*11,b=-11+Math.floor(k/6)*11;return spot(a,b,4.4,4.4,'#525e74')+spot(a,b-1,2.4,2.4,'#8190a7')})+
+      '<g class="power">'+rect(-34,-18,68,35,'#fccc5c')+many(18,k=>spot(-27.5+k%6*11,-11+Math.floor(k/6)*11,4.8,4.8,'#ffffef'))+'</g></g>'+
+      `<g transform="translate(${x} ${y+45})"><circle r="17" class="tag"/><text class="letter" y="7">${letters[i]}</text></g></g>`;
+  }).join('');
+  art+=path('M0 291L247 320H859L1100 291V332H0Z','#0b1528')+many(103,i=>{
+    const x=i*11,y=314+r(14)-Math.max(0,Math.abs(x-550)-310)*.11;
+    return spot(x,y,6,7,'#0b1424')+rect(x-7,y+6,15,20,'#0b1424')+(r(4)?'':rect(x-6,y+5,13,3,'#f7b338'));
+  });
+  art+='<g id="celebrate">'+many(89,()=>`<path d="M${r(1100)} ${r(177)}l${r(9)-4} 6" stroke="${['#ffcc42','#fff2c2','#f99959'][r(3)]}" stroke-width="3"/>`)+pair(line('M70 323L58 279M112 319L128 279M337 333L324 300M381 333L395 300','#0a1424',10)+line('M47 275H142M314 296H408','#ffbf32',10)+line('M47 275H142M314 296H408','#202b45',3))+'</g>';
+  $('ground').innerHTML=art;
+}
+function read(bits){
+  let load=0,lights=0;
+  level.switches.forEach((s,i)=>{if(bits&(1<<i)){load+=s.amps;lights^=s.mask}});
+  return {load,lights};
+}
+function hint(){
+  const queue=[[state,-1]],seen=new Set([state]);
+  for(const [bits,first] of queue){
+    if(read(bits).lights===15)return first;
+    for(let i=0;i<6;i++){
+      const n=bits^(1<<i);
+      if(!seen.has(n)&&read(n).load<=level.limit){
+        seen.add(n);queue.push([n,first===-1?i:first]);
+      }
+    }
+  }
+}
+function tone(hz,len,vol,delay=0){
+  if(!sound||document.hidden||!audio)return;
+  const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+delay;
+  osc.frequency.value=hz;osc.type='triangle';osc.connect(gain);gain.connect(audio.destination);
+  gain.gain.setValueAtTime(vol,t);gain.gain.exponentialRampToValueAtTime(.0001,t+len);
+  osc.start(t);osc.stop(t+len);
+}
+function clear(){
+  machine.classList.remove('trip','hinting');
+  buttons.forEach(b=>b.classList.remove('suggest'));
+}
+function update(){
+  clear();
+  const {load,lights}=read(state);
+  const active=letters.split('').filter((c,i)=>lights&(1<<i));
+  won=lights===15;
+  if(won)done.add(index);
+  machine.classList.toggle('win',won);
+  nav.forEach((b,i)=>{
+    b.classList.toggle('done',done.has(i));
+    b.setAttribute('aria-current',String(i===index));
+    b.textContent=done.has(i)&&i!==index?'✓':i+1;
+    b.setAttribute('aria-label','Level '+(i+1)+', '+levels[i].name+(done.has(i)?', completed':''));
+  });
+  $('count').textContent=active.length+'/4';
+  $('amps').textContent=load+'/'+level.limit+' A';
+  $('bars').innerHTML=Array.from({length:level.limit},(_,i)=>'<i class="'+(i<load?'hot':'')+'"></i>').join('');
+  $('ground').setAttribute('aria-label','Rookfield stadium. Towers lit: '+(active.join(', ')||'none'));
+  for(let i=0;i<4;i++)document.querySelectorAll('.c'+i).forEach(g=>g.classList.toggle('lit',!!(lights&(1<<i))));
+  buttons.forEach((b,i)=>{
+    const s=level.switches[i];
+    b.disabled=won;
+    b.setAttribute('aria-pressed',String(!!(state&(1<<i))));
+    b.setAttribute('aria-label','Switch '+(i+1)+', '+s.amps+' amps, reverses '+s.names.map(c=>c+(active.includes(c)?' lit':' off')).join(', '));
+    b.querySelectorAll('.pin').forEach(p=>p.classList.toggle('hot',active.includes(p.textContent)));
+  });
+  $('hint').hidden=won;$('next').hidden=!won;
+  $('next').textContent=done.size===levels.length?'Play again':'Next level →';
+  $('message').textContent=won?(done.size===levels.length?'All six levels passed!':'Ready for kick-off!')+'  '+moves+' move'+(moves===1?'':'s')+'.':'Light all four towers. Each switch flips the lamps marked above it.';
+}
+function flip(i){
+  if(won||document.hidden||$('guide').open)return;
+  const next=state^(1<<i),load=read(next).load;
+  if(load>level.limit){
+    clear();machine.classList.add('trip');
+    $('message').textContent='Overload blocked! '+load+' A exceeds the '+level.limit+' A fuse. Turn a switch off first.';
+    tone(121,.17,.12);tone(90,.16,.12,.1);return;
+  }
+  state=next;moves++;update();
+  tone(190,.08,.19);tone(state&(1<<i)?790:410,.05,.1,.03);
+  if(won){
+    [330,415,494,660].forEach((n,j)=>tone(n,.52,.11,.08+j*.105));
+    $('next').focus({preventScroll:true});
+  }
+}
+function select(i){
+  index=i;level=levels[i];state=level.start;moves=0;
+  $('name').textContent=level.name;
+  buttons.forEach((b,k)=>{
+    const s=level.switches[k];
+    b.innerHTML='<span class="contacts">'+s.names.map(c=>'<span class="pin">'+c+'</span>').join('')+'</span><span class="fuse"><i></i></span><span class="bezel"><span class="rocker"></span></span><span class="label"><b>'+(k+1)+'</b>'+s.amps+' A</span>';
+  });
+  update();
+}
+levels.forEach((l,i)=>{
+  const b=document.createElement('button');b.title=l.name;
+  b.onclick=()=>select(i);nav.push(b);$('levels').append(b);
+  const sw=document.createElement('button');sw.className='switch';sw.onclick=()=>flip(i);
+  buttons.push(sw);$('board').append(sw);
+});
+$('hint').onclick=()=>{
+  clear();const i=hint();buttons[i].classList.add('suggest');machine.classList.add('hinting');
+  $('message').textContent='Turn switch '+(i+1)+(state&(1<<i)?' off':' on')+' to flip '+level.switches[i].names.join(' and ')+'.';
+};
+$('reset').onclick=()=>select(index);
+$('next').onclick=()=>{
+  if(done.size===levels.length){done.clear();select(0)}
+  else{let i=index;do{i=(i+1)%levels.length}while(done.has(i));select(i)}
+  buttons[0].focus({preventScroll:true});
+};
+$('help').onclick=()=>$('guide').showModal();
+$('play').onclick=$('close').onclick=()=>$('guide').close();
+$('sound').onclick=()=>{
+  try{
+    if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+    sound=!sound;
+    if(sound){audio.resume();tone(540,.14,.12)}else audio.suspend();
+    $('sound').setAttribute('aria-pressed',String(sound));
+    $('waves').setAttribute('d',sound?'M16 8q4 4 0 8m3-11q7 7 0 14':'M16 9l6 6m0-6-6 6');
+  }catch{$('sound').disabled=true;$('sound').title='Audio unavailable'}
+};
+document.addEventListener('keydown',e=>{
+  if(!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-6]$/.test(e.key))flip(Number(e.key)-1);
+});
+function visibility(){
+  document.body.classList.toggle('paused',document.hidden);
+  if(audio&&sound){if(document.hidden)audio.suspend();else audio.resume()}
+}
+document.addEventListener('visibilitychange',visibility);
+stadium();select(0);visibility();
+
+})();
+</script>
+</body>
+</html>

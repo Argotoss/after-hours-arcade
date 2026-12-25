@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Prism Room · Greywake</title>
+<meta name="description" content="A lighthouse optics puzzle. Turn silvered mirrors to illuminate every buoy before the beacon reaches open water.">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#faecd0;background:radial-gradient(ellipse at 40% 15%,#264959,#091e2c 80%);min-height:100vh;font:16px/1.5 Georgia,serif}
+main{width:min(980px,94%);margin:auto;padding:3vh 0}a,button{color:inherit}button{cursor:pointer;background:#204555;border:1px solid #9a947a;border-radius:4px;padding:12px 18px;font:inherit}button:hover,button:focus-visible{background:#356074}button:disabled{opacity:.5;cursor:default}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{margin-bottom:4vh;border-bottom:1px solid #e6c58e77;padding-bottom:15px}header b,small{font:600 12px Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#f2c583}a{font-style:italic;text-underline-offset:5px}
+section{display:grid;grid-template-columns:1.55fr 1fr;gap:6%;align-items:center}h1{font-size:clamp(34px,4.5vw,62px);font-weight:500;line-height:1;margin:14px 0 20px;letter-spacing:-.04em}
+#glass{width:100%;display:block;max-height:72vh;filter:drop-shadow(0 13px 15px #04121f88)}
+.mirror{cursor:pointer;outline:none}.mirror:hover rect,.mirror:focus-visible rect{fill:#4a7983;stroke:#ffd78a;stroke-width:3}
+p{font-size:18px;color:#d0dfdc}#count{font-size:21px;color:#ffd484;margin:20px 0 8px}#message{font-style:italic;min-height:54px;margin:6px 0 15px}
+nav button{flex:1;padding-inline:9px}#next{width:100%;margin-top:12px;background:#edbd6c;color:#192f3c;font-weight:bold}
+footer{margin-top:4vh;border-top:1px solid #e6c58e77;padding-top:16px}
+footer button{padding:9px 16px}footer .current{outline:2px solid #f6cf84;outline-offset:3px}footer .done{background:#26675d}
+footer nav{gap:12px}#steps{font-style:italic;color:#c5dad8}
+@media(max-width:720px){main{width:92%;padding:14px 0}section{display:flex;flex-direction:column;gap:12px}header{margin-bottom:14px}#glass{max-height:52vh}article{width:min(100%,480px)}h1{font-size:36px;margin:6px 0 10px}p{font-size:16px;margin:8px 0}#message{min-height:0}#count{margin:12px 0 4px}footer{margin:18px 0}footer nav{width:100%;gap:8px}footer button{padding:8px}header b{font-size:10px}}
+</style></head>
+<body><main>
+<header><b>Greywake &nbsp; / &nbsp; Optics workshop</b><a href="../../index.html">The Long Winter</a></header>
+<section>
+<svg id="glass" viewBox="0 0 560 560" xmlns="http://www.w3.org/2000/svg" aria-label="Rotatable mirrors on the lighthouse lens table"></svg>
+<article>
+<small id="level"></small>
+<h1>The Prism Room</h1>
+<p>Turn the silver mirrors to send the beam from the brass lamp through every blue buoy and into the red receiver.</p>
+<p>Tap a mirror, or select it with Tab and press Enter. Each turn changes its angle by a quarter circle.</p>
+<div id="count"></div><div id="steps"></div>
+<p id="message" aria-live="polite"></p>
+<nav><button id="undo">Undo</button><button id="reset">Reset</button><button id="hint">Hint</button></nav>
+<button id="next" hidden>Next chart →</button>
+</article></section>
+<footer><small>Charts</small><nav id="charts" aria-label="Choose puzzle"></nav></footer>
+</main><script>
+(function prisms() {
+  'use strict';
+  const $ = id=>document.getElementById(id);
+  const charts = [
+    ['First watch',[[-1,4],[2,4],[2,1],[6,1]],[[0,4],[2,2],[4,1]],[[4,4]]],
+    ['East bank',[[-1,1],[1,1],[1,4],[4,4],[4,2],[6,2]],[[1,2],[2,4],[4,3]],[[3,1],[0,5]]],
+    ['The bell buoy',[[-1,2],[4,2],[4,0],[1,0],[1,4],[5,4],[5,6]],[[3,2],[2,0],[1,3],[3,4]],[[0,0],[4,5],[5,1]]],
+    ['West passage',[[-1,5],[2,5],[2,1],[5,1],[5,4],[0,4],[0,0],[6,0]],[[1,5],[2,2],[4,1],[5,3],[3,4],[0,2],[3,0]],[[4,2],[1,3]]],
+    ['Six bells',[[-1,3],[5,3],[5,5],[1,5],[1,0],[4,0],[4,4],[3,4],[3,1],[6,1]],[[0,3],[3,5],[1,2],[2,0],[4,2],[3,2],[5,1]],[[0,1],[2,2],[5,0]]],
+    ['Home lights',[[-1,0],[5,0],[5,5],[0,5],[0,2],[4,2],[4,4],[1,4],[1,1],[3,1],[3,6]],[[2,0],[5,1],[4,5],[0,3],[2,2],[4,3],[2,4],[1,3],[2,1],[3,3]],[[2,3],[4,1]]]
+  ];
+  const xy = p=>p.map(c=>80+80*c);
+  const point = p=>p.join(',');
+  const moves = [[1,0],[0,1],[-1,0],[0,-1]];
+  function direction(a,b) { return b[0]>a[0]?0:b[0]>a[0]?1:b[0]<a[0]?2:3; }
+  let index=0, mirrors, route, buoys, history, completed=new Set(), won, suggestion;
+  function load(n) {
+    index=n;
+    history=[];
+    suggestion=null;
+    const [,path,lights,extra]=charts[n];
+    route=path;
+    buoys=lights;
+    mirrors=path.slice(1,-1).map((pos,i)=>{
+      const input=direction(path[i],pos), out=direction(pos,path[i+2]);
+      const correct=(input+out)%4===1;
+      return {pos,correct,angle:i%3===2?correct:!correct};
+    });
+    extra.forEach((pos,i)=>mirrors.push({pos,angle:!!(i%2)}));
+    draw();
+  }
+  function trace() {
+    let [x,y]=route[0], d=0;
+    const touched=new Set(), seen=new Set(), line=[[18,xy(route[0])[1]]];
+    while (true) {
+      x+=moves[d][0]; y+=moves[d][1];
+      const key=point([x,y]);
+      const here=xy([x,y]);
+      if(x<0||x>5||y<0||y>5) {
+        line.push(here.map(v=>Math.max(18,Math.min(542,v))));
+        return {line,touched,hit:key===point(route.at(-1))};
+      }
+      if(seen.has(key+':'+d)) return {line,touched,hit:false};
+      seen.add(key+':'+d);
+      const m=mirrors.find(a=>point(a.pos)===key);
+      if(m) { line.push(here); d=m.angle?(5-d)%4:3-d; }
+      if(buoys.some(b=>point(b)===key)) touched.add(key);
+    }
+  }
+  const lines=(w,stroke,points,opacity=1)=>`<polyline points="${points.map(point).join(' ')}" stroke="${stroke}" stroke-linejoin="round" fill="none" stroke-width="${w}" opacity="${opacity}"/>`;
+  function draw(focusIndex) {
+    const {line,touched,hit}=trace();
+    won=hit && touched.size===buoys.length;
+    if(won) completed.add(index);
+    const target=xy(route.at(-1)).map(v=>Math.min(539,Math.max(21,v)));
+    const source=xy(route[0])[1];
+    let svg=`<defs>
+      <radialGradient id="wash"><stop stop-color="#285265"/><stop offset="1" stop-color="#102938"/></radialGradient>
+      <linearGradient id="silver" x2="1" y2="1"><stop stop-color="#acd8e0"/><stop offset=".5" stop-color="#fffdea"/><stop offset="1" stop-color="#7eb2c2"/></linearGradient>
+      <pattern id="grid" width="80" height="80" x="40" y="40" patternUnits="userSpaceOnUse"><path d="M80 0H0V80" stroke="#799798" stroke-width="1.25" fill="none" opacity=".53"/><circle cx="40" cy="40" r="2" fill="#709299"/></pattern></defs>
+      <rect x="4" y="4" width="552" height="552" rx="18" fill="#112735" stroke="#c09857" stroke-width="3"/>
+      <rect x="11" y="11" width="538" height="538" rx="14" fill="none" stroke="#d7ba78"/>
+      <rect x="40" y="40" width="480" height="480" fill="url(#wash)" stroke="#c3a778"/>
+      <rect x="40" y="40" width="480" height="480" fill="url(#grid)"/>
+      <g transform="translate(280 280)" fill="none" stroke="#b1cdc4" opacity=".17">
+        <circle r="192"/><circle r="201"/><circle r="118"/>
+        ${Array.from({length:48},(_,i)=>`<path transform="rotate(${i*7.5})" d="M0 -202V-${i%4?191:180}"/>`).join('')}
+        ${Array.from({length:8},(_,i)=>`<path transform="rotate(${i*45})" d="M-23 -22L0 -${i%2?124:169} 23 -22 0 0ZM0 0V-${i%2?124:169}"/>`).join('')}
+      </g>
+      ${[[23,23],[537,23],[23,537],[537,537]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#ae874f"/><path d="M${x-4} ${y-3}l8 6" stroke="#2e3841" stroke-width="2"/>`).join('')}
+      <g transform="translate(22 ${source})"><rect x="-16" y="-25" width="32" height="50" rx="7" fill="#bb8444" stroke="#ffe0a2" stroke-width="2"/><path d="M2-18Q-1-12-8-4T1 13Q13 11 8 0Z" fill="#fff49c"/></g>
+      <g transform="translate(${point(target)})"><circle r="19" fill="${won?'#2a977e':'#bf4837'}" stroke="#f8c581" stroke-width="3"/><circle r="10" stroke="#ffe7bc" fill="none" stroke-width="2"/><circle r="4" fill="#ffead2"/></g>`;
+    svg+=lines(22,'#ecc25f',line,.12)+lines(11,'#ffb34e',line,.4)+lines(5,'#ffcf6a',line)+lines(2.5,'#fffada',line);
+    buoys.forEach(p=>{
+      const lit=touched.has(point(p));
+      svg+=`<g transform="translate(${point(xy(p))})"><circle r="20" fill="${lit?'#e1a34a':'#225e84'}" stroke="${lit?'#ffde84':'#81cadc'}" stroke-width="3"/>
+        <path d="M0-12 3-4 12 0 3 4 0 12 -3 4 -12 0 -3-4Z" fill="${lit?'#fffbd9':'#98d9e8'}"/></g>`;
+    });
+    mirrors.forEach((m,i)=>{
+      svg+=`<g transform="translate(${point(xy(m.pos))})" class="mirror" role="button" aria-label="Mirror ${i+1}, ${m.angle?'falling':'rising'}" tabindex="0" data-mirror="${i}">
+        <rect x="-34" y="-34" width="68" height="68" rx="9" stroke="${i===suggestion?'#f7d675':'#567a82'}" fill="${i===suggestion?'#84562e':'#183949'}" stroke-width="${i===suggestion?4:1.6}"/>
+        <circle r="25" fill="#0b2a36" stroke="#bc9357" stroke-width="2"/>
+        <g transform="rotate(${m.angle?45:-45})"><rect x="-34" y="-5" width="68" height="10" rx="3" fill="url(#silver)" stroke="#eee9c7"/>
+        <circle cx="-29" r="3" fill="#b98347"/><circle cx="29" r="3" fill="#b98347"/></g></g>`;
+    });
+    $('glass').innerHTML=svg;
+    $('level').textContent=`Chart ${index+1} · ${charts[index][0]}`;
+    $('count').textContent=`${touched.size} of ${buoys.length} buoys lit`;
+    $('steps').textContent=`${history.length} turns · ${completed.size} of 6 charts solved`;
+    $('message').textContent=won?(completed.size===6?'The whole passage shines. Every ship can make for home.':'The ship has a clear bearing.'):suggestion!==null?'Turn the mirror marked in amber.':hit?'The receiver is bright, but a buoy is still dark.':'Follow the beam to its first wrong turn.';
+    $('next').hidden=!won;
+    $('next').textContent=index===5?'Return to first chart':'Next chart →';
+    $('undo').disabled=!history.length;
+    $('hint').disabled=won;
+    $('charts').innerHTML=charts.map((c,i)=>`<button data-index="${i}" title="${c[0]}" class="${i===index?'current':''} ${completed.has(i)?'done':''}">${i+1}</button>`).join('');
+    if(focusIndex!==undefined) $('glass').querySelector(`[data-mirror="${focusIndex}"]`)?.focus({preventScroll:true});
+  }
+  function turn(e) {
+    const el=e.target.closest('[data-mirror]');
+    if(!el)return;
+    e.preventDefault();
+    const i=Number(el.dataset.mirror);
+    history.push(i);
+    mirrors[i].angle=!mirrors[i].angle;
+    suggestion=null;
+    draw(e.type==='keydown'?i:undefined);
+  }
+  $('glass').onclick=turn;
+  $('glass').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')turn(e);};
+  $('undo').onclick=()=>{if(history.length){const m=mirrors[history.pop()];m.angle=!m.angle;suggestion=null;draw();}};
+  $('reset').onclick=()=>load(index);
+  $('hint').onclick=()=>{suggestion=mirrors.findIndex(m=>m.correct!==undefined&&m.angle!==m.correct);draw();};
+  $('next').onclick=()=>load((index+1)%charts.length);
+  $('charts').onclick=e=>{if(e.target.dataset.index!==undefined)load(Number(e.target.dataset.index));};
+  load(0);
+})();
+</script></body></html>

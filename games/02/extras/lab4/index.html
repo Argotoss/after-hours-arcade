@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#122e2b">
+<title>The Cartographer’s Trial · GODSIM Lab 04</title>
+<meta name="description" content="Paint a valley, place camps and supplies, then lead an expedition across your own illustrated map with limited rations.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#243830;--gold:#e4bd79;--cream:#f7ecd0;--edge:#ae9362;--serif:'Iowan Old Style',Palatino,'Palatino Linotype',Georgia,serif;color-scheme:dark;font:15px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--cream)}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 38% 36%,#2b5144,transparent 71%),repeating-linear-gradient(45deg,#ffffff02 0 1px,transparent 1px 5px),#102c29}
+h1,h2,p{margin:0}button,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;border:1px solid transparent;background:none;border-radius:6px;padding:4px 10px;transition:background .12s,transform .12s;user-select:none}
+button:active:enabled{transform:translateY(2px)}button:hover:enabled{background-color:#e6bc7821}button:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #e29440;outline-offset:2px}
+[hidden]{display:none!important}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{width:min(96%,1440px,max(1010px,calc((100svh - 194px)*1.52 + 339px)));margin:auto;padding:clamp(12px,2.7vh,34px) 0}
+header,.row,.title,.controls,.head,.bar,.stepper{display:flex;align-items:center;gap:10px}
+header,.row,.bar,.head{justify-content:space-between}
+header{margin-bottom:20px}.title{gap:15px}.rose{width:62px;height:62px;color:var(--gold);stroke-width:1.2}
+small,.caps{font-size:11px;font-weight:650;letter-spacing:.18em;text-transform:uppercase}
+.title small{color:var(--gold)}h1{font:normal clamp(27px,3vw,42px)/1.07 var(--serif);letter-spacing:-.025em;text-shadow:0 2px 3px #0005}
+nav{display:flex;gap:4px;padding:4px;background:#0b211f99;box-shadow:inset 0 1px 5px #0004;border:1px solid #d5b67961;border-radius:9px}
+nav button{padding:9px 16px;font-weight:600;color:#d4d8c6}nav button[aria-pressed=true]{color:#19362f;background:linear-gradient(#ffe5a7,#deb36d);box-shadow:0 1px 4px #0006}
+#help{width:42px;height:42px;border-radius:50%;border:1px solid #dbbb7866;color:var(--gold);font:23px Georgia}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(293px,25vw,335px);gap:18px;align-items:start}
+.chart,aside,dialog{border:1px solid #baa06b;border-radius:10px;box-shadow:0 10px 24px #051b1a66,0 2px 4px #081e1eaa,inset 0 0 0 3px #182f2c,inset 0 0 0 4px #b3955955}
+.chart{background:linear-gradient(120deg,#23453e,#112e2b);padding:0 6px;min-width:0}
+.bar{padding:8px 9px;min-height:57px;gap:4px}.controls{gap:3px}.controls button{padding:6px;color:#f5dbab}
+.selector{position:relative;min-width:0;display:flex;align-items:center;gap:8px;color:#fce5b5}
+.selector svg:last-of-type{width:15px}.selector strong{font:normal 23px var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.selector:focus-within{outline:2px solid #ffd585;outline-offset:2px}option{color:var(--cream);background:#193631}
+#grid[aria-pressed=true]{background:#ffffff14;border-color:#d6b97f55}
+#map{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;background:#dfd099;outline-offset:-5px;user-select:none;-webkit-user-select:none}
+#map.play{cursor:pointer}
+.readout{display:flex;align-items:center;gap:11px;padding:9px 12px;min-height:46px;color:#d6ddcc;font-size:13px}
+#coord{font-variant-numeric:tabular-nums;color:#f4cd8a;border-right:1px solid #dabc7966;padding-right:10px;white-space:nowrap}
+#hint{flex:1}
+aside,dialog{color:var(--ink);background:radial-gradient(ellipse at 45% 28%,#fff8e4,transparent 78%),repeating-linear-gradient(115deg,#ab753208 0 1px,transparent 1px 4px),#eddfb9;box-shadow:0 9px 24px #041e1e66,inset 0 0 0 3px #f7e7bf,inset 0 0 0 4px #a17a4677,inset 0 0 30px #a17a4622;padding:20px}
+aside{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:15px}
+section{display:flex;flex-direction:column;gap:13px;flex:1;justify-content:space-evenly}
+h2{font:normal 24px/1.15 var(--serif);letter-spacing:-.02em}
+.head small{color:#785831;letter-spacing:.1em;font-size:10px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.tools button,.stepper button,.secondary,.pad button{color:#354136;border:1px solid #b69e73;background:linear-gradient(#fff9e885,#ebd6a64a);box-shadow:inset 0 1px #fff9,0 2px 1px #77512224}
+.tools button{justify-content:start;padding:5px 7px 5px 3px;gap:3px;font-size:14px;min-height:55px;position:relative;font-weight:600}
+.tools button:hover,.stepper button:hover,.secondary:hover,.pad button:hover:enabled{background:#fffae7}
+.tools button[aria-pressed=true]{color:#ffedc3;background:linear-gradient(135deg,#34604d,#1b4037);border-color:#142f29;box-shadow:inset 0 0 0 2px #285144,inset 0 0 0 3px #c9ab6a,0 2px 4px #422b1533}
+.tools canvas{display:block;width:41px;height:41px;flex:none}.tools i{margin-left:auto;font:normal 15px Georgia;color:#886431}.tools button[aria-pressed=true] i{color:#ffdb91}
+#sites{grid-template-columns:repeat(3,minmax(0,1fr))}
+#sites button{flex-direction:column;justify-content:center;padding:6px 0;font-size:13px;gap:1px}
+#sites canvas{height:44px;width:44px}.line{height:1px;background:linear-gradient(90deg,transparent,#a8834d 15% 85%,transparent);position:relative;margin:3px 0}
+.line:after{content:'';background:#ae8853;position:absolute;left:50%;width:7px;height:7px;transform:translate(-50%,-3px) rotate(45deg);box-shadow:0 0 0 3px #f7eaca}
+.stepper{gap:7px}.stepper button{width:33px;min-height:34px;font-size:19px}.stepper b{min-width:26px;text-align:center;font: bold 22px Georgia}
+.provisions{font:18px var(--serif)}.note{font-size:13px;line-height:1.42;color:#644f34}
+.primary{min-height:48px;width:100%;background:linear-gradient(#27584a,#173932);color:#fff0c8;border:1px solid #15372e;box-shadow:inset 0 0 0 2px #234d40,inset 0 0 0 3px #b49a5e,0 3px 5px #4434223d;font:600 17px var(--serif);gap:12px}
+.primary:hover:enabled{filter:brightness(1.13)}.secondary{font-weight:600}
+#food{font:normal 42px/1 Georgia;color:#265241}progress{width:100%;height:10px;accent-color:#996127;border-radius:10px;overflow:hidden}
+.stats{display:flex;justify-content:space-between;gap:8px}.stats b{font:normal 24px var(--serif);display:block}.stats small{color:#775931;letter-spacing:.08em}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,48px);gap:5px;align-self:center;width:min(100%,224px)}
+.pad button{font-size:14px;gap:5px;padding:0}.pad svg{width:18px}.pad .rose{width:44px;height:44px;justify-self:center;align-self:center;color:#806038}
+#log{min-height:3em;font:17px/1.35 var(--serif)}#travel .row button{flex:1}
+dialog{max-width:min(460px,92vw);padding:28px;max-height:90svh;line-height:1.55}dialog p{margin:13px 0}dialog::backdrop{background:#061a19b8;backdrop-filter:blur(3px)}
+@media(max-height:790px) and (min-width:901px){
+main{padding-top:12px}header{margin-bottom:12px}.rose{width:51px;height:51px}h1{font-size:32px}
+aside{padding:15px;gap:10px}section{gap:9px}.tools button{min-height:47px}.tools canvas{width:36px;height:36px}#sites canvas{width:37px;height:37px}.bar{min-height:48px;padding:5px 8px}
+}
+@media(max-width:1050px){.workspace{gap:11px}aside{padding:15px}section{gap:9px}}
+@media(max-width:900px){
+main{max-width:740px}.workspace{grid-template-columns:100%;gap:12px}header{margin-bottom:13px}.rose{width:49px;height:49px}.title{gap:8px}
+nav button{padding:7px 10px}.tools{grid-template-columns:repeat(3,1fr)}
+#sites button{flex-direction:row;gap:5px}.tools button{min-height:46px}
+aside{gap:10px}#editor{display:grid;grid-template-columns:1fr 1fr;align-items:center}#editor>:nth-child(-n+5){grid-column:span 2}#editor .line{display:none}
+#travel{display:grid;grid-template-columns:1fr 1fr;align-items:center}#travel .pad{grid-column:2;grid-row:1/5;justify-self:center}#travel .line{display:none}.readout{min-height:39px}
+}
+@media(max-width:650px){
+main{padding:10px 0 20px;width:calc(100% - 16px)}header{display:grid;grid-template-columns:1fr auto;gap:10px}header .title{grid-column:span 2}
+nav button{flex:1;min-height:33px;padding:5px}h1{font-size:clamp(22px,6.6vw,32px)}.title small{font-size:10px}
+.bar{padding:3px 1px;min-height:45px}.selector{gap:4px}.selector strong{font-size:18px}.selector svg:first-child{display:none}
+.controls{gap:1px}.controls button{min-width:32px;padding:4px;min-height:36px}.controls span{display:none}
+.chart{padding:0 4px}.readout{font-size:12px;padding:6px;gap:6px;min-height:44px}#coord{padding-right:7px}
+aside{padding:13px;gap:10px}h2{font-size:20px}section,.tools{gap:6px}.tools button,#sites button{font-size:12px;gap:2px;padding:4px 5px 4px 2px}
+.tools canvas,#sites canvas{width:32px;height:32px}.tools i{font-size:13px}#sites button{flex-direction:column}.provisions{font-size:16px}
+#editor{grid-template-columns:1fr}#editor>*{grid-column:span 2}#editor .note{font-size:12px}.pad{grid-template-rows:repeat(3,44px);gap:3px}
+#travel .row{grid-column:span 2}#log{font-size:15px;grid-column:span 2;min-height:0}#travel .pad{grid-row:1/4}.stats b{font-size:20px}.stats small{font-size:9px}#food{font-size:32px}
+}
+@media(max-width:370px){.tools canvas{width:25px;height:25px}.tools button{font-size:11px}#sites button{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="title">
+<svg class="rose" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="25"/><circle cx="32" cy="32" r="22"/><path d="M12 12 32 25 52 12 39 32 52 52 32 39 12 52 25 32Z"/><path fill="#183c35" d="M32 1 38 26 63 32 38 38 32 63 26 38 1 32 26 26Z"/><path fill="currentColor" d="M32 1V32L26 26ZM63 32H32L38 26ZM32 63V32L38 38ZM1 32H32L26 38Z"/><circle cx="32" cy="32" r="4" fill="#19362e"/></svg>
+<div><small>Godsim &nbsp; / &nbsp; Lab 04</small><h1>The Cartographer’s Trial</h1></div>
+</div>
+<nav aria-label="Mode"><button id="edit" aria-pressed="true" data-icon="pen">Map editor</button><button id="go" aria-pressed="false" data-icon="flag">Expedition</button></nav>
+<button id="help" aria-label="Field guide" title="Field guide (?)">?</button>
+</header>
+<div class="workspace">
+<div class="chart">
+<div class="bar">
+<label class="selector" data-icon="atlas"><strong id="name"></strong><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg><select id="maps" aria-label="Choose a valley"></select></label>
+<div class="controls">
+<button id="grid" data-icon="grid" aria-pressed="true" title="Toggle grid (G)" aria-label="Toggle grid"></button>
+<button id="undo" data-icon="undo" title="Undo (⌘/Ctrl Z)" aria-label="Undo"></button>
+<button id="redo" data-icon="redo" title="Redo (⌘/Ctrl Shift Z)" aria-label="Redo"></button>
+<button id="reset" data-icon="reset" title="Reset map or restart expedition" aria-label="Reset"><span>Reset</span></button>
+</div>
+</div>
+<canvas id="map" width="1400" height="920" tabindex="0" role="application" aria-label="Valley map. Arrow keys move the brush or party. Space paints. Numbers 1 to 9 choose tools."></canvas>
+<div class="readout"><b id="coord">A1</b><span id="hint" aria-live="polite"></span></div>
+</div>
+<aside>
+<section id="editor">
+<div class="head"><h2>Terrain</h2><small>Rations per tile</small></div>
+<div class="tools" id="land"></div>
+<div class="line"></div>
+<div class="head"><h2>Landmarks</h2><small>Place on map</small></div>
+<div class="tools" id="sites"></div>
+<div class="line"></div>
+<div class="row"><span class="provisions">Starting rations</span><div class="stepper"><button id="minus" aria-label="Fewer starting rations">−</button><b id="stock"></b><button id="plus" aria-label="More starting rations">+</button></div></div>
+<p class="note" id="advice"></p>
+</section>
+<section id="travel" hidden>
+<div class="head"><h2>Rations</h2><b id="food"></b></div>
+<progress id="meter" aria-label="Rations"></progress>
+<div class="stats"><div><small>Steps</small><b id="steps"></b></div><div><small>Supplies</small><b id="stops"></b></div></div>
+<div class="line"></div>
+<div class="pad" aria-label="Move the party"></div>
+<p id="log" role="status"></p>
+<div class="row"><button id="again" class="secondary">Restart</button><button id="back" class="secondary">Edit map</button></div>
+</section>
+<button id="action" class="primary"></button>
+</aside>
+</div>
+</main>
+<dialog id="guide" aria-labelledby="book"><h2 id="book">Field guide</h2>
+<p><b>Draw a valley.</b> Choose a chart by its name. Drag to paint terrain. Move the red camp and sunlit sanctuary with their tools. Supply toggles a cache. Landmarks clear their tile to meadow. Paint over a cache to remove it.</p>
+<p><b>Lead the party.</b> Move one square north, south, east or west. Meadows and bridges cost 1, forests 2, hills 3 and rivers 4. Cliffs block travel. Reach the sanctuary before you run out. Each cache adds 6 rations on first arrival.</p>
+<p><b>Plan a crossing.</b> Tap a distant tile to preview the cheapest trail by terrain cost. Tap again to walk it. Plan detours to caches yourself. Undo retraces one step, including any provisions.</p>
+<p><b>Keys.</b> 1–9 select tools. Arrows move or aim. Space paints. Shift + arrows paint a line. E switches mode, G toggles the grid, Esc clears a trail. Use ⌘/Ctrl Z to undo and Shift with it to redo.</p>
+<p class="note">Each chart keeps its edits until you close or reload this page. Switching charts ends the current expedition.</p>
+<form method="dialog"><button class="primary">Close guide</button></form></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={pen:'M4 16 17 3l4 4L8 20l-5 1z M14 6l4 4M4 16l4 4',flag:'M5 22V3m0 1q4-3 8 0t8 0v10q-4 3-8 0t-8 0',atlas:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17M15 5v17',grid:'M3 3h18v18H3z M9 3v18m6-18v18M3 9h18M3 15h18',undo:'M9 5 3 11l6 6M3 11h11q7 0 7 8',redo:'m15 5 6 6-6 6m6-6H10q-7 0-7 8',reset:'M4 11a8 8 0 1 1 2 7M4 4v7h7',arrow:'M3 12h17m-6-6 6 6-6 6'};
+function icon(k,angle=0){return '<svg aria-hidden="true" style="transform:rotate('+angle+'deg)" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'}
+document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
+const W=14,H=9,N=W*H,S=96,P=28, map=$('map'),screen=map.getContext('2d');
+const sheet=document.createElement('canvas');sheet.width=map.width;sheet.height=map.height;
+let c=sheet.getContext('2d'),seed=1;
+function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const ink='#344235',gold='#fdcd62',paper='#fff0c6';
+function draw(fill,stroke,w=2){if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}}
+function poly(a,f,s,w){c.beginPath();for(let i=0;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);if(f)c.closePath();draw(f,s,w)}
+function line(a,s=ink,w=2){poly(a,null,s,w)}
+function oval(x,y,rx,ry,f,s,w){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);draw(f,s,w)}
+function box(x,y,w,h,f,s,l){c.beginPath();c.rect(x,y,w,h);draw(f,s,l)}
+function label(str,x,y,size,color=ink){c.font='bold '+size+'px Georgia';c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.fillText(str,x,y)}
+function local(x,y,k,fn){c.save();c.translate(x,y);c.scale(k,k);fn();c.restore()}
+function tree(x,y,z){
+local(x,y,z,()=>{
+oval(4,1,16,5,'#2b42273d');line([0,2,0,-12],'#4a4227',4);
+let hue=['#3c7150','#477f55','#557f44','#38694c'][Math.floor(rand()*4)];
+poly([-17,-7,-9,-18,-14,-17,-6,-29,-10,-28,0,-49,10,-29,6,-29,14,-17,9,-18,17,-7,4,-4,-5,-4],hue,'#254736',1.8);
+poly([0,-44,-7,-30,-3,-31,-11,-19,-5,-21,-14,-9,-6,-10,0,-19,-3,-18,2,-30,-1,-30],'#a2b65c');
+line([2,-13,10,-9,4,-17],'#224934',1.6);
+})}
+function peak(x,y,z,rock){
+local(x,y,z,()=>{
+let a=rock?'#979888':'#c79449',b=rock?'#58685f':'#9d692f',d=rock?'#394944':'#79582f';
+oval(2,0,39,7,'#594e2726');
+if(rock){
+poly([-40,0,-24,-23,-17,-42,-11,-38,0,-66,12,-46,17,-47,27,-20,38,-3,25,1,10,-2,-1,3,-14,0,-24,3],a,d,2.4);
+poly([0,-63,12,-44,16,-44,27,-18,35,-5,18,-7,11,-18,16,-4,2,-4,-4,-21,4,-35],b);
+poly([-15,-31,0,-63,11,-43,16,-43,21,-27,9,-37,7,-31,0,-43,-5,-34,-6,-39],'#fff4d8');
+for(let i=0;i<5;i++)line([-24+i*4,-5,-17+i*4,-17-i*2],d,1.3);
+line([5,-25,7,-15,11,-10],d);
+}else{
+c.beginPath();c.moveTo(-44,0);c.bezierCurveTo(-27,-9,-22,-39,-4,-38);c.bezierCurveTo(13,-39,26,-6,42,-3);draw(a,d,2.4);
+poly([-38,-2,-20,-22,-6,-35,2,-35,-6,-28,-14,-14,-22,-9],'#f4cd73');
+for(let i=0;i<6;i++)line([i*4-2,-30+i*3,i*4+9,-11+i],b,1.6);
+}
+})}
+function landmark(t){
+oval(1,21,40,12,'#26352340');
+if(t==='C'){
+line([12,8,12,-42],ink,3);poly([13,-42,40,-35,13,-27],'#c0442c','#583428');
+poly([-39,21,-11,-25,14,-24,39,17,14,24], '#b8452c','#523c2a',3);
+poly([-38,21,-11,-25,15,24],paper,'#563c28',2.5);
+poly([-26,20,-11,-12,1,22],'#673c27',ink);
+poly([-7,-22,4,-22,28,18,18,21],'#eb7748');line([-16,-33,15,24],'#694926',2);
+}else if(t==='T'){
+for(let a=0;a<16;a++)local(0,-21,1,()=>{c.rotate(a*Math.PI/8);line([0,-21,0,-(a%2?25:31)],'#915521',2.6)});
+oval(0,-21,18,18,'#ffce50','#875323',3);oval(0,-21,11,11,'#ffef9d');
+box(-27,-6,54,30,'#795a3a',ink);for(let x of [-23,-11,6,18])box(x,-7,6,30,'#fff2c8',ink,1.7);
+poly([-34,-6,0,-25,34,-6,31,-2,-31,-2],paper,ink,3);
+poly([-19,-8,0,-19,19,-8],'#c78936');box(-32,20,64,7,paper,ink);box(-39,27,78,6,'#e7bd72',ink);
+}else{
+box(-29,-16,58,40,'#b57134','#503c27',3);box(-32,-22,64,16,'#e4a948','#503c27',3);
+line([-25,4,25,4,-25,19,25,19],'#78452b',3);
+for(let x of [-23,16])box(x,-21,7,44,'#f9d77c','#65492d');
+oval(1,-2,16,16,'#285440','#fae6ac',2);line([-7,-2,9,-2],paper,5);line([1,-10,1,6],paper,5);
+}}
+function terrain(t){
+if(t==='f'){tree(-16,-4,.8);tree(14,3,1);tree(-27,24,.82);tree(26,30,.8);tree(-3,39,1.12)}
+if(t==='h'){peak(6,0,.98,false);peak(-13,25,.82,false);peak(22,31,.56,false)}
+if(t==='x'){peak(12,9,.99,true);peak(-16,31,.88,true);peak(25,34,.55,true)}
+if(t==='.'){for(let i=0;i<5;i++){let x=rand()*65-32,y=rand()*60-30;line([x-4,y-5,x,y,x+2,y-8],'#758344',1.6);if(i%2)oval(x+6,y-4,2.5,2.5,'#fff2ab')}}
+}
+function bridge(){for(let y of [-17,17])line([-41,y,41,y],'#553d24',6);
+for(let x=-35;x<40;x+=10)box(x-4,-20,9,40,x%3?'#da9f52':'#f1c47b','#62432c',2);
+for(let x of [-39,39])for(let y of [-18,18])oval(x,y,5,5,'#f5c47c','#5a3f29',2)}
+const dirs=[-W,1,W,-1],names=['North','East','South','West'];
+const defs={
+'.':['Meadow',1],f:['Forest',2],h:['Hills',3],r:['River',4],x:['Cliffs',Infinity],b:['Bridge',1],
+C:['Camp',1],S:['Supply',1],T:['Sanctuary',1]};
+const charts=[
+['Willowmere','Gentle',16,[
+'ff..hhr..xxh..',
+'fff..hr..fh.T.',
+'.f....rr..f..f',
+'..hh...r..S.ff',
+'..xxf..r.....f',
+'.ff.S..b..hh..',
+'..f...rr.ahxx.',
+'.C....r.ff.hh.',
+'...ff.r..fff..']],
+['Twin Passes','Rugged',15,[
+'..hhr...xx..ff',
+'.ff.r.f..x...f',
+'..fSb...hx..T.',
+'....rff..x.f..',
+'..h.r.f..x..hh',
+'.C..r...hx.f..',
+'ff..rr..S...S.',
+'..fhhr...x..ff',
+'.fff.rhh.xx..f']],
+['The Sunken Crown','Severe',13,[
+'..ff..r..hx...',
+'.C..f.r...x.T.',
+'hhS...r.h.x...',
+'xxxx..b.h.xx..',
+'..hh..r.f.x..f',
+'ff....r...x.S.',
+'...ff.r.S..hh.',
+'..ff..rr...ff.',
+'hh..h..r.h..ff']],
+['Blank valley','Free draw',20,Array.from({length:H},(_,i)=>i===1?'............T.':i===7?'.C............':'..............')]
+];
+function fresh(i){
+const tiles=charts[i][3].flatMap(row=>Array.from({length:W},(_,x)=>defs[row[x]]?row[x]:'.'));
+return {tiles,stock:charts[i][2]}
+}
+const worlds=charts.map((chart,i)=>{
+$('maps').add(new Option(chart[0]+' · '+chart[1],String(i)));
+return {data:fresh(i),past:[],future:[]}
+});
+let index=0,world=worlds[0],brush='f',focus=world.data.tiles.indexOf('C'),hover=-1,keyboard=false,grid=true;
+let run=null,prev=[],next=[],preview=null,timer=null,drag=null,ghost=null;
+const tiles=()=>world.data.tiles;
+const X=i=>P+(i%W+.5)*S,Y=i=>P+(Math.floor(i/W)+.5)*S;
+const ref=i=>String.fromCharCode(65+i%W)+(Math.floor(i/W)+1);
+function neighbor(i,d){let j=i+d;return j<0||j>=N||Math.abs(i%W-j%W)>1?-1:j}
+const cost=i=>defs[tiles()[i]][1];
+const wet=i=>tiles()[i]==='b'||tiles()[i]==='r';
+const hasSupply=i=>tiles()[i]==='S'&&!run?.taken.includes(i);
+function copy(obj){return JSON.parse(JSON.stringify(obj))}
+function coord(i){
+if(i<0){$('coord').textContent=charts[index][1];return}
+$('coord').textContent=ref(i)+' · '+defs[tiles()[i]][0];
+}
+function route(from,to){
+if(!Number.isFinite(cost(to)))return null;
+let dist=Array(N).fill(Infinity),parent=[],seen=new Set();dist[from]=0;
+while(seen.size<N){
+let u=-1,best=Infinity;
+for(let i=0;i<N;i++)if(!seen.has(i)&&dist[i]<best){u=i;best=dist[i]}
+if(u<0)return null;
+if(u===to){let path=[];while(u!==from){path.unshift(u);u=parent[u]}return path}
+seen.add(u);
+for(let d of dirs){let v=neighbor(u,d);if(v>=0&&best+cost(v)<dist[v]){dist[v]=best+cost(v);parent[v]=u}}
+}
+return null
+}
+const base=document.createElement('canvas');base.width=map.width;base.height=map.height;
+function ground(){
+c=base.getContext('2d');c.lineJoin='round';c.lineCap='round';seed=231+index*805;
+box(0,0,1400,920,'#efdb9e');
+for(let j of [4,9,24]){c.strokeStyle='#715b35';c.lineWidth=j===4?3:1.6;c.strokeRect(j,j,1400-2*j,920-2*j)}
+for(let i=0;i<W;i++){let s=String.fromCharCode(65+i);for(let y of [16,905])label(s,X(i),y,16,'#655335')}
+for(let i=0;i<H;i++)for(let x of [16,1384])label(i+1,x,Y(i*W),16,'#655335');
+c.save();c.beginPath();c.rect(P,P,W*S,H*S);c.clip();
+const wash=c.createLinearGradient(0,0,1300,810);
+wash.addColorStop(0,'#a9bc74');wash.addColorStop(.4,'#dbcf88');wash.addColorStop(.76,'#b7c87d');wash.addColorStop(1,'#d7bb74');
+box(P,P,W*S,H*S,wash);
+for(let i=0;i<200;i++){
+let x=rand()*1400,y=rand()*920,r=55+rand()*200;
+let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,['#f8e09565','#657f432e','#f4e3a34d','#b6813330'][i%4]);g.addColorStop(1,'#b5b66b00');
+box(x-r,y-r,2*r,2*r,g);
+}
+for(let j=0;j<20;j++){
+let x=rand()*1400,y=rand()*920;
+for(let k=0;k<6;k++){
+let points=[];
+for(let i=0;i<=72;i++){
+let a=i*Math.PI/36,r=(32+12*k)*(1+.11*Math.cos(5*a+j)+.08*Math.sin(3*a-j));
+points.push(x+1.6*r*Math.cos(a),y+r*Math.sin(a))}
+line(points,'#534e211a',1.25)
+}}
+for(let i=0;i<10800;i++){
+let x=rand()*1400,y=rand()*920;
+box(x,y,rand()*4+1,1+rand()*1.7,i%3?'#443e2116':'#fff9ce53')
+}
+c.restore();c=sheet.getContext('2d');
+}
+function water(){
+let streams=new Path2D();
+tiles().forEach((t,i)=>{
+if(!wet(i))return;
+let x=X(i),y=Y(i),ends=[];
+dirs.forEach((d,k)=>{
+let n=neighbor(i,d);
+if(wet(n)||n===-1)ends.push([x+[0,48,0,-48][k],y+[-48,0,48,0][k]])
+});
+if(ends.length===2){
+streams.moveTo(...ends[0]);streams.quadraticCurveTo(x,y,...ends[1])
+}else if(!ends.length){streams.moveTo(x-15,y+6);streams.lineTo(x+15,y-6)}
+else for(let e of ends){streams.moveTo(x,y);streams.lineTo(...e)}
+});
+for(let [w,color] of [[68,'#73965a66'],[59,'#5e7550'],[54,'#eed899'],[48,'#396c6a'],[44,'#72bfb8'],[35,'#4599a2'],[26,'#388995']]){
+c.lineWidth=w;c.strokeStyle=color;c.stroke(streams)
+}
+tiles().forEach((t,i)=>{
+if(!wet(i))return;
+let x=X(i),y=Y(i);
+for(let j=0;j<4;j++){
+let a=x+rand()*24-13,b=y+rand()*22-12;
+line([a-5,b,a,b-1,a+6,b+1],'#cff2dca6',1.6)
+}
+if(t==='b')local(x,y,1,()=>{if(wet(neighbor(i,1))||wet(neighbor(i,-1)))c.rotate(Math.PI/2);bridge()})
+})
+}
+function paintSheet(){
+c=sheet.getContext('2d');c.lineJoin='round';c.lineCap='round';
+c.drawImage(base,0,0);c.save();c.beginPath();c.rect(P,P,W*S,H*S);c.clip();
+tiles().forEach((t,i)=>{
+let hue={f:'#4e8045af',h:'#bc82318c',x:'#726f5889'}[t];
+if(!hue)return;
+let x=X(i),y=Y(i),g=c.createRadialGradient(x,y,0,x,y,83);
+g.addColorStop(0,hue);g.addColorStop(.61,hue);g.addColorStop(1,'#ac994000');box(x-83,y-83,166,166,g)
+});
+seed=579;water();
+if(grid){
+c.save();c.setLineDash([6,6]);
+for(let i=1;i<W;i++)line([P+i*S,P,P+i*S,920-P],'#273f324f',1.4);
+for(let i=1;i<H;i++)line([P,P+i*S,1400-P,P+i*S],'#273f324f',1.4);
+c.restore();
+for(let x=1;x<W;x++)for(let y=1;y<H;y++)oval(P+x*S,P+y*S,2.1,2.1,'#384a3866')
+}
+tiles().forEach((t,i)=>{
+seed=(i+1)*31679+index;
+if('CST'.includes(t)){
+local(X(i),Y(i)-6,.93,()=>{
+oval(0,4,43,42,'#ffe9a38a');
+landmark(t);
+let name=t==='T'?'Sanctuary':t==='C'?'Camp':'+6';
+let w=t==='T'?108:t==='C'?64:42;
+box(-w/2,31,w,24,t==='C'?'#853c29':'#24483d','#ffecb3',1.7);label(name,0,44,19,paper)
+})
+}else local(X(i)+rand()*6-3,Y(i)+rand()*6-3,.93+rand()*.1,()=>terrain(t))
+});
+c.restore();box(P,P,W*S,H*S,null,'#635a35',2);
+render()
+}
+function ribbon(points,color,width,dots){
+if(points.length<2)return;
+c.save();c.setLineDash(dots);line(points.flatMap(i=>[X(i),Y(i)]),color,width);c.restore()
+}
+function render(){
+c=screen;c.lineJoin='round';c.lineCap='round';c.drawImage(sheet,0,0);
+if(run){
+for(let i of run.taken){
+oval(X(i),Y(i),39,40,'#435939c9',paper,3);line([X(i)-18,Y(i),X(i)-3,Y(i)+14,X(i)+19,Y(i)-15],paper,7);
+box(X(i)-21,Y(i)+23,42,23,'#394e39');label('✓',X(i),Y(i)+34,19,paper)
+}
+ribbon(run.trail,'#fff0bc',8,[]);ribbon(run.trail,'#a34525',5,[6,9]);
+if(preview){
+let path=[run.pos,...preview];
+ribbon(path,'#1c413b',10,[]);ribbon(path,'#ffec9d',5,[10,10]);
+let end=path[path.length-1];oval(X(end),Y(end),42,42,null,'#fff5b4',5)
+}
+if(!ending()&&!timer)for(let d of dirs){
+let j=neighbor(run.pos,d);if(j<0||!isFinite(cost(j)))continue;
+let x=X(j)+Math.sign(X(run.pos)-X(j))*25,y=Y(j)+Math.sign(Y(run.pos)-Y(j))*25;
+oval(x,y,18,18,cost(j)<=run.food?'#203f35':'#853c29',paper,3);label(cost(j),x,y+1,23,paper)
+}
+local(X(run.pos),Y(run.pos),1,()=>{
+oval(0,5,39,39,'#183c37','#fff0ac',5);
+oval(0,24,24,6,'#0e2422');
+line([-12,24,-6,9,4,10,12,25],'#ffda8b',6);
+poly([-22,16,-11,-13,4,-21,15,12,2,18],'#ca4929','#faf1cb',2.4);
+line([17,26,21,-11],gold,4);oval(2,-13,10,10,'#f1cb85');
+poly([-16,-15,-6,-30,5,-29,14,-19,20,-14],'#e9a23f',ink,2.5);
+line([-11,-6,-27,-12,-32,-5],'#f48547',5);
+});
+}
+let target=keyboard?focus:hover;
+if(target>=0){
+let x=X(target),y=Y(target);
+box(x-45,y-45,90,90,'#fff4b322','#153a32',6);box(x-43,y-43,86,86,null,'#ffeab0',3);
+}
+if(run&&ending()){
+let won=run.pos===tiles().indexOf('T');
+box(337,395,726,130,'#122e29f5','#ebc27c',4);
+box(345,403,710,114,null,'#ebc27c',1);
+label(won?'Sanctuary reached':'The trail ends here',700,443,45,paper);
+label((run.trail.length-1)+' steps   ·   '+run.food+' rations left   ·   '+run.taken.length+' caches',700,492,26,gold);
+}
+}
+function selectBrush(t){
+brush=t;
+document.querySelectorAll('[data-brush]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.brush===t)));
+$('hint').textContent=({C:'Place the departure camp on a new square.',T:'Place the sanctuary on a new square.',S:'Tap to place or remove a supply cache. Each adds 6 rations.',b:'Draw a bridge over water. Crossing costs 1 ration.','.':'Drag to clear terrain and supplies.'})[t]||'Drag to paint '+defs[t][0].toLowerCase()+'. Use Meadow to clear.';
+}
+Object.keys(defs).forEach((t,i)=>{
+let b=document.createElement('button'),a=document.createElement('canvas');
+a.width=a.height=106;a.setAttribute('aria-hidden','true');
+b.dataset.brush=t;b.title=(i+1)+' · '+defs[t][0]+(t==='S'?' (+6 rations)':'');
+b.append(a,defs[t][0]);if(i<6){let v=document.createElement('i');v.textContent=t==='x'?'×':defs[t][1];b.append(v)}
+$(i<6?'land':'sites').append(b);b.onclick=()=>selectBrush(t);
+c=a.getContext('2d');c.lineCap='round';c.lineJoin='round';seed=17;
+local(53,53,1,()=>{
+if(i>5)landmark(t);
+else if(t==='r'||t==='b'){
+for(let [w,col] of [[48,'#435e48'],[44,'#dfc384'],[36,'#6eb6b4'],[26,'#358994']])line([-9,-31,4,-10,-6,11,8,31],col,w);
+line([-10,-27,1,-10,-9,10],'#b4e9d8',3);if(t==='b')bridge()
+}else if(t==='.'){
+oval(0,13,44,21,'#aeba62','#687946',2);
+for(let x of [-21,0,23]){line([x-9,-10,x,13,x+7,-17],'#3e7345',5);oval(x+7,-18,6,6,'#fff0a8','#9e763d')}
+}else terrain(t)
+})
+});
+const pad=document.querySelector('.pad');
+dirs.forEach((d,i)=>{
+let b=document.createElement('button');b.style.gridArea=['1/2','2/3','3/2','2/1'][i];
+b.id='dir'+i;b.onclick=()=>move(neighbor(run.pos,d));pad.append(b)
+});
+const compass=document.querySelector('.title .rose').cloneNode(true);compass.style.gridArea='2/2';pad.append(compass);
+function ending(){
+return run.pos===tiles().indexOf('T')||!dirs.some(d=>{let j=neighbor(run.pos,d);return j>=0&&cost(j)<=run.food})
+}
+function buttons(){
+$('undo').disabled=!(run?prev:world.past).length;
+$('redo').disabled=!(run?next:world.future).length;
+$('minus').disabled=world.data.stock<=1;$('plus').disabled=world.data.stock>=60;
+}
+function update(){
+buttons();$('name').textContent=charts[index][0];$('stock').textContent=world.data.stock;
+$('editor').hidden=!!run;$('travel').hidden=!run;
+$('edit').setAttribute('aria-pressed',String(!run));$('go').setAttribute('aria-pressed',String(!!run));map.classList.toggle('play',!!run);
+$('action').disabled=false;
+if(!run){
+let connected=route(tiles().indexOf('C'),tiles().indexOf('T'));
+$('advice').textContent=connected?charts[index][1]+' · '+tiles().filter(t=>t==='S').length+' supply stops. Each restores 6 rations once. Cliffs block travel.':'Cliffs seal off the sanctuary. Clear a passage with Meadow.';
+$('action').innerHTML='Start expedition '+icon('arrow');
+}else{
+let done=ending(),win=tiles()[run.pos]==='T';
+$('food').textContent=run.food;$('meter').max=Math.max(run.food,world.data.stock);$('meter').value=run.food;
+$('steps').textContent=run.trail.length-1;$('stops').textContent=run.taken.length+' / '+tiles().filter(t=>t==='S').length;
+dirs.forEach((d,k)=>{
+let j=neighbor(run.pos,d),b=$('dir'+k),blocked=j<0||!isFinite(cost(j));
+b.disabled=done||blocked||cost(j)>run.food||!!timer;
+b.innerHTML=icon('arrow',90*k-90)+(blocked?'×':cost(j));
+b.title=names[k]+' · '+(blocked?'Blocked':defs[tiles()[j]][0]+' −'+cost(j)+(hasSupply(j)?' +6':''));
+b.setAttribute('aria-label',b.title)
+});
+let message=run.note;
+if(done)message=win?'The party made it to the sanctuary.':'No affordable step remains. Undo a move or try another crossing.';
+else if(preview&&!timer){
+let spend=0,gain=0,short=false;
+for(let i of preview){spend+=cost(i);if(spend>run.food+gain)short=true;if(hasSupply(i))gain+=6}
+message=ref(preview[preview.length-1])+' · '+preview.length+' steps · −'+spend+' rations'+(gain?' · +'+gain+' supplies':'')+(short?'. Too little food. Try a cache first.':'');
+$('action').disabled=short
+}
+$('log').textContent=message;
+$('hint').textContent=done?message:timer?'Walking the trail. Tap the map to stop.':preview?message:'Tap a neighbor to move or a distant tile to plan a trail.';
+$('action').textContent=done?(win?'Next valley':'Try again'):timer?'Stop walking':preview?'Walk this trail':'Plan to sanctuary';
+}
+coord(keyboard?focus:hover>=0?hover:run?run.pos:-1);render()
+}
+function storeEdit(before){
+if(JSON.stringify(before)===JSON.stringify(world.data))return;
+world.past.push(before);if(world.past.length>100)world.past.shift();world.future=[];buttons()
+}
+function finish(){
+if(!drag)return;
+let before=drag.before;drag=null;storeEdit(before);paintSheet();update()
+}
+function dab(i){
+let a=tiles(),t=drag.tool;
+if(i<0||drag.visited.has(i))return;
+drag.visited.add(i);
+if(a[i]==='C'||a[i]==='T'){
+$('hint').textContent='Move '+defs[a[i]][0]+' with its landmark tool.';return
+}
+if(t==='C'||t==='T')a[a.indexOf(t)]='.';
+a[i]=t==='S'&&a[i]==='S'?'.':t;
+}
+function stroke(i){
+let last=drag.last;
+if(last===i||i<0)return;
+drag.last=i;
+if(last<0||'CTS'.includes(drag.tool))dab(i);
+else{
+let dx=i%W-last%W,dy=Math.floor(i/W)-Math.floor(last/W),n=Math.max(Math.abs(dx),Math.abs(dy));
+for(let j=1;j<=n;j++)dab(last+Math.round(dx*j/n)+W*Math.round(dy*j/n))
+}
+if(!ghost)ghost=requestAnimationFrame(()=>{ghost=null;paintSheet()})
+}
+function begin(i,id,tool=brush){
+drag={before:copy(world.data),last:-1,id,tool,visited:new Set()};stroke(i)
+}
+function halt(){clearTimeout(timer);timer=null;preview=null}
+function edit(){
+halt();run=null;prev=[];next=[];selectBrush(brush);update()
+}
+function start(){
+finish();halt();prev=[];next=[];
+let pos=tiles().indexOf('C');run={pos,food:world.data.stock,taken:[],trail:[pos],note:'Reach the golden sanctuary. Numbers show the cost of each step.'};
+keyboard=false;hover=-1;update()
+}
+function change(i){
+finish();halt();index=i;$('maps').value=String(i);world=worlds[i];focus=tiles().indexOf('C');keyboard=false;hover=-1;run=null;
+ground();paintSheet();edit()
+}
+function historyStep(redo){
+finish();halt();
+let past=run?prev:world.past,future=run?next:world.future;
+let src=redo?future:past,dst=redo?past:future;
+if(src.length){
+dst.push(copy(run||world.data));
+if(run)run=src.pop();
+else{world.data=src.pop();paintSheet();selectBrush(brush)}
+}
+update()
+}
+function move(i,auto=false){
+if(!run||ending())return;
+if(!auto)halt();
+if(i<0||!dirs.some(d=>neighbor(run.pos,d)===i)||cost(i)>run.food){
+halt();run.note=i<0?'The map ends here.':isFinite(cost(i))?'Too few rations for that step.':'Cliffs are impassable.';update();return
+}
+prev.push(copy(run));next=[];run.food-=cost(i);run.pos=i;run.trail.push(i);
+run.note=defs[tiles()[i]][0]+' · −'+cost(i)+' ration'+(cost(i)===1?'':'s')+'.';
+if(hasSupply(i)){run.food+=6;run.taken.push(i);run.note+=' Collected 6 rations.'}
+if(ending()||!preview?.length)halt();
+update()
+}
+function plan(i){
+halt();
+if(i!==run.pos)preview=route(run.pos,i);
+if(preview){
+let goal=preview.indexOf(tiles().indexOf('T'));if(goal>=0)preview.length=goal+1;
+}else run.note=i===run.pos?'Trail cleared.':'No trail reaches that tile. Try another destination.';
+update()
+}
+function walk(){
+if(!preview||$('action').disabled)return;
+function step(){
+if(!preview?.length||!run)return;
+let i=preview.shift();
+timer=setTimeout(step,235);move(i,true)
+}
+step()
+}
+function tap(i){
+if(timer){halt();update();return}
+if(ending())return;
+if(preview&&preview[preview.length-1]===i){walk();return}
+if(dirs.some(d=>neighbor(run.pos,d)===i))move(i);else plan(i)
+}
+function tileAt(e){
+let r=map.getBoundingClientRect(),x=Math.floor(((e.clientX-r.left)*map.width/r.width-P)/S),y=Math.floor(((e.clientY-r.top)*map.height/r.height-P)/S);
+return x<0||x>=W||y<0||y>=H?-1:x+y*W
+}
+map.oncontextmenu=e=>e.preventDefault();
+map.onpointerdown=e=>{
+if(drag||!e.isPrimary||e.button===1)return;
+let i=tileAt(e);if(i<0)return;
+keyboard=false;focus=i;hover=e.pointerType==='touch'?-1:i;map.focus({preventScroll:true});
+if(run){tap(i);return}
+map.setPointerCapture(e.pointerId);selectBrush(brush);begin(i,e.pointerId,e.button===2?'.':brush);coord(i)
+};
+map.onpointermove=e=>{
+if(!e.isPrimary)return;
+let i=tileAt(e);keyboard=false;hover=e.pointerType==='touch'?-1:i;
+if(drag&&drag.id===e.pointerId&&i>=0&&!'CTS'.includes(drag.tool))stroke(i);
+coord(i);if(!drag)render()
+};
+map.onpointerleave=()=>{hover=-1;if(!drag&&!keyboard){coord(run?run.pos:-1);render()}};
+map.onpointerup=map.onpointercancel=map.onlostpointercapture=e=>{if(drag?.id===e.pointerId)finish()};
+window.addEventListener('blur',finish);
+$('edit').onclick=()=>{if(run)edit()};
+$('go').onclick=()=>{if(!run)start()};
+$('back').onclick=edit;$('again').onclick=start;
+$('action').onclick=()=>{
+if(!run)start();
+else if(ending()){if(run.pos===tiles().indexOf('T'))change((index+1)%charts.length);else start()}
+else if(timer){halt();update()}
+else if(preview)walk();else plan(tiles().indexOf('T'))
+};
+$('undo').onclick=()=>historyStep(false);$('redo').onclick=()=>historyStep(true);
+$('reset').onclick=()=>{
+if(run){start();return}
+finish();let before=world.data;world.data=fresh(index);storeEdit(before);selectBrush(brush);paintSheet();update()
+};
+$('maps').onchange=e=>change(Number(e.target.value));
+$('grid').onclick=()=>{grid=!grid;$('grid').setAttribute('aria-pressed',String(grid));paintSheet()};
+$('help').onclick=()=>{if(timer){halt();update()}$('guide').showModal()};
+for(let k of [-1,1])$(k===1?'plus':'minus').onclick=()=>{
+let before=copy(world.data);world.data.stock=Math.min(60,Math.max(1,world.data.stock+k));storeEdit(before);update()
+};
+document.addEventListener('keydown',e=>{
+if($('guide').open||e.target.tagName==='SELECT'||e.altKey||drag)return;
+let key=e.key.toLowerCase();
+if(e.metaKey||e.ctrlKey){
+if(key==='z'||key==='y'){e.preventDefault();historyStep(key==='y'||e.shiftKey)}
+return
+}
+if(key==='?'){$('help').click();return}
+if(key==='e'&&!e.repeat){run?edit():start();return}
+if(key==='g'&&!e.repeat){$('grid').click();return}
+if(key==='escape'&&run){halt();update();return}
+if(!run&&/^[1-9]$/.test(key)){
+selectBrush(Object.keys(defs)[Number(key)-1]);keyboard=true;map.focus({preventScroll:true});coord(focus);render();return
+}
+let d=({arrowup:-W,arrowdown:W,arrowleft:-1,arrowright:1,w:-W,s:W,a:-1,d:1})[key];
+if(d){
+e.preventDefault();hover=-1;
+if(run){keyboard=false;move(neighbor(run.pos,d));return}
+keyboard=true;map.focus({preventScroll:true});let j=neighbor(focus,d);if(j>=0)focus=j;
+coord(focus);if(e.shiftKey&&j>=0){begin(focus,'key');finish()}else render()
+}else if(e.target===map&&(key===' '||key==='enter')){
+e.preventDefault();if(e.repeat)return;
+if(run){if(preview)walk();else if(!ending())plan(tiles().indexOf('T'))}
+else{keyboard=true;begin(focus,'key');finish()}
+}
+});
+change(0);
+</script>
+</body>
+</html>

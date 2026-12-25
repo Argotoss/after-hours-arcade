@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Auction · Lot Maker</title>
+<meta name="description" content="Curate three antique lots, conceal forgeries and challenge a friend to pick the most profitable purchase in this offline auction game.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#205950,#092e2e);min-height:100vh;color:#faf0d5;font:17px/1.5 Georgia,serif}
+main{width:min(960px,92%);margin:auto;text-align:center;padding:26px 0}
+a{color:#eed094;display:block;text-align:left;text-decoration:none}
+small,a,button,label{font: bold 12px/1.5 system-ui;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:clamp(44px,8vw,82px);font-weight:400;line-height:1;margin:25px 0 12px}
+h1:before,h1:after{content:"✦";font-size:20px;color:#dab675;vertical-align:middle;margin:0 15px}
+#lots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:18px;margin:26px 0}
+article{background:linear-gradient(125deg,#fff8e6,#ede0bf);color:#183e39;padding:24px;outline:1px solid #af9157;outline-offset:-7px;box-shadow:0 8px 20px #001c1e66}
+svg{display:block;width:104px;margin:10px auto;stroke:#174842;fill:#d6b574;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+h2{font-weight:400;margin:6px 0}
+label{display:flex;align-items:center;justify-content:space-between;margin-top:12px;letter-spacing:1px}
+select,input{font:18px Georgia;color:inherit;background:#fff9e88a;padding:7px;border:1px solid #b29865}
+select{width:100%;text-align:center}
+input{width:45%}
+input[type=checkbox]{width:21px;height:21px;accent-color:#934323}
+button{color:#102f2d;background:#edc783;border:1px solid #deb775;padding:14px 24px;cursor:pointer;box-shadow:0 3px #906a36}
+button:hover{background:#ffdf9f}
+article button{background:#174842;color:white;width:100%;margin-top:16px}
+article button:hover{background:#28665f}
+.chosen{outline:4px double #923b21}
+strong{display:block;font-size:25px}
+#note{margin:14px auto;max-width:620px}
+</style>
+</head>
+<body>
+<main>
+<a href="../../index.html">← The Auction</a>
+<h1>Lot Maker</h1>
+<p id="note" aria-live="polite"></p>
+<form id="desk">
+<div id="lots"></div>
+<button id="action"></button>
+</form>
+</main>
+<script>
+const items={
+'Pocket watch':'<circle cx="50" cy="16" r="9" fill="none"/><circle cx="50" cy="55" r="34"/><circle cx="50" cy="55" r="28" fill="#fff3cf"/><path d="M50 32v4m0 38v4M27 55h4m38 0h4M38 43l12 12 16-9" fill="none"/>',
+'Ming vase':'<path d="M32 10h36Q52 32 72 46T66 89H34Q8 60 28 46T32 10Z"/><path d="M35 23h30M24 50h52M25 75h50M22 62q14-17 28 0t28 0" fill="none"/>',
+'Brass key':'<path d="M42 45a19 19 0 1 1 9 9L25 80l-7-7 6-6-5-5 7-7 6 5Z"/><circle cx="63" cy="31" r="9" fill="#f7edcf"/>',
+'Ruby ring':'<circle cx="50" cy="59" r="30"/><circle cx="50" cy="59" r="23" fill="#f7edcf"/><path fill="#ad5538" d="M24 22l12-12h28l12 12-26 24Z"/><path fill="none" d="M24 22h52M39 22l11 24 11-24"/>'
+}
+const data=Object.keys(items).slice(0,3).map((name,i)=>({name,price:[80,160,40][i],value:[125,340,65][i],fake:i===1}))
+const desk=document.querySelector('#desk'),lots=document.querySelector('#lots'),note=document.querySelector('#note'),action=document.querySelector('#action')
+const profit=d=>(d.fake?0:d.value)-d.price
+const money=n=>(n<0?'−':'')+'£'+Math.abs(n).toLocaleString('en-GB')
+let editing=true
+function draw(pick=-1){
+ const revealed=pick>=0
+ note.textContent=editing?'Choose three antiques and set their prices and true values. Fakes are worth £0. Press Play before passing the device.':revealed?'Your profit is '+money(profit(data[pick]))+'. '+(profit(data[pick])===Math.max(...data.map(profit))?'Best deal of the sale!':'Best available profit was '+money(Math.max(...data.map(profit)))+'.'):'Pick one lot to buy. Aim for the highest resale value minus price. Beware of fakes!'
+ lots.innerHTML=data.map((d,i)=>`<article class="${pick===i?'chosen':''}">
+ <small>Lot 00${i+1}${pick===i?' · Yours':''}</small>
+ <svg viewBox="0 0 100 100" aria-hidden="true">${items[d.name]}</svg>
+ ${editing?`<select aria-label="Lot ${i+1} antique" onchange="data[${i}].name=this.value;this.previousElementSibling.innerHTML=items[this.value]">${Object.keys(items).map(name=>`<option ${d.name===name?'selected':''}>${name}</option>`).join('')}</select>
+ ${['price','value'].map(k=>`<label>${k} (£)<input type="number" min="0" max="999999" required value="${d[k]}" oninput="data[${i}].${k}=+this.value"></label>`).join('')}
+ <label>Hidden fake<input type="checkbox" ${d.fake?'checked':''} onchange="data[${i}].fake=this.checked"></label>`:
+ `<h2>${d.name}</h2>Price ${money(d.price)}
+ ${revealed?`<p>${d.fake?'Fake':'Genuine'} · Worth ${money(d.fake?0:d.value)}</p><strong>Profit ${money(profit(d))}</strong>`:`<button type="button" onclick="draw(${i})">Buy lot 00${i+1}</button>`}`}</article>`).join('')
+ action.textContent=editing?'Play →':'Edit again'
+}
+desk.onsubmit=e=>{e.preventDefault();editing=!editing;draw()}
+draw()
+</script>
+</body>
+</html>

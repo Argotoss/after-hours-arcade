@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gull Post • Rooftop Mail Run</title>
+<meta name="description" content="Hop a little seaside gull across crumbling rooftops, collect every letter and reach the red post box in five handmade offline puzzles.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px 8px;color:#183951;background:#26678b repeating-linear-gradient(135deg,#ffffff06 0 2px,transparent 2px 6px);font:14px Verdana,Arial,sans-serif}
+main{width:min(100%,660px);background:#f9edc9;border:3px solid #132f45;box-shadow:inset 0 0 0 3px #fff9e6,5px 6px #143f58;padding:9px}
+header,footer,.bar,.actions{display:flex;align-items:center;justify-content:space-between;gap:6px}
+header{background:linear-gradient(#3176a2,#13517c 50%,#12466b 51%,#245f84);color:white;padding:8px 12px;border:2px solid #15364f}
+h1{margin:0;font:italic 900 clamp(25px,6vw,38px) Georgia,serif;letter-spacing:-1px;text-shadow:2px 2px #122e48}
+header small{font:bold 11px 'Courier New',monospace;text-align:right;line-height:1.4;color:#fff4b1;letter-spacing:1px}
+.bar{padding:10px 4px;font:bold 12px Verdana,sans-serif;flex-wrap:wrap}
+#scene{position:relative;overflow:hidden;border:2px solid #25465b;background:#94dcf4;aspect-ratio:1.32;isolation:isolate}
+svg{display:block;width:100%;height:100%}
+#view{position:absolute;inset:0;z-index:-1}
+#board{position:absolute;left:13%;width:74%;top:14%;height:79%;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(6,1fr);gap:1%}
+button{color:#19394e;font: bold 13px Verdana,sans-serif;cursor:pointer;background:linear-gradient(#fffdf1,#ead5a3);border:2px solid;border-color:#fffdf1 #866a45 #866a45 #fffdf1;box-shadow:0 0 0 1px #866a45;padding:7px 10px;touch-action:manipulation}
+button:hover:enabled{filter:brightness(1.09)}
+button:active:enabled{transform:translateY(2px)}
+button:focus-visible{outline:3px solid #ffdb33;outline-offset:2px;z-index:3}
+button:disabled{cursor:default;color:#817967}
+.tile{border:0;padding:0;position:relative;overflow:visible;background:#d66b41;box-shadow:inset 0 0 0 2px #7f3930,inset 0 5px #ffbb77,0 5px #8f402d,0 7px #543342,2px 10px #173a553d;border-radius:4px}
+.tile:before{content:"";position:absolute;inset:12% 5% 6%;background:repeating-linear-gradient(90deg,#ff995e 0 6%,#e8804f 6% 23%,#a84c34 23% 25%);border-bottom:3px solid #aa5037}
+.tile:nth-child(3n):before{filter:brightness(.93)}
+.tile svg{position:absolute;left:0;bottom:2%;height:112%;filter:drop-shadow(1px 2px 0 #67362366);pointer-events:none}
+.tile.near{outline:2px solid #fff4ad;outline-offset:-3px}
+.tile.here{background:#ffca50;z-index:2}
+.here svg{animation:hop .19s ease-out}
+@keyframes hop{50%{transform:translateY(-22%)}}
+#note{margin:0;padding:10px 5px;font-weight:bold;text-align:center;min-height:38px;line-height:1.45}
+.actions{justify-content:center;flex-wrap:wrap;padding:4px 0 10px;gap:9px}
+#next{background:#236e66;color:white;border-color:#78bb9d #144137 #144137 #78bb9d}
+footer{padding:8px 4px 2px;border-top:1px dashed #967c57;font:11px/1.5 Verdana,sans-serif}
+#routes{display:flex;gap:5px}
+#routes button{padding:4px 7px;font-size:12px}
+#routes [aria-pressed=true]{background:#22577c;color:white;border-color:#123953 #75b1d6 #75b1d6 #123953}
+#routes .done{color:#196947;background:#d2edbf}
+.guide{margin:8px 3px 1px;text-align:center;line-height:1.55;font-size:12px}
+@media(max-width:470px){body{padding:4px}main{padding:6px}header{padding:6px 9px}.bar{font-size:11px}footer{flex-direction:column}.tile{box-shadow:inset 0 0 0 1px #7f3930,0 3px #873722,0 5px #543342}#board{left:6%;width:88%;height:83%;top:11%}#scene{aspect-ratio:1.12}#note{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.here svg{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Gull Post</h1><small>SEASIDE MAIL<br>SUMMER 2004</small></header>
+<div class="bar"><span id="level"></span><span id="letters"></span><span id="steps"></span></div>
+<div id="scene">
+<svg id="view" viewBox="0 0 640 480" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#6ac5ed"/><stop offset="1" stop-color="#fff5c7"/></linearGradient>
+<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#55c8d1"/><stop offset="1" stop-color="#20749e"/></linearGradient>
+<pattern id="ripples" width="93" height="43" patternUnits="userSpaceOnUse"><path d="M5 8h19m4 0h6m12 19h24m4 0h9M17 37h10" stroke="#e1fff9" stroke-width="3" opacity=".48"/></pattern>
+<g id="cloud" fill="#fffdf0"><path d="M0 25q0-15 19-14Q31-12 53 7q22-4 23 10 16-2 17 10H0Z"/><path d="M4 27h82" stroke="#c7e9ed" stroke-width="4"/></g>
+<g id="house" stroke="#30485a" stroke-width="3"><path fill="#ffe4ab" d="M0 40h110v110H0z"/><path fill="#eee7d3" d="M75 5h16v33H75z"/><path fill="#a24339" d="M-7 49 13 12h83l22 37z"/><path stroke="#e57c51" d="M7 29h97M0 39h110"/><path fill="#397394" d="M13 67h20v31H13zm37 0h20v31H50zm36 0h14v31H86z"/><path stroke="#fff4dd" d="M23 67v31m37-31v31m-47-17h20m17 0h20"/></g>
+<g id="boat" stroke="#285477" stroke-width="2"><path d="M0 41h48l-9 10H9Z" fill="#ac5037"/><path d="M24 0v41M21 5 2 36h19zm6 7 15 24H27Z" fill="#fffbe1"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h640v173H0z"/>
+<circle cx="522" cy="59" r="35" fill="#fff2a1" stroke="#fff6c4" stroke-width="7"/>
+<use href="#cloud" x="30" y="35"/><use href="#cloud" transform="translate(347 11) scale(.8)"/><use href="#cloud" x="557" y="66"/>
+<path d="M0 151q48-39 84-20 36-32 99-2l93 27 101-26q50-35 104-3 72-37 159 3v60H0" fill="#78a9ad"/>
+<path d="M0 159h640v321H0z" fill="url(#sea)"/><path d="M0 159h640v321H0z" fill="url(#ripples)"/>
+<path d="M0 161q45-36 106-3l19 11H0" fill="#497680"/>
+<g stroke="#364f61" stroke-width="3"><path d="M28 148 39 69h28l10 79Z" fill="#fffae0"/><path d="M35 98h36l3 22H32Z" fill="#db5646"/><path fill="#ffde77" d="M39 51h27v19H39z"/><path fill="#b6433a" d="m31 52 21-16 22 16Z"/><path d="M31 70h43m-22-1V53M48 146v-13h9v13" fill="#37546b"/></g>
+<use href="#boat" x="570" y="192"/><use href="#boat" transform="translate(23 242) scale(.72)"/>
+<g stroke="#315572" fill="none" stroke-width="3" stroke-linecap="round"><path d="M180 31q9-4 14 5 4-9 14-6m25 15q7-4 12 4 3-7 11-6M427 76q9-4 14 5 4-9 14-6"/></g>
+<use href="#house" x="-30" y="313"/><use href="#house" x="553" y="303"/><use href="#house" x="61" y="381"/><use href="#house" x="485" y="385"/>
+<use href="#house" x="-14" y="411"/><use href="#house" x="568" y="404"/>
+<path d="M0 464h640v16H0" fill="#64383a"/><path d="M0 450h640v18H0" fill="#be5739" stroke="#79392d" stroke-width="3"/><path d="M0 454h640" stroke="#ef9460" stroke-width="4" stroke-dasharray="27 4"/>
+</svg>
+<div id="board" role="group" aria-label="Rooftop puzzle"></div>
+</div>
+<p id="note" role="status" aria-live="polite"></p>
+<div class="actions"><button id="undo">↶ Undo</button><button id="reset">Restart</button><button id="next" hidden>Next roof →</button></div>
+<footer><span>Choose a roof</span><div id="routes"></div><span>Arrow keys · Z undo · R restart</span></footer>
+<p class="guide">Tap a glowing tile or use the arrow keys. Every tile falls after you leave it.<br>Collect all the letters, then hop onto the red post box.</p>
+</main>
+<script>
+'use strict';
+const roofs=[
+ ['First flight',[
+ '.......',
+ '.Soo...',
+ '...L...',
+ '...ooP.',
+ '.......',
+ '.......']],
+ ['Salt Lane',[
+ '.......',
+ '.SoooL.',
+ '.o.o.o.',
+ '.Loo.o.',
+ '...ooP.',
+ '.......']],
+ ['Two chimneys',[
+ '..Loo..',
+ '..o.oo.',
+ '.Soo.L.',
+ '.o.o.o.',
+ '.LoooP.',
+ '.......']],
+ ['Harbour bend',[
+ '.Loo.oP',
+ '.o.ooo.',
+ '.oo.oL.',
+ '..ooo..',
+ '.So.o..',
+ '.Looo..']],
+ ['Last collection',[
+ 'Soo.ooL',
+ 'o.Loo.o',
+ 'oooo.oo',
+ 'oo.o.o.',
+ 'Lo.oooL',
+ '.ooo..P']]
+];
+const art={
+ S:'<ellipse fill="#643728" opacity=".35" cx="32" cy="55" rx="23" ry="5"/><g stroke="#233d52" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M24 44v9h6m8-9v9h6" fill="none" stroke="#f8ab28" stroke-width="4"/><path d="M9 35 3 26l15 5q2-9 15-8C31 4 54 3 54 21v11Q53 49 32 49 15 49 9 35Z" fill="#fffdf1"/><path d="M51 19q10 1 11 7H51Z" fill="#ffc143"/><path d="M34 30Q20 23 10 36l-5 5q21 5 29-11Z" fill="#a6c4d2"/><path d="m5 41 8-8 5 8Z" fill="#36536a"/><path d="M32 25q10 6 21 3l-1 5q-11 3-21-3Z" fill="#ce4335"/></g><circle cx="46" cy="17" r="2.5" fill="#172f44"/><circle cx="43" cy="23" r="2.6" fill="#ffbe9d"/>',
+ L:'<g transform="rotate(-9 32 36)" stroke="#643e32" stroke-width="2.5" stroke-linejoin="round"><rect x="11" y="22" width="42" height="29" rx="3" fill="#fff9dc"/><path d="m11 49 21-17 21 17" fill="#ffedba"/><path d="M11 24 32 40 53 24" fill="#fffef6"/><circle cx="32" cy="39" r="4" fill="#e24f42"/></g>',
+ P:'<g stroke="#492e37" stroke-width="2.5" stroke-linejoin="round"><path d="M16 17h32v39H16z" fill="#cf302d"/><path d="M12 17Q12 6 32 5q20 1 20 12v3H12Z" fill="#f4533f"/><path d="M12 53h40v6H12z" fill="#423644"/><path d="M21 25h22v5H21z" fill="#262b37"/><path d="M25 35h14v11H25z" fill="#fff1cb"/></g><path d="M20 33v15M19 14q4-5 12-5" stroke="#ff8970" stroke-width="3" fill="none"/>'
+};
+const $=id=>document.getElementById(id);
+let level=0,pos,tiles,mail,history=[],finished=new Set(),won=false;
+const directions=[-7,7,-1,1];
+function nearby(a,b){return Math.abs(a%7-b%7)+Math.abs(Math.floor(a/7)-Math.floor(b/7))===1}
+function start(i){
+ level=i;tiles=roofs[i][1].join('').split('');pos=tiles.indexOf('S');tiles[pos]='o';
+ mail=tiles.filter(t=>t==='L').length;history=[];won=false;draw();
+}
+function move(to){
+ if(won)return;
+ if(!nearby(pos,to)||!tiles[to]||tiles[to]==='.'){ $('note').textContent='Too far! Hop one tile up, down, left or right.';return }
+ if(tiles[to]==='P'&&mail){$('note').textContent='Pick up every letter before posting.';return}
+ history.push([pos,to,tiles[to]]);tiles[pos]='.';pos=to;
+ if(tiles[to]==='L'){mail--;tiles[to]='o'}
+ won=tiles[to]==='P';if(won)finished.add(level);
+ draw();
+}
+function undo(){
+ if(!history.length)return;
+ const [from,to,kind]=history.pop();tiles[from]='o';tiles[to]=kind;pos=from;
+ if(kind==='L')mail++;won=false;draw();
+}
+function draw(){
+ $('board').replaceChildren();let exits=0;
+ tiles.forEach((t,i)=>{
+ if(t==='.')return;
+ const b=document.createElement('button'),here=i===pos,near=nearby(pos,i);
+ const icon=here&&!won?'S':t;
+ b.className='tile'+(near&&!won?' near':'')+(here?' here':'');
+ b.style.gridColumn=i%7+1;b.style.gridRow=Math.floor(i/7)+1;
+ const name=({S:'Gull',L:'Letter',P:'Post box',o:'Roof tile'})[icon];
+ b.setAttribute('aria-label',name+', row '+(Math.floor(i/7)+1)+', column '+(i%7+1));
+ if(art[icon])b.innerHTML='<svg aria-hidden="true" viewBox="0 0 64 64">'+art[icon]+'</svg>';
+ b.disabled=!near||won;if(near&&(t!=='P'||!mail))exits++;
+ b.onclick=()=>move(i);$('board').append(b);
+ });
+ $('level').textContent=(level+1)+' / '+roofs.length+' · '+roofs[level][0];
+ $('letters').textContent='Letters left '+mail;
+ $('steps').textContent='Hops '+history.length;
+ $('note').textContent=won?(finished.size===roofs.length?'All five deliveries made! Time for chips.':'Posted! The seaside mail is on its way.') : !exits?'Stranded! Undo a hop or restart this roof.':mail?'Gather the mail before the tiles give way.':'All letters aboard! Head for the post box.';
+ $('undo').disabled=!history.length;$('next').hidden=!won;
+ $('next').textContent=finished.size===roofs.length?'Play again ↻':'Next roof →';
+ $('routes').replaceChildren();
+ roofs.forEach(([name],i)=>{
+ const b=document.createElement('button');b.textContent=i+1;b.title=name;
+ b.setAttribute('aria-label',name+(finished.has(i)?', delivered':''));b.setAttribute('aria-pressed',i===level);
+ if(finished.has(i)&&i!==level)b.className='done';b.onclick=()=>start(i);$('routes').append(b);
+ });
+}
+$('undo').onclick=undo;$('reset').onclick=()=>start(level);
+$('next').onclick=()=>{
+ if(finished.size===roofs.length){finished.clear();start(0);return}
+ let i=(level+1)%roofs.length;while(finished.has(i))i=(i+1)%roofs.length;start(i);
+};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ const k=e.key.toLowerCase(),d=['arrowup','arrowdown','arrowleft','arrowright'].indexOf(k);
+ if(d<0&&k!=='z'&&k!=='r')return;
+ e.preventDefault();if(e.repeat)return;
+ if(k==='z')undo();else if(k==='r')start(level);else move(pos+directions[d]);
+});
+start(0);
+</script>
+</body>
+</html>

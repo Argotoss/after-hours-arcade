@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantern Index · The Infinite Library</title>
+<meta name="description" content="Rotate mirrors between the shelves to guide a golden lantern beam to a reader in four rooms of The Infinite Library. An offline light puzzle.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#103735,#061a1c 70%);color:#f6e8ca;font:16px Georgia,serif}
+main{width:min(94vw,610px,85vh);min-width:min(94vw,340px);padding:22px 0;text-align:center}
+.kicker,button,.info{font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.15em;text-transform:uppercase}
+.kicker{color:#d8b576;letter-spacing:.27em}
+h1{font-size:clamp(36px,6vh,56px);font-weight:400;letter-spacing:-.04em;margin:7px 0}
+p{margin:0 0 20px;line-height:1.45;color:#bfd6ca}
+.info,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.info{padding:0 4px 10px;color:#a6c8bd}
+#room{color:#edce95}
+svg{display:block;width:100%;border:1px solid #a68b56;outline:1px solid #826e434f;outline-offset:4px;border-radius:8px;background:#092426;box-shadow:0 18px 45px #0004}
+.mirror,button{cursor:pointer;touch-action:manipulation}
+.mirror:focus{outline:none}
+.mirror:hover circle,.mirror:focus-visible circle{stroke:#fff1b1;fill:#346666;stroke-width:3}
+footer{margin-top:19px}
+button{color:#f4dfad;border:1px solid #8e825f;border-radius:5px;background:#153337;padding:11px 14px;letter-spacing:.1em}
+button:hover,button:focus-visible{background:#285052}
+#next{color:#142928;background:#f2ce86}
+#status{font-size:16px;font-style:italic;color:#ffe1a0}
+#beam{stroke-dasharray:3 19;animation:travel 1.2s linear infinite}
+@keyframes travel{to{stroke-dashoffset:-44}}
+@media(prefers-reduced-motion:reduce){#beam{animation:none}}
+@media(max-width:450px){button{padding:10px 8px;font-size:10px}#status{font-size:14px}.info{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<div class="kicker">✦ &nbsp; The Infinite Library &nbsp; ✦</div>
+<h1>Lantern Index</h1>
+<p>Turn the mirrors to bring light to the reader.</p>
+<div class="info"><span id="room"></span><span id="count"></span></div>
+<svg viewBox="0 0 560 480" aria-label="Library puzzle. Select a circular mirror to turn it." xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse">
+<rect x="2" y="2" width="76" height="76" rx="5" fill="#103234" stroke="#234446"/>
+<path d="M37 40h6m-3-3v6" stroke="#47706a"/>
+<path d="M0 5L5 0 0-5-5 0Z" fill="#af9459"/>
+</pattern>
+<filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6"/></filter>
+<radialGradient id="halo"><stop stop-color="#ffe18b" stop-opacity=".55"/><stop offset="1" stop-color="#ffc54b" stop-opacity="0"/></radialGradient>
+<linearGradient id="glass" x2="0" y2="1"><stop stop-color="#fffcef"/><stop offset="1" stop-color="#75c5c6"/></linearGradient>
+<g id="shelf">
+<rect x="-32" y="-30" width="64" height="60" rx="4" fill="#091e20" stroke="#725e40" stroke-width="2"/>
+<path d="M-25 23v-43m9 43v-36M-6 23v-47M5 23v-39M20 22l-7-42" stroke="#386463" stroke-width="7"/>
+<path d="M-16 23v-36M20 22l-7-42" stroke="#965f44" stroke-width="7"/>
+<path d="M-28-14h6m-6 29h6m3-22h6m4-10h6m-6 3h6m5 5h6M2 14h6m5-26 6-1m-2 26 6-1M-29 24h58" stroke="#bc985e" stroke-width="2"/>
+</g>
+<g id="lamp" stroke="#ffd681" stroke-width="3" stroke-linejoin="round">
+<circle r="39" fill="url(#halo)" stroke="none"/>
+<path d="M-7-18v-5a7 7 0 0 1 14 0v5M-17-12l10-7H7l10 7Zm3 1 3 28h22l3-28M-16 22h32" fill="#473a26"/>
+<path d="M0 13Q-10 10-1-6Q12 10 0 13" fill="#fff5bf"/>
+</g>
+<g id="reader" stroke="#edd39c" stroke-width="2.5" stroke-linejoin="round">
+<circle cy="-14" r="10" fill="#b68b57"/>
+<path d="M-21 12Q-19-4 0-3Q19-4 21 12" fill="#407672"/>
+<path d="M0 24Q-10 17-24 18V-3Q-12-4 0 3Q12-4 24-3V18Q10 17 0 24Z" fill="#efe0b9"/>
+<path d="M0 3v21M-19 4l13 4m-13 2 13 4M19 4 6 8m13 2L6 14" stroke="#97764d" stroke-width="1.7"/>
+</g>
+</defs>
+<rect width="560" height="480" fill="url(#grid)"/>
+<g id="stacks"></g>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round" pointer-events="none">
+<polyline stroke="#ffac29" stroke-width="14" filter="url(#glow)"/>
+<polyline stroke="#ffc14a" stroke-width="5"/>
+<polyline stroke="#fff4b6" stroke-width="2.5"/>
+<polyline id="beam" stroke="white" stroke-width="3"/>
+</g>
+<g id="pieces"></g>
+</svg>
+<footer>
+<button id="reset">↻ Restart</button>
+<span id="status" role="status"></span>
+<button id="next" hidden>Next room →</button>
+</footer>
+</main>
+<script>
+const rooms=[
+ ['The Alcove',40,16,[42,12],[1,5,20,24,31,35,46,53]],
+ ['The Stacks',10,26,[11,41,44,24,5,32],[3,13,16,22,33,36,45,50,54]],
+ ['The Gallery',30,56,[32,2,5,45,43,53,11,34],[0,16,20,23,31+5,41,50]],
+ ['The Archive',50,6,[51,11,13,43,45,5,2,24,32,46],[0,4,16,20,22,34,40,52,55]]
+];
+const get=id=>document.getElementById(id);
+const pos=n=>[n%10*80+40,Math.floor(n/10)*80+40];
+const place=n=>'translate('+pos(n)+')';
+const icon=(name,n)=>'<use href="#'+name+'" transform="'+place(n)+'"/>';
+let level=0,turns,angles,won;
+function start(){
+ const [name,source,target,mirrors,shelves]=rooms[level];
+ turns=0; won=false;
+ angles=new Map(mirrors.map(n=>[n,false]));
+ get('room').textContent=['I','II','III','IV'][level]+' · '+name;
+ get('stacks').innerHTML=shelves.map(n=>icon('shelf',n)).join('');
+ get('pieces').innerHTML=icon('lamp',source)+'<circle id="lit" r="49" fill="url(#halo)" transform="'+place(target)+'"/>'+icon('reader',target)+mirrors.map(n=>
+ '<g class="mirror" role="button" tabindex="0" data-id="'+n+'" transform="'+place(n)+'"><rect x="-38" y="-38" width="76" height="76" fill="transparent"/><circle r="29" fill="#174344" stroke="#a48e62" stroke-width="1.8"/><g class="bar"><rect x="-29" y="-5" width="58" height="10" rx="4" fill="url(#glass)" stroke="#d7f6ec"/><path d="M-26-6V6M26-6V6" stroke="#d8ae68" stroke-width="5"/></g></g>').join('');
+ document.querySelectorAll('.mirror').forEach(el=>{
+  const n=+el.dataset.id;
+  el.onclick=()=>{if(!won){angles.set(n,!angles.get(n));turns++;trace()}};
+  el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)el.onclick()}};
+ });
+ trace();
+}
+function trace(){
+ const [,source,target,,shelves]=rooms[level];
+ let [x,y]=pos(source),dx=1,dy=0;
+ const line=[[x,y]],seen=new Set();
+ while(true){
+  x+=dx*80;y+=dy*80;
+  const n=(y-40)/8+(x-40)/80;
+  if(x<0||x>560||y<0||y>480||shelves.includes(n)){
+   const back=shelves.includes(n)&&x>0&&x<560&&y>0&&y<480?32:40;
+   line.push([x-dx*back,y-dy*back]);break;
+  }
+  line.push([x,y]);
+  if(n===target){won=true;break}
+  const key=[n,dx,dy].join();
+  if(seen.has(key))break;
+  seen.add(key);
+  if(angles.has(n))[dx,dy]=angles.get(n)?[-dy,-dx]:[dy,dx];
+ }
+ document.querySelectorAll('polyline').forEach(el=>el.setAttribute('points',line.join(' ')));
+ document.querySelectorAll('.mirror').forEach(el=>{
+  const n=+el.dataset.id,up=angles.get(n);
+  el.querySelector('.bar').setAttribute('transform','rotate('+(up?-45:45)+')');
+  el.setAttribute('aria-label','Turn mirror, row '+(Math.floor(n/10)+1)+', column '+(n%10+1)+', sloping '+(up?'up':'down'));
+  el.setAttribute('aria-disabled',String(won));
+ });
+ get('lit').style.opacity=won?1:0;
+ get('count').textContent=turns+(turns===1?' turn':' turns');
+ const last=level===rooms.length-1;
+ get('status').textContent=won?(last?'All four rooms aglow!':'The reader has light!'):'';
+ get('next').hidden=!won;
+ get('next').textContent=last?'Play again':'Next room →';
+}
+get('reset').onclick=start;
+get('next').onclick=()=>{level=(level+1)%rooms.length;start();document.querySelector('.mirror').focus()};
+start();
+</script>
+</body>
+</html>

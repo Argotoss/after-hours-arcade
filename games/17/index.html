@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10141a">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' data: file:; media-src 'self' file:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta name="description" content="Investigate four fictional flights using synchronized cockpit tapes, animated terrain, witness interviews and alternate replays.">
+  <title>BLACK BOX · Flight investigations</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="bonus.css">
+  <link rel="stylesheet" href="ember.css">
+  <link rel="stylesheet" href="ember-drive.css">
+  <link rel="stylesheet" href="ember-camera.css">
+  <link rel="stylesheet" href="ember-sync.css">
+  <script defer src="src/cases.js"></script>
+  <script defer src="src/interviews.js"></script>
+  <script defer src="src/engine.js"></script>
+  <script defer src="src/icons.js"></script>
+  <script defer src="src/aircraft.js"></script>
+  <script defer src="src/landscape.js"></script>
+  <script defer src="src/views.js"></script>
+  <script defer src="src/analysis.js"></script>
+  <script defer src="src/bonus.js"></script>
+  <script defer src="src/exhibits.js"></script>
+  <script defer src="src/ember-case.js"></script>
+  <script defer src="src/ember-landscape.js"></script>
+  <script defer src="src/ember-chart.js"></script>
+  <script defer src="src/ember-camera.js"></script>
+  <script defer src="src/ember-sync.js"></script>
+  <script defer src="src/ember-audio.js"></script>
+  <script defer src="src/ember-drive.js"></script>
+  <script defer src="src/ember.js"></script>
+  <script defer src="src/ember-theory.js"></script>
+  <script defer src="src/archive.js"></script>
+  <script defer src="src/dialogs.js"></script>
+  <script defer src="src/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" aria-label="Black Box">
+      <img src="assets/mark.svg" width="44" height="36" alt="">
+      <span>BLACK BOX</span>
+    </div>
+    <div class="bar-sep"></div>
+    <button class="btn quiet cases-button" aria-label="Case files" data-do="cases" aria-haspopup="dialog">
+      <i data-icon="folder"></i><span>Case files</span><i data-icon="down"></i>
+    </button>
+    <button class="btn ember-entry" data-do="case" data-i="3" title="Open Case 04 · The Copper Rain"><i data-icon="camera"></i><span>Case 04 <b>· The Copper Rain</b></span></button>
+    <div class="spacer"></div>
+    <button class="btn quiet help-button" aria-label="How to play" data-do="help" title="How to play (?)"><i data-icon="help"></i><span>How to play</span></button>
+    <button class="btn border sim-button" data-do="sim" aria-label="What if? Run an alternate flight"><i data-icon="fork"></i><span>What if?</span></button>
+    <button class="btn primary report-button" data-do="report"><span>File report</span><i data-icon="arrow"></i></button>
+  </header>
+  <main>
+    <div id="workstation">
+      <section id="scene" aria-labelledby="case-name">
+        <canvas id="terrain" aria-hidden="true"></canvas>
+        <canvas id="route" aria-hidden="true"></canvas>
+        <div id="aircraft" aria-hidden="true"></div>
+        <div id="camera-view" hidden></div>
+        <div id="chart-sites" hidden></div>
+        <div id="flight-heading">
+          <div class="case-tag" id="case-tag"></div>
+          <h1 id="case-name"></h1>
+          <div id="route-names"></div>
+        </div>
+        <div class="switcher" role="group" aria-label="Flight view">
+          <button data-do="view" data-view="profile" aria-pressed="true" aria-label="Profile view" title="Side profile"><i data-icon="mountain"></i><span>Profile</span></button>
+          <button data-do="view" data-view="map" aria-pressed="false" aria-label="Route map" title="Route map"><i data-icon="map"></i><span>Map</span></button>
+          <button data-do="view" data-view="camera" aria-pressed="false" aria-label="Compare camera with airframe" title="Compare camera with airframe" hidden><i data-icon="camera"></i><span>Camera</span></button>
+        </div>
+        <div class="scene-foot">
+          <button class="btn brief-button" data-do="brief"><i data-icon="file"></i><span>Case brief</span><i data-icon="diagonal"></i></button>
+          <button class="btn sync-button" data-do="sync" hidden><i data-icon="clock"></i><span>Sync tapes</span></button>
+          <button class="weather" data-do="weather" title="Inspect weather along the route">
+            <span class="condition"><i data-icon="cloud"></i><span id="condition"></span></span>
+            <span><i data-icon="wind"></i><span id="wind"></span></span>
+            <span class="clock"><i data-icon="clock"></i><span id="clock"></span></span>
+          </button>
+        </div>
+        <div id="scene-hint" hidden></div>
+      </section>
+
+      <section class="transport" aria-label="Playback controls">
+        <div class="shuttle">
+          <button id="prev" class="iconbtn" data-do="prev" aria-label="Previous transmission" title="Previous transmission (Shift + ←)"><i data-icon="prev"></i></button>
+          <button id="play" data-do="play" aria-label="Play" title="Play (Space)"><i data-icon="play"></i></button>
+          <button id="next" class="iconbtn" data-do="next" aria-label="Next transmission" title="Next transmission (Shift + →)"><i data-icon="next"></i></button>
+        </div>
+        <div class="time-display"><time id="elapsed">01:20</time><span>/</span><time id="duration">03:00</time></div>
+        <label class="speed">
+          <select id="speed" aria-label="Playback speed">
+            <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option>
+          </select><i data-icon="down"></i>
+        </label>
+        <div class="spacer"></div>
+        <button class="btn border" id="mark" data-do="mark" title="Bookmark the current instrument readings (M)" aria-label="Mark moment"><i data-icon="bookmarkPlus"></i><span>Mark moment</span><kbd>M</kbd></button>
+      </section>
+
+      <div id="short-caption" role="group" aria-label="Current transmission"></div>
+      <section id="instruments" aria-label="Synchronized flight instruments">
+        <div id="readouts">
+          <button data-do="instruments" class="data-title">Flight data<i data-icon="info"></i></button>
+          <div id="channel-readouts"></div>
+        </div>
+        <div id="chart-holder">
+          <canvas id="chart" aria-hidden="true"></canvas>
+          <div id="chart-pins"></div>
+          <div id="chart-cursor" aria-hidden="true"><div class="scrub-handle"></div><div id="chart-dots"></div></div>
+          <input id="seek" type="range" min="0" max="180" step=".1" value="80" aria-label="Seek through flight recording">
+          <div id="chart-tooltip" hidden></div>
+        </div>
+      </section>
+    </div>
+
+    <aside id="recorder" aria-label="Investigation notebook">
+      <div class="recorder-heading">
+        <h2><i data-icon="wave"></i>Recorder</h2>
+        <button class="btn sound-btn" data-do="sound" aria-label="Radio audio" aria-pressed="false"><i data-icon="mute"></i><span>Audio off</span></button>
+      </div>
+      <nav class="tabs" aria-label="Recorder sections" role="tablist">
+        <button type="button" id="tab-transcript" data-do="tab" data-tab="transcript" role="tab" aria-selected="true" aria-controls="entries">Transcript</button>
+        <button type="button" id="tab-events" data-do="tab" data-tab="events" role="tab" aria-selected="false" aria-controls="entries">Events</button>
+        <button type="button" id="tab-evidence" data-do="tab" data-tab="evidence" role="tab" aria-selected="false" aria-controls="entries">Evidence <small id="evidence-count">0</small></button>
+      </nav>
+      <div id="entries" role="tabpanel" aria-labelledby="tab-transcript" tabindex="0"></div>
+      <div id="follow-area" hidden><button class="btn" data-do="follow"><i data-icon="cross"></i>Follow playhead</button></div>
+      <div class="tools">
+        <button class="btn border" data-do="witnesses"><i data-icon="people"></i>Witnesses</button>
+        <button class="btn border" data-do="theory"><i data-icon="search"></i>Test theory</button>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="dialog" aria-labelledby="modal-heading">
+    <div id="modal"></div>
+  </dialog>
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <audio id="audio" preload="none" hidden></audio>
+  <noscript>Enable JavaScript in your browser to play this offline game.</noscript>
+</body>
+</html>

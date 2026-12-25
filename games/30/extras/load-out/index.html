@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Load Out — Backstage</title>
+<meta name="description" content="Pack every amp, drum and guitar case into a tiny tour van in five hand-built packing puzzles.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#17171b;color:#f5f0d9;font:16px/1.45 Arial,sans-serif}
+main{width:min(94%,950px);margin:0 auto 30px}
+header,.spread,footer,.keys{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:21px 0;border-bottom:1px solid #ffffff30;font:bold 13px monospace;text-transform:uppercase;letter-spacing:.08em}
+a{color:#d1fa48;text-decoration:none}
+h1{font-size:clamp(54px,8vw,95px);letter-spacing:-.08em;line-height:.95;margin:25px 0 12px;transform:skew(-8deg)}
+h2{font-size:25px;letter-spacing:-.035em;margin:4px 0 10px}
+p{margin:6px 0 16px;color:#c5c3b9}
+small{font:700 12px monospace;letter-spacing:.08em;text-transform:uppercase;color:#d1fa48}
+.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:30px;align-items:start}
+.van{padding:19px;border-radius:20px;background:#a49fd0;box-shadow:inset 0 0 0 5px #787799,0 8px #111;border:3px solid #08080b;position:relative}
+.cab{display:block;width:100%;margin-bottom:10px}
+#deck{position:relative;display:grid;gap:1px;border:6px solid #222126;background:#474653;isolation:isolate}
+button{color:inherit;background:#292931;border:1px solid #45454c;padding:11px 15px;border-radius:6px;font:700 14px Arial;cursor:pointer}
+button:hover,button:focus-visible{outline:2px solid #d1fa48;outline-offset:1px}
+button:disabled{opacity:.42}
+#deck button{position:relative;border:0;border-radius:0;padding:0;aspect-ratio:1;background:#27262f;display:grid;place-items:center}
+#deck button:empty:after{content:'+';color:#777487;font:14px monospace}
+#deck button.loaded{background:var(--case);color:#16161a;box-shadow:inset 0 0 0 2px #12121555}
+#deck button.preview{background:#d1fa4855}
+#deck button.wall{background:repeating-linear-gradient(45deg,#16161a,#16161a 6px,#4b4a57 7px,#4b4a57 11px);cursor:default}
+#deck button svg{width:63%;max-height:70px}
+#deck button:focus-visible{z-index:5}
+footer{padding:14px 5px 0;color:#171719;font:bold 11px monospace;letter-spacing:.13em}
+footer span{display:block;background:#ff5833;width:13%;height:13px;border:3px solid #333;border-radius:4px}
+#rack{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+#rack button{display:flex;align-items:center;gap:8px;text-align:left;padding:9px 10px;min-height:60px;font-size:13px}
+#rack button.selected{border-color:var(--case);background:var(--case);color:#17171b}
+#rack button.packed{opacity:.52}
+#rack svg{width:45px;height:40px;flex-shrink:0}
+.keys{gap:6px}.keys button{flex:1;padding:13px 4px}
+#hint{min-height:48px;color:#f4efd8;font-size:14px;margin:16px 0 8px}
+#next{background:#d1fa48;color:#17171b;width:100%;padding:17px;font-size:18px}
+.bottom{border-top:1px solid #42424b;margin-top:25px;padding-top:16px;font-size:13px;color:#bbb9b6}
+@media(max-width:730px){.layout{grid-template-columns:1fr;gap:18px}.van{padding:12px}.cab{max-height:60px}main{max-width:480px}h1{margin-top:16px}#rack{grid-template-columns:repeat(3,1fr)}#rack button{flex-direction:column;justify-content:center;text-align:center;padding:6px;gap:1px}#rack svg{height:28px}.bottom{margin-top:15px}}
+</style></head>
+<body><main>
+<header><a href="../../index.html">← Backstage</a><span id="level"></span></header>
+<h1>LOAD OUT</h1>
+<p>Doors shut when everything fits. Pick a case, then tap a square to place its top-left corner. Tap packed gear to take it out.</p>
+<div class="layout"><div class="van">
+<svg class="cab" viewBox="0 0 500 93" aria-label="Tour van cab"><path fill="#292834" d="M8 82 22 17Q244-15 478 17L492 82Z"/><path fill="#5c5b7d" d="m31 25 139-11-67 59H22Zm160-9 22-1-63 56h-21Zm87 1 124 5-59 50H213Z"/><path d="M246 10v65M87 71a37 37 0 0 1 74 1m-37-35v39m-33-28 33 17 33-17" fill="none" stroke="#13131b" stroke-width="8"/><path fill="#191922" d="M50 93V72Q51 56 70 56H174Q195 56 195 76V93M310 93V72Q311 56 330 56H434Q455 56 455 76V93Z"/><path fill="#d1fa48" d="m238 42 17 5 7-14-1 18 14 6-16 2-7 14 1-17-15-3 10-4Z"/></svg>
+<div id="deck"></div><footer><span></span>REAR DOORS<span></span></footer></div>
+<section><small id="count"></small><h2 id="venue"></h2><div id="rack"></div><div class="keys"><button id="rotate">Rotate ↻</button><button id="undo">Undo</button><button id="reset">Reset</button><button id="clue">Hint</button></div><div id="hint" role="status"></div><button hidden id="next">Next stop →</button></section></div>
+<div class="bottom">Use R to rotate and Z to undo. Striped squares are wheel wells. You can move any case after placing it. Each hint shows one arrangement that fits.</div>
+</main><script>
+'use strict';
+const levels=[
+ ['The Spillway',['AAABB','AAABB','CCDDE','CCDDE']],
+ ['Pier Six',['AAABBC','AAABBC','DDDEEC','#FFGG#']],
+ ['The Foundry',['AAABBB','AAABBB','CCDDDE','CCDDDE','FFGGGE']],
+ ['Club Violet',['AABBBCC','AABBBCC','#DDEEF#','GDDEEFH','GIIIIFH']],
+ ['Floodlight Festival',['AABBBCCC','AABBBCCC','#DDEEFF#','GDDEEFFH','GIIIIJJH','GKKLLJJH']]
+];
+const names=['Amp stack','Kick drum','Guitar','Mixer','Lights','Bass rig','Stand bag','Cables','Keyboards','Merch','Pedals','Tools'];
+const colors=['#fc7b54','#ffce51','#80cfda','#bc9bf4','#dfec80','#ff97c5','#a4d5a4','#f8be74','#9daeff','#f1e5c4','#acddc1','#ec9496'];
+const get=id=>document.getElementById(id);
+let stage=0,W,H,grid,cases,chosen,undo,notice='',hints=0;
+function load(n){
+ stage=n;grid=levels[n][1];W=grid[0].length;H=grid.length;
+ cases=[...new Set(grid.join(''))].filter(k=>k!=='#').sort().map((k,i)=>{
+  const cells=grid.flatMap((r,y)=>[...r].map((a,x)=>a===k?[x,y]:null).filter(Boolean));
+  const [x,y]=cells[0],w=Math.max(...cells.map(c=>c[0]))-x+1,h=Math.max(...cells.map(c=>c[1]))-y+1;
+  return {x,y,w,h,spin:(i+n)%2===1,spot:null,color:colors[i],name:names[i],id:i};
+ });chosen=0;undo=[];hints=0;notice='';render();
+}
+function width(c){return c.spin?c.h:c.w}
+function height(c){return c.spin?c.w:c.h}
+function region(c,x,y){const cells=[];for(let i=0;i<height(c);i++)for(let j=0;j<width(c);j++)cells.push([x+j,y+i]);return cells}
+function occupant(x,y){return cases.find(c=>c.spot&&x>=c.spot[0]&&x<c.spot[0]+width(c)&&y>=c.spot[1]&&y<c.spot[1]+height(c))}
+function fits(c,x,y){return region(c,x,y).every(([a,b])=>a<W&&b<H&&grid[b][a]!=='#'&&!occupant(a,b))}
+function remember(){undo.push(JSON.stringify([cases,chosen]))}
+function select(id){const c=cases[id];if(c.spot){remember();c.spot=null}chosen=id;notice='';render()}
+function put(x,y){
+ const existing=occupant(x,y);if(existing){select(existing.id);return}
+ const c=cases[chosen];if(!c||grid[y][x]==='#')return;
+ if(!fits(c,x,y)){get('hint').textContent='No room there. Try rotating the case or moving its neighbor.';return}
+ remember();c.spot=[x,y];chosen=cases.findIndex(c=>!c.spot);notice='';render()
+}
+function rotate(){const c=cases[chosen];if(c){c.spin=!c.spin;notice='';render()}}
+function revert(){if(undo.length){[cases,chosen]=JSON.parse(undo.pop());notice='';render()}}
+function drawCase(c){
+ const w=width(c),h=height(c),unit=Math.min(40/w,34/h),x=(46-w*unit)/2,y=(40-h*unit)/2;
+ let parts='';for(let i=0;i<w;i++)for(let j=0;j<h;j++)parts+='<rect x="'+(x+i*unit)+'" y="'+(y+j*unit)+'" width="'+(unit-.8)+'" height="'+(unit-.8)+'" rx="1" stroke="#17171b" fill="'+c.color+'"/>';
+ return '<svg viewBox="0 0 46 40" aria-hidden="true">'+parts+'</svg>';
+}
+function render(){
+ const remaining=cases.filter(c=>!c.spot),cur=cases[chosen],deck=get('deck');
+ get('level').textContent='Stop 0'+(stage+1)+' / 05';get('venue').textContent=levels[stage][0];
+ get('count').textContent=(cases.length-remaining.length)+' / '+cases.length+' packed';
+ get('rack').replaceChildren();deck.replaceChildren();deck.style.gridTemplateColumns='repeat('+W+',1fr)';
+ cases.forEach(c=>{
+  const b=document.createElement('button');b.style.setProperty('--case',c.color);b.className=c.spot?'packed':chosen===c.id?'selected':'';
+  b.innerHTML=drawCase(c)+'<span>'+c.name+'<br>'+(c.spot?'✓ Packed':width(c)+' × '+height(c))+'</span>';b.onclick=()=>select(c.id);get('rack').append(b);
+ });
+ grid.forEach((r,y)=>[...r].forEach((a,x)=>{
+  const b=document.createElement('button'),c=occupant(x,y);b.setAttribute('aria-label',(c?c.name:'Space')+' column '+(x+1)+' row '+(y+1));
+  if(a==='#'){b.className='wall';b.disabled=true}
+  else if(c){
+   b.className='loaded';b.style.setProperty('--case',c.color);
+   b.innerHTML='<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M5 18V5h13m24 0h13v13M5 42v13h13m24 0h13V42" stroke="#292731" stroke-width="3" fill="none"/><rect x="17" y="21" width="26" height="17" fill="none" stroke="#292731" stroke-width="3" rx="4"/><path d="M20 31h20" stroke="#292731" stroke-width="4"/></svg>'
+  }else if(cur){
+   b.onpointerenter=()=>{if(fits(cur,x,y))region(cur,x,y).forEach(([a,d])=>deck.children[d*W+a].classList.add('preview'))};
+   b.onpointerleave=()=>[...deck.children].forEach(child=>child.classList.remove('preview'));
+  }
+  b.onclick=()=>put(x,y);deck.append(b)
+ }));
+ get('next').hidden=!!remaining.length;get('next').textContent=stage===4?'Tour complete · Play again':'Next stop →';
+ get('undo').disabled=!undo.length;get('rotate').disabled=!cur;get('clue').disabled=!cur;
+ get('hint').textContent=!cur?'Everything fits. Lock the doors and hit the road.':notice||cur.name+' is ready. '+width(cur)+' wide, '+height(cur)+' tall.';
+}
+get('rotate').onclick=rotate;get('undo').onclick=revert;get('reset').onclick=()=>load(stage);
+get('next').onclick=()=>{load((stage+1)%levels.length);window.scrollTo(0,0)};
+get('clue').onclick=()=>{const c=cases[chosen];if(!c)return;hints++;notice=c.name+' fits at column '+(c.x+1)+', row '+(c.y+1)+', '+c.w+' wide by '+c.h+' tall. Move any cases in the way.';render()};
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;if(e.key.toLowerCase()==='r')rotate();if(e.key.toLowerCase()==='z')revert()});
+load(0)
+</script></body></html>

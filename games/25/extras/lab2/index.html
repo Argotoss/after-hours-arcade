@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d2823">
+<meta name="description" content="Drive a steam freight train up a mountain railway. Tend the fire, read the weather and deliver six crates across twelve sections in this offline strategy game.">
+<title>Signal Yard · Summit Run</title>
+<style>
+:root{color-scheme:dark;--forest:#0d2823;--ink:#15352e;--gold:#e5bc70;--cream:#f7ecd0;--faint:#a5bca9;--red:#c74128;--line:#b7a16b54;--serif:Georgia,"Times New Roman",serif;--sans:"Avenir Next","Trebuchet MS",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 25%,#214539 0,transparent 71%),linear-gradient(115deg,#102f28,#0a221e);min-height:100vh;color:var(--cream);font-family:var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid #fbba4c;outline-offset:4px}
+button:disabled{opacity:.42;cursor:default}
+button:not(:disabled):active{transform:translateY(1px)}
+svg{display:block}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+main{width:min(1300px,93%);margin:auto;padding-bottom:24px}
+header,.brand,.head-tools,.utility,.inline,.row,.stat-title,.heading,.weather,.primary,.clock,.clock>span,.legend,.section-title,.station-choice,.summary{display:flex;align-items:center}
+header{height:clamp(74px,9.3vh,95px);justify-content:space-between}
+.brand{gap:14px}
+.crest{width:53px;height:53px;color:var(--gold)}
+h1,h2,h3,p{margin:0}
+h1{font:normal clamp(27px,2.4vw,36px)/1.07 var(--serif);letter-spacing:-.9px}
+.cap,.brand small,.legend,.stat-title,.heading,.section-title,kbd,.tag,.clock{font-size:11px;font-weight:700;letter-spacing:1.7px;text-transform:uppercase;line-height:1.3}
+.brand small{display:flex;align-items:center;gap:4px;color:var(--gold);font-size:10px;letter-spacing:2.4px;margin-bottom:3px}
+.brand small .icon{width:14px;height:12px}
+.brand:hover small{text-decoration:underline;text-underline-offset:3px}
+.head-tools{gap:10px}
+.utility{height:39px;padding:0 13px;border:1px solid #bdac7a6b;border-radius:6px;gap:8px;font-size:13px;font-weight:600;background:#102e27a8}
+.utility.square{width:39px;padding:0;justify-content:center}
+.utility:hover,.ghost:hover{background:#e2c68117;border-color:var(--gold)}
+.utility .icon{color:var(--gold);width:18px}
+.panorama,.console{background:linear-gradient(110deg,#1d4239,#16382f);border:1px solid #ae9962a1;border-radius:12px;box-shadow:0 5px 14px #0002,inset 0 0 0 3px #0f2d26;overflow:hidden}
+.landscape{position:relative;overflow:hidden;aspect-ratio:1440/380;background:#d7ac70;isolation:isolate;border-bottom:1px solid #ac925b}
+#art{width:100%;height:100%;position:absolute;inset:0}
+.clock,.weather{position:absolute;top:17px;border-radius:5px;box-shadow:0 2px 6px #24190921;min-height:37px;gap:12px;padding:8px 13px}
+.clock{left:18px;letter-spacing:1px;background:#102e28eb;color:var(--cream);font-size:12px}
+.clock>span,.weather span{gap:7px}
+.clock .icon{color:var(--gold);width:17px;height:17px}
+.clock span+span{border-left:1px solid #eed39b57;padding-left:12px}
+.weather{right:18px;font-size:13px;background:#fbedcfe8;color:var(--ink);font-weight:700;gap:8px}
+.weather .icon{width:19px;height:19px}
+.route{position:relative;margin:0 6%;height:66px}
+.rail,.completed{position:absolute;left:0;top:22px;border-top:2px solid #8c9776;width:100%}
+.completed{border-color:var(--gold);transition:width .5s}
+.point{position:absolute;top:23px;transform:translate(-50%,-50%);width:8px;height:8px;background:#193a32;border-radius:100%;border:1.6px solid #aeb391}
+.point.major{width:14px;height:14px;background:#1a3b33;border:2px solid #ddc493;border-radius:3px;transform:translate(-50%,-50%) rotate(45deg)}
+.point.past{background:var(--gold);border-color:var(--gold)}
+.point.here{width:17px;height:17px;border:3px solid var(--cream);background:#d64b2d;box-shadow:0 0 0 4px #295044;border-radius:50%}
+.stop{position:absolute;top:38px;transform:translateX(-50%);font-size:13px;color:#c4cdb7;white-space:nowrap;letter-spacing:.25px}
+.stop.reached{color:var(--cream);font-weight:700}
+.dashboard{display:grid;grid-template-columns:1.88fr 1fr;gap:18px;margin-top:18px;align-items:stretch}
+.console{position:relative;padding:16px 25px 20px}
+.screw{position:absolute;inset:9px auto auto 9px;width:6px;height:6px;background:linear-gradient(135deg,#d3bb80 38%,#655635 43% 57%,#af995e 62%);border-radius:50%;box-shadow:0 0 0 1px #0e2820}
+.screw:nth-child(2){left:auto;right:9px}.screw:nth-child(3){top:auto;bottom:9px}.screw:nth-child(4){inset:auto 9px 9px auto}
+.instrument{display:grid;grid-template-columns:1fr 1fr 1.44fr;gap:2%;align-items:center}
+.meter{text-align:center}
+.meter svg{width:100%;max-width:209px;margin:auto;overflow:visible}
+.meter-value{font:bold 30px var(--serif);fill:var(--cream);letter-spacing:-1.3px}
+.meter-label{font:700 10px var(--sans);letter-spacing:1.55px;fill:#e3c482}
+.tick-label{font:600 10px var(--sans);fill:#c5c6a9}
+.hand{transition:transform .35s ease}
+.stores{border-left:1px solid var(--line);padding-left:9%;margin-left:3%;display:grid;gap:16px}
+.stat-title{letter-spacing:1.4px;gap:8px;color:#efdfbc;font-size:11px}
+.stat-title .icon{width:17px;height:17px;color:var(--gold)}
+.stat-title strong{margin-left:auto;font-size:15px;letter-spacing:0;font-weight:600;color:var(--cream)}
+.stat-title strong small{font-weight:500;letter-spacing:0;color:#a8bca7;font-size:12px}
+.delta{font-size:12px;letter-spacing:0;color:#f5bd7f}
+.track{height:7px;border-radius:1px;overflow:hidden;background:#0b241e;margin-top:6px;position:relative}
+.track i{display:block;background:var(--gold);height:100%;transition:width .35s}
+.track:after{content:"";background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#173931 calc(10% - 2px) 10%);position:absolute;inset:0}
+#waterBar{background:#86c9c4}
+#cargoBar{background:#dca56b}
+.track.crates:after{background:repeating-linear-gradient(90deg,transparent 0 calc(16.66667% - 3px),#173931 calc(16.66667% - 3px) 16.66667%)}
+.controls{margin-top:13px;border-top:1px solid var(--line);padding-top:15px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.heading{gap:7px;color:var(--cream);margin-bottom:9px;letter-spacing:1.5px}
+.heading .icon{width:17px;height:17px;color:var(--gold)}
+kbd{font:600 11px var(--sans);line-height:16px;border:1px solid #a4af9675;border-radius:4px;display:inline-block;min-width:18px;letter-spacing:0;text-align:center;padding:0 3px;color:#aebfa8;margin-left:auto}
+.segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:6px;gap:2px;padding:3px;background:#0b251f;box-shadow:0 1px 0 #f4e3a617,inset 0 1px 3px #0003}
+.segments button{height:38px;border-radius:4px;font-size:13px;font-weight:600;color:#c1ceba;white-space:nowrap}
+.segments button:not([aria-pressed=true]):hover{background:#22493b}
+.segments button[aria-pressed=true]{background:linear-gradient(#f3d695,#dcb36d);color:#142c24;box-shadow:inset 0 0 0 1px #f7de9d85,0 1px 3px #0002}
+.ticket{background:radial-gradient(ellipse at 45% 28%,#fcf2d9,#efdfb9);border-radius:10px;color:var(--ink);padding:21px 24px;position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:11px;box-shadow:0 4px 12px #0002}
+.ticket:before,.ticket:after{content:"";position:absolute;top:43%;width:14px;height:14px;border-radius:50%;background:#102d26}
+.ticket:before{left:-7px}.ticket:after{right:-7px}
+.section-title,.row,.summary{justify-content:space-between}
+.section-title{letter-spacing:1.8px;color:#655e42}
+.section-title b{color:#a53621}
+.tag{display:inline-flex;align-items:center;gap:5px;color:#274d40;font-size:11px;letter-spacing:1.1px}
+.tag .icon{width:17px;height:17px}
+.ticket h2,dialog h2{font:normal clamp(25px,2.2vw,34px)/1.15 var(--serif);letter-spacing:-.8px}
+.ticket h2{margin:5px 0 6px}
+.limits{display:flex;align-items:center;gap:13px;font-size:13px;color:#435445;font-weight:600}
+.limits>span{display:flex;align-items:center;gap:6px}
+.limits>span+span{border-left:1px solid #615a394a;padding-left:13px}
+.limits .icon{width:16px;height:16px}
+.forecast{border-top:1px dashed #7b6e4e85;padding-top:12px}
+.forecast .cap{color:#686745;font-size:10px;letter-spacing:1.45px}
+.forecast strong{font-size:17px}
+.forecast .row{gap:8px}
+#prediction{letter-spacing:-.3px}
+#notice{font-size:13px;line-height:1.43;margin-top:6px;min-height:2.86em;color:#304e3e}
+.danger #notice,.danger #prediction{color:#a82d1b;font-weight:700}
+.primary{border-radius:6px;background:linear-gradient(#d85031,#bf3a23);color:#fff3d7;box-shadow:inset 0 1px 0 #ffffff31,0 2px 0 #792a1c;min-height:48px;justify-content:center;gap:11px;font-size:16px;font-weight:700;width:100%;padding:10px 16px}
+.primary:not(:disabled):hover{background:#dc5132}
+.primary .icon{width:21px;height:21px}
+.primary kbd{color:#fff0d6;border-color:#ffc9a77a;margin-left:4px}
+footer{padding:15px 3px 0;font-size:12px;color:#a7bba7;display:flex;justify-content:space-between;align-items:center;gap:12px}
+footer span{display:inline-flex;align-items:center;gap:7px}
+footer .icon{width:15px;height:15px;color:#d7b575}
+footer b{font-weight:600;color:#e2cc9c}
+dialog{background:linear-gradient(140deg,#21483d,#0f2e26);border:1px solid #c9ab6a;box-shadow:0 20px 70px #0007,inset 0 0 0 4px #15342b;color:var(--cream);border-radius:13px;max-width:min(500px,92vw);max-height:90dvh;padding:30px;width:100%}
+dialog::backdrop{background:#061a16bb;backdrop-filter:blur(4px)}
+dialog h2{font-size:32px;margin:9px 0 13px}
+dialog p,dialog li{font-size:14px;line-height:1.55;color:#d2dfcc}
+dialog p+p{margin-top:10px}
+dialog b,dialog .cap{color:var(--gold)}
+dialog ul{padding-left:20px;margin:15px 0}
+dialog li+li{margin-top:8px}
+dialog .primary{margin-top:20px}
+dialog .ghost{padding:12px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px;margin-top:11px;width:100%}
+.station-choice{border:1px solid #c5aa6f77;border-radius:6px;text-align:left;width:100%;padding:13px;margin-top:11px;gap:12px;background:#ffffff06}
+.station-choice:hover{border-color:var(--gold);background:#ffe5a112}
+.station-choice .icon{color:var(--gold);width:25px;height:25px}
+.station-choice span{flex:1}
+.station-choice small{display:block;color:#bbcdb7;margin-top:3px;font-size:13px}
+.station-choice strong{font-size:13px;color:var(--gold)}
+.summary{border-block:1px solid var(--line);padding:14px 0;margin:17px 0;gap:16px}
+.summary strong{font:normal 25px var(--serif);display:block;margin-top:5px}
+.summary .cap{font-size:10px;letter-spacing:1px}
+#skyTint,#nightTint,#snowpack,#rain,#snow,#fogbank,#sun,#lampBeam{transition:opacity 1s}
+.smoke{animation:drift 5s linear infinite;transform-origin:741px 144px;opacity:0}
+@keyframes drift{0%{transform:translate(0,5px) scale(.3);opacity:.2}12%{opacity:.95}65%{opacity:.8}100%{transform:translate(-375px,-101px) scale(2.45);opacity:0}}
+#rain{animation:rainfall .45s linear infinite}
+#snow{animation:snowfall 4s linear infinite}
+@keyframes rainfall{to{transform:translate(-22px,60px)}}
+@keyframes snowfall{to{transform:translate(-45px,90px)}}
+.moving .rolling{animation:spin 1s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.moving #rod{animation:rod 1s linear infinite}
+@keyframes rod{0%,100%{transform:translate(0,0)}25%{transform:translate(-14px,-14px)}50%{transform:translate(0,-28px)}75%{transform:translate(14px,-14px)}}
+.moving #train{animation:haul 1.25s ease-in-out}
+@keyframes haul{35%{transform:translate(50px,-2px)}65%{transform:translate(50px,0)}}
+.moving #trackbed{animation:travel .27s linear infinite}
+@keyframes travel{to{transform:translateX(-80px)}}
+.moving #nearTrees{animation:travel 1.22s linear infinite}
+.moving #building{animation:pass 1.25s ease-in-out}
+@keyframes pass{0%{transform:translateX(0)}40%{opacity:0;transform:translateX(-420px)}55%{opacity:0;transform:translateX(420px)}100%{opacity:1;transform:translateX(0)}}
+@media(min-width:1000px) and (max-height:820px){
+header{height:70px}.landscape{max-height:35.8vh}.route{height:59px}.stop{top:35px}.rail,.completed{top:19px}.point{top:20px}.dashboard{margin-top:14px;gap:14px}.console{padding:13px 22px 16px}.meter svg{max-width:182px}.controls{margin-top:10px;padding-top:12px}.ticket{padding:16px 22px;gap:9px}.stores{gap:12px}.heading{margin-bottom:7px}.primary{min-height:44px}footer{padding-top:11px}
+}
+@media(max-width:1090px){
+main{width:95%}.dashboard{grid-template-columns:1.72fr 1fr;gap:12px}.ticket{padding:17px 19px}.console{padding:17px}.controls{gap:11px}.segments button{font-size:12px}.heading{font-size:10px}.forecast strong{font-size:15px}.stat-title{font-size:10px}.stores{gap:11px}.route{margin:0 7%}.limits{gap:8px;font-size:12px}.limits>span+span{padding-left:8px}
+}
+@media(max-width:880px){
+main{width:94%}.landscape{aspect-ratio:3.1}.dashboard{grid-template-columns:1fr;margin-top:12px}.console{padding:14px 21px 17px}.meter svg{max-width:173px}.controls{gap:14px;padding-top:13px;margin-top:11px}.ticket{display:grid;grid-template-columns:1fr 1fr;gap:15px 20px;align-items:center}.forecast{border-top:0;border-left:1px dashed #7b6e4e85;padding:2px 0 2px 18px}.ticket .primary{grid-column:1/-1}.stores{gap:14px}.segments button{font-size:13px}.route{margin:0 9%}.clock,.weather{top:12px}.clock{left:12px}.weather{right:12px}footer{flex-wrap:wrap}
+}
+@media(max-width:650px){
+main{width:calc(100% - 24px);padding-bottom:14px}header{height:67px}.brand{gap:8px}.brand small{font-size:8px;letter-spacing:1.8px}.crest{width:40px;height:40px}h1{font-size:25px}.utility,.utility.square{width:35px;height:35px;padding:0;justify-content:center}.utility span{display:none}.head-tools{gap:6px}.landscape{aspect-ratio:2.02}.clock,.weather{top:9px;font-size:11px;padding:6px 8px;gap:7px;min-height:29px}.clock{left:9px}.weather{right:9px}.clock span+span{padding-left:7px}.clock .icon,.weather .icon{width:14px;height:14px}.clock>span{gap:4px}.route{margin:0 8%;height:55px}.rail,.completed{top:17px}.point{top:18px;width:6px;height:6px}.point.major{width:10px;height:10px}.point.here{width:13px;height:13px;border-width:2px;box-shadow:0 0 0 2px #295044}.stop{top:31px;font-size:10px;letter-spacing:-.05px}.stop.first{transform:translateX(-29%)}.stop.last{transform:translateX(-71%)}.console{padding:12px 13px 14px}.instrument{grid-template-columns:1fr 1fr 1.25fr;gap:1%}.stores{margin:0;padding-left:8%;gap:8px}.stat-title{gap:3px;letter-spacing:.4px;font-size:9px}.stat-title .icon{display:none}.stat-title strong{font-size:12px}.stat-title strong small{font-size:10px}.delta{font-size:10px}.track{height:5px;margin-top:3px}.controls{gap:7px;margin-top:10px;padding-top:10px}.heading{font-size:10px;letter-spacing:.75px;gap:5px;margin:0 0 6px}.heading .icon{width:14px;height:14px}kbd{display:none}.segments{padding:2px;gap:1px}.segments button{font-size:11px;letter-spacing:-.3px;height:38px}.dashboard{gap:10px;margin-top:10px}.ticket{display:flex;align-items:stretch;padding:15px 18px;gap:10px}.ticket h2{font-size:25px;margin:4px 0}.section-title,.tag{font-size:10px}.forecast{border-left:0;border-top:1px dashed #7b6e4e85;padding:9px 0 0}.forecast strong{font-size:16px}#notice{min-height:0;margin-top:4px;font-size:12px}.limits{font-size:12px;gap:12px}.primary{min-height:45px;font-size:15px}.screw{width:4px;height:4px}.ticket:after,.ticket:before{top:45%}footer{justify-content:center;font-size:11px;text-align:center;gap:6px;line-height:1.5}footer span:last-child{display:none}dialog{padding:24px 20px}
+}
+@media(max-width:405px){
+.controls{display:flex;flex-direction:column;gap:5px}.group{display:grid;grid-template-columns:31% 1fr;align-items:center}.heading{margin:0}.segments button{height:32px;font-size:12px}.stat-title strong small{display:none}.brand{gap:6px}.crest{width:34px}.clock,.weather{font-size:10px}.head-tools{gap:4px}.utility,.utility.square{width:32px;height:32px}.stop{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.smoke:nth-child(2){opacity:.82;transform:translate(-28px,-24px)}.smoke:nth-child(5){opacity:.8;transform:translate(-99px,-52px) scale(1.3)}}
+</style>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
+<symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="mount" viewBox="0 0 24 24"><path d="M1 20 9 5l4 8 3-5 7 12zM6 11l3 2 2-3"/></symbol>
+<symbol id="clear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+<symbol id="rainy" viewBox="0 0 24 24"><path d="M6 15a4 4 0 1 1 0-8A6 6 0 0 1 18 8a3.5 3.5 0 0 1 0 7zM8 18l-1 3m6-3-1 3m6-3-1 3"/></symbol>
+<symbol id="snowy" viewBox="0 0 24 24"><path d="M12 1v22M3 7l18 10M3 17 21 7M9 3l3 3 3-3M9 21l3-3 3 3M3 11l4-2-1-4m12 14-1-4 4-2M6 19l1-4-4-2m18-2-4-2 1-4"/></symbol>
+<symbol id="foggy" viewBox="0 0 24 24"><path d="M5 6h13M1 10h16m4 0h2M4 14h16M2 18h6m4 0h10"/></symbol>
+<symbol id="coal" viewBox="0 0 24 24"><path d="M2 18 4 8l7-5 8 3 3 10-7 5zM4 8l9 4 6-6m-6 6 2 9"/></symbol>
+<symbol id="water" viewBox="0 0 24 24"><path d="M12 2Q5 11 5 15a7 7 0 0 0 14 0q0-4-7-13zM8 15q0 3 3 3"/></symbol>
+<symbol id="cargo" viewBox="0 0 24 24"><path d="M3 5h18v15H3zM3 9h18M6 9l12 11M6 20 18 9"/></symbol>
+<symbol id="fire" viewBox="0 0 24 24"><path d="M13 2q2 6-3 10 0-4-3-5-8 13 5 15 13-1 5-15l-1 4zM12 15q-6 6 0 7 6-2 0-7z"/></symbol>
+<symbol id="lever" viewBox="0 0 24 24"><path d="M3 20h18v-4H3zM10 16l6-9m-3 9 5-8"/><circle cx="18" cy="5" r="3"/></symbol>
+<symbol id="brake" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M4 5q-6 7 0 14M20 5q6 7 0 14M12 9v4m0 2v.1"/></symbol>
+<symbol id="grade" viewBox="0 0 24 24"><path d="M2 19h20V6zM2 12l12-8m-6 0h6v5"/></symbol>
+<symbol id="speed" viewBox="0 0 24 24"><path d="M4 19a10 10 0 1 1 16 0zM12 14l5-7M6 13h1m1-5 1 1m3-3v1"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M5 22V3q4-2 8 0t8 0v11q-4 2-8 0t-8 0"/></symbol>
+</defs>
+</svg>
+<main>
+<header>
+<a class="brand" href="../../index.html" title="Back to Signal Yard" aria-label="Back to Signal Yard">
+<svg class="crest" viewBox="0 0 60 60" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="30" cy="30" r="28" stroke-width="1.5"/><circle cx="30" cy="30" r="24.8" stroke-opacity=".5"/><path d="M7 34 19 18l5 7 9-14 12 17 3-5 6 11M8 35h44M16 22l4 4 2-2m5-4 5 3 3-5 5 6M16 50l12-15m16 15L32 35M17 46h26M20 42h20M23 38h14" stroke-width="2"/><circle cx="18" cy="13" r="2" fill="currentColor"/></svg>
+<div><small><svg class="icon"><use href="#back"/></svg>Signal Yard</small><h1>Summit Run</h1></div>
+</a>
+<div class="head-tools">
+<button class="utility" id="guide" aria-label="How to play"><svg class="icon"><use href="#book"/></svg><span>How to play</span></button>
+<button class="utility square" id="audio" aria-label="Enable sound" aria-pressed="false" title="Enable sound"><svg class="icon"><use id="audioIcon" href="#mute"/></svg></button>
+<button class="utility square" id="restart" title="Restart journey" aria-label="Restart journey"><svg class="icon"><use href="#reset"/></svg></button>
+</div>
+</header>
+<section class="panorama" aria-label="Mountain railway">
+<div class="landscape" id="scenery">
+<svg viewBox="0 0 1440 380" id="art" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A green and vermilion steam locomotive crossing a timber trestle beneath snow-capped mountains.">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#df925d"/><stop offset=".45" stop-color="#f6ca83"/><stop offset="1" stop-color="#f9e3b2"/></linearGradient>
+<linearGradient id="rock" x2="0" y2="1"><stop stop-color="#416364"/><stop offset="1" stop-color="#99a184"/></linearGradient>
+<linearGradient id="valley" x2="0" y2="1"><stop stop-color="#41675a"/><stop offset="1" stop-color="#99a476"/></linearGradient>
+<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#0d211d"/><stop offset=".12" stop-color="#39635a"/><stop offset=".33" stop-color="#23473e"/><stop offset=".72" stop-color="#102c27"/><stop offset="1" stop-color="#081d19"/></linearGradient>
+<linearGradient id="brass"><stop stop-color="#8d592b"/><stop offset=".35" stop-color="#ffe29a"/><stop offset=".62" stop-color="#d9a24f"/><stop offset="1" stop-color="#804521"/></linearGradient>
+<linearGradient id="lamp"><stop stop-color="#fff5c3" stop-opacity=".85"/><stop offset="1" stop-color="#ffebb0" stop-opacity="0"/></linearGradient>
+<linearGradient id="mist" x2="0" y2="1"><stop stop-color="#fff6d8" stop-opacity="0"/><stop offset=".62" stop-color="#fff6d8" stop-opacity=".77"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient>
+<pattern id="bridge" width="160" height="96" patternUnits="userSpaceOnUse" y="320"><path d="M3 5 154 92M154 5 3 92" stroke="#1b2b24" stroke-width="11"/><path d="M4 1 155 88M155 1 4 88" stroke="#87603b" stroke-width="3"/><path d="M2 7V96m17-89L7 96M142 7l13 89M154 7v89" stroke="#1b2620" stroke-width="10"/><path d="M5 9v87M144 9l13 86" stroke="#a67745" stroke-width="3"/><path d="M0 16h33l-8 8H0m160-8h-33l8 8h25" fill="#604028"/></pattern>
+<pattern id="ties" width="40" height="13" patternUnits="userSpaceOnUse" y="314"><rect width="37" height="9" fill="#352b22"/><rect width="37" height="3" fill="#ab7844"/><circle cx="7" cy="5" r="1.5" fill="#c59c65"/></pattern>
+<pattern id="rainLines" width="80" height="60" patternUnits="userSpaceOnUse" patternTransform="skewX(-20)"><path d="M4 7v12m52 3v17M31 42v14m39-54v9" stroke="#e0f0e9" stroke-width="1.5" opacity=".58"/></pattern>
+<pattern id="flakes" width="90" height="90" patternUnits="userSpaceOnUse" patternTransform="skewX(-26.565)"><g fill="#fff9ed"><circle cx="10" cy="4" r="2.4"/><circle cx="42" cy="44" r="2"/><circle cx="65" cy="16" r="1.8"/><circle cx="79" cy="78" r="3"/><circle cx="19" cy="63" r="1.5"/></g></pattern>
+<pattern id="bricks" width="36" height="14" patternUnits="userSpaceOnUse"><path d="M0 0h36M0 7h36M2 0v7m15 0v7" stroke="#5d3925" opacity=".6"/></pattern>
+<pattern id="wood" width="10" height="18" patternUnits="userSpaceOnUse"><path d="M1 0v18" stroke="#4b2f24" opacity=".6"/><path d="M3 0v18" stroke="#f6c184" opacity=".35"/></pattern>
+<pattern id="rivets" width="13" height="8" patternUnits="userSpaceOnUse"><circle cx="5" cy="4" r="1.4" fill="#efb95e"/></pattern>
+<g id="fir"><path d="M-1 0v-25l-15 1 8-7-6 1 8-12-5 2 7-11-5 2 6-11-3 1 6-21 6 21-3-1 7 11-5-2 7 11-5-2 9 12-6-1 8 8-16-2V0Z" fill="currentColor"/><path d="m0-77-1 36-8 9 8-4v12l-12 1 6-7-6 1 8-12-5 2 7-12-5 2 6-12-3 1z" fill="#f3cf86" opacity=".13"/></g>
+<g id="cloud"><path d="M0 15q24-9 58-8 22-13 65-10 27-16 67-10 42 2 59 16 36-3 57 9l58 6H0Z" fill="#ffe5ae"/></g>
+<g id="wheel"><circle r="35.5" fill="#101e1c" stroke="#0a1716" stroke-width="3"/><circle r="32" fill="#122826" stroke="#bfa673" stroke-width="3"/><g class="rolling" stroke="#bc492b" stroke-width="5"><path d="M-28 0h56M0-28v56M-20-20l40 40m0-40-40 40M-26-11l52 22m-37 15 22-52m-37 37 52-22M-11-26l22 52"/><circle r="27.5" fill="none" stroke="#dc6236" stroke-width="4"/><path d="M-21-9Q0-34 21-9L14-4h-28Z" fill="#97391f" stroke-width="1"/></g><circle r="11" fill="#d9a452" stroke="#722d1b" stroke-width="4"/><circle r="5.5" fill="#122622"/></g>
+<g id="smallWheel"><circle r="19.5" stroke="#081815" stroke-width="3" fill="#101e1b"/><circle r="16.5" stroke="#b4a078" stroke-width="2" fill="#19312a"/><g class="rolling" fill="none" stroke="#955136" stroke-width="3"><circle r="13"/><path d="M0-14v28M-14 0h28M-10-10l20 20M10-10l-20 20"/></g><circle r="5" fill="#d6b071"/></g>
+<g id="truck"><use href="#smallWheel" x="-26"/><use href="#smallWheel" x="26"/><path d="M-45-14h90L37 1H-37Z" stroke="#0d1d19" stroke-width="4" fill="#36413a"/><path d="M-39-10h78" stroke="#9e8658" stroke-width="2"/><circle cx="-26" cy="-2" r="5" fill="#a48453"/><circle cx="26" cy="-2" r="5" fill="#a48453"/></g>
+<g id="crate"><rect width="49" height="46" fill="#a5723f" stroke="#372b20" stroke-width="3"/><rect width="49" height="46" fill="url(#wood)"/><path d="M4 4h41v38H4zM5 4l39 38M5 42 44 4" stroke="#5c3f28" stroke-width="7" fill="none"/><path d="M4 4h41v38H4zM5 4l39 38M5 42 44 4" stroke="#dfae63" stroke-width="4" fill="none"/></g>
+<g id="puff"><path d="M-28 6q-18-9-5-21-2-12 13-11 5-15 25-8 17-11 30 3 17-2 17 13 18 5 7 18 4 11-14 12-9 13-27 4-13 6-23-1-14 6-23-9Z" fill="#f9e6bb"/><path d="M-32-14q-1 15 16 11Q-9 7 6 4q12 11 21 2 12 6 25-3-4 11-12 9-12 11-25 3-12 7-24-1-20 5-23-9-11-7 0-19Z" fill="#bba583" opacity=".64"/></g>
+<g id="pole" fill="#392f23"><path d="M-4 0l1-143h6L5 0Z"/><rect x="-24" y="-135" width="48" height="5"/><rect x="-18" y="-118" width="36" height="5"/><path d="M-19-134v-8m38 8v-8m-33 25v-7m28 7v-7" stroke="#2f463a" stroke-width="5"/><path d="M-1-113v110" stroke="#a3794a" stroke-width="2"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h1440v380H0z"/>
+<g id="sun"><circle cx="1040" cy="99" r="94" fill="#ffeab0" opacity=".22"/><circle cx="1040" cy="99" r="74" fill="#fff1ba"/><path d="M908 96h243m-237 12h220M949 121h230" stroke="#fce2a4" stroke-width="4"/></g>
+<g opacity=".72"><use href="#cloud" transform="translate(-60 47) scale(1.65 1.2)"/><use href="#cloud" transform="translate(330 69) scale(.89 .72)"/><use href="#cloud" transform="translate(1125 39) scale(1.2 .9)"/><path d="M34 88h481l-253 9zM881 50h153l-89 3zm88 31h442l-240 6zM250 32h337l-156-6Z" fill="#ffeac1"/></g>
+<path id="skyTint" fill="#607b82" opacity="0" d="M0 0h1440v380H0z"/>
+<g id="mountains">
+<path fill="#bd986d" d="M0 90 89 59l64 25 86-19 39 15 48-18 83 40 56-23 23 9 70-35 95 59 43-12 97 23 71-52 63 36 42-11 39 31 119-37 56 24 128-61 66 44 47-5 56-45v231H0Z"/>
+<path fill="#989774" d="M0 123 135 66l110 66 103-45 44 24 54-13 24 8 114-53 20 10 28-17 108 95 98-18 74 9 45-14 55 18 86-47 34 9 60-47 55 40 69-22 70 48 54-43v161H0Z"/>
+<path fill="#f9d599" d="m490 96 94-43 20 10 28-17 66 60-64-44 10 22-31-13-24 15 1-18-40 18 16-14zm608-7 34 9 60-47 55 40-48-21 7 18-21-20-31 31 13-22-35 27Z"/>
+<path fill="url(#rock)" d="M290 208 374 136l30-6 84-60 26 9 28-13 32 41 34-7 30-23 35 6 53-54 15 5L776 9l41 36 21 5 33 33 32 4 68 67 34-8 64 48 158 54H263Z"/>
+<path fill="#a3a283" d="m370 153 126-82-32 58 38-20-22 45 67-36 33 18 61-52 36 8 46-59 30 7 24-30-13 49-33 31-31 57-3-19-53 53-55 22-147 5Z"/>
+<path fill="#f9ddad" d="m374 136 30-6 84-60 26 9 28-13 32 41-33-20 1 14-31-13-30 24 8-27-50 37 10-12zm153 23 77-54 34-28 35 6 53-54 15 5L776 9l41 36 21 5 33 33 32 4 53 53-70-39-16 9-37-37 1 24-30-31-17 11-24-30-29 34 3-19-35 35-33 11-46 43 21-42-34 12 17-20Z"/>
+<path fill="#ffefcb" d="m631 85 47 6 48-62 15 5L776 9l-28 43-21-5-41 48-28 4-38 30zm155-59 38 30 28 9 17 22-37-22-19-7z"/>
+<path fill="#314e4c" opacity=".78" d="M776 9l41 36 21 5 33 33 32 4 68 67-81-50 29 38-61-46 4 19-64-61 22 40-32-28zM748 78l-27 69 38-25 13-36 26 35-24-52-15 29zm-176 71 46-35-26 35 31-10-50 38-77 7z"/>
+<path fill="#657f70" d="M0 21 73 70l39-8 93 71 37-3 50 39 84 19 122 67H0ZM1440 22l-58 34-41-3-38 34-52 9-66 46-36-9-67 20-85 45-102 21-96 61h641Z"/>
+<path fill="#395749" d="M0 72 69 88l54 45 62 12 45 26 72 4 101 63 191 64H0ZM1440 49l-66 54-29-2-56 46-72-4-114 54-44-13-58 31-126 14-97 61h662Z"/>
+<path fill="#f9dfad" opacity=".65" d="M275 160q93 13 216 5l164 4-178 9-110-4zm542 17 231-20 46 8-103 10-72 10z"/>
+<path d="M0 132h1440v140H0z" fill="url(#mist)" opacity=".5"/>
+</g>
+<path fill="url(#valley)" d="M0 125q164 40 355 95l222-16 214 30 242-33 181-28 226-65v272H0Z"/>
+<g id="farTrees" color="#426554"></g>
+<path fill="#718e6c" d="M0 181q236 12 411 78 244-48 434 9 184-48 317-43l278-55v210H0Z"/>
+<g id="midTrees" color="#285346"></g>
+<path fill="#174438" d="m0 220 257 64 209 13 131 25 225-27 183-11 284-52 151-50v198H0Z"/>
+<path fill="#70aca0" d="M827 274h149l-74 13 88 12-103 22 143 37-26 22H672l174-37-45-25 113-20-53-11Z"/>
+<path fill="#c4cfa1" d="M857 278h86l-52 8 22 10-46-9zm-53 48 39 12-100 42h32l94-39Z"/>
+<g id="fogbank" opacity="0"><path fill="url(#mist)" d="M0 55h1440v255H0z"/><path fill="url(#mist)" d="M0 165h1440v180H0z"/></g>
+<g id="nearTrees" color="#123b31"></g>
+<g id="snowpack" opacity="0" fill="#e1dfc4"><path d="M0 278 89 267l86 27 80-9 142 30H0ZM1440 249l-106 22-50-8-109 28-180 23h445Z"/></g>
+<path d="M0 296h305l85 29-134 55H0zm1440-17-208 7-70 16-167 29 116 49h329Z" fill="#143326"/>
+<g fill="none" stroke="#453c2c" stroke-width="1.6"><path d="M-32 145Q89 192 192 156q388 195 758-4 234 125 460-13M-13 157Q91 209 230 156q360 213 758-4 225 128 458-13"/></g>
+<use href="#pole" transform="translate(211 298)"/><use href="#pole" transform="translate(970 294)"/><use href="#pole" transform="translate(1428 281)"/>
+<g id="building">
+<path d="M1010 295h321v13h-321z" fill="#987345"/><path d="M1009 297h325v5h-325z" fill="#e9b875"/>
+<path d="M1262 174h23v71h-23Z" fill="#914b2d"/><path d="M1262 174h23v71h-23Z" fill="url(#bricks)"/><path d="M1257 173h32v7h-32z" fill="#473a2a"/>
+<path fill="#87442a" d="M1062 226h240v69h-240Z"/><path fill="#b96034" d="m1062 226 53-47 56 47v69h-109Z"/><path fill="url(#wood)" d="M1062 226h240v69h-240Z"/>
+<path fill="#172f29" d="m1041 230 72-59h146l62 58h-157l-50-41-51 42Z"/><path fill="#315048" d="m1118 177 138-1 56 49h-143Z"/><path fill="none" stroke="#d7a260" stroke-width="4" d="m1044 232 69-53 55 49h153M1050 241h260M1061 289h240"/>
+<path fill="#1c352c" stroke="#d7a260" stroke-width="3" d="M1080 247h25v48h-25zm45 0h28v26h-28zm66 0h29v26h-29zm55 0h29v26h-29z"/>
+<path fill="#f1b458" d="M1128 250h22v20h-22zm66 0h23v20h-23zm55 0h23v20h-23z"/>
+<path stroke="#413023" stroke-width="2" d="M1139 250v20m67-20v20m55-20v20M1128 260h22m44 0h23m32 0h23"/>
+<circle cx="1114" cy="215" r="11" stroke="#604026" stroke-width="3" fill="#fce5b1"/><path d="M1114 207v8l6 1" stroke="#353128" fill="none" stroke-width="2"/>
+<path stroke="#362f20" stroke-width="5" d="M1194 225v-37m97 37v-37"/><rect x="1177" y="182" width="131" height="28" rx="2" fill="#19352b" stroke="#e6c485" stroke-width="2"/>
+<text id="board" x="1242" y="201" fill="#ffe3ad" font-family="Georgia,serif" font-size="12" text-anchor="middle" font-weight="bold" letter-spacing="1.4">PINE HOLLOW</text>
+</g>
+<g id="signal"><path d="M1023 184v123" stroke="#302d21" stroke-width="7"/><path d="M1022 195v109" stroke="#dbbb7b" stroke-width="2"/><rect x="1010" y="167" width="26" height="53" rx="12" fill="#132721" stroke="#75532f" stroke-width="3"/><circle cx="1023" cy="181" r="8" fill="#693320" id="redLight"/><circle cx="1023" cy="205" r="8" fill="#a0e69f" id="greenLight"/></g>
+<rect y="321" width="1440" height="59" fill="url(#bridge)"/>
+<path fill="#281f18" d="M0 321h1440v13H0z"/><path stroke="#ba8549" stroke-width="3" d="M0 325h1440"/>
+<g id="trackbed"><path fill="url(#ties)" d="M0 314h1520v10H0z"/><path fill="#17211c" d="M0 310h1520v7H0z"/><path stroke="#dfbb79" stroke-width="3" d="M0 311h1520"/></g>
+<g id="train">
+<g id="freight">
+<use href="#truck" transform="translate(55 290)"/><use href="#truck" transform="translate(218 290)"/>
+<path fill="#0b211c" d="M-10 263h319v13H-10z"/><path fill="#813721" d="M0 257h276v17H0z"/>
+<g id="boxes"><use href="#crate" x="22" y="211"/><use href="#crate" x="77" y="211"/><use href="#crate" x="132" y="211"/><use href="#crate" x="187" y="211"/><use href="#crate" x="77" y="163"/><use href="#crate" x="132" y="163"/></g>
+<rect y="231" width="271" height="31" fill="#80432b" stroke="#2b271f" stroke-width="4"/><path fill="url(#wood)" d="M0 232h270v28H0z"/><path stroke="#d49955" stroke-width="3" d="M0 232h270M0 259h270"/><path d="M18 195v77m55-77v77m55-77v77m55-77v77m55-77v77m29-77v77" stroke="#162b26" stroke-width="8"/>
+</g>
+<g id="tender">
+<use href="#truck" transform="translate(333 290) scale(.96)"/><use href="#truck" transform="translate(432 290) scale(.96)"/>
+<path fill="#071c18" d="M281 258h213v17H281z"/>
+<g id="load"><path fill="#17211e" stroke="#0c1a17" stroke-width="3" d="m300 222 9-25 11-3 3-7 14 4 8-11 17 4 12-10 16 8 11-3 10 10 11-4 16 14 14-2 13 19Z"/><path fill="#47524b" d="m307 204 15-8 8 5-10-1-4 6 18-5 10-12 9 1-8 4 12 4-12 3zm52-16 16-11 13 7-14-2-6 8 19 2-9 5-13-3zm41-6 10 10 9-3 15 12-13-5-8 4 2-6-14-4Z"/></g>
+<path fill="#152e27" stroke="#071b18" stroke-width="4" d="M288 207h180v54H294Z"/>
+<path fill="none" stroke="#e0af58" stroke-width="2" d="M296 215h165v39H299Z"/><path fill="url(#rivets)" d="M294 206h168v8H294Z"/>
+<path stroke="#c14326" stroke-width="5" d="M289 265h186"/><text x="379" y="241" fill="#eac276" text-anchor="middle" font-size="16" font-family="Georgia,serif" letter-spacing="2">S. Y. R.</text>
+</g>
+<g id="steam"></g>
+<path fill="url(#lamp)" id="lampBeam" d="m819 201 238-48v111l-238-45Z" opacity=".14"/>
+<path d="M468 253h356v23H468Z" fill="#091c18"/><path d="M488 239v-80h98v97h-98Z" fill="#aa3923" stroke="#271e17" stroke-width="5"/><path d="M493 167h84v78h-84Z" stroke="#ecad55" stroke-width="2" fill="none"/>
+<path d="M474 165v-12q62-20 122 0v12Z" fill="#0e241f" stroke="#081b17" stroke-width="3"/><path d="M479 154q54-16 112 0M479 163h114" stroke="#dd9c55" stroke-width="3" fill="none"/>
+<path d="M501 208v-31q12-9 27 0v31zm39 0v-31q12-9 27 0v31z" fill="#172f29" stroke="#e0a55c" stroke-width="3"/>
+<path fill="#e6b870" d="M504 178q9-6 21 0l-21 23zm39 0q10-6 21 0l-21 23Z"/>
+<path fill="#0c211d" d="M508 207q0-9 5-12l-1-8-3-3h14l-2 4v7q6 1 6 12Z"/>
+<path d="M484 212h95" stroke="#5a291c" stroke-width="4"/><text x="535" y="239" font-family="Georgia,serif" font-size="24" font-weight="bold" fill="#ffe3a2" text-anchor="middle">07</text>
+<g stroke="#14201a" stroke-width="3">
+<path d="M599 198v-27a16 16 0 0 1 32 0v27Z" fill="url(#brass)"/>
+<path d="M657 198v-31a17 17 0 0 1 34 0v31Z" fill="url(#metal)"/>
+<path d="M721 197v-15l7-5-1-21-12-12 1-13h51v13l-12 12-1 22 7 6v13Z" fill="url(#metal)"/>
+<path d="M713 134h56v8h-56Zm12 19h32v6h-32zm-65 9h28v6h-28Zm-66 19h43v9h-43Z" fill="url(#brass)"/>
+<path d="M582 189h194q29 0 29 32t-29 32H582Z" fill="url(#metal)"/>
+<path fill="#10251f" d="M758 188h27q20 2 20 33t-20 32h-27Z"/>
+<ellipse cx="790" cy="221" rx="17" ry="33" fill="#253931"/><ellipse cx="792" cy="221" rx="12" ry="27" fill="#0f2722" stroke="#d8ae6b" stroke-width="2"/>
+<path fill="url(#brass)" d="M584 186h8v67h-8zm50 1h7v66h-7zm58 0h7v66h-7zm57 0h7v66h-7z"/>
+<path d="M782 185v-12h14v12" fill="url(#brass)"/><path fill="#193a30" d="M772 173q0-13 11-13t11 13Z"/>
+</g>
+<path d="M610 195h132" stroke="#7f9e83" stroke-width="3" opacity=".57"/><path d="M574 217h188m-153 0v24h109v-12" fill="none" stroke="#091b17" stroke-width="7"/><path d="M575 216h187m-153 0v24h109v-12" fill="none" stroke="#dcaa55" stroke-width="3"/>
+<path d="M447 250h380v13H447z" fill="#182c25" stroke="#081915" stroke-width="3"/><path d="M452 252h367" stroke="#deb263" stroke-width="3"/><path fill="url(#rivets)" d="M451 255h368v8H451Z"/>
+<path d="M805 195h15v29h-15z" fill="#7c4c23" stroke="#17231c" stroke-width="3"/><ellipse cx="819" cy="209" rx="9" ry="14" fill="#fff3ac" stroke="#cd9448" stroke-width="4"/><ellipse cx="819" cy="209" rx="14" ry="20" fill="#fff6b8" opacity=".22"/>
+<path d="M808 266h25l31 39h-54Z" fill="#a73721" stroke="#251e16" stroke-width="4"/><path d="m815 273 4 27m3-27 9 27m-2-27 14 27m-8-27 20 27" stroke="#461e18" stroke-width="4"/><path d="M808 304h57M810 267h34" stroke="#e06437" stroke-width="5"/>
+<use href="#smallWheel" transform="translate(779 290)"/><use href="#smallWheel" transform="translate(731 290) scale(.92)"/>
+<use href="#wheel" transform="translate(519 274)"/><use href="#wheel" transform="translate(600 274)"/><use href="#wheel" transform="translate(681 274)"/>
+<path d="M721 263h67v23h-67Z" fill="url(#metal)" stroke="#081e18" stroke-width="4"/><path d="M725 264v20m57-20v20" stroke="#c8934e" stroke-width="4"/>
+<g id="rod"><path d="M519 288h162l57-13" fill="none" stroke="#111f19" stroke-width="11"/><path d="M519 288h162l57-13" fill="none" stroke="#d3bc89" stroke-width="6"/><g fill="#e1bc77" stroke="#422b1f" stroke-width="3"><circle cx="519" cy="288" r="7"/><circle cx="600" cy="288" r="7"/><circle cx="681" cy="288" r="7"/></g></g>
+<path d="M481 276h-23v24m0-10h21m-21 10h21" stroke="#17231c" stroke-width="5" fill="none"/>
+</g>
+<g color="#0b2922"><use href="#fir" transform="translate(28 411) scale(2.9)"/><use href="#fir" transform="translate(91 438) scale(2.1)"/><use href="#fir" transform="translate(1415 425) scale(3.9)"/><use href="#fir" transform="translate(1350 412) scale(2.45)"/><use href="#fir" transform="translate(1270 419) scale(1.45)"/></g>
+<path id="nightTint" fill="#234260" opacity="0" d="M0 0h1440v380H0Z" pointer-events="none"/>
+<path id="rain" opacity="0" fill="url(#rainLines)" d="M-90-100h1660v580H-90Z"/>
+<path id="snow" opacity="0" fill="url(#flakes)" d="M-90-100h1660v580H-90Z"/>
+</svg>
+<div class="clock"><span><svg class="icon"><use href="#time"/></svg><b id="timeRead">08:00</b></span><span><svg class="icon"><use href="#mount"/></svg><b id="altitude">420 m</b></span></div>
+<div class="weather"><svg class="icon"><use id="weatherIcon" href="#clear"/></svg><span id="weatherText">Clear skies</span></div>
+</div>
+<div class="route" id="route" role="img" aria-label="Route progress"></div>
+</section>
+<section class="dashboard" aria-label="Engine controls and section orders">
+<div class="console">
+<i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i>
+<div class="instrument">
+<div class="meter" id="heatMeter"></div><div class="meter" id="speedMeter"></div>
+<div class="stores">
+<div><div class="stat-title"><svg class="icon"><use href="#coal"/></svg>Coal <span class="delta" id="coalCost"></span><strong id="coalRead"></strong></div><div class="track"><i id="coalBar"></i></div></div>
+<div><div class="stat-title"><svg class="icon"><use href="#water"/></svg>Water <span class="delta" id="waterCost"></span><strong id="waterRead"></strong></div><div class="track"><i id="waterBar"></i></div></div>
+<div><div class="stat-title"><svg class="icon"><use href="#cargo"/></svg>Delivered<strong id="cargoRead"></strong></div><div class="track crates"><i id="cargoBar"></i></div></div>
+</div>
+</div>
+<div class="controls" id="controls"></div>
+</div>
+<aside class="ticket" id="orders">
+<div><div class="section-title"><b id="leg"></b><span id="gradeRead" class="tag"></span></div>
+<h2 id="sectionName"></h2>
+<div class="limits"><span><svg class="icon"><use href="#speed"/></svg><span id="limit"></span></span><span><svg class="icon"><use href="#flag"/></svg><span id="target"></span></span></div></div>
+<div class="forecast" aria-live="polite" aria-atomic="true"><div class="row"><span class="cap">Next reading</span><strong id="prediction"></strong></div><p id="notice"></p></div>
+<button class="primary" id="drive"><span id="driveText">Run section</span><svg class="icon"><use href="#go"/></svg><kbd>↵</kbd></button>
+</aside>
+</section>
+<footer><span><svg class="icon"><use href="#flag"/></svg><span id="objective"></span></span><span><svg class="icon"><use href="#time"/></svg>Timetable <b>10:30</b> at Summit</span></footer>
+</main>
+<dialog id="modal" aria-labelledby="modalHeading"><div id="modalBody"></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const icon=name=>'<svg aria-hidden="true" class="icon"><use href="#'+name+'"/></svg>';
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+const pad=n=>String(n).padStart(2,'0');
+const clock=m=>pad(8+Math.floor(m/60))+':'+pad(m%60);
+const stops=['Pine Hollow','Alder Mill','Frostwick','Summit'];
+const names=['Copper Bend','Juniper Rise','Canyon Bridge','Alder Mill','Granite Steps','Split Rock','Larch Ravine','Frostwick','Glacier Wall','The Narrows','Eagle Ridge','Summit'];
+const weather={
+ clear:['Clear skies',0,0,'Clear rail.'],
+ rainy:['Rain',2,1,'Wet rail reduces braking.'],
+ foggy:['Valley fog',1,1,'Fog lowers the speed limit.'],
+ snowy:['Snowfall',3,2,'Snow cools the fire and slows the train.']
+};
+const settings=[
+ ['Firebox','fire',['Bank','+1','+2']],
+ ['Throttle','lever',['Coast','Half','Full']],
+ ['Brake','brake',['Off','Light','Hard']]
+];
+let s,route,choice,locked=false,mode='',sound=false,audioCtx,best=null,journey=0;
+try{best=Number(localStorage.getItem('sy-summit-best-1'))||null}catch(e){}
+function forest(id,step,scale,base,drop){
+ let html='';
+ for(let x=-15;x<1570;x+=step){
+  const k=scale*(.52+Math.random()*.84);
+  const y=base-drop*Math.pow(Math.abs(x-725)/725,1.3)+Math.sin(x*.021)*8+Math.random()*12;
+  html+='<use href="#fir" transform="translate('+x+' '+Math.round(y)+') scale('+k.toFixed(2)+')"/>';
+ }
+ $(id).innerHTML=html;
+}
+forest('farTrees',12,.7,254,69);
+forest('midTrees',16,.92,288,59);
+forest('nearTrees',24,1.13,344,79);
+for(let n=0;n<11;n++){
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+ g.setAttribute('class','smoke');g.style.animationDelay=(-n*5/11)+'s';
+ g.innerHTML='<use href="#puff" transform="translate(735 141) scale('+(n%2?.84:.68)+')"/>';
+ $('steam').append(g);
+}
+$('controls').innerHTML=settings.map(([title,symbol,labels],i)=>
+ '<div class="group" role="group" aria-label="'+title+'"><div class="heading">'+icon(symbol)+title+'<kbd>'+(i+1)+'</kbd></div><div class="segments">'+
+ labels.map((label,j)=>'<button data-group="'+i+'" data-level="'+j+'" aria-label="'+title+' '+label+'">'+label+'</button>').join('')+'</div></div>').join('');
+const buttons=[...$('controls').querySelectorAll('button')];
+function setOption(i,v){
+ if(locked||$('modal').open||i===0&&v>s.coal)return;
+ choice[i]=v;tone(320+i*70+v*40,.055,.025);forecast();
+}
+buttons.forEach(b=>b.onclick=()=>setOption(+b.dataset.group,+b.dataset.level));
+function tone(hz,len,vol,delay=0){
+ if(!sound||!audioCtx)return;
+ const t=audioCtx.currentTime+delay,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ osc.type='sine';osc.frequency.setValueAtTime(hz,t);gain.gain.setValueAtTime(.0001,t);
+ gain.gain.exponentialRampToValueAtTime(vol,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+len);
+ osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+len+.02);
+}
+$('audio').onclick=()=>{
+ try{
+  if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  audioCtx.resume();sound=!sound;
+  $('audioIcon').setAttribute('href',sound?'#sound':'#mute');
+  $('audio').setAttribute('aria-pressed',String(sound));
+  $('audio').title=sound?'Mute sound':'Enable sound';
+  $('audio').setAttribute('aria-label',$('audio').title);tone(660,.25,.07);
+ }catch(e){$('audio').title='Audio unavailable';$('audio').disabled=true}
+};
+function newRoute(){
+ const grades=[2,4,-2,2,5,3,-3,3,6,4,-2,5],limits=[42,39,46,26,38,43,44,25,38,36,43,26];
+ return names.map((name,i)=>{
+  let w=['clear','clear','rainy','clear','foggy','clear','rainy','clear','snowy','clear','foggy','snowy'][i];
+  if(journey&&i>0){
+   const pool=i<7?['clear','rainy','foggy','clear']:['clear','snowy','foggy','snowy'];
+   w=pool[Math.floor(Math.random()*pool.length)];
+  }
+  const grade=grades[i]+(journey&&i>0?Math.floor(Math.random()*3)-1:0);
+  const station=(i+1)%4===0;
+  const limit=limits[i]-(w==='foggy'?5:w==='rainy'?2:0);
+  return {name,grade,limit,w,station};
+ });
+}
+function start(){
+ route=newRoute();journey++;
+ s={i:0,coal:9,water:50,heat:56,speed:18,alt:420,min:0,cargo:0};
+ choice=[1,1,0];locked=false;mode='';
+ $('scenery').classList.remove('moving');
+ if($('modal').open)$('modal').close();
+ paint();
+}
+function predict(){
+ const a=route[s.i],wx=weather[a.w],[f,t,b]=choice;
+ const heat=s.heat+14*f-5-6*t-wx[1]-(a.grade>=5?2:0);
+ const water=2+3*t+f;
+ const bonus=t?(heat>=70?3:heat<40?-3:0):0;
+ const brake=(a.w==='rainy'?[0,6,14]:[0,8,18])[b];
+ const speed=s.speed+[0,11,21][t]+bonus-4-a.grade*2-wx[2]-brake;
+ const duration=Math.ceil(300/Math.max(1,speed));
+ let issue='',reason='';
+ if(water>s.water){issue='Water tank empty';reason='There is too little water. Reduce the throttle or the fire.'}
+ else if(heat>95){issue='Boiler overheated';reason='Heat exceeds 95%. Bank the fire or use more steam.'}
+ else if(heat<20){issue='Fire went out';reason='Heat falls below 20%. Add coal or ease the throttle.'}
+ else if(speed<10){issue='Train stalled';reason='Below 10 km/h. Release the brake or open the throttle.'}
+ else if(speed>a.limit){issue='Overspeed';reason='Over the '+a.limit+' km/h limit. Brake harder or ease the throttle.'}
+ return {heat,speed,water,duration,issue,reason};
+}
+function dial(id,label,value,max,low,high,next,unit){
+ const angle=v=>-111+222*clamp(v/max,0,1);
+ function pos(deg,r){const a=deg*Math.PI/180;return [100+Math.sin(a)*r,93-Math.cos(a)*r]}
+ function pt(a,r){return pos(a,r).map(n=>n.toFixed(2)).join(' ')}
+ function arc(a,b,r,color,width){
+  if(b<=a)return '';
+  return '<path d="M'+pt(a,r)+' A'+r+' '+r+' 0 '+(b-a>180?1:0)+' 1 '+pt(b,r)+'" stroke="'+color+'" stroke-width="'+width+'" fill="none"/>';
+ }
+ let svg='<svg viewBox="0 0 200 151" role="img" aria-label="'+label+' '+value+unit+'"><path d="M17 128A90 90 0 1 1 183 128Q100 163 17 128Z" fill="#0b211d" stroke="#09201b" stroke-width="4"/><path d="M18 127A89 89 0 1 1 182 127Q100 162 18 127Z" fill="#122d27" stroke="#b8995a" stroke-width="2"/>';
+ svg+=arc(-111,111,85,'#77673f',1)+arc(-111,angle(low),78,'#dd6745',5)+arc(angle(low),angle(high),78,'#e1c488',5)+arc(angle(high),111,78,'#dd6745',5);
+ for(let i=0;i<=30;i++){
+  const a=-111+222*i/30;
+  svg+='<path d="M'+pt(a,73)+'L'+pt(a,i%5?69:62)+'" stroke="#e8d8ae" stroke-width="'+(i%5?1:2)+'"/>';
+ }
+ for(const v of [0,max/2,max]){
+  const [x,y]=pos(angle(v),52);
+  svg+='<text x="'+x+'" y="'+(y+3)+'" text-anchor="middle" class="tick-label">'+v+'</text>';
+ }
+ svg+='<path d="M96 93 100 24 104 93Z" fill="#e0613e" stroke="#782c1d" stroke-width=".6" transform="rotate('+angle(value)+' 100 93)"/><circle cx="100" cy="93" r="8" fill="#ce9d54" stroke="#0a211c" stroke-width="2"/><circle cx="100" cy="93" r="3" fill="#594728"/>';
+ svg+='<circle cx="100" cy="15" r="5" transform="rotate('+angle(next)+' 100 93)" fill="'+(next<low||next>high?'#ff7850':'#fcf4da')+'" stroke="#17352b" stroke-width="2"/>';
+ svg+='<rect x="61" y="98" width="78" height="28" fill="#122d27" rx="8"/><text x="100" y="121" text-anchor="middle" class="meter-value">'+value+(unit==='%'?'%':'')+'</text><text x="100" y="138" text-anchor="middle" class="meter-label">'+label+'</text></svg>';
+ $(id).innerHTML=svg;
+}
+function routeDisplay(){
+ let html='<div class="rail"></div><div class="completed" style="width:'+s.i/12*100+'%"></div>';
+ for(let n=0;n<=12;n++){
+  html+='<i style="left:'+n/12*100+'%" class="point '+(n%4===0?'major ':'')+(n===s.i?'here':n<s.i?'past':'')+'"></i>';
+  if(n%4===0)html+='<span style="left:'+n/12*100+'%" class="stop '+(n<=s.i?'reached ':'')+(n===0?'first':n===12?'last':'')+'">'+stops[n/4]+'</span>';
+ }
+ $('route').innerHTML=html;$('route').setAttribute('aria-label',s.i*5+' of 60 km completed, '+s.cargo+' crates delivered');
+}
+function paint(){
+ const a=route[Math.min(s.i,11)],w=a.w;
+ $('timeRead').textContent=clock(s.min);$('altitude').textContent=s.alt.toLocaleString('en-US')+' m';
+ $('weatherIcon').setAttribute('href','#'+w);$('weatherText').textContent=weather[w][0];
+ const opacity=(id,v)=>$(id).style.opacity=v;
+ opacity('skyTint',w==='clear'?0:.75);opacity('sun',w==='clear'?1:.22);
+ opacity('rain',w==='rainy'?1:0);opacity('snow',w==='snowy'?1:0);opacity('fogbank',w==='foggy'?1:w==='snowy'?.55:0);
+ opacity('nightTint',w==='rainy'?.25:w==='snowy'?.16:0);opacity('lampBeam',w==='clear'?.12:.65);
+ opacity('snowpack',clamp((s.alt-900)/600,0,1));
+ $('mountains').setAttribute('transform','translate('+(Math.sin(s.i*.85)*95)+' '+(-s.i*1.1)+')');
+ $('building').style.display=s.i%4===0||a.station?'':'none';
+ $('board').textContent=stops[Math.min(3,Math.floor((s.i+1)/4))].toUpperCase();
+ $('load').setAttribute('transform','translate(0 '+(9-s.coal)*2.5+')');
+ $('load').style.visibility=s.coal?'visible':'hidden';
+ [...$('boxes').children].forEach((box,i)=>box.style.display=i<6-s.cargo?'':'none');
+ for(const [key,max] of [['coal',14],['water',80],['cargo',6]]){
+  $(key+'Read').innerHTML=s[key]+'<small> / '+max+'</small>';$(key+'Bar').style.width=s[key]/max*100+'%';
+ }
+ routeDisplay();
+ $('leg').textContent='Section '+pad(Math.min(12,s.i+1))+' / 12';
+ $('gradeRead').innerHTML=icon('grade')+(a.grade>0?'+':'')+a.grade+'% grade';
+ $('sectionName').textContent=a.name;
+ $('limit').textContent='10–'+a.limit+' km/h';
+ $('target').textContent=a.station?'Deliver 2 crates':'5 km section';
+ $('objective').innerHTML=s.i===12?'All six crates delivered':'Next delivery <b>'+stops[Math.floor(s.i/4)+1]+'</b> · '+(4-s.i%4)*5+' km';
+ if(s.i<12)forecast();
+ else{
+  dial('heatMeter','HEAT',s.heat,100,20,95,s.heat,'%');dial('speedMeter','KM/H',s.speed,60,10,a.limit,s.speed,' km/h');
+  $('coalCost').textContent=$('waterCost').textContent='';$('prediction').textContent=clock(s.min);$('notice').textContent='Journey complete.';
+ }
+}
+function forecast(){
+ const a=route[s.i],p=predict();
+ buttons.forEach(b=>{
+  const i=+b.dataset.group,j=+b.dataset.level;
+  b.setAttribute('aria-pressed',String(choice[i]===j));b.disabled=locked||i===0&&j>s.coal;
+ });
+ dial('heatMeter','HEAT',s.heat,100,20,95,p.heat,'%');
+ dial('speedMeter','KM/H',s.speed,60,10,a.limit,p.speed,' km/h');
+ $('coalCost').textContent=choice[0]?'−'+choice[0]:'';
+ $('waterCost').textContent='−'+p.water;
+ $('orders').classList.toggle('danger',!!p.issue);
+ $('prediction').textContent=p.speed+' km/h · '+p.heat+'% heat';
+ $('notice').textContent=p.reason||('Arrive '+clock(s.min+p.duration)+' (+'+p.duration+' min). '+(a.station?'Brake for the freight platform.':weather[a.w][3]));
+ $('redLight').setAttribute('fill',p.issue?'#ff613d':'#693320');
+ $('greenLight').setAttribute('fill',p.issue?'#324d32':'#a0e69f');
+ $('driveText').textContent=p.issue?'Review danger':'Run section';
+ $('drive').disabled=locked;
+ $('steam').style.opacity=[.48,.83,1][choice[0]];
+}
+function show(kind,tag,title,body){
+ mode=kind;
+ $('modalBody').innerHTML='<div class="cap">'+tag+'</div><h2 id="modalHeading">'+title+'</h2>'+body;
+ if(!$('modal').open)$('modal').showModal();
+ $('modal').scrollTop=0;
+}
+function action(text,id='close',cls='primary'){return '<button class="'+cls+'" data-action="'+id+'">'+text+'</button>'}
+function closeModal(){mode='';$('modal').close()}
+function help(){
+ if(locked)return;
+ show('guide','Engine handbook','How to play',
+ '<p>Carry six crates up the 60 km line. Two unload automatically at each of three stations. Reach Summit by <b>10:30</b> for an on-time finish. A late delivery still counts.</p>'+
+ '<ul><li><b>Firebox</b> burns 0, 1 or 2 coal. Each adds 14 heat. Keep heat between <b>20% and 95%</b>.</li>'+
+ '<li><b>Throttle</b> turns heat and water into speed. A hotter engine pulls harder. Climbing costs speed, downhill grades add it.</li>'+
+ '<li><b>Brake</b> to stay within the posted range. Rain weakens brakes, snow chills the boiler and fog lowers limits.</li>'+
+ '<li><b>Read ahead.</b> Needles show current values. White dots and next readings show the result of your settings. Faster travel saves time. A red warning means the run will fail.</li>'+
+ '<li><b>At each stop</b> choose coal, water or an immediate departure. Save enough for the final climb.</li></ul>'+
+ '<p>Use <b>1 / 2 / 3</b> to cycle each control, <b>Enter</b> to run, and <b>?</b> for this guide. Turns wait for you.</p>'+action('Back to the cab'));
+}
+function summary(){
+ return '<div class="summary">'+[['Distance',s.i*5+' km'],['Delivered',s.cargo+' / 6'],['Time',clock(s.min)]].map(([label,v])=>'<div><div class="cap">'+label+'</div><strong>'+v+'</strong></div>').join('')+'</div>';
+}
+function finish(issue,reason){
+ locked=true;
+ if(issue){
+  tone(155,.65,.1);tone(112,.7,.08,.28);
+  show('end','Journey ended · Section '+pad(s.i+1),issue,'<p>'+reason+'</p>'+summary()+'<p>Try a new run with fresh gradients and weather.</p>'+action('New journey','new'));
+ }else{
+  const record=best===null||s.min<best;
+  if(record){best=s.min;try{localStorage.setItem('sy-summit-best-1',String(best))}catch(e){}}
+  [392,494,587,784].forEach((n,i)=>tone(n,.6,.07,i*.14));
+  show('end',s.min<=150?'On time · Summit station':'Late arrival · Summit station','Summit reached',
+   '<p>All six crates arrived safely at '+s.alt.toLocaleString('en-US')+' m. '+(s.min<=150?(150-s.min)+' minutes to spare.':(s.min-150)+' minutes behind schedule.')+'</p>'+summary()+
+   '<p><b>'+(record?'New best time':'Best time')+' · '+clock(best)+'</b></p>'+action('Run another route','new'));
+ }
+}
+function station(){
+ const item=(id,symbol,name,details,cost)=>'<button class="station-choice" data-action="'+id+'">'+icon(symbol)+'<span>'+name+'<small>'+details+'</small></span><strong>'+cost+'</strong></button>';
+ const needed=Math.min(14-s.coal,6),fill=Math.min(80-s.water,34);
+ show('station','2 crates delivered · '+clock(s.min),stops[s.i/4],
+ '<p>'+s.coal+' coal and '+s.water+' water left. Choose one service before departure. The next stop is 20 km away.</p>'+
+ item('coal','coal','Load coal','+'+needed+' coal for the fire','+8 min')+
+ item('water','water','Fill the tank','+'+fill+' water for steam','+8 min')+
+ item('express','time','Depart now','Keep your current supplies','No delay'));
+}
+function run(){
+ if(locked||$('modal').open)return;
+ const p=predict(),a=route[s.i];
+ if(p.issue){
+  show('danger','Stop signal · Section '+pad(s.i+1),p.issue,'<p>'+p.reason+'</p><p>Continuing with these settings will end the journey.</p>'+action('Adjust controls')+action('Run anyway','fail','ghost'));
+  return;
+ }
+ locked=true;
+ buttons.forEach(b=>b.disabled=true);$('drive').disabled=true;$('driveText').textContent='On the move…';
+ $('scenery').classList.add('moving');
+ tone(440,.48,.06);tone(550,.48,.035);for(let n=0;n<5;n++)tone(95,.14,.08,n*.18);
+ setTimeout(()=>{
+  s.i++;s.min+=p.duration;s.alt+=a.grade*50;s.coal-=choice[0];s.water-=p.water;s.heat=p.heat;s.speed=p.speed;
+  if(a.station)s.cargo+=2;
+  choice=[Math.min(choice[0],s.coal),choice[1],0];
+  $('scenery').classList.remove('moving');
+  locked=a.station;paint();
+  if(s.i===12)finish();
+  else if(a.station){tone(784,.5,.065);station()}
+ },matchMedia('(prefers-reduced-motion: reduce)').matches?80:1240);
+}
+$('modal').addEventListener('cancel',e=>{
+ if(mode==='station'||mode==='end')e.preventDefault();
+ else mode='';
+});
+$('modalBody').onclick=e=>{
+ const b=e.target.closest('button[data-action]');if(!b)return;
+ const id=b.dataset.action;
+ if(id==='new'){start();return}
+ if(id==='fail'){const p=predict();finish(p.issue,p.reason);return}
+ if(mode==='station'){
+  if(id==='coal')s.coal=Math.min(14,s.coal+6);
+  if(id==='water')s.water=Math.min(80,s.water+34);
+  if(id!=='express')s.min+=8;
+  locked=false;closeModal();paint();return;
+ }
+ closeModal();
+};
+$('restart').onclick=()=>{
+ if(!locked)show('restart','Dispatch office','Restart journey?','<p>Leave this run and generate a new set of mountain gradients and weather. Your best time stays saved.</p>'+action('Restart journey','new')+action('Keep driving','close','ghost'));
+};
+$('drive').onclick=run;$('guide').onclick=help;
+document.addEventListener('keydown',e=>{
+ if(locked||e.altKey||e.ctrlKey||e.metaKey||e.repeat||$('modal').open)return;
+ if(e.key==='?'){e.preventDefault();help()}
+ else if(['1','2','3'].includes(e.key)){
+  e.preventDefault();const i=+e.key-1;setOption(i,(choice[i]+1)%(i===0?Math.min(3,s.coal+1):3));
+ }else if(e.key==='Enter'&&(!e.target.closest('button,a')||e.target.closest('.segments'))){
+  e.preventDefault();run();
+ }
+});
+start();
+</script>
+</body>
+</html>

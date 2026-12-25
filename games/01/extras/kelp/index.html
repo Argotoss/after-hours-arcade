@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelp! · Seaside Nonogram</title>
+<meta name="description" content="A pocket-sized seaside nonogram from the summer of 2004. Follow the number clues and uncover a 10 by 10 pixel picture, entirely offline.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#123955;--deep:#064568;--sea:#057e84;--edge:#80a8af;--paper:#fffdf0}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:clamp(7px,3vw,26px);color:var(--ink);font:13px/1.45 Verdana,Tahoma,sans-serif;background-color:#bce5e5;background-image:linear-gradient(45deg,#ffffff32 25%,transparent 25%,transparent 75%,#ffffff32 75%),linear-gradient(45deg,#ffffff32 25%,transparent 25%,transparent 75%,#ffffff32 75%);background-size:16px 16px;background-position:0 0,8px 8px}
+main{width:min(100%,510px);min-width:0;background:#f9f6df;border:2px solid var(--ink);padding:4px;box-shadow:inset 2px 2px white,inset -2px -2px #9ead9d,4px 4px #44899066}
+header{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--deep);background:#8cddf5;aspect-ratio:5/1}
+header svg{position:absolute;width:100%;height:100%;z-index:-1;inset:0}
+h1{font:bold italic clamp(31px,10.5vw,56px)/1 Georgia,serif;letter-spacing:-.06em;margin:2.2% 0 0 5%;color:#fffde0;text-shadow:2px 2px #064568,3px 3px #087787,-1px -1px #087787}
+header p{font:bold clamp(8px,2.1vw,11px) Verdana,sans-serif;text-transform:uppercase;letter-spacing:.13em;margin:.8% 0 0 5.5%;color:white;text-shadow:1px 1px var(--deep)}
+section{padding:10px clamp(4px,3vw,22px) 7px}
+.toolbar,.tools,footer,.status{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.toolbar{margin:0 0 10px}
+button{color:inherit;cursor:pointer;font:inherit;touch-action:manipulation;border-radius:0;-webkit-tap-highlight-color:transparent}
+.toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#f4f2dc;box-shadow:inset 2px 2px white,inset -2px -2px #b1b8a4;border:1px solid #536e79;padding:6px clamp(8px,3vw,16px);min-height:34px;font-weight:bold}
+.toolbar button[aria-pressed=true],.toolbar button:active{color:white;background:#067780;border-color:#0f475b;box-shadow:inset 2px 2px #095661,inset -1px -1px #7fcbbe}
+button:focus-visible,summary:focus-visible{outline:3px solid #e86934;outline-offset:1px;z-index:3}
+.swatch{width:12px;height:12px;background:currentColor}
+.cross,.reset{font:bold 19px/12px Arial,sans-serif}
+#board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(12,minmax(0,1fr));aspect-ratio:1;width:100%;background:#fffef6;border:2px solid var(--ink);box-shadow:0 0 0 1px white,0 0 0 2px #b5c5b7;user-select:none;container-type:inline-size}
+.corner,.clue{background:#d9ede3;display:flex;align-items:center;justify-content:center;font:bold clamp(11px,3.8vw,16px)/1.2 'Courier New',monospace;font-size:3.85cqw}
+.corner{grid-area:1/1/3/3;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);background:#c3e4dc;font-size:3.2cqw;letter-spacing:-.05em;color:#27636a}
+.top{grid-row:1/3;flex-direction:column;justify-content:flex-end;padding-bottom:1.75cqw;border-right:1px solid var(--edge);border-bottom:2px solid var(--ink)}
+.side{grid-column:1/3;justify-content:flex-end;padding-right:2cqw;gap:1.7cqw;border-right:2px solid var(--ink);border-bottom:1px solid var(--edge)}
+.cell{display:grid;place-items:center;min-height:0;min-width:0;padding:0;background:#fffef6;border:0;border-bottom:1px solid var(--edge);border-right:1px solid var(--edge);font:bold 5.5cqw/1 Arial,sans-serif;color:#c45638;position:relative}
+.cell.filled{background:#105473;box-shadow:inset 1px 1px #ffffff30}
+.midCol{border-right:2px solid var(--ink)}
+.midRow{border-bottom:2px solid var(--ink)}
+.lastCol{border-right:none}
+.lastRow{border-bottom:none}
+.clue.done{background:#b3e1cc;color:#36796c}
+.clue.lit{background:#ffea9f;color:var(--ink)}
+.cell:focus-visible{outline-offset:-3px}
+@media(hover:hover){.cell:hover{box-shadow:inset 0 0 0 3px #f4ba47}.toolbar button:hover{border-color:var(--sea);text-decoration:underline}}
+#board.won .cell{background:#d3f2ee;border-color:#d3f2ee;color:transparent}
+#board.won .filled{background:#075572;border-color:#075572;box-shadow:none}
+.status{margin-top:11px;font-size:12px;font-weight:bold;color:#126465;min-height:24px}
+#progress{font-family:'Courier New',monospace;white-space:nowrap;color:var(--ink);background:#fffef7;padding:2px 6px;border:1px inset #adc4b7}
+details{margin-top:6px;border-top:1px dashed #a4b9ad;padding-top:6px;font-size:12px}
+summary{cursor:pointer;color:#115d84;font-weight:bold;width:fit-content;text-decoration:underline}
+details p{margin:7px 0}
+footer{padding:5px 9px;background:#d7e9d8;border:1px solid #aebfae;font:11px 'Courier New',monospace;color:#2d6264}
+@media(max-width:370px){.status,footer{font-size:10px}.toolbar button{font-size:12px}.toolbar{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 250 50" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
+<defs>
+<pattern id="waves" width="32" height="9" patternUnits="userSpaceOnUse"><path fill="#66dbd5" d="M1 1h9v1H1zM17 5h12v1H17zM9 7h3v1H9z"/><path fill="#efffe9" d="M12 1h3v1h-3zM20 5h4v1h-4z"/></pattern>
+<path id="gull" fill="#144961" d="M0 0h3v1h2v1h2V1h2V0h3v1h-2v1H8v1H7v1H5V3H4V2H2V1H0z"/>
+</defs>
+<path fill="#8addf4" d="M0 0h250v50H0z"/>
+<path fill="#a5e9f4" d="M0 16h250v16H0z"/>
+<path fill="#c5f1ee" d="M0 24h250v8H0z"/>
+<path fill="#ffef97" d="M155 5h9v1h3v2h2v3h2v9h-2v3h-2v2h-3v1h-9v-1h-3v-2h-2v-3h-1v-9h1V8h2V6h3z"/>
+<path fill="#fffde5" d="M75 10h8V7h5V5h10v2h4v3h6v2h6v2H75zM132 20h8v-2h7v-2h8v2h4v2h6v2h-33zM224 13h6v-3h6V8h9v3h5v5h-26z"/>
+<use href="#gull" x="116" y="9"/><use href="#gull" x="129" y="5"/><use href="#gull" x="179" y="16"/>
+<path fill="#54b2b9" d="M86 31v-2h9v-2h8v-1h10v2h9v1h8v2zM166 31v-2h8v-2h10v-2h14v6z"/>
+<path fill="#119da9" d="M0 30h250v20H0z"/>
+<path fill="#047e94" d="M0 39h250v11H0z"/>
+<path fill="url(#waves)" d="M0 30h250v20H0z"/>
+<path fill="#ffed99" d="M153 31h16v1h-16zM157 34h9v1h-9zM152 37h13v1h-13zM160 40h8v1h-8zM155 43h8v1h-8z"/>
+<path fill="#1e5361" d="M175 45v-3h6v-3h6v-4h5v-3h9v-2h28v2h7v4h6v3h8v11h-61v-2h-9v-3z"/>
+<path fill="#419578" d="M185 39v-3h6v-3h6v-2h30v2h8v3h4v2h-18v-2h-20v2h-9v1z"/>
+<path fill="#86bf64" d="M191 34h6v-3h30v2h6v2h-23v-1z"/>
+<path fill="#153e59" d="M203 32v-8h1v-9h-2v-2h2V8h-1V7h2V5h3V3h1V1h1v2h1v2h3v2h2v1h-1v5h2v2h-2v9h1v8z"/>
+<path fill="#fff8d6" d="M205 15h9v10h1v7h-11v-7h1z"/>
+<path fill="#ed6044" d="M205 18h9v5h-9zM204 27h11v5h-11zM205 7h2V6h2V5h2v1h2v1h1v1h-9z"/>
+<path fill="#ffd367" d="M206 9h3v4h-3zM210 9h3v4h-3z"/>
+<path fill="#1e465c" d="M208 19h2v3h-2zM208 28h3v4h-3zM219 27h11v6h-11z"/>
+<path fill="#fff7df" d="M220 27h9v6h-9z"/>
+<path fill="#da523b" d="M217 27v-1h2v-2h2v-1h6v1h2v2h2v1z"/>
+<path fill="#184e60" d="M222 29h2v2h-2zM226 29h2v4h-2z"/>
+<path fill="#e1fff1" d="M170 44h8v1h-8zM175 46h9v1h-9zM182 48h7v1h-7z"/>
+</svg>
+<h1>Kelp!</h1>
+<p>Seaside nonogram</p>
+</header>
+<section aria-label="Picture puzzle">
+<div class="toolbar">
+<div class="tools" role="group" aria-label="Drawing tool">
+<button id="fill" type="button" aria-pressed="true" aria-keyshortcuts="F"><span class="swatch" aria-hidden="true"></span>Fill</button>
+<button id="cross" type="button" aria-pressed="false" aria-keyshortcuts="X"><span class="cross" aria-hidden="true">×</span>Cross</button>
+</div>
+<button id="reset" type="button"><span class="reset" aria-hidden="true">↻</span>Reset</button>
+</div>
+<div id="board" role="group" aria-label="10 by 10 nonogram" aria-describedby="rules"><div class="corner">10 × 10</div></div>
+<div class="status"><span id="message" role="status">Find the hidden picture!</span><span id="progress"></span></div>
+<details>
+<summary>How to play</summary>
+<p id="rules">Each number gives the length of a group of filled squares in that row or column. Read from left to right or top to bottom. Leave at least one empty square between groups.</p>
+<p>For example, <b>3 1</b> could be <b>■■■ × ■</b>. Start with a 10. A clue turns green when your groups match it.</p>
+<p>Select Fill or Cross, then tap a square. Repeat to erase it. Right-click also marks a cross. Only the filled squares count toward the picture.</p>
+<p>Use the arrow keys to move, F or X to choose a tool, and Space to mark a square.</p>
+</details>
+</section>
+<footer><span>THE TIDE POOL &nbsp;·&nbsp; No. 01</span><span>SUMMER 2004</span></footer>
+</main>
+<script>
+'use strict';
+const picture = [
+  '....##....',
+  '....#.....',
+  '...##.#...',
+  '..###.##..',
+  '.####.###.',
+  '#####.####',
+  '....#.....',
+  '##########',
+  '.########.',
+  '..######..'
+];
+const n = picture.length;
+const solution = picture.join('').split('').map(s => s === '#' ? 1 : 0);
+const total = solution.reduce((a,b) => a+b, 0);
+const marks = Array(n*n).fill(0);
+const board = document.getElementById('board');
+const message = document.getElementById('message');
+const progress = document.getElementById('progress');
+const fill = document.getElementById('fill');
+const cross = document.getElementById('cross');
+const cells = [], rows = [], cols = [];
+let mode = 1, won = false;
+function runs(line) {
+  const values = [];
+  let length = 0;
+  for (const v of line) {
+    if (v === 1) length++;
+    else if (length) { values.push(length); length = 0; }
+  }
+  if (length) values.push(length);
+  return values.length ? values : [0];
+}
+function clue(index, vertical) {
+  const indices = Array.from({length:n}, (_,j) => vertical ? j*n+index : index*n+j);
+  const numbers = runs(indices.map(i => solution[i]));
+  const el = document.createElement('div');
+  el.className = 'clue ' + (vertical ? 'top' : 'side');
+  if (vertical) el.style.gridColumn = index+3;
+  else el.style.gridRow = index+3;
+  if (index === 4) el.classList.add(vertical ? 'midCol' : 'midRow');
+  if (index === n-1) el.classList.add(vertical ? 'lastCol' : 'lastRow');
+  for (const number of numbers) {
+    const span = document.createElement('span');
+    span.textContent = number;
+    el.append(span);
+  }
+  board.append(el);
+  return {el, indices, text:numbers.join(' ')};
+}
+for (let i=0; i<n; i++) {
+  rows.push(clue(i,false));
+  cols.push(clue(i,true));
+}
+function select(tool) {
+  mode = tool;
+  fill.setAttribute('aria-pressed', tool === 1);
+  cross.setAttribute('aria-pressed', tool === -1);
+}
+function refresh() {
+  const count = marks.filter(m => m === 1).length;
+  won = solution.every((value,i) => (marks[i] === 1) === (value === 1));
+  board.classList.toggle('won',won);
+  for (const line of [...rows,...cols]) {
+    const current = runs(line.indices.map(i => marks[i])).join(' ');
+    line.el.classList.toggle('done', current === line.text);
+  }
+  progress.textContent = count + ' / ' + total + ' filled';
+  message.textContent = won ? 'Sailboat spotted! You solved it!' :
+    count >= total ? 'Check the groups again.' : 'Find the hidden picture!';
+  cells.forEach((cell,i) => {
+    const r = Math.floor(i/n), c = i%n;
+    const value = marks[i];
+    cell.classList.toggle('filled',value === 1);
+    cell.textContent = value === -1 && !won ? '×' : '';
+    const name = value === 1 ? 'filled' : value === -1 && !won ? 'crossed' : 'empty';
+    cell.setAttribute('aria-label','Row '+(r+1)+' clues '+rows[r].text+', column '+(c+1)+' clues '+cols[c].text+', '+name);
+    cell.setAttribute('aria-disabled',won);
+  });
+}
+function mark(i,tool) {
+  if (won) return;
+  marks[i] = marks[i] === tool ? 0 : tool;
+  refresh();
+}
+function highlight(r,c,on) {
+  rows[r].el.classList.toggle('lit',on);
+  cols[c].el.classList.toggle('lit',on);
+}
+for (let i=0; i<n*n; i++) {
+  const r = Math.floor(i/n), c = i%n;
+  const cell = document.createElement('button');
+  cell.type = 'button';
+  cell.className = 'cell';
+  cell.style.gridArea = (r+3)+' / '+(c+3);
+  if (r === 4) cell.classList.add('midRow');
+  if (c === 4) cell.classList.add('midCol');
+  if (r === n-1) cell.classList.add('lastRow');
+  if (c === n-1) cell.classList.add('lastCol');
+  cell.tabIndex = i === 0 ? 0 : -1;
+  cell.addEventListener('click',() => mark(i,mode));
+  cell.addEventListener('contextmenu',e => { e.preventDefault(); mark(i,-1); });
+  cell.addEventListener('pointerenter',() => highlight(r,c,true));
+  cell.addEventListener('pointerleave',() => highlight(r,c,false));
+  cell.addEventListener('focus',() => {
+    cells.forEach(b => b.tabIndex = b === cell ? 0 : -1);
+    if (cell.matches(':focus-visible')) highlight(r,c,true);
+  });
+  cell.addEventListener('blur',() => highlight(r,c,false));
+  cell.addEventListener('keydown',e => {
+    const next = {ArrowLeft:c>0 ? i-1:i, ArrowRight:c<n-1 ? i+1:i,
+      ArrowUp:r>0 ? i-n:i, ArrowDown:r<n-1 ? i+n:i}[e.key];
+    if (next !== undefined) { e.preventDefault(); cells[next].focus(); }
+  });
+  cells.push(cell);
+  board.append(cell);
+}
+fill.addEventListener('click',() => select(1));
+cross.addEventListener('click',() => select(-1));
+document.addEventListener('keydown',e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key.toLowerCase() === 'f') select(1);
+  if (e.key.toLowerCase() === 'x') select(-1);
+});
+document.getElementById('reset').addEventListener('click',() => {
+  marks.fill(0);
+  select(1);
+  cells.forEach((b,i) => b.tabIndex = i === 0 ? 0 : -1);
+  refresh();
+  message.textContent = 'Fresh start! Find the picture.';
+});
+refresh();
+</script>
+</body>
+</html>

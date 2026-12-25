@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flood Command — River Orra, Republic of Orsena • 1961</title>
+<meta name="description" content="Play Flood Command, an offline strategy game set in Orsena in 1961. Route the rising River Orra through three sluices and share one pump to protect farms, homes and factories.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172f39;--paper:#f5efd9;--orange:#ec622f;--blue:#278397;--rule:#b6b29c}
+body{margin:0;color:var(--ink);background:#dcd6bf;background-image:repeating-linear-gradient(90deg,#53472305 0 1px,transparent 1px 4px);font:15px Arial,sans-serif}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.1;z-index:5;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' opacity='.95' d='M0 0h170v170H0z'/%3E%3C/svg%3E") 0 0/165px}
+main{max-width:1390px;padding:clamp(12px,3vw,44px);margin:auto}
+header,.flex,.row,.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:20px;flex-wrap:wrap}
+.brand{gap:16px}
+h1,h2,p{margin:0}
+h1{font:1000 clamp(32px,5.1vw,73px)/.98 "Avenir Next Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:-.052em;text-transform:uppercase}
+small,.mono,button,footer{font:bold 12px/1.3 "Courier New",monospace;text-transform:uppercase;letter-spacing:.065em}
+small{display:block}
+header small{margin:0 0 6px 3px;letter-spacing:.17em}
+button{color:inherit;background:transparent;border:1.6px solid currentColor;padding:10px;cursor:pointer;border-radius:3px;transition:background .15s,transform .15s}
+button:hover{background:#a1987726}
+button:active{transform:translateY(2px)}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid #ee7a29;outline-offset:3px}
+.seal{width:clamp(58px,7vw,92px)}
+.board{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,30vw,413px);border:3px solid var(--ink);box-shadow:0 5px 0 #152f3940,0 13px 22px #43381a1c;background:var(--paper)}
+.left{display:flex;flex-direction:column;min-width:0}
+.map{position:relative;flex:1;background:#c9ce98;overflow:hidden;isolation:isolate;min-height:440px}
+.map>svg{position:absolute;width:100%;height:100%;display:block}
+.river{position:absolute;left:2%;top:3%;background:var(--ink);color:var(--paper);padding:12px 15px;border-radius:3px;box-shadow:3px 4px #172f3933}
+.river b{font-size:30px}
+.river small{color:#8ed6d3}
+.river span{font:bold 15px monospace}
+#delta{color:#ffcb71}
+#riverbar,.track{height:7px;background:#fff3;position:relative;margin:6px 0 0}
+i{display:block;height:100%;background:#79ced1;transition:width .25s}
+.panel{border-left:3px solid var(--ink);display:flex;flex-direction:column}
+.strip,.dispatch{background:var(--ink);color:var(--paper);padding:15px 20px}
+.strip b{font:bold 25px monospace}
+.strip small{color:#c3d2c8}
+#score{color:#ffcb71}
+.zone{padding:15px 19px;border-bottom:1px solid var(--rule);flex:1}
+h2{font-size:20px;letter-spacing:-.035em;display:flex;align-items:center;gap:9px}
+.num{font:bold 16px monospace;border-radius:50%;display:inline-grid;place-items:center;width:27px;height:27px;color:var(--paper);background:var(--ink)}
+.pump{padding:7px 8px;display:flex;align-items:center;gap:6px;letter-spacing:.02em}
+.pump:before{content:"";width:9px;height:9px;border-radius:100%;background:#b5b39f;box-shadow:inset 0 0 0 1px #0003}
+.pump[aria-pressed=true]{background:#246f78;color:white;border-color:var(--ink)}
+.pump[aria-pressed=true]:before{background:#fae086}
+.read{margin:10px 0 5px;font:700 13px monospace}
+.track{background:#dcd7be;margin-bottom:12px;height:9px}
+.track i{background:var(--blue)}
+.track:after{position:absolute;inset:0;content:"";background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#f5efd9bb calc(10% - 1px) 10%)}
+.track em{position:absolute;top:-3px;height:15px;border-right:3px solid var(--ink);z-index:1;transition:left .2s}
+.gates{display:flex;border:1.5px solid var(--ink);border-radius:3px;overflow:hidden}
+.gates button{flex:1;border:0;border-radius:0;padding:9px 3px}
+.gates button+button{border-left:1px solid var(--ink)}
+.gates [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.dispatch{margin-top:auto}
+#report{font-size:14px;line-height:1.4;margin-bottom:13px;min-height:39px}
+.action{display:flex;align-items:center;justify-content:space-between;background:var(--orange);color:#14282d;font:900 17px Arial;letter-spacing:.02em;width:100%;padding:13px 16px;border:0;box-shadow:0 3px #993814}
+.action:hover{background:#ff854a}
+.forecast{border-top:3px solid var(--ink);padding:15px 20px;display:flex;gap:24px;align-items:center}
+.forecast strong{display:block;font-size:30px;letter-spacing:-.04em}
+#chart{display:flex;gap:4px;flex:1;height:85px}
+.hour{display:flex;flex-direction:column;justify-content:end;align-items:center;flex:1;gap:3px;font:700 11px monospace}
+.hour i{width:100%;background:#418b97}
+.now i{background:var(--orange)}
+.now{color:#b43e1e}
+.past{opacity:.35}
+footer{display:flex;justify-content:space-between;margin:17px 0;gap:12px;font-size:11px}
+dialog{background:var(--paper);color:var(--ink);max-width:min(460px,92vw);padding:28px;border:3px solid;box-shadow:7px 7px var(--ink)}
+dialog::backdrop{background:#122c38a8}
+dialog h2{font-size:31px;margin:9px 0 18px}
+dialog p{line-height:1.5;margin:12px 0}
+dialog .action{margin-top:22px}
+.hot{color:#b0391b}
+.flow{animation:run 6s linear infinite}
+@keyframes run{to{stroke-dashoffset:-180}}
+.gate{cursor:pointer;outline:none}
+.gate:hover circle,.gate:focus-visible circle{stroke:#f6bf55;stroke-width:6}
+@media(min-width:1150px){.map{min-height:535px}.zone{padding:18px 22px}}
+@media(max-width:950px){.board{grid-template-columns:1fr}.map{aspect-ratio:1.58;min-height:0}.panel{border:0}.zones{display:grid;grid-template-columns:repeat(3,1fr)}.zone{padding:12px;border-right:1px solid var(--rule)}.zone .row:first-child{flex-wrap:wrap}.pump{font-size:10px}.read{font-size:11px}.row{gap:6px}.dispatch{display:flex;align-items:center;gap:16px}.dispatch button{max-width:260px}#report{margin:0;min-height:0}h2{font-size:17px}.num{width:22px;height:22px}}
+@media(max-width:680px){header small{font-size:9px;letter-spacing:.08em}.brand{gap:8px}header{gap:8px;margin-bottom:10px}header button{font-size:10px;padding:6px}header .flex{width:100%;justify-content:end}.river{padding:5px 7px}.river small{font-size:9px}.river b{font-size:18px}.river span{font-size:11px}.forecast{padding:9px;gap:10px}.forecast small{font-size:9px}.forecast strong{font-size:20px}#chart{height:70px;gap:2px}.hour{font-size:9px}.zones{display:block}.zone{padding:9px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;align-items:center}.zone .row:first-child{grid-column:1/-1}.read{margin:0}.track{margin:0}.gates{grid-area:2/2/4/3}.gates button{font-size:10px}.pump{padding:5px 7px}.strip{padding:8px 12px}.strip b{font-size:18px}.strip small{font-size:10px}.dispatch{display:block;padding:12px}.dispatch button{max-width:none}#report{margin-bottom:8px;font-size:13px}footer{font-size:9px}.seal{width:46px}h1{font-size:clamp(26px,8.5vw,47px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg class="seal" viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="43" fill="#172f39"/><circle cx="45" cy="45" r="38" fill="#f5efd9"/><path fill="#ed6331" d="M17 43a28 28 0 0 1 56 0Z"/><path stroke="#172f39" stroke-width="6" fill="none" d="M12 47q8 6 16 0t16 0t16 0t17 0M16 57q7 6 14 0t14 0t14 0t15 0M24 67q5 5 10 0t10 0t10 0t11 0"/></svg>
+<div><small>Republic of Orsena · Water Authority</small><h1>Flood Command</h1></div>
+</div>
+<div class="flex"><button id="restart">↻ Restart</button><button id="help">? Field manual</button></div>
+</header>
+<div class="board">
+<section class="left">
+<div class="map">
+<svg id="map" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-label="River Orra relief channels and districts">
+<defs>
+<pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M0 60V0H60" fill="none" stroke="#264b46" opacity=".19"/></pattern>
+<pattern id="crop" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V13" stroke="#755e30" stroke-width="4" opacity=".45"/></pattern>
+<pattern id="roof" width="7" height="6" patternUnits="userSpaceOnUse"><path d="M0 0H7" stroke="#783e2d" stroke-width="2"/></pattern>
+<g id="tree" stroke="#213e36" stroke-width="1.6" stroke-linejoin="round"><ellipse rx="10" ry="3" cx="4" cy="1" fill="#253b2d" opacity=".28" stroke="none"/><path d="M0 2v-15M-9-5l5-9h-3l7-18 7 18H4l5 9Z" fill="#477357"/><path d="M0-29v23h8l-5-9h3Z" fill="#244937" stroke="none"/></g>
+<g id="house" stroke="#263b36" stroke-width="2" stroke-linejoin="round"><path fill="#23392c" opacity=".24" stroke="none" d="M-19 0l38 8 26-9-40-8Z"/><path fill="#fff1cb" d="M-18 0v-20L-6-34 7-20V4Z"/><path fill="#c6b99b" d="M7 4v-24l26-5v21Z"/><path fill="#b9482b" d="M-7-35l25-5 17 15-29 6Z"/><path fill="url(#roof)" d="M-7-35l25-5 17 15-29 6Z"/><path fill="none" stroke-width="4" d="M-21-19l14-17"/><path fill="#254451" d="M-11 0v-12h6V1m18-17h4v7h-4zm11-2h4v7h-4z"/></g>
+<g id="mill" stroke="#223b38" stroke-width="2.5"><path d="M0 0L3-96H16L19 0" fill="#ae5033"/><path d="M3-84h13M2-65h15" stroke="#f6e8bc" stroke-width="10"/><path d="M0-96h19" stroke-width="6"/></g>
+<g id="factory" stroke="#223b38" stroke-width="2.4" stroke-linejoin="round"><path d="M-70 0V-38l28-16v16l28-16v16l28-16v16L45-54v54Z" fill="#e9ddbb"/><path fill="#9d9b7c" d="M45 0V-54l32-9v52Z"/><path fill="#577671" d="M-70-38l28-16 30-7-28 15-2 8-28 0m28 0 28-16 30-7-28 15-2 8zm28 0 28-16 30-7-28 15-2 8zm28 0 31-16 32-9-31 16-1 9Z"/><path stroke="#34535a" stroke-width="15" stroke-dasharray="7 5" d="M-62-23H39"/><path stroke="#34403a" stroke-width="4" d="M-70 0H45l32-11"/></g>
+</defs>
+<rect width="900" height="600" fill="#c9ce98"/>
+<g id="ground"></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path id="road" d="M-30 323L224 216 329 233 420 268 612 236 725 200 930 100M204 224L179 337 204 485 89 620M182 355L342 381 493 460 692 488 927 434M713 210L753 349 689 486 803 630" stroke="#93885c" stroke-width="15"/>
+<use href="#road" stroke="#f3e5b7" stroke-width="10"/>
+<path id="river" d="M424-65C375 64 530 64 477 166S330 282 399 363 576 430 514 525 468 577 459 670"/>
+<g id="water"></g>
+</g>
+<g id="landmarks"></g>
+<g transform="translate(831 66)" fill="#19383a"><path d="M0-29L9 15 0 9-9 15Z"/><path d="M-18 1h36M0-17v38" stroke="#19383a"/><text y="-34" text-anchor="middle" font-family="Georgia" font-weight="bold">N</text></g>
+<text fill="#fbf4d8" font-family="Georgia" font-style="italic" font-size="21" letter-spacing="3"><textPath href="#river" startOffset="23%">River Orra</textPath></text>
+<g id="pins"></g>
+</svg>
+<div class="river"><small>Orra · Main gauge</small><b id="level"></b><span> / 100</span> <span id="delta"></span><div id="riverbar"><i></i></div></div>
+</div>
+<div class="forecast"><div><small>Inflow / hr</small><strong id="incoming"></strong><small>Outflow −14</small></div><div id="chart" aria-label="Hourly river inflow forecast"></div></div>
+</section>
+<section class="panel">
+<div class="strip row"><div><small>18 April 1961</small><b id="time"></b></div><div style="text-align:right"><small>Score</small><b id="score"></b></div></div>
+<div class="zones" id="zones"></div>
+<div class="dispatch"><p id="report" aria-live="polite"></p><button class="action" id="advance">Advance 1 hour <span>→</span></button></div>
+</section>
+</div>
+<footer><span>Orra Valley · Flood relief system</span><span id="best"></span></footer>
+</main>
+<dialog id="modal"><small>Orsena · Water Authority</small><h2 id="heading"></h2><div id="copy"></div><button class="action" id="accept"></button></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), names=['Farms','Homes','Factories'],capacity=[50,40,45],drain=[2,1,2],labels=['Shut','Half','Open'],storm=[22,30,38,46,48,42,36,32,40,44,32,23];
+let seed=1961;
+function random(){seed=seed*16807%2147483647;return seed/2147483647}
+function add(id,s){$(id).insertAdjacentHTML('beforeend',s)}
+function use(id,x,y,z=1){return '<use href="#'+id+'" transform="translate('+x+' '+y+') scale('+z+')"/>'}
+for(let j=0;j<90;j++){
+ let x=random()*950-40,y=random()*680-40;
+ add('ground','<ellipse cx="'+x+'" cy="'+y+'" rx="'+(30+random()*100)+'" ry="'+(12+random()*37)+'" fill="none" stroke="#848e5f" opacity=".28"/>')
+}
+for(let [x,y,w,h,a,c] of [[-20,128,165,85,-17,'#d4ab53'],[143,98,115,98,-16,'#e1c36d'],[262,75,92,114,-12,'#a4ae61'],[6,232,140,75,-19,'#95a35a'],[26,350,112,86,13,'#c6ac59'],[590,35,142,88,17,'#a1af68'],[731,397,176,83,-12,'#d5bb72'],[620,490,106,108,14,'#a2af64'],[757,499,170,103,-13,'#ddc579']]){
+ let r='<rect width="'+w+'" height="'+h+'" ';
+ add('ground','<g transform="translate('+x+' '+y+') rotate('+a+')">'+r+'fill="'+c+'" stroke="#836f48" stroke-width="2"/>'+r+'fill="url(#crop)"/></g>')
+}
+add('ground','<rect width="900" height="600" fill="url(#grid)"/>')
+for(let [x,y,n] of [[275,17,28],[60,505,42],[322,561,26],[600,88,19],[822,280,48],[608,411,19],[305,318,12],[26,307,13],[880,568,13]]){
+ let a=[];while(n--)a.push([x+random()*135-67,y+random()*86-43,.55+random()*.76]);
+ add('ground',a.sort((a,b)=>a[1]-b[1]).map(p=>use('tree',...p)).join(''))
+}
+const channels=['M460 182Q400 135 351 176T238 192','M397 254Q486 309 556 248T707 259','M480 427Q414 488 328 437T164 446'];
+function stream(d,w,id){
+ for(let [color,size] of [['#394e44',w+16],['#f5e1ab',w+12],['#255760',w+4],['#4da5b3',w],['#81c7c9',w*.69]]){
+ add('water','<path d="'+d+'" stroke="'+color+'" stroke-width="'+size+'"/>')}
+ add('water','<path class="flow" id="flow'+id+'" d="'+d+'" stroke="#e1f4d9" stroke-width="3" stroke-dasharray="18 17 5 50"/>')
+}
+channels.forEach((v,i)=>stream(v,22,i));stream($('river').getAttribute('d'),82,3)
+for(let [x,y,a] of [[412,263,18],[486,456,24],[183,434,-84]]){
+ let w=x===183?54:114;
+ add('landmarks','<g transform="translate('+x+' '+y+') rotate('+a+')"><rect x="'+(-w/2)+'" y="-10" width="'+w+'" height="20" fill="#b58a54" stroke="#343c31" stroke-width="3"/><path d="M-'+w/2+' 0h'+w+'" stroke="#ebcc91" stroke-width="15" stroke-dasharray="4 3"/></g>')
+}
+add('landmarks',use('house',189,182,1.42)+use('house',248,148,.85)+use('house',282,160,.65))
+for(let [x,y] of [[632,149],[687,162],[746,148],[597,190],[655,204],[714,197],[773,184],[689,235],[750,224]])add('landmarks',use('house',x,y,.9))
+add('landmarks',use('mill',215,419,1.08)+use('mill',260,420,.9)+use('factory',239,435,1.07)+use('factory',145,483,.73))
+for(let i=0;i<3;i++){
+ let [x,y,u,v]=[[365,166,200,248],[537,260,710,305],[361,453,224,526]][i];
+ add('pins','<g transform="translate('+u+' '+v+')"><rect x="-91" y="-18" width="182" height="37" rx="3" fill="#fff3cf" stroke="#183439" stroke-width="2.5"/><text id="tag'+i+'" text-anchor="middle" y="7" fill="#183439" font-family="Arial" font-weight="900" font-size="19"></text></g><g class="gate" role="button" tabindex="0" aria-label="Cycle '+names[i]+' sluice" id="pin'+i+'" transform="translate('+x+' '+y+')"><rect x="-14" y="-32" width="28" height="64" fill="#e7dcb6" stroke="#173038" stroke-width="4"/><circle r="23" stroke="#fff4d3" stroke-width="4"/><text y="9" font-size="26" text-anchor="middle" fill="#fff4d3" font-family="Arial" font-weight="900">'+(i+1)+'</text></g>')
+ add('zones','<div class="zone"><div class="row"><h2><span class="num">'+(i+1)+'</span>'+names[i]+'</h2><button class="pump" id="pump'+i+'"></button></div><div class="read row" id="read'+i+'"></div><div class="track"><i id="fill'+i+'"></i><em id="mark'+i+'"></em></div><div class="gates" role="group" aria-label="'+names[i]+' sluice">'+labels.map((v,k)=>'<button id="g'+i+k+'">'+v+'</button>').join('')+'</div></div>')
+}
+let gates,pump,basins,river,t,points,lost,weather,done,best=0;
+try{best=Number(localStorage.getItem('orra61.best'))||0}catch{}
+function start(fresh){
+ weather=fresh?storm.map(v=>v+Math.round(Math.random()*6)-3):weather||storm.slice();
+ gates=[1,0,1];pump=0;basins=[11,7,9];river=55;t=lost=0;points=1000;done=false;render()
+}
+function project(){
+ let raw=river+weather[t]-14,total=5*gates.reduce((a,b)=>a+b,0),share=total?Math.min(1,Math.max(0,raw)/total):1;
+ let b=basins.map((v,i)=>Math.max(0,v+Math.floor(gates[i]*5*share)-drain[i]-(pump===i?6:0)));
+ let r=Math.max(0,raw-gates.reduce((a,v)=>a+Math.floor(5*v*share),0));
+ let spill=Math.max(0,r-100)+b.reduce((a,v,i)=>a+Math.max(0,v-capacity[i]),0);
+ return {r,b,spill}
+}
+function render(){
+ let {r,b,spill}=done?{r:river,b:basins,spill:0}:project();
+ $('time').textContent=String(6+t).padStart(2,'0')+':00';
+ $('score').textContent=points.toLocaleString('en-US');
+ $('best').textContent='Best score · '+best;
+ $('incoming').textContent=done?'—':'+'+weather[t];
+ $('level').textContent=river;$('delta').textContent='→ '+r;
+ $('delta').style.color=r>100?'#ff8b67':'';
+ $('riverbar').firstChild.style.width=river+'%';
+ $('chart').innerHTML=weather.map((v,i)=>'<div class="hour '+(i===t?'now':i<t?'past':'')+'">'+v+'<i style="height:'+v+'%"></i>'+String(6+i).padStart(2,'0')+'</div>').join('');
+ names.forEach((name,i)=>{
+ let on=pump===i,cap=capacity[i],risk=b[i]>cap;
+ $('pump'+i).textContent='Pump '+(on?'on':'off');
+ $('pump'+i).setAttribute('aria-pressed',on);
+ $('pump'+i).setAttribute('aria-label',name+' pump '+(on?'on':'off'));
+ $('read'+i).innerHTML='<span>'+basins[i]+' / '+cap+'</span><span class="'+(risk?'hot':'')+'">→ '+b[i]+(risk?' !':'')+'</span>';
+ $('fill'+i).style.width=100*basins[i]/cap+'%';
+ $('fill'+i).style.background=basins[i]>=cap*.85?'#d85c2b':'';
+ $('mark'+i).style.left='calc('+Math.min(100,100*b[i]/cap)+'% - 2px)';
+ $('tag'+i).textContent=name.toUpperCase()+' · '+basins[i]+'/'+cap;
+ $('pin'+i).setAttribute('fill',['#193441','#267884','#d15427'][gates[i]]);
+ $('flow'+i).style.opacity=gates[i]?1:0;
+ $('flow'+i).style.animationDuration=gates[i]===2?'2s':'5s';
+ labels.forEach((_,k)=>$('g'+i+k).setAttribute('aria-pressed',gates[i]===k))
+ });
+ $('report').textContent=done?'Shift complete. '+lost+' units spilled.':spill?'Warning • '+spill+' units will spill. Adjust the sluices or move the pump.':'Next hour safe. '+(pump<0?'Pump idle.':'Pump draining '+names[pump].toLowerCase()+'.')+' Hold until 18:00.';
+ $('report').style.color=spill?'#ffae84':'';
+ $('advance').innerHTML=done?'View results <span>→</span>':'Advance 1 hour <span>→</span>';
+ document.querySelectorAll('.zone button').forEach(el=>el.disabled=done)
+}
+names.forEach((_,i)=>{
+ labels.forEach((_,k)=>$('g'+i+k).onclick=()=>{gates[i]=k;render()});
+ $('pump'+i).onclick=()=>{pump=pump===i?-1:i;render()};
+ $('pin'+i).onclick=()=>{if(!done){gates[i]=(gates[i]+1)%3;render()}};
+ $('pin'+i).onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();$('pin'+i).onclick()}}
+});
+function show(title,body,label,fn){
+ $('heading').textContent=title;$('copy').innerHTML=body;$('accept').textContent=label;
+ $('accept').onclick=()=>{$('modal').close();if(fn)fn()};
+ $('modal').showModal()
+}
+$('help').onclick=()=>show('Field manual','<p>Keep the Orra at or below 100 and each district within its storage limit for 12 hours. Arrows preview the next reading.</p><p><b>1. Route the river.</b> The forecast shows hourly inflow. Up to 14 units flow out to sea. Shut, half and open gates divert 0, 5 or 10 of the remaining units into a district. Tap a numbered gate to cycle settings.</p><p><b>2. Share one pump.</b> Farms and factories drain 2 units each hour, homes drain 1. The selected pump removes 6 extra. Settings carry over.</p><p><b>3. Advance one hour.</b> Start with 1,000 points. Each dry hour earns 50. Each unit above a limit spills and costs 20. Zero points ends the shift.</p>','Return to board');
+$('restart').onclick=()=>{if(t&&!done){show('Restart this shift?','<p>Replay the same forecast from 06:00. Your current score will be cleared. Press Escape or Cancel to keep playing.</p><button id="cancel">Cancel</button>','Restart shift',()=>start(false));$('cancel').onclick=()=>$('modal').close()}else start(false)};
+function results(){
+ show(points===0?'Valley flooded':lost?'Shift complete':'Valley protected','<p><b>'+points+' points</b> · '+t+' hours on duty</p><p>'+(lost?lost+' units spilled across the system. Leave room in the basins before the two peaks.':'All three districts stayed dry. The Orra is under control.')+'</p><button id="same">Replay same forecast</button>','New storm →',()=>start(true));
+ $('same').onclick=()=>{$('modal').close();start(false)}
+}
+$('advance').onclick=()=>{
+ if(done)return results();
+ let {r,b,spill}=project();
+ river=Math.min(100,r);basins=b.map((v,i)=>Math.min(v,capacity[i]));lost+=spill;
+ points=Math.max(0,points+(spill?-20*spill:50));t++;done=t===weather.length||points===0;
+ if(done){best=Math.max(best,points);try{localStorage.setItem('orra61.best',best)}catch{}}
+ render();if(done)results()
+};
+start(false);
+</script>
+</body>
+</html>

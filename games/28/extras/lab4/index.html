@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chart Maker · The Long Winter</title>
+<meta name="description" content="Draw a seven-by-seven sea chart, mark reefs and buoys, then sail your route to harbour.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#163e55,#051324 85%);color:#f7dfaa;font:16px Georgia;text-align:center;min-height:100vh}main{width:min(94%,490px);margin:auto;padding:20px 0}a,small{color:#ebc47c;font: bold 11px system-ui;letter-spacing:2px;text-transform:uppercase}header,nav{display:flex;align-items:center;justify-content:space-between;gap:6px}h1{font-size:clamp(34px,8vw,48px);font-weight:400;margin:15px 0 6px}p{color:#c1dce0;margin:8px 0 16px;line-height:1.4}button{background:#12354c;color:inherit;border:1px solid #977d51;font:bold 14px Georgia;border-radius:5px;min-height:42px;cursor:pointer;flex:1;touch-action:manipulation}button:hover,button[aria-pressed=true],#go{background:#f2ca81;color:#102537}button:focus-visible{outline:3px solid white;z-index:2}#sea{display:grid;grid-template-columns:repeat(7,1fr);margin:14px 0;border:4px double #dbb56e;padding:5px;background:#082339}#sea button{min-height:0;aspect-ratio:1;border:1px solid #396175;border-radius:0;padding:5%;background:#103951}#sea button:hover{background:#285e73}svg{width:100%;height:100%;display:block}#pad{max-width:255px;margin:auto}#pad button{font:22px system-ui} [hidden]{display:none}
+</style>
+<main><header><a href="../../index.html">← The Long Winter</a><small>✧ &nbsp; 07 × 07</small></header>
+<h1>Chart Maker</h1>
+<p>Mark the reefs. Visit every buoy and sail to the lighthouse.</p>
+<nav><button id="reef">Reef</button><button id="buoy">Buoy</button><button id="clearMap">Clear</button><button id="go">Set sail</button></nav>
+<div id="sea" aria-label="Sea chart"></div>
+<p role="status" id="msg"></p>
+<nav id="pad" hidden><button aria-label="Left">←</button><button aria-label="Up">↑</button><button aria-label="Down">↓</button><button aria-label="Right">→</button></nav>
+</main>
+<script>
+const art=[
+'<path d="M5 22q4-4 8 0t8 0t8 0" fill="none" stroke="#43788a"/>',
+'<path fill="#081725" stroke="#96b9bf" d="M2 25 10 10l5 8 6-13 9 20Z"/><path fill="#bedbdc" d="m16 16 5-11 5 12-6-4Z"/>',
+'<path fill="#ff8758" d="M15 5h2v9h-2zM7 22l4-10h10l4 10-9 5Z"/><path stroke="ivory" stroke-width="4" d="M10 18h12"/><circle cx="16" cy="6" r="3" fill="gold"/>',
+'<path fill="#f3c575" d="M1 22h30l-6 6H7Z M14 2v18H3Z"/><path fill="ivory" d="M16 3v17h12Z"/>',
+'<path fill="#f5ce83" d="M16 1 7 8h18ZM10 9h12v6H10ZM4 29v-3h24v3Z"/><path fill="ivory" d="M11 16h10l3 10H8Z"/><path fill="#ff935e" d="M10 19h12l1 4H9Z"/>'
+]
+let chart=Array(49).fill(0),mode=1,pos=42,playing=false,won=false,marks
+for(let i of [8,10,12,15,19,21,23,24,26,35,37,39,45])chart[i]=1
+chart[2]=chart[33]=2
+function draw(note){
+reef.hidden=buoy.hidden=clearMap.hidden=playing
+pad.hidden=!playing||won
+go.textContent=playing?'Edit chart':'Set sail'
+reef.setAttribute('aria-pressed',mode===1)
+buoy.setAttribute('aria-pressed',mode===2)
+chart.forEach((v,i)=>{
+let k=i===pos?3:i===6?4:playing&&marks.has(i)?0:v,b=sea.children[i]
+b.innerHTML='<svg viewBox="0 0 32 32">'+art[k]+'</svg>'
+b.setAttribute('aria-label',['Sea','Reef','Buoy','Boat','Harbour'][k]+' '+(1+Math.floor(i/7))+','+(i%7+1))
+})
+msg.textContent=note||(playing?'Use arrows · '+marks.size+' buoys left':'Tap a square to add or remove a '+(mode===1?'reef.':'buoy.'))
+}
+chart.forEach((_,i)=>sea.appendChild(document.createElement('button')).onclick=()=>{
+if(!playing&&i!==42&&i!==6){chart[i]=chart[i]===mode?0:mode;draw()}
+})
+reef.onclick=()=>{mode=1;draw()}
+buoy.onclick=()=>{mode=2;draw()}
+clearMap.onclick=()=>{chart.fill(0);draw()}
+go.onclick=()=>{
+playing=!playing;won=false;pos=42
+marks=new Set(chart.flatMap((v,i)=>v===2?[i]:[]));draw()
+}
+function move(d){
+if(!playing||won)return
+let n=pos+d
+if(n<0||n>48||Math.abs(n%7-pos%7)>1||chart[n]===1)return draw('Blocked water. Try another heading.')
+pos=n;marks.delete(n)
+won=n===6&&!marks.size
+draw(won?'Safe in harbour! All buoys visited.':n===6?'Visit the remaining buoys first.':'')
+}
+let steps=[-1,-7,7,1]
+steps.forEach((d,i)=>pad.children[i].onclick=()=>move(d))
+onkeydown=e=>{
+let i=['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].indexOf(e.key)
+if(playing&&i>=0){e.preventDefault();move(steps[i])}
+}
+draw()
+</script></html>

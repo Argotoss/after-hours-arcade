@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brass Balance · Tiny Foundry</title>
+<meta name="description" content="Slide brass weights along a tilting beam and match the torque on both sides in four hands-on Tiny Foundry puzzles. Play offline.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffda8b;--mint:#8fe5ce;--line:#36615e}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 30%,#163f3c,transparent 70%),#081d20;color:#fff4d9;font:16px/1.5 system-ui,sans-serif}
+main{width:min(920px,94%);margin:auto;padding:22px 0 40px}
+nav,header,.bar,.controls,.move{display:flex;align-items:center;justify-content:space-between;gap:12px}
+a{color:var(--mint);text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline}
+nav{padding-bottom:18px;border-bottom:1px solid var(--line)}
+small,.label{font:600 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:2px;color:var(--mint)}
+header{margin:22px 0 16px}
+h1{font:normal clamp(36px,6vw,62px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:0;color:var(--gold)}
+h2{font:normal 24px/1.2 Georgia,serif;margin:3px 0}
+p{margin:6px 0;color:#c0d8cf}
+button{color:#fbeac6;background:#174341;border:1px solid #47736b;border-radius:10px;font:600 15px system-ui;min-height:44px;padding:10px 16px;cursor:pointer;touch-action:manipulation}
+button:hover:enabled{background:#23605a}
+button:active:enabled{transform:translateY(2px)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.panel{background:#0b292c;border-radius:22px;border:1px solid #4f7466;box-shadow:0 20px 50px #00111555;overflow:hidden}
+.bar,.controls{background:#102f30;padding:16px 22px}
+.bar{border-bottom:1px solid var(--line)}
+#score{font:600 20px ui-monospace,monospace;color:var(--gold);white-space:nowrap}
+#score small{display:block;text-align:center;margin-bottom:4px}
+svg{display:block;width:100%;background:radial-gradient(ellipse,#1c514a,#0c3031 75%);touch-action:none;user-select:none;-webkit-user-select:none}
+svg text{text-anchor:middle;pointer-events:none}
+.weight{cursor:grab}
+.weight:active{cursor:grabbing}
+.slot{cursor:pointer}
+.slot:hover circle{fill:#fff0ac}
+.controls{border-top:1px solid var(--line);flex-wrap:wrap}
+.move{gap:7px}
+.move button{min-width:45px;padding:8px;font-size:20px}
+#choose{font-size:14px;min-width:112px;color:var(--gold)}
+#next:enabled{background:var(--gold);color:#16302c;border-color:#ffe8b6}
+#next:enabled:hover{background:#ffe9b7}
+#status{font-weight:600;color:var(--mint)}
+footer{padding:14px 4px;font-size:14px}
+b{color:var(--gold)}
+@media(max-width:600px){main{padding-top:14px}nav{padding-bottom:12px}nav small{letter-spacing:1px}header{margin:17px 0}.bar,.controls{padding:13px}.controls{gap:10px}.move{width:100%;justify-content:center}#choose{flex:1}#status{font-size:14px}h2{font-size:20px}#score{font-size:17px}p{font-size:14px}button{padding:9px 12px}.label{letter-spacing:1px}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../../index.html">← Tiny Foundry</a><small>Mechanics workshop</small></nav>
+<header><h1>Brass Balance</h1><button id="reset">↺ Reset</button></header>
+<section class="panel" aria-label="Balance puzzle">
+<div class="bar"><div><div class="label" id="round"></div><h2 id="name"></h2></div><div id="score"><small>Torque · L / R</small><span id="values"></span></div></div>
+<svg id="stage" viewBox="0 0 800 375" role="group" aria-label="Pivoting balance beam with six positions on each arm">
+<defs>
+<linearGradient id="brass" x2="1" y2=".15">
+<stop stop-color="#925524"/><stop offset=".18" stop-color="#efb95b"/><stop offset=".33" stop-color="#ffe598"/><stop offset=".68" stop-color="#e4a449"/><stop offset="1" stop-color="#96552b"/>
+</linearGradient>
+<linearGradient id="edge" x2="0" y2="1"><stop stop-color="#ffe59a"/><stop offset=".32" stop-color="#e6ac50"/><stop offset="1" stop-color="#8f5028"/></linearGradient>
+<linearGradient id="iron" x2=".95" y2=".1"><stop stop-color="#285255"/><stop offset=".5" stop-color="#629285"/><stop offset="1" stop-color="#193b40"/></linearGradient>
+<pattern id="grid" width="27" height="27" patternUnits="userSpaceOnUse" x="8" y="1"><circle cx="1" cy="1" r="1" fill="#9ad2b5" opacity=".18"/></pattern>
+<g id="bolt"><circle r="6" fill="#082425" stroke="#bc9352"/><path d="M-3 2L3-2" stroke="#d7b16e" stroke-width="2"/></g>
+</defs>
+<rect width="800" height="375" fill="url(#grid)"/>
+<g fill="none" stroke="#a9ccb3" opacity=".48">
+<path d="M25 190H775" stroke-dasharray="4 7"/>
+<path d="M367 66Q400 57 433 66M375 73L373 65M425 73L427 65"/>
+</g>
+<path d="M394 50H406L400 63Z" fill="#9aebcc"/>
+<ellipse cx="400" cy="331" rx="136" ry="12" fill="#031e20" opacity=".55"/>
+<path d="M325 314L385 184Q400 159 415 184L475 314Z" fill="url(#iron)" stroke="#82ae94" stroke-width="2"/>
+<path d="M357 304L400 209L443 304Z" fill="#0c3334" stroke="#b48b50" stroke-width="3"/>
+<path d="M400 236L416 275L400 292L384 275Z" fill="none" stroke="#759f87" stroke-width="2"/>
+<path d="M400 251V281M392 270H408" stroke="#d3ae6e" stroke-width="2"/>
+<rect x="295" y="309" width="210" height="20" rx="7" fill="url(#edge)" stroke="#402e21" stroke-width="2"/>
+<use href="#bolt" x="314" y="319"/><use href="#bolt" x="486" y="319"/>
+<g id="beam" transform="translate(400 190)">
+<path d="M-9 0L-3-99L0-120L3-99L9 0Z" fill="url(#brass)" stroke="#efd491"/>
+<rect x="-364" y="-10" width="728" height="27" rx="9" fill="#071f21" opacity=".7"/>
+<rect x="-364" y="-12" width="728" height="23" rx="8" fill="url(#edge)" stroke="#654222" stroke-width="2"/>
+<path d="M-350 4H350" stroke="#6b4025" stroke-width="3"/>
+<use href="#bolt" x="-351"/><use href="#bolt" x="351"/>
+<g id="slots"></g><g id="weights"></g>
+<circle r="24" fill="#0e3030" stroke="#e0b869" stroke-width="3"/>
+<circle r="16" fill="url(#brass)" stroke="#ffe0a2"/><use href="#bolt"/>
+</g>
+</svg>
+<div class="controls">
+<div class="move"><button id="choose" title="Select the next movable weight"></button><button id="left" aria-label="Move selected weight left">←</button><button id="right" aria-label="Move selected weight right">→</button></div>
+<span id="status" role="status"></span><button id="next" disabled>Next →</button>
+</div>
+</section>
+<footer>
+<p>Drag a <b>brass weight</b> to a free notch on its arm, or select it and tap a notch. Teal weights are locked.</p>
+<p>Match both sides. Each weight adds <b>mass × notch number</b> to its side’s torque. Use the weight button to switch and the arrow keys to move.</p>
+</footer>
+</main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const levels=[
+ ['First lift',[[2,-3,1],[1,2]]],
+ ['Two on the right',[[3,-5,1],[2,2],[1,4]]],
+ ['Heavy industry',[[3,-6,1],[2,-2,1],[4,3],[1,5]]],
+ ['Both hands',[[4,-5,1],[3,2,1],[1,-3],[3,4]]]
+];
+let level=0, pieces, selected, target=0, angle=0, speed=0, solved=false, drag=null;
+const stage=byId('stage'),beam=byId('beam');
+const positions=Array.from({length:13},(_,i)=>i-6).filter(Boolean);
+const free=n=>positions.includes(n)&&n*pieces[selected].pos>0&&!pieces.some(p=>p.pos===n);
+function destination(dir){
+ let n=pieces[selected].pos+dir;
+ while(Math.abs(n)<=6&&n*pieces[selected].pos>0){if(free(n))return n;n+=dir}
+ return null;
+}
+function draw(){
+ const [l,r]=pieces.reduce((t,p)=>{t[+(p.pos>0)]+=p.mass*Math.abs(p.pos);return t},[0,0]);
+ solved=l===r;
+ target=13*Math.tanh((r-l)/8);
+ byId('values').textContent=l+' '+(solved?'=':l>r?'>':'<')+' '+r;
+ byId('values').style.color=solved?'#8fe5ce':'';
+ byId('status').textContent=solved?(level===levels.length-1?'All four balanced!':'Balanced!'):(l>r?'Left':'Right')+' leads by '+Math.abs(l-r);
+ byId('next').disabled=!solved;
+ byId('next').textContent=level===levels.length-1?'Play again':'Next →';
+ byId('left').disabled=!destination(-1);
+ byId('right').disabled=!destination(1);
+ const pick=pieces[selected];
+ byId('choose').textContent=pick.mass+' kg · '+(pick.pos<0?'L':'R')+Math.abs(pick.pos)+(pieces.filter(p=>!p.lock).length>1?' ⇄':'');
+ byId('choose').disabled=pieces.filter(p=>!p.lock).length===1;
+ byId('slots').innerHTML=positions.map(n=>`<g transform="translate(${54*n} 0)" data-slot="${n}" class="${free(n)?'slot':''}">
+ <circle cy="-6" r="5" fill="${free(n)?'#93efd4':'#674326'}" stroke="#5c4124" stroke-width="2"/>
+ <text y="38" font-size="21" font-family="monospace" fill="${free(n)?'#acffdf':'#f2dfb6'}">${Math.abs(n)}</text>
+ <rect x="-26" y="-58" width="52" height="104" fill="transparent"/></g>`).join('');
+ byId('weights').innerHTML=pieces.map((p,i)=>{
+ const h=37+p.mass*7,fill=p.lock?'url(#iron)':'url(#brass)';
+ return `<g transform="translate(${p.pos*54} -12)" data-weight="${i}" class="${p.lock?'':'weight'}">
+ <rect x="-26" y="${-h-28}" width="52" height="${h+40}" fill="transparent"/>
+ ${i===selected?`<path d="M-8 ${-h-35}h16l-8 10Z" fill="#97ffe2"/>`:''}
+ <path d="M-8 ${-h+2}v-8a8 8 0 0 1 16 0v8" fill="none" stroke="${p.lock?'#94b3a5':'#eec476'}" stroke-width="5"/>
+ <path d="M-22 0v-7l5-5v${16-h}l5-5h24l5 5v${h-16}l5 5v7Z" fill="${fill}" stroke="${i===selected?'#a7ffdf':p.lock?'#a1bdaf':'#ffd385'}" stroke-width="${i===selected?3:1.5}"/>
+ <path d="M-16 -9H16" stroke="#402e23" opacity=".5" stroke-width="2"/>
+ <text y="${-h/2+6}" font-family="Georgia,serif" font-size="26" font-weight="bold" fill="${p.lock?'#fff5cf':'#482b17'}">${p.mass}</text>
+ ${p.lock?`<rect x="-10" y="${-h-7}" width="20" height="12" rx="3" fill="#173536" stroke="#b6ceba"/><circle cy="${-h-1}" r="2" fill="#ebdfaa"/>`:''}</g>`;
+ }).join('');
+}
+function start(){
+ drag=null;
+ pieces=levels[level][1].map(([mass,pos,lock])=>({mass,pos,lock}));
+ selected=pieces.findIndex(p=>!p.lock);
+ byId('round').textContent='Challenge 0'+(level+1)+' / 04';
+ byId('name').textContent=levels[level][0];
+ draw();
+}
+function move(n){if(free(n)){pieces[selected].pos=n;draw()}}
+function cycle(){
+ do{selected=(selected+1)%pieces.length}while(pieces[selected].lock);
+ draw();
+}
+byId('choose').onclick=cycle;
+byId('reset').onclick=start;
+byId('next').onclick=()=>{if(solved){level=(level+1)%levels.length;start()}};
+byId('left').onclick=()=>move(destination(-1));
+byId('right').onclick=()=>move(destination(1));
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(destination(e.key==='ArrowLeft'?-1:1))}
+});
+stage.addEventListener('pointerdown',e=>{
+ if(drag||e.button!==0)return;
+ const w=e.target.closest('[data-weight]'),s=e.target.closest('[data-slot]');
+ if(w){
+ const i=Number(w.dataset.weight);
+ if(pieces[i].lock)return;
+ selected=i;drag={id:e.pointerId,x:e.clientX,origin:pieces[i].pos,step:stage.getBoundingClientRect().width*54/800};
+ stage.setPointerCapture(e.pointerId);draw();
+ }else if(s)move(Number(s.dataset.slot));
+});
+stage.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const n=drag.origin+Math.round((e.clientX-drag.x)/drag.step);
+ move(Math.max(-6,Math.min(6,n)));
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(event,e=>{if(drag?.id===e.pointerId)drag=null});
+let previous=0;
+function animate(now){
+ const dt=Math.min(.032,(now-previous)/1000);previous=now;
+ if(angle!==target||speed){
+ speed+=((target-angle)*110-speed*15)*dt;
+ angle+=speed*dt;
+ if((Math.abs(angle-target)<.005&&Math.abs(speed)<.02)||matchMedia('(prefers-reduced-motion: reduce)').matches){angle=target;speed=0}
+ beam.setAttribute('transform','translate(400 190) rotate('+angle+')');
+ }
+ requestAnimationFrame(animate);
+}
+start();requestAnimationFrame(animate);
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vinyl Flip — Backstage</title>
+<meta name="description" content="Flip illustrated record sleeves and match six pairs in as few moves as possible in this offline Backstage memory game.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#151614;--lime:#c0fa44;--paper:#f5f3e7}
+body{margin:0;background:#171816;color:var(--paper);font:16px Arial,Helvetica,sans-serif;min-height:100svh}
+header,main{width:min(92%,980px);margin:auto}
+header{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #44453f}
+a{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-size:20px;letter-spacing:-1px;font-weight:900}
+a:hover{color:var(--lime)}
+.tag,dt,footer,button.action,.kicker{font:700 12px/1.2 'Courier New',monospace;text-transform:uppercase;letter-spacing:1.3px}
+.tag{color:#babbb2}
+main{display:grid;grid-template-columns:1fr 1.85fr;align-items:center;gap:5%;padding:clamp(28px,6vh,72px) 0}
+.kicker{color:var(--lime);display:flex;align-items:center;gap:8px}
+.kicker:before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+h1{font-size:clamp(70px,8.35vw,103px);font-weight:1000;line-height:.83;letter-spacing:-.085em;margin:24px 0;text-transform:uppercase;transform:skew(-6deg);padding-left:3px}
+h1 span{display:block;color:var(--lime)}
+p{line-height:1.5;color:#c7c8bf;max-width:250px}
+dl{display:flex;gap:38px;margin:28px 0}
+dt{color:#aaa}
+dd{font-size:36px;font-weight:900;letter-spacing:-2px;margin:4px 0 0;font-variant-numeric:tabular-nums}
+button{color:inherit;cursor:pointer;border:none;background:none;padding:0;font:inherit}
+button.action{background:var(--lime);color:var(--ink);border-radius:5px;padding:15px 20px;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+button.action:hover{background:#d7ff86}
+:focus-visible{outline:3px solid white;outline-offset:4px}
+#board{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(7px,1vw,13px)}
+.card{position:relative;aspect-ratio:1;perspective:700px;border-radius:6px;transition:transform .16s}
+.card[aria-disabled=true]{cursor:default}
+@media(hover:hover){.card:not([aria-disabled=true]):hover{transform:translateY(-4px) rotate(-2deg)}}
+.face{position:absolute;inset:0;backface-visibility:hidden;transition:transform .32s ease;overflow:hidden;border-radius:6px;box-shadow:0 4px 0 #090a08}
+.face svg{width:100%;height:100%;display:block}
+.back{background:#30322e;border:1px solid #51534a}
+.front{transform:rotateY(-180deg)}
+.up .back{transform:rotateY(180deg)}
+.up .front{transform:rotateY(0)}
+.paired:after{content:"✓";position:absolute;right:5%;bottom:5%;background:var(--lime);color:var(--ink);border:2px solid var(--ink);border-radius:50%;width:21%;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(12px,1.6vw,20px);font-weight:900}
+footer{display:flex;align-items:center;justify-content:space-between;color:#adafa4;font-size:10px;margin-top:20px}
+.bars{width:58px;height:14px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 5px,transparent 5px 7px,currentColor 7px 11px,transparent 11px 13px)}
+dialog{background:var(--paper);color:var(--ink);border:0;border-radius:10px;text-align:center;padding:36px;width:min(88%,380px);transform:rotate(-1deg)}
+dialog::backdrop{background:#090a08c9}
+dialog h2{font-size:44px;letter-spacing:-3px;margin:12px 0 0}
+dialog p{margin:10px auto 24px;color:#444}
+dialog .action{background:var(--ink);color:var(--lime)}
+dialog .action:hover{background:#343730}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:740px){
+header{height:54px}main{display:block;max-width:540px;padding:22px 0}.kicker{display:none}h1{font-size:clamp(42px,11vw,62px);margin:0}h1 span{display:inline}
+p{font-size:14px;max-width:none;margin:12px 0 16px}.controls{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}dl{margin:0;gap:24px}dt{font-size:10px}dd{font-size:26px;margin:0}button.action{padding:12px 14px;font-size:11px}}
+@media(max-width:490px){#board{grid-template-columns:repeat(3,1fr);gap:9px}.tag{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><a href="../../index.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#c0fa44" stroke-width="2.5" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg>Backstage</a><span class="tag">Arcade / 01</span></header>
+<main>
+<section>
+<div class="kicker">Memory game</div>
+<h1>Vinyl <span>Flip</span></h1>
+<p>Flip two sleeves at a time. Find all six pairs in as few moves as you can.</p>
+<div class="controls">
+<dl><div><dt>Moves</dt><dd id="moves">0</dd></div><div><dt>Pairs</dt><dd id="pairs">0/6</dd></div></dl>
+<button id="shuffle" class="action"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M2 5h3c6 0 8 14 14 14h3m-4-4 4 4-4 4M2 19h3q3 0 5-4m4-6q2-4 5-4h3m-4-4 4 4-4 4"/></svg>Shuffle</button>
+</div>
+</section>
+<section aria-label="Record sleeves"><div id="board"></div><footer><span>Side A &nbsp; / &nbsp; 33⅓ RPM</span><span class="bars"></span></footer></section>
+</main>
+<div class="sr" id="status" role="status"></div>
+<dialog id="win" aria-labelledby="winner"><svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="40" fill="#171816"/><circle cx="40" cy="40" r="19" fill="#ff638c"/><path d="m31 39 7 8 13-15" stroke="#171816" stroke-width="5" fill="none"/></svg><h2 id="winner">Full set!</h2><p id="result"></p><button class="action" id="again" autofocus>Play again</button></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const board=$('board'),win=$('win');
+const svg=body=>'<svg aria-hidden="true" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';
+const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
+const back=svg(`<path d="M8 18V8h10m84 0h10v10M8 102v10h10m84 0h10v-10" fill="none" stroke="#818574"/>
+<circle cx="60" cy="60" r="46" fill="#121310" stroke="#a6ac99"/>
+${repeat(7,i=>`<circle cx="60" cy="60" r="${22+i*3.4}" fill="none" stroke="#3b3e36" stroke-width=".8"/>`)}
+<path d="M23 39A43 43 0 0 1 43 20M77 100A43 43 0 0 0 97 81" fill="none" stroke="#787e6d" stroke-width="3"/>
+<circle cx="60" cy="60" r="18" fill="#c0fa44"/><path fill="#171816" d="M64 46 50 62h9l-3 12 14-17h-9z"/>`);
+const albums=[
+['DUSK','#ff6942',`<circle cx="60" cy="56" r="38" fill="#ffe764"/><path d="m-5 85 35-33 20 18 32-32 44 45v40H-5" fill="#512383"/><path d="m0 85 35-15 24 10 30-17 31 16v41H0" fill="#211935"/>`],
+['BLOOM','#fa76bc',`<g fill="#ee342d" stroke="#281827" stroke-width="2">${repeat(9,i=>`<ellipse cx="60" cy="30" rx="13" ry="25" transform="rotate(${i*40} 60 56)"/>`)}</g><circle cx="60" cy="56" r="21" fill="#ffe958" stroke="#281827" stroke-width="2"/><path d="M52 48v7m16-7v7m-19 5q11 16 22 0" fill="none" stroke="#281827" stroke-width="3"/>`],
+['ORBIT','#7353eb',`<g transform="rotate(-26 60 54)"><circle cx="60" cy="54" r="36" fill="#ff9262"/><path d="M28 38q28 14 65 4M26 61q32 14 68 2M35 78q26 10 47 2" fill="none" stroke="#ff5c51" stroke-width="6"/><path d="M26 45C-27 47-5 73 60 73S147 47 94 45" stroke="#f8eeaf" stroke-width="8" fill="none"/></g><path fill="white" d="m22 8 3 10 10 3-10 3-3 10-3-10-10-3 10-3zm77 62 2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>`],
+['SURF','#32d7de',`<circle cx="78" cy="33" r="22" fill="#fff3b1"/>${repeat(5,i=>`<path d="M-5 ${40+i*13}q18-20 35 0t35 0 35 0 35 0v60H-5" fill="${['#173eb9','#98fff0','#2154e5','#35a2fa','#102a85'][i]}"/>`)}`],
+['STATIC','#ffe24b',`<g fill="#231f20">${repeat(12,i=>`<path transform="rotate(${30*i} 60 52)" d="M60 52 54-45h17z"/>`)}</g><path d="M64 6 25 61h27L39 99l57-62H66L82 6Z" fill="#fa4f80" stroke="#221c24" stroke-width="3"/>`],
+['VISION','#b5fa50',`<g fill="none" stroke="#206546" stroke-width="2">${repeat(8,i=>`<circle cx="60" cy="52" r="${26+i*7}"/>`)}</g><path d="M4 54Q60-12 116 54 60 120 4 54" fill="#fff9df" stroke="#14281d" stroke-width="3"/><circle cx="60" cy="54" r="28" fill="#3661fa"/><circle cx="60" cy="54" r="15"/><circle cx="68" cy="45" r="6" fill="white"/>`]
+];
+const covers=albums.map(([name,color,art])=>svg(`<rect width="120" height="120" fill="${color}"/>${art}<rect y="99" width="120" height="21" fill="#171816"/><text x="60" y="114" text-anchor="middle" fill="#fff9e9" font-family="Arial,sans-serif" font-size="13" font-weight="900" letter-spacing="2">${name}</text>`));
+let first,moves,pairs,busy,timer;
+function score(){$('moves').textContent=moves;$('pairs').textContent=pairs+'/6'}
+function start(){
+ clearTimeout(timer);
+ if(win.open)win.close();
+ first=null;busy=false;moves=pairs=0;score();
+ const deck=Array.from({length:12},(_,i)=>i%6);
+ for(let i=11;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+ board.replaceChildren();
+ deck.forEach((id,i)=>{
+ const b=document.createElement('button');
+ b.className='card';b.dataset.album=id;b.dataset.label='Sleeve '+(i+1);
+ b.setAttribute('aria-label',b.dataset.label+', face down');
+ b.innerHTML='<span class="face back">'+back+'</span><span class="face front">'+covers[id]+'</span>';
+ b.onclick=()=>flip(b);board.append(b);
+ });
+ $('status').textContent='Records shuffled. Find six pairs.';
+}
+function flip(b){
+ if(busy||b.classList.contains('up'))return;
+ const name=albums[b.dataset.album][0];
+ b.classList.add('up');b.setAttribute('aria-disabled','true');b.setAttribute('aria-label',b.dataset.label+', '+name);
+ if(!first){first=b;$('status').textContent=name;return}
+ const a=first;first=null;moves++;
+ if(a.dataset.album===b.dataset.album){
+ pairs++;for(const card of [a,b]){card.classList.add('paired');card.tabIndex=-1;card.setAttribute('aria-label',name+', matched')}
+ $('status').textContent=name+' matched. '+pairs+' of six pairs.';
+ if(pairs===6){busy=true;$('result').textContent='You matched all six records in '+moves+' moves.';timer=setTimeout(()=>win.showModal(),400)}
+ }else{
+ busy=true;$('status').textContent=name+'. No match.';
+ timer=setTimeout(()=>{for(const card of [a,b]){card.classList.remove('up');card.removeAttribute('aria-disabled');card.setAttribute('aria-label',card.dataset.label+', face down')}busy=false},950);
+ }
+ score();
+}
+$('shuffle').onclick=start;
+$('again').onclick=()=>{start();board.firstElementChild.focus()};
+start();
+</script>
+</body>
+</html>

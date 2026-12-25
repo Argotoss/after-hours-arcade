@@ -1,0 +1,45 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Lantern Duet</title>
+<style>
+*{box-sizing:border-box}body{margin:0;text-align:center;color:#fff4db;background:radial-gradient(ellipse at bottom,#424673,#171b38 65%,#0a1026);min-height:100svh;display:grid;align-content:center;font:16px/1.6 system-ui}h1{font:normal clamp(38px,7vw,86px) Georgia;margin:0}p{color:#ccd0e5;margin:1em auto 3em;width:90%}main{display:flex;justify-content:center;flex-wrap:wrap;gap:4vw}section{color:#ffb266;display:grid;grid-template-columns:repeat(4,1fr);width:min(44vw,520px)}section+section{color:#77e4db}h2{grid-column:span 4;font:600 13px system-ui;letter-spacing:.23em}button{background:none;color:inherit;border:0;font:600 16px system-ui;padding:4%;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}svg{display:block;width:100%;transition:.25s;filter:drop-shadow(0 0 8px currentColor)}button:nth-child(even) svg{transform:translateY(-5%)}button.on svg,button:active svg{filter:brightness(1.45) drop-shadow(0 0 18px currentColor);scale:1.08}aside{font:italic 22px Georgia;color:#999fc1;margin-top:2em;transition:.3s}.both aside{color:#fff7c0;text-shadow:0 0 16px gold}.both main{background:radial-gradient(ellipse,#ffe79926,transparent 70%)}@media(max-width:720px){section{width:min(90vw,340px)}p{margin-bottom:1em}aside{margin:1em}}
+</style>
+<h1>Lantern Duet</h1><p>Share a keyboard or tap the lanterns. Play one from each side together to light the sky.</p>
+<main><section><h2>01 · BASS</h2></section><section><h2>02 · HARP</h2></section></main>
+<aside>✧　☾　✧</aside>
+<script>
+let ctx,keys='asdfjkl ',held=new Map,panels=document.querySelectorAll('section'),sky=document.querySelector('aside')
+function release(id){
+let b=held.get(id);held.delete(id)
+if(b&&![...held.values()].includes(b))b.classList.remove('on')
+let duet=[...panels].every(p=>p.querySelector('.on'))
+document.body.classList.toggle('both',duet)
+sky.textContent=duet?'✦　Together　✦':'✧　☾　✧'
+}
+function play(i,id){
+if(i<0||held.has(id))return
+let b=document.querySelectorAll('button')[i]
+held.set(id,b);b.classList.add('on');release(null)
+ctx??=new AudioContext()
+ctx.resume()
+let t=ctx.currentTime
+for(let n of [1,2]){
+let o=ctx.createOscillator(),g=ctx.createGain()
+o.frequency.value=110*2**([0,5,7,10,24,27,31,34][i]/12)*n
+g.gain.setValueAtTime(0,t)
+g.gain.linearRampToValueAtTime(.085/n,t+.035)
+g.gain.exponentialRampToValueAtTime(.0001,t+3)
+o.connect(g).connect(ctx.destination);o.start();o.stop(t+3)
+}}
+;[...keys].forEach((k,i)=>{
+let b=document.createElement('button')
+b.innerHTML=`<svg viewBox="0 0 100 180" aria-hidden="true"><defs><radialGradient id="l${i}"><stop stop-color="#fffad7"/><stop offset="1" stop-color="currentColor"/></radialGradient></defs><g stroke="currentColor" fill="none"><path d="M50 0V39M50 132v32m-4-10v12m8-12v12"/><rect x="32" y="32" width="36" height="105" rx="5"/><rect x="10" y="39" width="80" height="91" rx="35" fill="url(#l${i})"/><path stroke="#532543" opacity=".34" d="M16 54Q50 64 84 54M10 73Q50 81 90 73M10 95Q50 103 90 95M16 116Q50 124 84 116"/><path fill="#fff" d="M50 66Q51 83 63 84Q51 85 50 102Q49 85 37 84Q49 83 50 66"/></g></svg>${k==' '?'Space':k.toUpperCase()}`
+panels[i>>2].append(b)
+b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);play(i,e.pointerId)}
+b.onlostpointercapture=e=>release(e.pointerId)
+b.onclick=e=>{if(!e.detail){play(i,b);setTimeout(()=>release(b),450)}}
+})
+onkeydown=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return
+let k=e.key.toLowerCase(),i=keys.indexOf(k)
+if(i>=0){e.preventDefault();if(!e.repeat)play(i,k)}}
+onkeyup=e=>release(e.key.toLowerCase())
+onblur=()=>held.forEach((_,id)=>release(id))
+</script></html>

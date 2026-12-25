@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glass Canary • The Lineup</title>
+<meta name="description" content="Study two portraits, then pick the same faces from a shuffled lineup in this three-round visual memory game set at the fictional Glass Canary trial of 1934. Play offline.">
+<meta name="theme-color" content="#111e21">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#121f22;--gold:#edc27a;--cream:#fff0d0;--paper:#efe1bc;--red:#a12e21;--sans:'Gill Sans','Trebuchet MS',Arial,sans-serif}
+body{margin:0;background:radial-gradient(ellipse at 42% 25%,#2b4240,transparent 72%),repeating-linear-gradient(90deg,#ffffff02 0 1px,transparent 1px 5px),#101d20;color:var(--cream);font:18px/1.45 Georgia,serif;min-height:100vh}
+button{color:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid #ffb346;outline-offset:4px}
+button:disabled{cursor:default}
+button:not(:disabled):active{transform:translateY(2px)}
+h1,h2,p,figure{margin:0}
+svg{display:block;width:100%}
+header{background:#101a1d;border-bottom:1px solid #8e6e3d}
+.wrap{width:min(1140px,93%);margin:auto}
+.bar,.brand,.stats,.heading,.actions,.step,.bar button,.legend{display:flex;align-items:center}
+.bar,.heading,.actions,.legend{justify-content:space-between}
+.bar{min-height:68px}
+.brand{font-size:clamp(21px,2.1vw,30px);letter-spacing:-1px;gap:12px;font-weight:bold}
+.brand svg{color:var(--gold);width:38px}
+.bar button{gap:9px;font:600 15px var(--sans);padding:10px 0}
+.bar button:hover{color:var(--gold)}
+.bar button span{border:1px solid var(--gold);border-radius:50%;width:23px;line-height:21px;color:var(--gold)}
+.heading{padding:clamp(22px,4.6vh,52px) 0 24px;gap:16px}
+.label,figcaption,.tag,.stamp,.plate,.key,.note{font:700 12px/1.3 var(--sans);letter-spacing:1.75px;text-transform:uppercase}
+.label{color:var(--gold)}
+h1{font-size:clamp(44px,5.6vw,78px);letter-spacing:-.055em;line-height:1.07}
+h1 i{color:var(--gold);font-weight:400}
+.stats{gap:25px}
+.stats>div+div{border-left:1px solid #f5d6a649;padding-left:25px}
+.stat{font-size:29px;font-variant-numeric:tabular-nums;line-height:1.25}
+.stat span{font-size:20px;opacity:.76}
+.step{font:700 13px var(--sans);letter-spacing:2px;text-transform:uppercase;gap:14px;color:var(--gold);margin-bottom:20px}
+.step:after{content:'';flex:1;background:#dfbe814f;height:1px}
+.step:before{content:'';width:8px;height:8px;transform:rotate(45deg);background:var(--gold)}
+#stage:focus{outline:none}
+.study{display:grid;grid-template-columns:1fr 1fr 1.16fr;align-items:center;gap:clamp(16px,2.2vw,34px)}
+.photo,.card{background:#efdfbb;color:var(--ink);box-shadow:1px 7px 12px #080f1399,inset 0 0 25px #96502022;padding:clamp(6px,.8vw,11px);border:1px solid #fff4d69e;position:relative}
+.photo:first-child{transform:rotate(-1.6deg)}
+.photo:nth-child(2){transform:rotate(1.25deg)}
+.photo svg,.card svg{border:1px solid #6d5943}
+figcaption{font-size:13px;text-align:center;padding:13px 0 4px;letter-spacing:2.5px}
+.paper{position:relative;background:repeating-linear-gradient(0deg,#a2693007 0 1px,transparent 1px 4px),linear-gradient(112deg,#f9edcd,#e9d8b2);color:var(--ink);box-shadow:3px 8px 18px #0005;padding:clamp(21px,2.45vw,36px);border-top:5px solid #b3422d}
+.paper .label{color:#8f2d1f}
+h2{font-size:clamp(28px,2.65vw,38px);letter-spacing:-1.1px;line-height:1.08;margin:10px 0 14px}
+.paper p{font-size:clamp(17px,1.52vw,20px)}
+.paper .hint{border-top:1px solid #88755470;margin-top:18px;padding-top:14px;font:500 16px/1.4 var(--sans)}
+.hint strong{color:var(--red)}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:18px;background:#a53222;border-bottom:3px solid #742419;color:#fff4d8;min-height:51px;padding:12px 24px;font:700 18px/1.15 var(--sans);border-radius:2px}
+.cta:not(:disabled):hover{background:#be402b}
+.cta:disabled{color:#c6bb9f;background:#344341;border-color:#263433}
+.cta:after{content:'→';font:24px/1 Georgia}
+.paper .cta{margin-top:24px;width:100%}
+.lineup{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(8px,1vw,14px)}
+.card{display:block;min-width:0;padding:6px;transition:box-shadow .12s,background .12s}
+.card:not(:disabled):hover{background:#ffefd0;box-shadow:0 0 0 2px var(--gold),0 6px 12px #0007}
+.card[aria-pressed=true]{background:#ffd287;box-shadow:0 0 0 3px #f4b24f,0 6px 14px #0007}
+.card[aria-pressed=true]:before,.card.correct:before,.card.wrong:before{position:absolute;content:'✓';right:10px;top:10px;background:#172828;color:#ffdd97;font:bold 20px/30px var(--sans);width:30px;border-radius:50%;border:1px solid}
+.card.correct{box-shadow:0 0 0 3px #8cd0aa;background:#bde1c7}
+.card.correct:before{background:#1c523c;color:#fff}
+.card.wrong{background:#ffb6a2;box-shadow:0 0 0 3px #df735b}
+.card.wrong:before{content:'×';background:#952d21;color:#fff}
+.plate{display:block;text-align:center;font-size:13px;letter-spacing:1px;padding:9px 0 4px}
+.question{margin:0 0 19px;font-size:clamp(24px,2.6vw,38px)}
+.actions{margin-top:24px;gap:14px}
+.selection{font:600 17px var(--sans);color:var(--gold)}
+.note{display:block;font-size:11px;letter-spacing:1px;margin-top:5px;color:#d4cbaf}
+.legend{border-top:1px solid #dfbe814f;margin:32px 0 0;padding:15px 0 22px;gap:20px;color:#c5baa1;font:14px var(--sans)}
+.review{display:flex;align-items:center;gap:18px;margin-top:24px;padding-top:20px;border-top:1px solid #dfbe814f}
+.review p{font-size:17px}
+.review h2{font-size:28px;color:var(--gold);margin:0 0 5px}
+.review .cta{margin-left:auto;flex-shrink:0}
+.proofs{display:flex;gap:6px;flex-shrink:0}
+.proofs div{width:72px;background:var(--paper);color:var(--ink);padding:3px;text-align:center;font:bold 13px/1.5 var(--sans)}
+.end{max-width:640px;margin:auto;text-align:center;padding:36px}
+.end h2{font-size:clamp(45px,6vw,78px)}
+.ledger{display:grid;grid-template-columns:repeat(3,1fr);margin:26px 0 0;border-block:1px solid #917d56;padding:15px 0;gap:8px}
+.ledger b{display:block;font-size:25px}
+.ledger div+div{border-left:1px solid #917d56}
+.end .cta{width:auto}
+dialog{background:transparent;padding:0;border:0;width:min(470px,90%);overflow:visible}
+dialog::backdrop{background:#081212d9}
+dialog li{margin:10px 0}
+dialog ol{padding-left:22px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:901px) and (max-height:795px){.study{max-width:965px;margin:auto}.heading{padding:18px 0}.bar{min-height:57px}h1{font-size:54px}.paper{padding:22px}.paper h2{font-size:30px}.legend{margin-top:24px}}
+@media(max-width:900px){.study{grid-template-columns:1fr 1fr;max-width:630px;margin:auto;gap:20px}.study .paper{grid-column:1/-1}.lineup{grid-template-columns:repeat(3,1fr);max-width:640px;margin:auto}.review{flex-wrap:wrap}.review .cta{margin-left:0}.stats{gap:16px}.stats>div+div{padding-left:16px}.paper .cta{margin-top:16px}.paper .hint{margin-top:12px;padding-top:10px}.heading{padding:21px 0}.step{margin-bottom:15px}}
+@media(max-width:600px){.bar{min-height:54px}.brand{gap:6px}.brand svg{width:30px}.bar button{font-size:14px}.heading{gap:5px;padding:18px 0 16px}.heading .label,.label{font-size:10px;letter-spacing:1.2px}.heading>div>.label{font-size:9px}.stats{gap:10px}.stats>div+div{padding-left:10px}.stat{font-size:23px}.stat span{font-size:16px}h1{font-size:clamp(33px,9vw,46px)}.step{font-size:11px;letter-spacing:1.4px;gap:9px}.study{gap:16px 13px}.photo{padding:5px}figcaption{font-size:10px;padding:8px 0 3px}.paper{padding:18px}.paper h2{margin:7px 0 10px}.paper .hint{font-size:15px}.lineup{gap:10px 8px}.card{padding:4px}.plate{font-size:11px;letter-spacing:.4px;padding:6px 0 2px}.actions{margin-top:16px}.selection{font-size:15px}.cta{font-size:16px;gap:10px;padding:10px 15px;min-height:47px}.legend{font-size:12px;margin-top:24px}.legend span:last-child{text-align:right}.note{font-size:10px;letter-spacing:.5px}.review{display:grid;grid-template-columns:auto 1fr;gap:11px;margin-top:15px;padding-top:15px}.proofs div{width:52px;font-size:11px}.review h2{font-size:22px}.review p{font-size:15px}.review .cta{grid-column:1/-1}.card[aria-pressed=true]:before,.card.correct:before,.card.wrong:before{font-size:16px;line-height:23px;width:23px;right:6px;top:6px}.key{display:none}.end h2{font-size:47px}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 35 13 22Q14 10 24 11L30 5 38 7 41 13 46 16 39 17Q39 34 22 35L13 43 15 34Z"/><path d="M5 34 26 15 34 19 23 30 14 33M13 30 27 23M21 35 25 41M29 34 32 41M17 41H40"/><circle cx="35" cy="12" r="1.1" fill="currentColor"/></svg>Glass Canary</div>
+<button id="help"><span aria-hidden="true">?</span> How to play</button>
+</div></header>
+<main class="wrap">
+<div class="heading"><div><div class="label">Court exhibits &nbsp; / &nbsp; 1934</div><h1>The <i>Lineup</i></h1></div>
+<div class="stats"><div><div class="label">Round</div><div class="stat"><b id="round">1</b><span> / 3</span></div></div><div><div class="label">Score</div><div class="stat"><b id="score">0</b><span> / 6</span></div></div></div></div>
+<section id="stage" tabindex="-1" aria-label="Witness exercise"><noscript>Enable JavaScript to play this offline memory game.</noscript></section>
+<div class="legend"><span>Glass Canary &nbsp;•&nbsp; Fictional case file</span><span id="keys">Take as long as you need.</span></div>
+<div role="status" id="status" class="sr"></div>
+</main>
+<dialog id="rules" aria-labelledby="rulesHeading"><form method="dialog" class="paper">
+<div class="label">Witness instructions</div><h2 id="rulesHeading">How to play</h2>
+<ol><li>Study the two people in the photographs. There’s no timer.</li><li>Show the lineup. Find both faces among six people. Clothes, hats and spectacles can change.</li><li>Tap a portrait to select it. Tap again to undo. Confirm both choices to see the originals.</li></ol>
+<p>Earn one point per correct face across three rounds. Six points is a perfect record.</p>
+<p class="hint">Use keys 1–6 to toggle portraits. Tab and Enter operate all controls.</p>
+<button class="cta">Got it</button>
+</form></dialog>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const stage=el('stage'), rules=el('rules');
+el('help').onclick=()=>rules.showModal();
+const shuffle=list=>{
+  const a=list.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a;
+};
+const inks=['#253942','#95412e','#35625b','#6c4250','#936426','#435272'];
+const tones=[['#ffdaa0','#dc905e'],['#dc955b','#984b35'],['#aa6340','#71372b'],['#f5bb82','#bb684b']];
+const hairs=['#24252a','#843c22','#d5a047','#6e6051','#482d29'];
+const people=[
+ [0,0,0,0,0,0,'a pencil moustache'],[1,1,1,1,1,1,'freckles'],[2,0,2,2,2,2,'a split eyebrow'],
+ [3,3,3,3,3,3,'a full moustache'],[0,2,1,0,2,4,'a beauty mark'],[2,4,0,1,0,5,'a pointed beard'],
+ [1,0,3,2,1,4,'a beauty mark'],[3,1,2,3,0,1,'freckles'],[0,3,0,2,3,2,'a split eyebrow'],
+ [2,0,1,3,1,0,'a pencil moustache'],[1,4,2,0,3,3,'a full moustache'],[3,2,3,1,2,5,'a pointed beard']
+];
+const scenes=['The rooftop café','The west entrance','The gala balcony'];
+const changes=['Their coats will change.','Their coats and hats will change.','Their coats, hats and spectacles will change.'];
+const hats=['a fedora','a cloche','a flat cap','a bowler'];
+const faces=['a square jaw','a rounded chin','a narrow chin','high cheekbones'];
+const hairNames=['black','auburn','blond','silver','brown'];
+const browNames=['straight brows','arched brows','angled brows','heavy brows'];
+function description(id,look){
+  const [,h,j,b,,,mark]=people[id];
+  return [hairNames[h]+' hair',faces[j],browNames[b],mark,hats[look.hat],look.spec?'round spectacles':'no spectacles'].join(', ');
+}
+let serial=0;
+function portrait(id,look){
+  const [tone,h,j,b,n,m]=people[id], [skin,shade]=tones[tone],hair=hairs[h],coat=inks[look.coat];
+  const uid='p'+(++serial), ink='#1c2427';
+  const jaw=[
+   'M48 91 52 146 69 174 126 176 149 148 152 85',
+   'M47 86Q42 170 99 180Q154 171 153 85',
+   'M53 88 60 145 88 178Q99 186 112 177L142 145 147 84',
+   'M46 86 44 124 59 138 69 163 99 179 131 166 142 140 156 125 153 88'
+  ][j]+' Q138 37 96 41Q57 42 48 91Z';
+  const brows=['M58 103 85 100 87 104 59 107Z','M57 104Q67 91 87 101L84 104Q69 98 57 104Z','M57 96 86 104 85 108 60 103Z','M55 103 63 95 89 99 86 106 64 102Z'];
+  const nose=['M97 111 88 136 101 140 109 137','M97 115 94 130Q84 137 99 139L107 137','M99 110 86 138 105 137','M95 115 92 130Q81 136 92 140L108 139Q116 135 107 132'];
+  const feature=[
+   '<path d="M75 151Q85 142 99 146Q112 142 125 151L100 148Z"/>',
+   '<path d="M60 129h1m8 4h1m6-6h1m-15 10h1m71-8h1m-8 5h1m12 2h1m-17-10h1" stroke="#874127" stroke-width="3.7"/>',
+   '<path d="M73 94 68 108" stroke="'+skin+'" stroke-width="4"/>',
+   '<path d="M99 145Q85 140 78 149Q72 156 64 151Q73 167 99 153Q125 166 135 150Q125 157 119 148Q112 141 99 145Z"/>',
+   '<circle cx="131" cy="143" r="2.6"/><path d="M86 154 98 149 104 150 115 153Q100 166 86 154" fill="#9d3528" stroke-width="1.5"/>',
+   '<path d="M72 158Q86 171 98 163Q112 169 126 158L117 177 98 193 81 177Z"/><path d="M93 170 98 182M105 170 103 177" fill="none" stroke="#f4b271" stroke-width="1.5"/>'
+  ][m];
+  const hat=[
+   '<path d="M42 70 58 22Q63 16 89 25L130 19Q139 19 143 28L156 68Z"/><path d="M48 53Q111 62 151 47L156 66 44 73Z" fill="#242329"/><path d="M13 78Q12 66 48 64Q121 69 186 49Q189 62 172 68Q97 93 13 78Z"/>',
+   '<path d="M33 87Q30 19 84 15Q153 5 166 78L157 96Q106 54 33 87Z"/><path d="M32 76Q95 45 166 72L175 97Q101 60 24 94Z" fill="#332932"/><path d="M48 65 34 40 56 47 64 69 50 83 32 73Z" fill="#ebbb6b"/><circle cx="51" cy="65" r="7" fill="#9d3e2e"/>',
+   '<path d="M33 74Q23 50 57 37L119 20Q149 20 174 64L166 84 62 83Z"/><path d="M155 59Q100 76 41 67L14 76Q30 99 155 72Z" fill="#263134"/><path d="M116 24Q80 41 77 68M119 25Q141 44 144 62" fill="none" stroke="#f3d09a" stroke-width="1.5"/>',
+   '<path d="M42 71Q40 13 94 12Q151 7 156 68Z"/><path d="M44 50Q89 61 153 48L156 69 40 73Z" fill="#27242a"/><path d="M17 59Q53 80 181 56Q185 77 157 79Q78 96 31 79Z"/>'
+  ][look.hat];
+  const eye='<path d="'+brows[b]+'" fill="'+hair+'" stroke-width="1.5"/><path d="M59 114Q72 104 86 113Q74 122 59 114" fill="#ffefca" stroke-width="2"/><circle cx="74" cy="113" r="4.3" fill="'+ink+'" stroke="none"/><circle cx="75" cy="112" r="1.2" fill="#fff1ce" stroke="none"/><path d="M62 121 77 123" stroke="'+shade+'" stroke-width="2"/>';
+  return `<svg viewBox="0 0 200 245" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs><pattern id="${uid}d" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><circle cx="1" cy="1" r=".92" fill="#202226"/></pattern><clipPath id="${uid}j"><path d="${jaw}"/></clipPath></defs>
+  <rect width="200" height="245" fill="#c6bc9d"/><path d="M0 0H142L0 177Z" fill="#ede0ba"/><path d="M200 25 24 245H200Z" fill="#a29f89"/>
+  <path d="M0 37H200M0 80H200M0 123H200M0 166H200M0 209H200" stroke="#4e594d" opacity=".55" stroke-width="1.6"/>
+  <path d="M0 26H16M0 48H16M0 59H24M0 70H16M0 91H16M0 102H24M0 113H16M0 134H16M0 145H24M0 156H16M0 177H16M0 188H24" stroke="#565b50" stroke-width="2"/>
+  <g stroke="${ink}" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M39 98Q20 61 60 44L141 43Q175 62 160 112L150 143 50 148Z" fill="${hair}"/>
+  <path d="M-5 251 4 222Q7 205 36 198L74 179 127 177 171 199Q198 205 206 249Z" fill="${coat}"/>
+  <path d="M120 185 157 197 149 212 172 219 153 247H92Z" fill="#111e25" opacity=".55"/>
+  <path d="M69 146 70 186 99 215 131 183 128 144Z" fill="${shade}"/>
+  <path d="M70 154 74 179 103 196 127 182 128 151Z" fill="#47292a" opacity=".7" stroke="none"/>
+  <path d="M70 173 100 202 130 173 145 190 118 249H82L54 191Z" fill="#f3e4be"/>
+  <path d="M87 201 112 201 105 218 114 247H86L94 219Z" fill="#ab3c29"/>
+  <path d="M70 174 99 202 80 216 55 189ZM130 174 100 202 119 216 145 189Z" fill="#fff1c8"/>
+  <path d="M66 176 88 247 37 218 51 210 32 201ZM133 176 112 247 165 217 151 209 170 200Z" fill="${coat}"/>
+  <path d="M48 203 59 206M152 201 141 205M34 225 65 244" stroke="#f6dfad" opacity=".6" stroke-width="1.5"/>
+  <path d="M55 114Q31 95 37 123Q41 140 57 139M145 113Q170 95 163 123Q159 140 143 139" fill="${shade}"/>
+  <path d="${jaw}" fill="${skin}"/>
+  <g clip-path="url(#${uid}j)" stroke="none">
+  <path d="M102 57 172 65 164 180 89 187 116 159 137 126 129 103 100 94 59 98 39 76Z" fill="${shade}"/>
+  <path d="M135 105 128 133 102 178 165 174 169 89Z" fill="url(#${uid}d)" opacity=".55"/>
+  <path d="M45 75 110 85 82 96 55 96 45 124Z" fill="${shade}"/>
+  <path d="M97 114 115 133 101 140 90 136Z" fill="${shade}"/>
+  </g>
+  <path fill="${hair}" d="M45 111 40 73 59 57 144 55 161 82 149 116 139 85Q114 84 96 73Q76 96 57 92L51 113Z"/>
+  <path d="M54 83Q75 86 88 74M115 73 138 80" stroke="#fff0b0" stroke-width="2" opacity=".48" fill="none"/>
+  <g fill="${coat}">${hat}</g>
+  <g fill="none">${eye}<g transform="translate(200 0) scale(-1 1)">${eye}</g>
+  <path d="${nose[n]}" stroke-width="2.4"/><path d="M85 154Q99 ${b===1?160:151} 114 154M94 162H105" stroke-width="2.3"/></g>
+  <g fill="${hair}" stroke-width="2">${feature}</g>
+  ${look.spec?'<g fill="#e2ecec" fill-opacity=".09" stroke-width="3.6"><circle cx="73" cy="115" r="18"/><circle cx="127" cy="115" r="18"/><path d="M91 113Q100 107 109 113M55 111 42 108M145 111 158 108" fill="none"/></g>':''}
+  </g><rect width="200" height="245" fill="url(#${uid}d)" opacity=".095"/></svg>`;
+}
+let round,score,results,targets,options,before,after,selected,phase,deck;
+function show(html,keys,focus=true){
+  stage.innerHTML=html;
+  el('keys').textContent=keys;
+  el('score').textContent=score;
+  el('round').textContent=round+1;
+  el('status').textContent='';
+  if(focus){stage.focus({preventScroll:true});window.scrollTo(0,0)}
+}
+function start(focus=true){
+  deck=shuffle(people.map((_,i)=>i));round=score=0;results=[];study(focus);
+}
+function study(focus=true){
+  phase='study';selected=new Set();
+  targets=deck.slice(round*2,round*2+2);
+  options=shuffle([...targets,...shuffle(deck.filter(id=>!targets.includes(id))).slice(0,4)]);
+  before={};after={};
+  const coats=shuffle([0,1,2,3,4,5]),caps=shuffle([0,1,2,3,round,(round+1)%4]);
+  options.forEach((id,i)=>{
+    const coat=coats[i],hat=caps[i],spec=i%2===0;
+    after[id]={coat,hat,spec};
+    before[id]={coat:(coat+3)%6,hat:round?(hat+1+round)%4:hat,spec:round===2?!spec:spec};
+  });
+  const pics=targets.map((id,i)=>`<figure class="photo"><div role="img" aria-label="${description(id,before[id])}">${portrait(id,before[id])}</div><figcaption>Plate ${round+1}${i?'B':'A'}</figcaption></figure>`).join('');
+  show(`<div class="step">01 &nbsp; Study the photographs</div><div class="study">${pics}<article class="paper"><div class="label">Witness file &nbsp; / &nbsp; 0${round+1}</div><h2>${scenes[round]}</h2><p>Remember these two faces. When the photographs are put away, pick both people from a lineup of six.</p><p class="hint"><strong>${changes[round]}</strong> Look closely at their brows, chins and facial marks.</p><button class="cta" id="go">Show lineup</button></article></div>`,'No timer • One point per correct face',focus);
+  el('go').onclick=lineup;
+}
+function lineup(){
+  phase='choose';
+  const cards=options.map((id,i)=>`<button class="card" type="button" aria-pressed="false" aria-label="Number ${i+1}, ${description(id,after[id])}">${portrait(id,after[id])}<span class="plate">No. 0${i+1}</span></button>`).join('');
+  show(`<div class="step">02 &nbsp; Identify the pair</div><h2 class="question">Who was at ${scenes[round].toLowerCase()}?</h2><div class="lineup">${cards}</div><div class="actions" id="actions"><div><div class="selection" id="count" aria-live="polite">0 of 2 selected</div><span class="note" id="tip">Pick two faces</span></div><button id="confirm" class="cta" disabled>Confirm pair</button></div>`,'Tap again to undo • Keys 1–6');
+  stage.querySelectorAll('.card').forEach((button,i)=>button.onclick=()=>toggle(i));
+  el('confirm').onclick=check;
+}
+function toggle(i){
+  if(phase!=='choose')return;
+  if(selected.has(i))selected.delete(i);
+  else if(selected.size<2)selected.add(i);
+  else{el('status').textContent='Two already selected. Deselect one first.';return}
+  stage.querySelectorAll('.card')[i].setAttribute('aria-pressed',String(selected.has(i)));
+  el('count').textContent=selected.size+' of 2 selected';
+  el('tip').textContent=selected.size===2?'Deselect to swap':'Pick '+(selected.size?'one more face':'two faces');
+  el('confirm').disabled=selected.size!==2;
+}
+function check(){
+  if(phase!=='choose'||selected.size!==2)return;
+  phase='review';
+  const answers=targets.map(id=>options.indexOf(id)),points=answers.filter(i=>selected.has(i)).length;
+  results.push(points);score+=points;el('score').textContent=score;
+  stage.querySelectorAll('.card').forEach((button,i)=>{
+    const hit=answers.includes(i),picked=selected.has(i);
+    const label=hit?(picked?'Correct':'Missed'):(picked?'Incorrect':'');
+    if(hit||picked)button.classList.add(hit?'correct':'wrong');
+    button.disabled=true;button.removeAttribute('aria-pressed');
+    button.querySelector('.plate').textContent=(i+1)+' · '+(label||'Other');
+    button.setAttribute('aria-label','Number '+(i+1)+', '+(label||'other'));
+  });
+  const msg=['Neither matched','One match','Both matched'][points]+' · +'+points;
+  const explanation='The originals were numbers '+(answers[0]+1)+' and '+(answers[1]+1)+'.';
+  el('actions').className='review';
+  el('actions').innerHTML=`<div class="proofs" aria-hidden="true">${targets.map((id,i)=>'<div>'+portrait(id,before[id])+'No. '+(answers[i]+1)+'</div>').join('')}</div><div><h2>${msg}</h2><p>${explanation}</p></div><button class="cta" id="next">${round===2?'See result':'Next round'}</button>`;
+  el('keys').textContent='Original photographs shown for comparison';
+  el('status').textContent=msg+'. '+explanation;
+  el('next').onclick=()=>{if(round===2)finish();else{round++;study()}};
+  el('next').focus({preventScroll:true});
+}
+function finish(){
+  phase='done';
+  const verdict=score===6?'A perfect record.':score>=4?'A keen eye.':score>=2?'A few familiar faces.':'A tricky lineup.';
+  show(`<div class="step">Witness record &nbsp; / &nbsp; Complete</div><article class="paper end"><div class="label">Final score &nbsp; • &nbsp; ${score} of 6</div><h2>${verdict}</h2><p>You identified ${score} of the six people in the case photographs.</p><div class="ledger">${results.map((points,i)=>'<div><span class="label">Round '+(i+1)+'</span><b>'+points+' / 2</b></div>').join('')}</div><button class="cta" id="again">Play again</button></article>`,'A new shuffle every game');
+  el('again').onclick=()=>start();
+}
+document.addEventListener('keydown',e=>{
+  if(phase==='choose'&&!rules.open&&!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-6]$/.test(e.key)){
+    e.preventDefault();toggle(Number(e.key)-1);
+  }
+});
+start(false);
+</script>
+</body>
+</html>

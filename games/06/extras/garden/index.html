@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#244b4b">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Keepsake Printer · OS 2087</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="ink.js"></script>
+  <script defer src="studio.js"></script>
+</head>
+<body>
+  <main class="machine" aria-labelledby="name">
+    <header class="bar">
+      <div class="brand">
+        <img src="mark.svg" width="56" height="56" alt="">
+        <div>
+          <h1 id="name">Keepsake Printer</h1>
+          <p>Nell’s studio <b>·</b> Flat 4C <b>·</b> 2087</p>
+        </div>
+      </div>
+      <nav class="selector" aria-label="Studio mode">
+        <button id="restore" aria-pressed="true"><span data-icon="archive"></span>Restore</button>
+        <button id="create" aria-pressed="false"><span data-icon="pen"></span>Create</button>
+      </nav>
+      <div class="tools">
+        <button class="round" id="sound" aria-label="Sound" aria-pressed="false" title="Turn sound on"><span data-icon="quiet"></span></button>
+        <button class="round" id="restart" aria-label="Restart" title="Restart"><span data-icon="restart"></span></button>
+        <button class="round" id="help" aria-label="How to play" title="How to play"><span data-icon="help"></span></button>
+      </div>
+    </header>
+    <div class="workbench">
+      <section class="left" aria-label="Postcard and memory">
+        <div class="platen" id="platen">
+          <div class="track" aria-hidden="true"><i></i><i></i></div>
+          <div class="paper" id="paper">
+            <canvas width="1600" height="1000" id="print" role="img" aria-label="Current postcard"></canvas>
+          </div>
+          <div class="monitor">
+            <div class="status" id="status" role="status" aria-atomic="true">Match all four layers to Nell’s note.</div>
+            <div id="progress"><span id="count">0 / 4</span> <span>restored</span></div>
+          </div>
+        </div>
+        <section class="memo" id="memo" aria-labelledby="memoTitle">
+          <button id="hint" title="Ask Pip for a hint" aria-label="Ask Pip for a hint">
+            <canvas width="198" height="202" aria-hidden="true" id="pip"></canvas>
+            <span>Hint</span>
+          </button>
+          <div class="words" aria-live="polite" aria-atomic="true">
+            <h2 id="memoTitle">Nell’s note <span id="counter"></span><span id="solved" hidden>Restored</span></h2>
+            <p id="clue"></p>
+          </div>
+          <div class="pager">
+            <button id="prev" class="key" title="Previous memory" aria-label="Previous memory"><span data-icon="prev"></span></button>
+            <button id="next" class="key" title="Next memory" aria-label="Next memory"><span data-icon="next"></span></button>
+          </div>
+        </section>
+        <section id="editor" class="memo" hidden aria-label="Personalise the postcard">
+          <div>
+            <label for="caption">Your caption</label>
+            <input id="caption" maxlength="32" value="A little piece of home" autocomplete="off" placeholder="Write on the front…">
+          </div>
+          <div class="editTools">
+            <button id="shuffle" class="key" title="Mix the scene, light and stamp"><span data-icon="shuffle"></span>Mix</button>
+            <button id="homeStamp" class="key" title="Return stamp to its starting position" aria-label="Reset stamp position"><span data-icon="target"></span></button>
+          </div>
+        </section>
+      </section>
+      <section class="panel" aria-label="Print layers">
+        <div class="layer" id="scene">
+          <div class="label"><h2><span data-icon="scene"></span>Scene</h2><span class="value" id="sceneValue"></span></div>
+          <div class="choices" role="group" aria-label="Scene"></div>
+        </div>
+        <div class="layer" id="light">
+          <div class="label"><h2><span data-icon="sun"></span>Light</h2><span class="value" id="lightValue"></span></div>
+          <div class="choices" role="group" aria-label="Light"></div>
+        </div>
+        <div class="layer" id="stamp">
+          <div class="label"><h2><span data-icon="stamp"></span>Stamp</h2><span class="value" id="stampValue"></span></div>
+          <div class="choices" role="group" aria-label="Stamp"></div>
+        </div>
+        <div class="layer date" id="date">
+          <div class="label"><h2><span data-icon="calendar"></span><label for="ownDate">Postmark</label></h2><span class="value" id="dateValue"></span></div>
+          <div class="dial" id="dial" role="group" aria-label="Postmark date">
+            <button class="key" id="datePrev" aria-label="Earlier date" title="Earlier date"><span data-icon="prev"></span></button>
+            <output id="dateDisplay"></output>
+            <button class="key" id="dateNext" aria-label="Later date" title="Later date"><span data-icon="next"></span></button>
+          </div>
+          <input type="date" id="ownDate" min="0001-01-01" max="9999-12-31" required hidden>
+        </div>
+        <button class="action" id="action"><span data-icon="printer"></span><span id="actionText">Print postcard</span></button>
+      </section>
+    </div>
+    <div class="base" aria-hidden="true"><i></i><b></b><span></span><i></i></div>
+    <noscript>Enable JavaScript to use Nell’s offline print studio.</noscript>
+  </main>
+  <dialog id="guide" aria-labelledby="guideHeading">
+    <button class="round close" aria-label="Close guide"><span data-icon="close"></span></button>
+    <p class="eyebrow">Cable House · Merrow Basin · October 2087</p>
+    <h2 id="guideHeading">Nell’s print studio</h2>
+    <p>Nell Vey is an acoustic engineer in Merrow Basin. In the evenings she makes postcards for her brother Milo. Four prints are missing, but she left notes beside the printer.</p>
+    <h3>Restore the four prints</h3>
+    <p>Read the note below the picture. Choose a scene, light, stamp and date, then press <strong>Print postcard</strong>. A match brings back a missing detail in the picture. Tap Pip for a hint or use the arrows beside the note to try another memory.</p>
+    <h3>Make one of your own</h3>
+    <p>Choose <strong>Create</strong> at any time. Write a caption, pick a date and drag or tap to place your stamp. Use <strong>Save PNG</strong> to keep a 1600 × 1000 print. Closing this page clears the studio.</p>
+    <p class="fine">Use Tab to move, Enter or Space to choose, and the arrow keys to change a layer or move the stamp. Escape closes a window.</p>
+    <button class="action close">Back to the printer</button>
+  </dialog>
+  <dialog id="resetDialog" aria-labelledby="resetHeading">
+    <h2 id="resetHeading">Restart the printer?</h2>
+    <p>Clear the four memories and your current design. Any PNGs you’ve saved will stay on your device.</p>
+    <div class="dialogActions">
+      <button class="key close" autofocus>Keep working</button>
+      <button class="action" id="clear"><span data-icon="restart"></span>Restart</button>
+    </div>
+  </dialog>
+  <dialog id="reveal" aria-labelledby="revealHeading">
+    <button class="round close" aria-label="Close postcard"><span data-icon="close"></span></button>
+    <p class="eyebrow" id="completion"></p>
+    <h2 id="revealHeading"></h2>
+    <canvas id="finished" width="1600" height="1000" role="img" aria-label="Restored postcard"></canvas>
+    <p id="letter"></p>
+    <div class="dialogActions">
+      <button id="savePrint" class="key"><span data-icon="save"></span>Save PNG</button>
+      <button class="action" id="advance"><span id="advanceText">Next note</span><span data-icon="next"></span></button>
+    </div>
+  </dialog>
+</body>
+</html>

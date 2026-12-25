@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The Missing Eleven · Rookfield Sticker Album</title>
+<meta name="description" content="Rebuild the eleven who won Rookfield's first cup by matching old football stickers to clues on a dog-eared team sheet.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#2a2a27;background:#25343b;font:16px/1.45 Georgia,serif}main{max-width:1130px;margin:18px auto;background:#f4dfb6;padding:24px 34px 32px;border:6px solid #ac4938;outline:1px solid #542e24;box-shadow:0 12px 28px #101f22aa}header{display:flex;align-items:end;justify-content:space-between;border-bottom:3px double;padding:0 0 16px;gap:14px}small,.tag,button{font:700 12px/1.35 'Courier New',monospace;text-transform:uppercase;letter-spacing:1px}small,.tag{color:#973f32}h1{font:normal clamp(38px,6vw,72px)/1 Impact,'Arial Narrow',sans-serif;letter-spacing:1px;margin:6px 0;color:#ab4632;text-transform:uppercase}p{margin:4px 0 12px}button{cursor:pointer;background:#ffedc8;color:inherit;border:1px solid #867050;border-radius:3px;padding:10px}button:hover,button:focus-visible{outline:2px solid #b74937;outline-offset:2px}button:disabled{opacity:.5;cursor:default}#counter{font:normal 34px Impact,sans-serif;white-space:nowrap}.spread{display:grid;grid-template-columns:1.04fr 1fr;gap:28px;padding-top:18px}#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-content:start}.card{padding:5px;border:0;background:#fff8df;box-shadow:1px 3px 4px #47332344;letter-spacing:0;font:700 13px/1.2 Arial,sans-serif;text-transform:none;min-width:0}.card svg{width:100%;display:block;margin-bottom:5px}.card.active{outline:4px solid #ab4632;transform:rotate(-2deg)}.card:nth-child(5n){transform:rotate(1.5deg)}.card.taken{filter:grayscale(.85);opacity:.65}.card b{display:block;color:#a84031;font:700 10px 'Courier New';letter-spacing:.7px;margin:3px 0}.right{border-left:1px dashed #9d7d54;padding-left:22px}#clue{font-style:italic;min-height:77px;background:#ffeec9;padding:12px;border-left:4px solid #b74937;margin-bottom:12px}.slot{width:100%;display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:6px;border:0;border-bottom:1px dashed #ae8b63;background:transparent;text-align:left;padding:9px 5px;text-transform:none;font:15px Georgia;letter-spacing:0}.slot b{font:700 12px monospace;color:#ab4632}.slot em{color:#40685b;font-weight:bold}.correct{background:#a5c5a178}.wrong{background:#da806173}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:17px 0}.actions button:first-child{background:#a14332;color:#fff4d5}.win{font:22px Georgia;color:#37594a;padding:14px;background:#d6e1ab}#result{min-height:26px;font-weight:bold}.nav{color:inherit;font:700 13px monospace}footer{margin-top:20px;padding-top:14px;border-top:2px solid #94452e;display:flex;justify-content:space-between}
+@media(max-width:780px){main{margin:0;padding:16px}.spread{grid-template-columns:1fr;gap:12px}#cards{grid-template-columns:repeat(4,1fr);gap:7px}.card{font-size:11px;padding:3px}.right{padding-left:0;border:0}header{align-items:center}.card svg{height:clamp(54px,16vw,96px);object-fit:contain}.card b{font-size:9px}#counter{font-size:25px}#clue{min-height:0;position:sticky;top:0;z-index:5}.slot{font-size:13px}}
+</style>
+</head>
+<body><main>
+<header><div><small>Rookfield Athletic Society · 1974 Cup Special</small><h1>The missing eleven</h1></div><div id="counter"></div></header>
+<p>Someone tipped the stickers out of the team album. Pick a portrait, read the note on its back, then choose a line on the team sheet. One player was a substitute.</p>
+<div class="spread"><section id="cards" aria-label="Player stickers"></section><section class="right"><div id="clue" aria-live="polite"></div><div id="slots"></div><div class="actions"><button id="check">Check XI</button><button id="hint">Clue</button><button id="album">Stickers ↑</button><button id="clear">Start over</button></div><div id="result" aria-live="polite"></div></section></div>
+<footer><a href="../../index.html" class="nav">← Rookfield FC</a><small>Price 8p · No. 37</small></footer></main>
+<script>
+'use strict';
+const cards=[
+ ['Walt Clegg','The postman','“The manager told me to make every delivery count. I threw it past halfway from my own box.”','Keeper with the long throw'],
+ ['Gil Santos','The barber','“Their winger had a free haircut riding on beating me down the right. He paid up on Monday.”','Right back, won a bet'],
+ ['Sid Broom','The ferryman','“Left foot only, even when I pulled the cord on the boat. I kept our left flank dry.”','Left back from the river'],
+ ['Ike Dove','The conductor','“From the middle I called the stops, set the tempo and collected a yellow for dissent.”','Midfield, booked for talking'],
+ ['Eddie Watts','The electrician','“I was last man when the floodlights went. They put my ladder by the centre circle.”','Sweeper under the lights'],
+ ['Bo Webb','The roofer','“Nobody beat me in the air. When the whistle went I looked up to check the slate.”','Centre half, headed clear'],
+ ['Amir Jamil','The tailor','“I measured every cross from the right in inches. That last one landed straight on our captain.”','Right wing, made the winner'],
+ ['Don Finch','The baker','“Up at three. I ran from box to box with flour in the seams of my shorts.”','Midfield, first to wake'],
+ ['Hugh Gale','The skipper','“One cross, one header. They gave me the cup and I took it home to the twins.”','Captain, scored the winner'],
+ ['Rex Sumner','The locksmith','“I played just behind the captain. Split their defence wide open with a backheel.”','Inside forward, made space'],
+ ['Len Ito','The illustrator','“I painted a line down the left in muddy boots. The programme cover was my work too.”','Left wing, drew the cover'],
+ ['Paz Lane','The apprentice','“They gave me the spare shirt. It never came off the peg, but I still got a medal.”','Unused substitute']
+];
+const $=id=>document.getElementById(id);
+let selected=7,slots=Array(11).fill(null),checked=false,confirming=false;
+try{const data=JSON.parse(localStorage.getItem('rookfield.album.v1'));if(Array.isArray(data)&&data.length===11&&data.every(i=>i===null||Number.isInteger(i)&&cards[i]))slots=data}catch{}
+function portrait(i){
+ const skin=['#de9d6f','#aa6e4a','#f0b37b','#93523b','#eab582'][i%5];
+ const hair=['#713e30','#392a2c','#a05a2e','#201f28'][i%4];
+ const ink='#28363f',kit=['#dc9e33','#913f30','#317375'][i%3];
+ return `<svg viewBox="0 0 96 101" aria-hidden="true">
+ <rect width="96" height="101" fill="${['#759b95','#d6946b','#748999','#ad6957'][i%4]}"/>
+ <path d="M0 21L96 0v12L0 33ZM0 42l96-21v5L0 47Z" fill="#fff4cc" opacity=".22"/>
+ <path d="M0 101v-8Q8 76 48 73Q83 75 96 91v10Z" fill="${kit}"/>
+ <path d="M9 101l8-21 7-2-3 23M75 101l-3-23 7 3 8 20" fill="#fff3c8"/>
+ <path d="M30 74l18 24 18-24-9-3H39Z" fill="${ink}"/>
+ <path d="M37 60h22v16L48 86 37 76Z" fill="${skin}"/>
+ <ellipse cx="48" cy="37" rx="${23+i%4}" ry="30" fill="${hair}"/>
+ <path d="M27 27Q48 ${7+i%4*3} 69 26V50L64 66 54 74H42L31 66 27 51Z" fill="${skin}"/>
+ <path d="M27 22Q51 ${10+i%6} 69 25L67 41 61 24Q49 36 33 29L28 42Z" fill="${hair}"/>
+ <path d="M32 40l10 1M54 41l10-1" stroke="${hair}" stroke-width="3"/>
+ <path d="M37 44v4m22-4v4" stroke="${ink}" stroke-width="4"/>
+ <path d="M48 44l-3 10h6" fill="none" stroke="#965241" stroke-width="2"/>
+ <path d="M40 61q8 ${i%3*3} 16 0" fill="none" stroke="#793e36" stroke-width="2"/>
+ ${i%3===0?`<path d="M33 62q4-9 15-6 10-3 15 6l-15-3Z" fill="${hair}"/>`:''}
+ ${i%4===2?`<path d="M25 25Q25 1 43 7Q56 0 69 13L74 28Q63 20 57 29T39 27T25 25Z" fill="${hair}"/>`:''}
+ <circle cx="65" cy="92" r="5" fill="#ffda79"/></svg>`
+}
+function render(){
+ const previous=document.activeElement, key=previous?.dataset.card!==undefined?'card':previous?.dataset.slot!==undefined?'slot':null;
+ const count=slots.filter(i=>i!==null).length,score=slots.filter((i,j)=>i===j).length;
+ $('counter').textContent=count+' / 11';
+ $('cards').innerHTML=[7,4,0,9,3,11,8,2,10,5,1,6].map(i=>`<button class="card ${selected===i?'active':''} ${slots.includes(i)?'taken':''}" data-card="${i}" aria-pressed="${selected===i}">${portrait(i)}${cards[i][0]}<b>${slots.includes(i)?'Shirt '+(slots.indexOf(i)+1):cards[i][1]}</b></button>`).join('');
+ $('clue').innerHTML='<b>'+cards[selected][0]+' · '+cards[selected][1]+'</b><br>'+cards[selected][2];
+ $('slots').innerHTML=slots.map((p,j)=>`<button class="slot ${checked&&p!==null?p===j?'correct':'wrong':''}" data-slot="${j}"><b>${j+1}</b><span>${cards[j][3]}</span><em>${p===null?'＋':(checked?(p===j?'✓ ':'× '):'')+cards[p][0]}</em></button>`).join('');
+ $('result').textContent=checked?(score===11?'Cup winners! The team sheet is complete. A medal goes to the substitute, too.':score+' correct. Click a sticker and a line to move it. Click its current line to remove it.'):'';
+ $('result').className=score===11&&checked?'win':'';
+ $('clear').textContent=confirming?'Confirm reset':'Start over';
+ if(key)document.querySelector('[data-'+key+'="'+previous.dataset[key]+'"]')?.focus({preventScroll:true});
+ try{localStorage.setItem('rookfield.album.v1',JSON.stringify(slots))}catch{}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='clear'&&!confirming){confirming=true;render();return}
+ confirming=false;
+ if(b.id==='clear'){slots.fill(null);checked=false}
+ if(b.id==='album'){$('cards').scrollIntoView({block:'start'});$('cards').querySelector('.active')?.focus({preventScroll:true});return}
+ if(b.id==='check')checked=true;
+ if(b.id==='hint'){
+   const j=slots.findIndex((v,i)=>v!==i);
+   if(j===-1){checked=true;render();return}
+   selected=j;render();$('result').textContent='Look at shirt '+(j+1)+' and the note from '+cards[j][0]+'.';return
+ }
+ if(b.dataset.card!==undefined){
+   selected=+b.dataset.card;
+   if(innerWidth<780)$('clue').scrollIntoView({block:'start'});
+ }
+ if(b.dataset.slot!==undefined){
+   const j=+b.dataset.slot,k=slots.indexOf(selected);
+   if(j===k)slots[j]=null;
+   else{if(k>=0)slots[k]=slots[j];slots[j]=selected}
+   checked=slots.every((n,i)=>n===i)
+ }
+ render()
+});
+render();
+</script></body></html>

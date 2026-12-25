@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#081923">
+<title>Ice Pilot — A Sea Rescue Puzzle · The Long Winter</title>
+<meta name="description" content="Pilot a skiff through six frozen bays in The Long Winter. Slide between ice floes, rescue stranded sailors and guide everyone home to the lighthouse.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#091d29;--paper:#f5efdd;--gold:#ffbf69;--mint:#9edfd5;--quiet:#a3bec3;--line:#b6dfdc36;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{margin:0;color:var(--paper);font:16px/1.5 system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse at 30% 45%,#12394a 0,transparent 58%),linear-gradient(130deg,#081e2b,#081923 80%);min-height:100vh;min-height:100svh}
+button,a{color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{background:none;border:0;padding:0}
+button:disabled{opacity:.39;cursor:default}
+a{text-decoration:none}
+button:focus-visible,a:focus-visible,#chart:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.icon{display:inline-block;vertical-align:middle;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.top,main{width:min(1140px,92%);margin:auto}
+.top,.row,.actions,.tools,.course,.back,.stat,.intro,.top button,.legend,.status{display:flex;align-items:center}
+.top{justify-content:space-between;height:78px;border-bottom:1px solid var(--line)}
+.back,.eyebrow,.stat small,.kicker,.legend,.tag{font:600 11px/1.4 var(--mono);letter-spacing:.17em;text-transform:uppercase}
+.back{gap:13px;font-size:12px;color:#e3eeee}
+.top button,.tools{gap:9px}
+.top button{padding:10px;font-size:14px;color:#c4d9d9}
+.top button:last-child{padding-right:0}
+.top button:hover,.back:hover,.course:hover,.hint:hover{color:var(--gold)}
+.tools{gap:17px}
+main{display:grid;grid-template-columns:minmax(0,min(62vw,calc(100svh - 137px),695px)) minmax(290px,340px);justify-content:center;align-items:center;gap:clamp(34px,6vw,92px);padding:30px 0}
+.map{position:relative;min-width:0}
+#chart{display:block;width:100%;aspect-ratio:1;touch-action:none;cursor:crosshair;outline:none;border-radius:5px;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 14px 26px #0004)}
+.eyebrow,.kicker{color:var(--gold)}
+.intro{gap:12px}
+.intro:after{content:"";height:1px;background:linear-gradient(90deg,#ffbf6988,transparent);flex:1}
+h1,h2,.course strong,.stat b{font-family:Georgia,'Times New Roman',serif;font-weight:400;margin:0}
+h1{font-size:clamp(63px,6.6vw,88px);line-height:1.1;letter-spacing:-.06em;margin:10px 0 16px}
+h1 i{font-weight:400;color:#c4e7df}
+p{margin:0;color:#c2d7d9}
+.description{font-size:16px;line-height:1.65}
+.course{gap:15px;width:100%;text-align:left;border-top:1px solid var(--line);margin:26px 0 0;padding:22px 0 15px}
+.course strong{font-size:25px;line-height:1.28;display:block;margin-top:3px}
+.course .icon{margin-left:auto;color:var(--mint)}
+.kicker{font-size:10px;display:block}
+.progress{display:flex;gap:6px;margin-bottom:22px}
+.progress span{height:3px;border-radius:2px;background:#32515b;flex:1}
+.progress .won{background:var(--mint)}
+.progress .here{background:var(--gold)}
+.stats{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;border-bottom:1px solid var(--line);padding-bottom:19px}
+.stat{gap:11px}
+.stat+.stat{padding-left:22px;border-left:1px solid var(--line)}
+.stat small{display:block;font-size:10px;color:var(--quiet);letter-spacing:.12em}
+.stat b{font-size:29px;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat .icon{color:var(--mint);width:29px;height:29px;stroke-width:1.3}
+.stat:first-child .icon{color:var(--gold)}
+.status{font-size:14px;min-height:65px;line-height:1.4;gap:9px;color:var(--mint);padding:9px 0}
+.status .icon{width:17px}
+.status.alert{color:var(--gold)}
+.actions{gap:9px}
+.soft,.primary,.hint,.close{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:550;min-height:44px;border-radius:7px}
+.soft,.close{border:1px solid #93c9cf50;background:#a5dce609}
+.soft{flex:1;padding:0 10px}
+.soft:enabled:hover,.close:hover,.route:hover{background:#9cd8d81c;border-color:#94c8c8}
+.hint{color:var(--gold);padding:0 5px 0 10px}
+.legend{gap:7px;font-size:10px;letter-spacing:.055em;text-transform:none;color:var(--quiet);margin-top:24px}
+.keys{display:flex;gap:4px}
+kbd{font:16px/25px system-ui;text-align:center;background:#113140;border:1px solid #9edfd540;border-bottom-width:2px;border-radius:4px;width:26px;color:#e0eae7}
+dialog{background:linear-gradient(155deg,#123746,#091f2c);color:var(--paper);width:min(410px,92vw);padding:32px;border:1px solid #84b2b5;border-radius:14px;box-shadow:0 28px 100px #0009;max-height:92svh}
+dialog::backdrop{background:#031019bb;backdrop-filter:blur(4px)}
+.close{position:absolute;right:17px;top:17px;width:35px;min-height:35px;border-radius:50%}
+h2{font-size:37px;line-height:1.16;letter-spacing:-.035em;margin:14px 0 18px}
+dialog p{font-size:15px;margin-bottom:15px}
+.primary{color:#102632;background:var(--gold);width:100%;margin-top:14px;min-height:49px}
+.primary:hover{background:#ffd597}
+.route{display:flex;align-items:center;gap:13px;width:100%;padding:14px 8px;border-top:1px solid var(--line);font-size:16px}
+.route span{font:12px var(--mono);color:var(--mint)}
+.route span:last-child{margin-left:auto}
+.route.selected{color:var(--gold)}
+.result{text-align:center}
+.result>.icon{width:53px;height:53px;color:var(--gold);margin:5px 0 18px;stroke-width:1}
+.result .hint{margin-top:8px}
+.bob{animation:bob 3s ease-in-out infinite}
+.beacon{animation:light 3.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3.5px)}}
+@keyframes light{50%{opacity:.46}}
+@media(max-height:750px) and (min-width:801px){
+.top{height:58px}main{padding:19px 0;grid-template-columns:minmax(0,min(58vw,calc(100svh - 98px))) minmax(290px,320px)}
+h1{font-size:61px;margin:6px 0 10px}.description{font-size:15px}.course{margin-top:17px;padding:12px 0}.progress{margin-bottom:14px}.stats{padding-bottom:12px}.status{min-height:56px}.legend{margin-top:16px}
+}
+@media(max-width:800px){
+.top{height:57px;width:min(94%,570px)}.tools{gap:5px}.top button{font-size:13px}.back{font-size:10px;gap:7px}
+main{display:flex;flex-direction:column;gap:0;align-items:stretch;width:min(96%,560px);padding:12px 0 24px}
+aside{display:contents}.heading{order:1;padding:0 10px}.course{order:2}.map{order:4}.progress{order:3}.stats{order:5}.status{order:6}.actions{order:7}.legend{display:none}
+.intro{display:none}h1{font-size:47px;margin:0 0 4px}.description{font-size:14px;line-height:1.45}
+.course{gap:8px;padding:12px 10px 9px;margin:0;border:0}.course div{display:flex;align-items:center;gap:13px}.course strong{font-size:19px;margin:0}.kicker{font-size:10px}
+.progress{margin:0 10px 12px}.stats{padding:10px 0 8px;margin:0 10px;grid-template-columns:1.2fr 1fr}
+.stat{gap:9px;justify-content:center}.stat div{display:flex;align-items:center;gap:9px}.stat small{font-size:9px}.stat b{font-size:22px}.stat .icon{width:22px;height:22px}.stat+.stat{padding:0}
+.status{min-height:44px;padding:7px 10px;font-size:13px}.actions{padding:0 10px}
+}
+@media(max-width:375px){.stat div{gap:5px}.stat{gap:5px}.stat b{font-size:19px}.top button{gap:4px}.actions{gap:6px}.soft{font-size:13px;padding:0 6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2.3Q12 12 12 14m0 3v.1"/></symbol>
+<symbol id="ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5"/><path d="m3.3 7 4.3 2.5m-4.3 7.5 4.3-2.5M7 3.3l2.5 4.3M17 3.3l-2.5 4.3m6.2-.6-4.3 2.5m4.3 7.5-4.3-2.5M7 20.7l2.5-4.3m7.5 4.3-2.5-4.3"/></symbol>
+<symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m17 6-3 8-7 4 3-8zM10 10l4 4"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11q7 0 7 6t-7 5h-3"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
+<symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M5 22V3q4-3 8 0t8 0v11q-4 3-8 0t-8 0"/></symbol>
+</defs></svg>
+<header class="top">
+<a class="back" href="../../index.html"><svg class="icon"><use href="#arrow"/></svg>The Long Winter</a>
+<div class="tools"><button id="audio" aria-label="Enable sound" aria-pressed="false"><svg class="icon"><use href="#mute"/></svg></button><button id="helpBtn"><svg class="icon"><use href="#help"/></svg>How to play</button></div>
+</header>
+<main>
+<section class="map" aria-label="Ice Pilot game board">
+<svg id="chart" viewBox="0 0 756 756" role="application" tabindex="0" aria-label="Rescue chart. Use the arrow keys to slide." xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="depth" cx=".35" cy=".35" r=".85"><stop stop-color="#21586a"/><stop offset=".6" stop-color="#103e53"/><stop offset="1" stop-color="#092b40"/></radialGradient>
+<linearGradient id="snow" x2=".6" y2="1"><stop stop-color="#fffdec"/><stop offset=".5" stop-color="#e1f4ec"/><stop offset="1" stop-color="#a4d5d9"/></linearGradient>
+<linearGradient id="edge" x2=".2" y2="1"><stop stop-color="#85d7cd"/><stop offset="1" stop-color="#398c9d"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#ffd380" stop-opacity=".85"/><stop offset="1" stop-color="#ef8829" stop-opacity="0"/></radialGradient>
+<linearGradient id="ray"><stop stop-color="#ffd979" stop-opacity="0"/><stop offset="1" stop-color="#ffec9e" stop-opacity=".66"/></linearGradient>
+<pattern id="grid" width="100" height="100" x="28" y="28" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#a4e0df" stroke-opacity=".35" stroke-width="2"/><path d="M7 0H0V7M93 0h7v7M0 93v7h7m86 0h7v-7" fill="none" stroke="#bce3dc" stroke-opacity=".6" stroke-width="2.3"/></pattern>
+<clipPath id="sea"><rect x="28" y="28" width="700" height="700" rx="3"/></clipPath>
+<g id="sailor">
+<ellipse cy="9" rx="34" ry="25" fill="#062a3e" opacity=".8"/>
+<circle r="39" fill="none" stroke="#fdd38c" stroke-dasharray="2 7" stroke-width="2" opacity=".7"/>
+<ellipse cy="4" rx="26" ry="20" fill="#092736" stroke="#ad4722" stroke-width="11"/>
+<ellipse cy="0" rx="26" ry="20" fill="none" stroke="#ff8b38" stroke-width="11"/>
+<ellipse cy="0" rx="26" ry="20" fill="none" stroke="#fff4d8" stroke-dasharray="11 25.3" stroke-dashoffset="5" stroke-width="11"/>
+<path d="M-14 10Q-13-8-4-8H6Q13-6 14 10Q0 21-14 10" fill="#f3a12f" stroke="#183444" stroke-width="2"/>
+<path d="M-10 6-20-4M9 1 19-16" stroke="#fcb94e" stroke-width="8" stroke-linecap="round"/>
+<circle cx="20" cy="-19" r="5" fill="#102b37"/><circle cx="-21" cy="-4" r="5" fill="#102b37"/>
+<circle cy="-10" r="12" fill="#143445"/><circle cy="-9" r="8" fill="#fed4a0"/>
+<path d="M-11-12Q-10-28 1-25Q11-24 11-13Z" fill="#e95b2e"/><path d="M-11-13H10" stroke="#ffb553" stroke-width="5" stroke-linecap="round"/>
+<circle cx="2" cy="-26" r="3.5" fill="#fff3cd"/><path d="M-3-9v2M3-9v2" stroke="#092434" stroke-width="2"/>
+<path d="M-29 26q7 3 14 0m26 4q12 2 19-3" stroke="#a2dcd7" stroke-width="2" fill="none"/>
+</g>
+<g id="skiff">
+<path d="M-16 32Q-35-16 0-46Q35-16 16 32Z" fill="#001927" stroke="#092434" stroke-width="6" transform="translate(2 5)"/>
+<path d="M-18 33Q-31-16 0-45Q31-16 18 33Z" fill="#e06831" stroke="#fff4d2" stroke-width="4"/>
+<path d="M-14 27Q-24-11 0-37Q24-11 14 27Z" fill="#6a412f" stroke="#ffbb65" stroke-width="2"/>
+<path d="M-13 18H13M-15 10H15M-13-18H13" stroke="#c99562" stroke-width="4"/>
+<path d="M-12 5V-12L0-21 12-12V5Z" fill="#f8ebbb" stroke="#132f3d" stroke-width="2"/>
+<path d="M-9-11 0-17 9-11V-6H-9Z" fill="#1e5266"/><path d="M0-17V-6" stroke="#eee4c3" stroke-width="2"/>
+<rect x="-9" y="-3" width="18" height="10" rx="2" fill="#fff4d4"/>
+<rect x="-6" y="24" width="12" height="15" rx="3" fill="#183949" stroke="#98b9b5" stroke-width="2"/>
+<circle cy="-27" r="4" fill="#ffcd69"/><circle cy="-27" r="16" fill="url(#halo)"/>
+<path d="M-25 0Q-28 19-23 32M25 0Q28 19 23 32M-12 39l-2 4m26-4 2 4" stroke="#baf4e5" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+</g>
+<g id="tower">
+<path d="M-43 25-32 10-13 6 18 9 35 13 44 31 16 40-24 36Z" fill="#0b2837" stroke="#78b7bb" stroke-width="2"/>
+<path d="M-43 23-25 7 7 8 26 6 42 23 24 28-13 26-21 32Z" fill="url(#snow)"/>
+<path d="M13 21V5L25 0 35 6V21Z" fill="#f6dfaa"/><path d="m10 6 14-10 14 10" fill="#c65328" stroke="#8c3d25" stroke-width="3"/><path d="M25 12v9" stroke="#153441" stroke-width="7"/>
+<path d="M-20 23-13-20H6L13 23Z" fill="#fff3cc" stroke="#183844" stroke-width="2"/>
+<path d="M-17 8-15-5H8L10 8Z" fill="#e97042"/><path d="M0-19 6-19 13 23H3Z" fill="#163746" opacity=".2"/><path d="M-7 23V13H0V23" fill="#153341"/>
+<path d="M-17-19H10M-13-20V-34H6V-20" stroke="#102c3a" stroke-width="4" fill="#ffbf52"/>
+<path d="M-18-34-4-46 11-34Z" fill="#e5723d" stroke="#15313c" stroke-width="2"/>
+<circle class="beacon" cx="-4" cy="-27" r="36" fill="url(#halo)"/><circle cx="-4" cy="-27" r="5" fill="#fff5c3"/>
+</g>
+</defs>
+<rect width="756" height="756" rx="6" fill="#0a2330" stroke="#7ea5a4" stroke-width="2"/>
+<rect x="7" y="7" width="742" height="742" rx="3" fill="none" stroke="#658889" stroke-opacity=".52"/>
+<g id="scale"></g>
+<g clip-path="url(#sea)">
+<rect x="28" y="28" width="700" height="700" fill="url(#depth)"/>
+<g id="ripples"></g>
+<rect x="28" y="28" width="700" height="700" fill="url(#grid)"/>
+<g id="world"></g><g id="people"></g><g id="guide"></g><g id="boat"><use href="#skiff"/></g>
+</g>
+<rect x="28" y="28" width="700" height="700" fill="none" stroke="#b5cec3" stroke-width="1.5"/>
+<path d="M12 40V12H40M716 12h28v28M12 716v28h28M716 744h28v-28" fill="none" stroke="#d7bb87" stroke-width="3"/>
+</svg>
+</section>
+<aside>
+<div class="heading"><div class="intro eyebrow">The Long Winter</div><h1>Ice <i>Pilot</i></h1>
+<p class="description">Slide until ice or the chart edge stops you. Rescue every castaway, then reach the lighthouse.</p></div>
+<button class="course" id="select" aria-label="Choose a voyage"><div><span class="kicker" id="number"></span><strong id="bay"></strong></div><svg class="icon"><use href="#down"/></svg></button>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="stats">
+<div class="stat"><svg class="icon"><use href="#ring"/></svg><div><small>Rescued</small><b id="saved"></b></div></div>
+<div class="stat"><svg class="icon"><use href="#compass"/></svg><div><small>Moves</small><b id="moves"></b></div></div>
+</div>
+<div class="status" role="status"><svg class="icon"><use href="#flag"/></svg><span id="note"></span></div>
+<div class="actions">
+<button class="soft" id="undo" title="Undo (Z)"><svg class="icon"><use href="#undo"/></svg>Undo</button>
+<button class="soft" id="reset" title="Restart (R)"><svg class="icon"><use href="#reset"/></svg>Reset</button>
+<button class="hint" id="hint" title="Get a hint (H)"><svg class="icon"><use href="#bulb"/></svg>Hint</button>
+</div>
+<div class="legend"><span class="keys"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd></span>Arrow keys, tap or swipe</div>
+</aside>
+</main>
+<dialog id="modal"></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), chart=$('chart'),modal=$('modal');
+const routes=[
+ ['Lantern Bay','B6','G6','B4 D3','B2 F3 E7 C5 G4 D1 A4'],
+ ['Needle Sound','A2','G4','C2 D5 F4','E2 D7 A6 B3 A4 C1 G1 F6 G5 E3'],
+ ['The Narrows','F7','D7','F4 B5 A2 D6','F2 B3 C6 E1 G5 G3 B7 E5 C2'],
+ ['Whale Passage','D4','G3','A5 C6 E3 B5 G5','A7 F6 E1 A2 D3 C5 F4 F2 C1'],
+ ['Driftwood Strait','G1','E2','C4 F4 B3 B7 D6 B2','B1 C6 G5 F2 E7 A1 D4 G3 B6 G7 E6'],
+ ['Last Light','A7','D4','B3 C4 E6 F1 F5','A2 F3 E7 B6 G6 D2 B1 F4 B4 F7']
+];
+const decode=s=>(+s[1]-1)*7+s.charCodeAt(0)-65, cells=s=>s.split(' ').map(decode);
+const x=p=>78+100*(p%7),y=p=>78+100*Math.floor(p/7),at=p=>'translate('+x(p)+' '+y(p)+')',pos=p=>'ABCDEFG'[p%7]+(1+Math.floor(p/7)),pad=n=>String(n).padStart(2,'0');
+const dirs=[-7,1,7,-1],names=['north','east','south','west'],reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let level=0,rocks,goal,crew,all,start,state,history=[],flight=null,peek=-1,tip=-1,bests=[],sound=false,ctx;
+try{let b=JSON.parse(localStorage.getItem('ice-pilot.best.1'));if(Array.isArray(b))bests=routes.map((_,i)=>Number.isInteger(b[i])&&b[i]>0?b[i]:null)}catch{}
+let seed=9867;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+let lines='',labels='';
+for(let i=0;i<7;i++){
+ for(const t of [21,745])labels+='<text x="'+x(i)+'" y="'+t+'">'+'ABCDEFG'[i]+'</text><text x="'+(t===21?17:739)+'" y="'+(x(i)+4)+'">'+(i+1)+'</text>';
+}
+$('scale').innerHTML='<g font-family="monospace" font-size="12" fill="#a5c1bd" text-anchor="middle">'+labels+'</g>';
+for(let i=0;i<430;i++){
+ let a=Math.floor(rand()*710)+23,b=Math.floor(rand()*710)+23;
+ lines+='<path transform="translate('+a+' '+b+') scale('+(rand()*.9+.35)+')" d="'+(i%4?'M0 0q5 3 12 0':'M0 0q5 4 11 0t12 0M6 5h7')+'" opacity="'+(.09+rand()*.2)+'"/>';
+}
+$('ripples').innerHTML='<g fill="none" stroke="#94ded8" stroke-width="1.6" stroke-linecap="round">'+lines+'</g>';
+function floe(p){
+ const pts=[[-44,-18],[-28,-38],[10,-43],[37,-29],[45,3],[32,29],[3,37],[-32,30],[-45,11]].map(([a,b])=>[a+Math.round(rand()*8-4),b+Math.round(rand()*8-4)]);
+ const shape=pts.join(' '),q=pts.map(v=>v.join(' '));
+ return '<g transform="'+at(p)+' rotate('+(rand()*22-11)+')"><polygon points="'+shape+'" transform="translate(0 10) scale(1.06)" fill="#082c40" stroke="#63c7c0" stroke-opacity=".38" stroke-width="3"/><polygon points="'+shape+'" fill="url(#edge)" transform="translate(0 8)"/><path d="M'+q[6]+'v8L'+q[7]+'v-3" fill="#317b8e"/><polygon points="'+shape+'" fill="url(#snow)" stroke="#effff6" stroke-width="2"/><path d="M'+q[0]+' '+q[1]+' '+q[2]+' -17 -19Z" fill="#fffef1"/><path d="M'+q[3]+' '+q[4]+' '+q[5]+' 19 12Z" fill="#84c2cd" opacity=".47"/><path d="M'+q[7]+' '+q[8]+' -12 13 '+q[5]+' '+q[6]+'Z" fill="#90cad0" opacity=".42"/><path d="M'+q[2]+' 7 -19 -4 -13 3 -14 0 -3 11 -19Z" fill="#83b5c5" opacity=".6"/><path d="M-33 -5l12-12 8 2M8 24l16-5" fill="none" stroke="#f9fff9" stroke-width="2"/><path d="M-43 31l-6 5 7 4 6-6ZM32-38l8 3 3-7-8-1Z" fill="#b9e5e1"/></g>';
+}
+function tone(hz,duration=.16,delay=0){
+ if(!sound||!ctx)return;
+ const t=ctx.currentTime+delay,o=ctx.createOscillator(),v=ctx.createGain();
+ o.type='sine';o.frequency.value=hz;o.connect(v);v.connect(ctx.destination);
+ v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.09,t+.014);v.gain.exponentialRampToValueAtTime(.0001,t+duration);o.start(t);o.stop(t+duration+.01);
+}
+$('audio').onclick=()=>{
+ try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();sound=!sound}
+ catch{message('Sound unavailable on this device.');return}
+ $('audio').setAttribute('aria-pressed',sound);$('audio').setAttribute('aria-label',sound?'Mute sound':'Enable sound');$('audio').querySelector('use').setAttribute('href',sound?'#sound':'#mute');tone(490);
+};
+function message(str,warn=false){$('note').textContent=str;$('note').parentElement.classList.toggle('alert',warn)}
+function load(i){
+ if(modal.open)modal.close();cancel();level=i;const [title,s,g,c,r]=routes[i];start=decode(s);goal=decode(g);crew=cells(c);all=(1<<crew.length)-1;rocks=new Set(cells(r));history=[];state={p:start,m:0,d:0};seed=2137+i;
+ $('bay').textContent=title;$('number').textContent='Voyage '+pad(i+1)+' / '+pad(routes.length);
+ $('progress').innerHTML=routes.map((_,j)=>'<span class="'+(i===j?'here':bests[j]?'won':'')+'"></span>').join('');
+ $('world').innerHTML=[...rocks].map(floe).join('')+'<g transform="'+at(goal)+'"><g class="beacon" transform="translate(-4 -27) scale('+(goal%7<3?-1:1)+' 1)"><path d="M0 0-148-25V24Z" fill="url(#ray)"/></g><use href="#tower"/></g>';
+ $('people').innerHTML=crew.map((p,j)=>'<g id="person'+j+'" transform="'+at(p)+'"><g class="bob" style="animation-delay:-'+j*.57+'s"><use href="#sailor"/></g></g>').join('');
+ refresh();message('Tap a direction or swipe to set off.');
+}
+function cancel(){if(flight!==null)cancelAnimationFrame(flight);flight=null;tip=peek=-1}
+function sail(s,d){
+ let p=s.p,m=s.m,n=0,closed=false;
+ while(true){
+  let q=p+dirs[d];if(q<0||q>48||Math.abs(q%7-p%7)>1||rocks.has(q))break;
+  if(q===goal&&m!==all){closed=true;break}
+  p=q;n++;const j=crew.indexOf(p);if(j>=0)m|=1<<j;if(p===goal)break;
+ }
+ return {p,m,n,d,closed};
+}
+function markers(){
+ let str='';
+ if(flight===null&&state.p!==goal)for(let d=0;d<4;d++){
+  const t=sail(state,d);if(!t.n)continue;
+  const active=(tip>=0?tip:peek)===d,col=active?'#ffcd79':'#ddfff5',len=100*t.n;
+  str+='<g transform="'+at(state.p)+' rotate('+(90*d)+')" fill="none" stroke="'+col+'" stroke-linecap="round" stroke-linejoin="round">';
+  if(active)str+='<path d="M0 -68V-'+(len-13)+'" stroke-width="4" stroke-dasharray="1 11"/><circle cy="-'+len+'" r="13" stroke-width="2"/>';
+  str+='<path d="M-8 -52 0 -60 8 -52" stroke-width="4" opacity="'+(active?1:.8)+'"/></g>';
+ }
+ $('guide').innerHTML=str;
+}
+function drawBoat(a,b,d){$('boat').setAttribute('transform','translate('+a+' '+b+') rotate('+d*90+')')}
+function count(m){return m.toString(2).split('1').length-1}
+function refresh(){
+ drawBoat(x(state.p),y(state.p),state.d);
+ crew.forEach((p,j)=>$('person'+j).style.display=(state.m&(1<<j))?'none':'');
+ $('saved').textContent=count(state.m)+' / '+crew.length;$('moves').textContent=pad(history.length);$('undo').disabled=!history.length;
+ chart.setAttribute('aria-label','Skiff at '+pos(state.p)+'. Harbour at '+pos(goal)+'. Castaways at '+(crew.filter((p,j)=>!(state.m&(1<<j))).map(pos).join(', ')||'none')+'. Ice at '+[...rocks].map(pos).join(', ')+'. Arrow keys to slide.');markers();
+}
+function move(d){
+ if(flight!==null||modal.open||state.p===goal)return;
+ const from=state,t=sail(from,d);tip=peek=-1;
+ if(!t.n){markers();tone(114);message(t.closed?'Rescue everyone before docking.':'Blocked. Try another direction.',true);return}
+ history.push(from);$('moves').textContent=pad(history.length);$('undo').disabled=false;$('guide').innerHTML='';tone(185,.22);
+ const time=performance.now(),duration=reduce.matches?0:170+t.n*85;
+ let seen=from.m;
+ function step(now){
+  const u=duration?Math.min(1,Math.max(0,(now-time)/duration)):1,f=u*u*(3-2*u);
+  const a=x(from.p)+(x(t.p)-x(from.p))*f,b=y(from.p)+(y(t.p)-y(from.p))*f;
+  drawBoat(a,b,d);
+  crew.forEach((p,j)=>{if((t.m&(1<<j))&&!(seen&(1<<j))&&Math.hypot(x(p)-x(from.p),y(p)-y(from.p))<=100*t.n*f+19){
+   seen|=1<<j;$('person'+j).style.display='none';$('saved').textContent=count(seen)+' / '+crew.length;tone(659);tone(880,.26,.09);
+  }});
+  if(u<1){flight=requestAnimationFrame(step);return}
+  flight=null;state=t;refresh();
+  if(t.p===goal){finish();return}
+  if(t.m===all)message('All aboard! Head for the lighthouse.');
+  else if(t.closed)message('Harbour closed until everyone is safe.',true);
+  else if(t.m!==from.m)message('Picked up '+(count(t.m)-count(from.m))+'! '+(crew.length-count(t.m))+' still at sea.');
+  else message('Look for a clear line to a castaway.');
+ }
+ flight=requestAnimationFrame(step);
+}
+function undo(){if(!history.length)return;cancel();state=history.pop();refresh();message('Last move undone.');tone(247)}
+function hint(){
+ if(flight!==null)return;
+ const queue=[{...state,first:-1}],visited=new Set([state.p+49*state.m]);
+ for(let k=0;k<queue.length;k++){
+  const s=queue[k];
+  for(let d=0;d<4;d++){
+   const t=sail(s,d),id=t.p+49*t.m;if(!t.n||visited.has(id))continue;
+   t.first=s.first<0?d:s.first;
+   if(t.p===goal){tip=t.first;markers();message('Slide '+names[tip]+' to '+pos(sail(state,tip).p)+'.',true);return}
+   visited.add(id);queue.push(t);
+  }
+ }
+ message('No route from here. Undo or reset.',true);
+}
+function show(html,closable=true){
+ modal.innerHTML=(closable?'<button class="close" aria-label="Close"><svg class="icon"><use href="#cross"/></svg></button>':'')+html;
+ if(closable)modal.querySelector('.close').onclick=()=>modal.close();
+ modal.oncancel=e=>{if(!closable)e.preventDefault()};modal.showModal();
+}
+function finish(){
+ const n=history.length,old=bests[level],last=level===routes.length-1;
+ bests[level]=Math.min(n,old||Infinity);try{localStorage.setItem('ice-pilot.best.1',JSON.stringify(bests))}catch{}
+ [392,494,587,784].forEach((f,i)=>tone(f,.45,i*.12));
+ message('Everyone is home.');
+ const missing=routes.findIndex((r,i)=>!bests[i]),complete=missing<0;
+ show('<div class="result"><svg class="icon"><use href="#ring"/></svg><div class="eyebrow">'+routes[level][0]+' · Safe in port</div><h2>'+(last&&complete?'Six voyages home':'All hands safe')+'</h2><p>You brought '+crew.length+' castaways home in '+n+' moves.<br>'+(old&&n<old?'New best! ':'')+'Best passage · '+bests[level]+' moves</p><button class="primary" id="next">'+(last?(complete?'Play from the beginning':'Continue rescues'):'Next voyage')+' →</button><button class="hint" id="again">Replay this voyage</button></div>',false);
+ $('next').onclick=()=>load(last?(complete?0:missing):level+1);$('again').onclick=()=>load(level);
+}
+$('select').onclick=()=>{
+ if(flight!==null)return;
+ show('<div class="eyebrow">Ice Pilot</div><h2>Choose a voyage</h2>'+routes.map(([title],i)=>'<button class="route '+(level===i?'selected':'')+'" data-index="'+i+'"><span>'+pad(i+1)+'</span>'+title+'<span>'+(bests[i]?'✓ '+bests[i]+' moves':i===level?'Current':'→')+'</span></button>').join(''));
+ modal.querySelectorAll('.route').forEach(b=>b.onclick=()=>Number(b.dataset.index)===level?modal.close():load(+b.dataset.index));
+};
+$('helpBtn').onclick=()=>{
+ if(flight!==null)return;
+ show('<div class="eyebrow">Pilot’s handbook</div><h2>How to play</h2><p>Tap the chart in the direction you want to go, swipe, or press an arrow key. The skiff slides straight until it reaches ice or the edge of the chart.</p><p>Pass through each orange life ring to pick up a castaway. You can collect several in one move.</p><p>The lighthouse blocks your path until everyone is aboard. Then slide into harbour to finish.</p><p>Use Z to undo, R to reset and H for a hint. Select the voyage name to change charts.</p><button class="primary" id="ready">Back to the chart</button>');$('ready').onclick=()=>modal.close();
+};
+$('undo').onclick=undo;$('reset').onclick=()=>load(level);$('hint').onclick=hint;
+document.addEventListener('keydown',e=>{
+ if(modal.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ const k=e.key.toLowerCase(),d=['arrowup','arrowright','arrowdown','arrowleft'].indexOf(k);
+ if(d>=0){e.preventDefault();if(!e.repeat)move(d)}
+ else if(!e.repeat){if(k==='z'||k==='u')undo();if(k==='r')load(level);if(k==='h')hint()}
+});
+let finger=null;
+function bearing(a,b){return Math.abs(a)>Math.abs(b)?a>0?1:3:b>0?2:0}
+function point(e){
+ const r=chart.getBoundingClientRect(),a=(e.clientX-r.left)*756/r.width-x(state.p),b=(e.clientY-r.top)*756/r.height-y(state.p);
+ return Math.hypot(a,b)<35?-1:bearing(a,b);
+}
+chart.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||flight!==null)return;
+ finger={x:e.clientX,y:e.clientY,id:e.pointerId};chart.setPointerCapture(e.pointerId);
+});
+chart.addEventListener('pointermove',e=>{
+ if(flight!==null||!e.isPrimary)return;
+ const d=finger&&Math.hypot(e.clientX-finger.x,e.clientY-finger.y)>15?bearing(e.clientX-finger.x,e.clientY-finger.y):point(e);
+ if(d!==peek){peek=d;markers()}
+});
+chart.addEventListener('pointerup',e=>{
+ if(!finger||finger.id!==e.pointerId)return;
+ const a=e.clientX-finger.x,b=e.clientY-finger.y;finger=null;
+ const d=Math.hypot(a,b)>15?bearing(a,b):point(e);if(d!==-1)move(d);
+});
+chart.addEventListener('pointercancel',()=>{finger=null;peek=-1;markers()});
+chart.addEventListener('pointerleave',()=>{peek=-1;markers()});
+load(0);
+</script>
+</body>
+</html>

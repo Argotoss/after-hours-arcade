@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lift to the Sea · A seaside puzzle</title>
+<meta name="description" content="Ride two counterweighted brass lifts through a sunlit seaside tower. Cross the galleries, gather golden suns and find the red door in five handcrafted puzzles.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6efdb;color:#183f40;font:15px/1.45 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;padding:20px}main{width:min(100%,1020px);display:grid;grid-template-columns: minmax(270px, .76fr) 1.55fr;align-items:center;gap:clamp(22px,4vw,60px)}h1,h2,p{margin:0}h1{font:normal clamp(48px,5.5vw,81px)/.95 Georgia,serif;letter-spacing:-.055em;margin:15px 0 25px}h1 i{color:#147575;font-weight:400}.eyebrow,.level,small{font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.17em}.eyebrow{display:flex;align-items:center;gap:10px;color:#94612c}.eyebrow:before{content:"";width:28px;height:1px;background:currentColor}h2{font:normal 28px Georgia,serif;margin:5px 0 10px}.level{color:#a44931}.intro{border-top:1px solid #cbbf9e;padding-top:20px}.help{font-size:14px;max-width:34ch;color:#46605b}#message{font-size:14px;min-height:3em;margin:14px 0;color:#9c452e;font-weight:600}.controls{display:grid;gap:8px;grid-template-columns:1fr 1fr}.group{display:flex;gap:5px;flex-wrap:wrap}.group small{width:100%;margin-bottom:3px;letter-spacing:.12em}button{font:inherit;cursor:pointer;touch-action:manipulation;color:inherit;background:#fff9e9;border:1px solid #c7b995;border-radius:8px;padding:10px;box-shadow:0 3px #d2c5a6;transition:transform .12s,background .15s}button:active{transform:translateY(2px);box-shadow:none}button:hover{background:#fffcf3}button:focus-visible{outline:3px solid #dd6845;outline-offset:3px}.group button{font-size:24px;line-height:1.1;flex:1}.lift button{background:#175a59;color:white;border-color:#164846;box-shadow:0 3px #103d3d}.lift button:hover{background:#227473}.tools{margin-top:17px;display:flex;align-items:center;gap:15px;font-size:13px}.tools button{background:none;border:none;padding:5px 0;box-shadow:none;text-decoration:underline;text-underline-offset:4px}button:disabled{opacity:.42;cursor:default}#moves{margin-left:auto;font-variant-numeric:tabular-nums}.scene{position:relative;border-radius:48% 48% 10px 10px / 18% 18% 10px 10px;overflow:hidden;box-shadow:0 10px 26px #49381018;background:#b8e4de;isolation:isolate}svg{display:block;width:100%;touch-action:manipulation;user-select:none}.moving{transition:transform .36s cubic-bezier(.36,.03,.24,1)}.target{cursor:pointer;fill:#fff;fill-opacity:.001}.target:hover{fill-opacity:.15}.wave{animation:drift 6s ease-in-out infinite alternate}@keyframes drift{to{transform:translateX(15px)}}#finish{position:absolute;inset:0;background:#163e4185;display:grid;place-items:center;text-align:center}#finish[hidden]{display:none}#finish div{padding:30px;background:#fff6de;border-radius:12px;box-shadow:0 12px 40px #173a3740}#next{margin-top:16px;background:#b6442e;color:white;box-shadow:0 3px #832f21;border:0;padding:12px 24px}#finish h2{font-size:34px}.keys{font-size:12px;color:#657469;margin-top:12px}
+@media(min-width:761px){main{max-width:min(1020px,139vh)}.scene{min-width:0}}
+@media(max-width:760px){body{padding:12px;align-items:start}main{display:flex;flex-direction:column;gap:10px;max-width:520px}.panel{display:contents}header{width:100%;display:flex;align-items:center;justify-content:space-between}h1{font-size:clamp(32px,8vw,44px);margin:0;white-space:nowrap}h1 br,.eyebrow,.keys{display:none}.intro{padding:0;border:0;text-align:right}h2{font-size:17px;margin:0}.level{font-size:9px}.scene{order:1;width:min(100%,57svh)}.help{order:2;text-align:center;max-width:100%;font-size:13px}.actions{order:3;width:100%;max-width:440px}#message{min-height:1.5em;margin:0 0 6px;text-align:center;font-size:13px}.tools{margin-top:9px}.group small{font-size:10px}.group button{padding:8px}.controls{gap:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="panel">
+<header><div><div class="eyebrow">The tidal tower</div><h1>Lift <i>to the</i> <br>Sea</h1></div>
+<div class="intro"><div class="level" id="level"></div><h2 id="name"></h2></div></header>
+<p class="help">Walk onto a lift, then raise or lower it. The other lift moves the opposite way. Cross at a stone gallery to reach the red door.</p>
+<div class="actions">
+<p id="message" aria-live="polite"></p>
+<div class="controls">
+<div class="group"><small>Walk</small><button data-act="left" aria-label="Walk left">←</button><button data-act="right" aria-label="Walk right">→</button></div>
+<div class="group lift"><small id="liftLabel">Move lift A</small><button data-act="up" aria-label="Raise selected lift">↑</button><button data-act="down" aria-label="Lower selected lift">↓</button></div>
+</div>
+<div class="tools"><button id="undo" data-act="undo">↶ Undo</button><button data-act="reset">Restart</button><span id="moves"></span></div>
+<p class="keys">Arrow keys to walk and ride · Z undo · R restart</p>
+</div>
+</section>
+<div class="scene">
+<svg id="tower" role="img" aria-label="Two brass lifts between limestone galleries above the sea" viewBox="0 0 600 660" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#79c9cc"/><stop offset="1" stop-color="#ffedc5"/></linearGradient>
+<linearGradient id="sea" x2=".2" y2="1"><stop stop-color="#52c2bd"/><stop offset="1" stop-color="#08777e"/></linearGradient>
+<linearGradient id="stone" x2=".9" y2=".3"><stop stop-color="#fff0c8"/><stop offset="1" stop-color="#eac493"/></linearGradient>
+<linearGradient id="brass"><stop stop-color="#94532a"/><stop offset=".23" stop-color="#f6c261"/><stop offset=".55" stop-color="#ffdd89"/><stop offset="1" stop-color="#ab632f"/></linearGradient>
+<pattern id="brick" width="70" height="44" patternUnits="userSpaceOnUse"><path d="M0 0H70M0 22H70M10 0V22M46 22V44" fill="none" stroke="#975f38" stroke-width="1" opacity=".14"/></pattern>
+<g id="wheel"><circle r="23" fill="#723e27"/><circle r="19" fill="#bd7939" stroke="#ffe0a0" stroke-width="4"/><path d="M-17 0H17M0-17V17M-12-12L12 12M-12 12L12-12" stroke="#f4bc62" stroke-width="3"/><circle r="7" fill="#724125" stroke="#ffdc8d" stroke-width="2"/></g>
+<g id="car">
+<path d="M-41 0V-43Q-41-65 0-65T41-43V0" fill="#633b23" fill-opacity=".12" stroke="#764627" stroke-width="6"/>
+<path d="M-41 0V-43Q-41-65 0-65T41-43V0M-33 0V-40Q-33-57 0-57T33-40V0" fill="none" stroke="#f7be5b" stroke-width="3"/>
+<path d="M-42-15H42M-42-4H42M-28-15V-3M-14-15V-3M0-15V-3M14-15V-3M28-15V-3" stroke="#bf7934" stroke-width="2"/>
+<rect x="-49" width="98" height="13" rx="3" fill="url(#brass)" stroke="#78472b" stroke-width="2"/><path d="M-45 2H45" stroke="#fff4b1" stroke-width="3"/><path d="M-34 13L-24 21H24L34 13" fill="#84492d"/>
+<circle cy="-64" r="11" fill="#81502d" stroke="#ffda83" stroke-width="2"/>
+</g>
+<g id="slab">
+<path d="M-45 10H45L33 23H-33Z" fill="#b88762"/><path d="M-36 16H36L26 27H-26Z" fill="#d4a778"/>
+<rect x="-51" width="102" height="13" fill="url(#stone)" stroke="#ac7b52" stroke-width="1.5"/><path d="M-51 1H51" stroke="#fff6d8" stroke-width="4"/><path d="M-22 4V12M18 4V12" stroke="#c7996d"/>
+</g>
+<g id="sun"><circle r="19" fill="#fff3ba" opacity=".65"/><path d="M0-17V17M-17 0H17M-12-12L12 12M-12 12L12-12" stroke="#a45b23" stroke-width="3"/><circle r="10" fill="#ffc638" stroke="#a45b23" stroke-width="2"/><circle r="5" fill="#ffef93"/></g>
+<g id="door"><path d="M-30 0V-39a30 30 0 0 1 60 0V0" fill="#863e2f" stroke="#fff3cc" stroke-width="8"/><path d="M-23 0V-38a23 23 0 0 1 46 0V0" fill="#cc432e"/><path d="M-15 0V-54M-5 0V-60M5 0V-60M15 0V-54" stroke="#af3025" stroke-width="2"/><circle cx="-14" cy="-25" r="4" fill="#ffda75"/></g>
+<g id="bird"><path d="M-13 1Q-6-4 0 3Q7-6 14-2" stroke="#315d60" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+</defs>
+<rect width="600" height="660" fill="url(#sky)"/>
+<circle cx="488" cy="127" r="64" fill="#ffe5a0"/>
+<path d="M0 403L50 373L90 391L133 341L237 413L353 397L454 351L477 360L528 313L600 362V485H0Z" fill="#82baba"/>
+<path d="M0 442L122 390L290 443L415 422L535 380L600 397V480H0Z" fill="#5a9e9b"/>
+<rect y="445" width="600" height="215" fill="url(#sea)"/>
+<g fill="none" stroke="#d7f4df" stroke-width="2" opacity=".74" class="wave"><path d="M-20 458H89M111 458H245M388 458H590M23 501H119M466 481H560M-5 589H63M558 568H610M114 636H220M430 629H557M300 648H380M-13 620H34M490 607H579M552 511H601"/></g>
+<g fill="#fff4d7"><path d="M564 464V420L539 464ZM569 432V464H587Z"/><path d="M535 468H590L580 474H546Z" fill="#925438"/></g>
+<use href="#bird" x="85" y="146"/><use href="#bird" x="119" y="123"/><use href="#bird" x="528" y="206"/>
+<path d="M82 603L496 591L598 660H168Z" fill="#09575f" opacity=".4"/>
+<path d="M68 607V198L148 137V604ZM452 605V137L532 198V607Z" fill="url(#stone)"/>
+<path d="M83 606V220Q83 178 130 170V606M470 606V170Q517 178 517 220V606" fill="#be9069"/>
+<path d="M114 606V157Q114 62 208 62H392Q486 62 486 157V606H450V171Q450 104 398 104H202Q150 104 150 171V606Z" fill="url(#stone)"/>
+<path d="M147 608V161Q147 100 200 100H400Q453 100 453 161V608H435V163Q435 116 400 116H200Q165 116 165 163V608Z" fill="#aa7958"/>
+<path d="M250 605V127L300 90L350 127V605Z" fill="url(#stone)"/>
+<path d="M68 603V198L148 137L200 62H400L452 137L532 198V603H452V155L350 125V604H250V125L148 155V603Z" fill="url(#brick)"/>
+<g id="arches"></g>
+<path d="M42 604H558V620H42Z" fill="#d3a779"/><path d="M37 599H563V610H37Z" fill="#fff0c5"/><path d="M57 620H543L529 632H71Z" fill="#a07452"/>
+<path d="M199 87H401M188 96V595M212 96V595M388 96V595M412 96V595" stroke="#785537" stroke-width="2" opacity=".5"/>
+<path d="M200 86H400" stroke="#533f2c" fill="none" stroke-width="4"/>
+<path d="M200 111V506M400 111V506" id="rope" stroke="#85542d" stroke-width="4"/>
+<use href="#wheel" x="200" y="108"/><use href="#wheel" x="400" y="108"/>
+<path d="M240 66H360L341 48H259Z" fill="#d2a372"/><path d="M245 63H355L300 26Z" fill="#faf0d0"/><circle cx="300" cy="51" r="8" fill="#ae7442"/>
+<g id="platforms"></g>
+<g id="a" class="moving"><use href="#car"/><text y="-60" text-anchor="middle" fill="#fff2b0" font-family="Georgia" font-size="12">A</text></g>
+<g id="b" class="moving"><use href="#car"/><text y="-60" text-anchor="middle" fill="#fff2b0" font-family="Georgia" font-size="12">B</text></g>
+<g id="visitor" class="moving">
+<ellipse cy="-1" rx="16" ry="3" fill="#4a3727" opacity=".3"/>
+<path d="M-6-16L-7-3H-11M5-16L7-3H11" fill="none" stroke="#243e46" stroke-linecap="round" stroke-width="5"/>
+<path d="M-8-32Q0-37 8-32L13-12Q0-8-13-12Z" fill="#184b59" stroke="#123f49" stroke-width="2"/>
+<path d="M-8-30L7-16" stroke="#e9b363" stroke-width="3"/><rect x="3" y="-22" width="10" height="10" rx="2" fill="#b86937"/>
+<circle cy="-40" r="9" fill="#713f2b"/><circle cx="3" cy="-39" r="7" fill="#e9a978"/><circle cx="6" cy="-40" r="1.3" fill="#283a3b"/>
+<path d="M-10-44L-7-52H6L10-44" fill="#ffdf91"/><path d="M-14-44H15" stroke="#a15b29" stroke-width="4" stroke-linecap="round"/><path d="M-9-32H8M-8-32L-19-27" stroke="#e34e2f" stroke-width="4" stroke-linecap="round"/>
+</g>
+<g id="targets"></g>
+</svg>
+<div id="finish" hidden><div><small id="summary"></small><h2 id="victory"></h2><button id="next">Next gallery →</button></div></div>
+</div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const stages=[
+ {name:'The landing',a:0,rows:[[0],[2],[4]],door:4,suns:[]},
+ {name:'Salt air',a:2,rows:[[0,3],[1],[0,4]],door:4,suns:[[0,3]]},
+ {name:'The bell tower',a:0,rows:[[0,4],[1,3],[0,2]],door:2,suns:[[4,0],[0,4]]},
+ {name:'Twin arches',a:1,rows:[[0,2],[0,3,4],[1,4]],door:4,suns:[[2,4],[4,1],[0,2]]},
+ {name:'Last light',a:4,rows:[[0,1,4],[0,2,3],[0,3,4]],door:3,suns:[[4,4],[0,1],[2,0],[0,4]]}
+];
+let index=0,state,history=[],stage;
+const X=c=>100+c*100,Y=r=>577-r*91;
+const use=(id,c,r,dy=0)=>'<use href="#'+id+'" x="'+X(c)+'" y="'+(Y(r)+dy)+'"/>';
+const pos=(id,c,r)=>$(id).style.transform='translate('+X(c)+'px,'+Y(r)+'px)';
+const standing=(c,r)=>c===1?state.a===r:c===3?4-state.a===r:c>=0&&c<=4&&stage.rows[c/2].includes(r);
+const active=()=>state.c===3||state.c===4?'B':'A';
+function start(){
+ stage=stages[index];history=[];state={c:0,r:0,a:stage.a,mask:0};
+ $('level').textContent='Gallery 0'+(index+1)+' / 05';$('name').textContent=stage.name;
+ let arches='';
+ for(let r=0;r<5;r++)for(let c of [0,2,4]){
+ let x=X(c),y=Y(r);
+ arches+='<g transform="translate('+x+' '+y+')"><path d="M-31 0V-43a31 31 0 0 1 62 0V0" fill="#a67754"/><path d="M-22 0V-42a26 26 0 0 1 52 0V0" fill="'+(r<2?'#509b97':'#94c9c1')+'"/><path d="M-37-42H-24M24-42H37" stroke="#ffe2aa" stroke-width="5"/></g>';
+ }
+ $('arches').innerHTML=arches;draw();
+}
+function draw(note=''){
+ let {c,r,a,mask}=state,remaining=stage.suns.filter((s,i)=>!(mask&1<<i));
+ let art=use('door',4,stage.door),targets='';
+ for(let col=0;col<5;col++)for(let row=0;row<5;row++){
+ if(standing(col,row)&&col%2===0)art+=use('slab',col,row);
+ if(col%2===1||standing(col,row))targets+='<rect class="target" data-c="'+col+'" data-r="'+row+'" x="'+(X(col)-49)+'" y="'+(Y(row)-76)+'" width="98" height="90"/>';
+ }
+ for(let [x,y] of remaining)art+=use('sun',x,y,-32);
+ $('platforms').innerHTML=art;$('targets').innerHTML=targets;
+ pos('a',1,a);pos('b',3,4-a);pos('visitor',c,r);
+ $('rope').setAttribute('d','M200 108V'+(Y(a)-64)+'M400 108V'+(Y(4-a)-64));
+ $('moves').textContent=history.length+(history.length===1?' move':' moves');
+ $('undo').disabled=!history.length;$('liftLabel').textContent='Move lift '+active();
+ let win=c===4&&r===stage.door&&!remaining.length;
+ $('message').textContent=note||(remaining.length?'Collect '+remaining.length+' more '+(remaining.length===1?'sun':'suns')+' to unlock the door.':win?'You made it!':c===0&&a!==r?'Bring lift A to your floor.':c===2?'Align a lift with this gallery.':'Reach the red doorway.');
+ $('finish').hidden=!win;
+ if(win){
+ let last=index===stages.length-1;
+ $('victory').textContent=last?'The sea is yours!':'Door reached';
+ $('summary').textContent=stage.name+' · '+history.length+' moves';
+ $('next').textContent=last?'Play again ↻':'Next gallery →';$('next').focus({preventScroll:true});
+ }
+}
+function act(action){
+ if(action==='reset'){start();return}
+ if(action==='undo'){if(history.length){state=history.pop();draw()}return}
+ if(!$('finish').hidden)return;
+ let next={...state};
+ if(action==='left'||action==='right'){
+ next.c+=action==='left'?-1:1;
+ if(!standing(next.c,state.r)){draw(next.c===1||next.c===3?'Line up the lift with your floor.':'There is no landing here.');return}
+ }else{
+ let d=action==='up'?1:-1;
+ next.a+=active()==='A'?d:-d;
+ if(next.a<0||next.a>4){draw('The lift has reached its limit.');return}
+ if(state.c%2)next.r+=d;
+ }
+ stage.suns.forEach(([x,y],i)=>{if(next.c===x&&next.r===y)next.mask|=1<<i});
+ history.push(state);state=next;draw();
+}
+document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act));
+$('next').onclick=()=>{index=(index+1)%stages.length;start()};
+$('targets').onclick=e=>{
+ let {c,r}=e.target.dataset;if(c===undefined)return;c=+c;r=+r;
+ if(Math.abs(c-state.c)===1&&r===state.r&&standing(c,r)){act(c>state.c?'right':'left');return}
+ if(c%2){
+ let level=c===1?state.a:4-state.a;
+ if(level===r){draw('Walk onto a lift from a neighboring landing.');return}
+ let direction=(r>level)===(active()===(c===1?'A':'B'));act(direction?'up':'down');
+ }else draw('Walk one step at a time on the same floor.');
+};
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ let action={arrowleft:'left',arrowright:'right',arrowup:'up',arrowdown:'down',z:'undo',r:'reset'}[e.key.toLowerCase()];
+ if(action){e.preventDefault();act(action)}
+});
+start();
+</script>
+</body>
+</html>

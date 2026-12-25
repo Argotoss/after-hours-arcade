@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ink Garden · The Infinite Library</title>
+<meta name="description" content="Grow an ink garden from the top left of a gilded library page. Unite five botanical inks in sixteen moves in this offline flood-fill puzzle.">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#23423c,#0b201f 80%);color:#32291f;font:16px Georgia,serif;padding:14px}main{width:min(100%,480px);position:relative;text-align:center;padding:clamp(18px,5vw,32px);background:repeating-linear-gradient(86deg,#915f2305 0 1px,transparent 1px 5px),linear-gradient(110deg,#f3e4bf,#fff6db 50%,#ead5aa);box-shadow:0 12px 50px #0007,inset 0 0 32px #99632630;outline:4px double #ae803a;outline-offset:-10px}header{color:#845b22;letter-spacing:.22em;font:11px system-ui;text-transform:uppercase}h1{font-size:clamp(38px,10vw,54px);font-weight:400;letter-spacing:-.04em;margin:5px 0}p{line-height:1.4;margin:0 auto 15px;max-width:350px;font-size:15px}.stats,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:6px}.stats{font-variant-numeric:tabular-nums;margin:10px 0;color:#69481e}.board{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;background:#b88c45;border:3px double #fff0bf;box-shadow:0 0 0 1px #815924;aspect-ratio:1}.tile,button{display:grid;place-items:center;color:#fff4da;background:var(--ink)}.tile{position:relative;opacity:.87}.grown{opacity:1;box-shadow:inset 0 0 0 2px #ffe4a0}.tile:first-child:after{content:'✦';position:absolute;top:0;left:2px;font-size:12px;color:#ffdf80}svg{width:72%;height:auto;fill:currentColor}.grown svg{color:#ffe49e}nav{margin:16px 0 12px}button{font:inherit;cursor:pointer;border:1px solid #795827;border-radius:4px;min-height:42px;touch-action:manipulation}nav button{width:19%;padding:4px 0;font-size:13px}nav svg{width:33px}button:enabled:hover{filter:brightness(1.2)}button:focus-visible{outline:3px solid #172e32;outline-offset:3px}nav button:disabled{outline:2px solid #aa742b;outline-offset:2px;cursor:default}footer{border-top:1px solid #bb9459;padding-top:10px;text-align:left}footer button{background:#fffae640;color:#513815;padding:0 12px;white-space:nowrap}output{font-size:15px;font-style:italic} @media(max-height:740px){main{width:min(100%,400px);padding:19px}h1{font-size:38px}p{margin-bottom:6px}nav{margin:10px 0}}
+</style>
+</head>
+<body>
+<main>
+<header>❧ &nbsp; The Infinite Library &nbsp; ❧</header>
+<h1>Ink Garden</h1>
+<p>Choose an ink to recolor your garden at the top left. Matching blooms join along shared edges. Cover the page in 16 moves.</p>
+<div class="stats"><span id="area"></span><span id="moves"></span></div>
+<div class="board" id="board" role="img" aria-label="Eight by eight garden. Gold borders mark your blooms."></div>
+<nav aria-label="Choose an ink" id="inks"></nav>
+<footer><output id="message" aria-live="polite"></output><button id="again">New page</button></footer>
+</main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id),board=byId('board'),inks=byId('inks');
+const palette=[['Rose','#973b46','M0 0C-17-10 0-19 0-5C0-19 17-10 0 0'],['Fern','#246453','M0 0Q-10-10 0-14Q10-10 0 0'],['Iris','#524275','M0 0L-5-9L0-14L5-9Z'],['Honey','#94601a','M0 0Q-7-11 0-13Q7-11 0 0'],['Lake','#25577c','M0 0Q-12-6-4-12Q3-10 0 0']];
+const flowers=palette.map(([,color,path],i)=>{const count=[4,3,4,8,5][i];return '<svg aria-hidden="true" viewBox="-16 -16 32 32">'+Array.from({length:count},(_,k)=>'<path transform="rotate('+360*k/count+')" d="'+path+'"/>').join('')+'<circle r="3.3" stroke="'+color+'" stroke-width="1.6"/></svg>'});
+let cells,turn,garden,over;
+const neighbors=Array.from({length:64},(_,i)=>[i-8,i+8,i%8?i-1:-1,i%8<7?i+1:-1].filter(j=>j>=0&&j<64));
+function group(a){const seen=new Set([0]);for(const i of seen)for(const j of neighbors[i])if(a[j]===a[0])seen.add(j);return seen}
+function paint(a,g,c){for(const i of g)a[i]=c;return group(a)}
+function solvable(a){let g=group(a);for(let n=0;n<16&&g.size<64;n++){let best=g;for(let c=0;c<5;c++){const next=paint(a.slice(),g,c);if(next.size>best.size)best=next}const color=a[[...best].find(i=>!g.has(i))];g=paint(a,g,color)}return g.size===64}
+function draw(){
+ const won=garden.size===64;over=won||turn===16;
+ board.innerHTML=cells.map((c,i)=>'<div class="tile '+(garden.has(i)?'grown':'')+'" style="--ink:'+palette[c][1]+'">'+flowers[c]+'</div>').join('');
+ byId('area').textContent=garden.size+' / 64 blooms';byId('moves').textContent=(16-turn)+' moves left';
+ byId('message').textContent=won?'In full bloom! Won in '+turn+' moves.':over?'Out of ink. Try a fresh page.':'Your garden is '+palette[cells[0]][0]+'.';
+ byId('again').textContent=over?'Play again':'New page';
+ [...inks.children].forEach((b,c)=>{b.disabled=over||c===cells[0];b.setAttribute('aria-pressed',String(c===cells[0]))})
+}
+palette.forEach(([name,color],c)=>{const b=document.createElement('button');b.style.setProperty('--ink',color);b.innerHTML=flowers[c]+name;b.onclick=()=>{if(over||c===cells[0])return;garden=paint(cells,garden,c);turn++;draw()};inks.append(b)});
+function start(){do{cells=Array.from({length:64},()=>Math.floor(Math.random()*5));garden=group(cells)}while(garden.size===64||!solvable(cells.slice()));turn=0;draw()}
+byId('again').onclick=start;start();
+</script>
+</body>
+</html>

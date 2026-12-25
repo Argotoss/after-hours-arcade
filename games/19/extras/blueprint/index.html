@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2ecde">
+  <title>The Cartographer · Five surveys of a folding house</title>
+  <link rel="stylesheet" href="paper.css">
+  <script defer src="views.js"></script>
+  <script defer src="book.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="mark" viewBox="0 0 42 42">
+        <path d="M4 13 16 6l12 6 10-6v24l-10 6-12-6-12 6zM16 6v24m12-18v24"/>
+        <path d="m4 24 12-9 12 6 10-7M10 10v12m12-13v9" stroke-width=".8"/>
+        <circle cx="16" cy="15" r="3" fill="currentColor"/>
+      </symbol>
+      <symbol id="sound" viewBox="0 0 24 24">
+        <path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4"/>
+      </symbol>
+      <symbol id="muted" viewBox="0 0 24 24">
+        <path d="M4 10v4m4-8v12m4-15v12m4-8v4m4 0v3M3 21 21 3"/>
+      </symbol>
+      <symbol id="book" viewBox="0 0 24 24">
+        <path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/>
+      </symbol>
+      <symbol id="reset" viewBox="0 0 24 24">
+        <path d="M4 11a8 8 0 1 1 1 5m-1-5 5-1m-5 1-1-5"/>
+      </symbol>
+      <symbol id="undo" viewBox="0 0 24 24">
+        <path d="M4 8h10a6 6 0 1 1 0 12h-2M9 3 4 8l5 5"/>
+      </symbol>
+      <symbol id="hint" viewBox="0 0 24 24">
+        <path d="m12 2 2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/>
+      </symbol>
+      <symbol id="next" viewBox="0 0 24 24">
+        <path d="M3 12h18m-6-6 6 6-6 6"/>
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24">
+        <path d="m5 5 14 14m-14-14L5 19"/>
+      </symbol>
+      <symbol id="pen" viewBox="0 0 24 24">
+        <path d="m3 21 1-5L18 2l4 4L8 20zM4 16l4 4m7-15 4 4"/>
+      </symbol>
+      <symbol id="fold" viewBox="0 0 24 24">
+        <path d="M12 3 3 9v12l9-6 9 6V9zM12 3v12M6 3a9 9 0 0 1 12 0"/>
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24">
+        <path d="m4 12 5 5L20 6"/>
+      </symbol>
+    </defs>
+  </svg>
+  <header>
+    <div class="mast">
+      <h1><svg aria-hidden="true"><use href="#mark"/></svg>The Cartographer</h1>
+      <nav id="plates" aria-label="Survey plates"></nav>
+      <div class="utilities">
+        <button id="audio" aria-pressed="false" aria-label="Turn sound on" title="Turn sound on">
+          <svg aria-hidden="true"><use href="#muted"/></svg><span>Sound off</span>
+        </button>
+        <button id="guide" title="How to play" aria-label="How to play">
+          <svg aria-hidden="true"><use href="#book"/></svg><span>Guide</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="view" aria-labelledby="name">
+      <div class="heading">
+        <h2 id="name"></h2>
+        <div class="switch" role="group" aria-label="Perspective">
+          <button id="gate" aria-pressed="true">Gate</button>
+          <button id="gallery" aria-pressed="false">Balcony</button>
+        </div>
+      </div>
+      <div id="scene" class="window" role="img"></div>
+      <div class="observation">
+        <div id="direction" class="label"></div>
+        <p id="note" aria-live="polite"></p>
+      </div>
+    </section>
+    <section class="draft" aria-labelledby="task">
+      <div class="heading">
+        <h2><svg aria-hidden="true"><use id="tool" href="#pen"/></svg><span id="task"></span></h2>
+        <span class="label" id="step"></span>
+      </div>
+      <div class="sheet">
+        <svg id="plan" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 464"
+          tabindex="0" role="group" aria-label="Drawing grid, nine bays wide by seven high"
+          aria-describedby="note instruction keyboard">
+          <defs>
+            <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+              <path d="M0 0v6" stroke="#6b705f" stroke-width="1.6" opacity=".52"/>
+            </pattern>
+            <pattern id="tracing" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+              <path d="M0 0v5" stroke="#be552e" stroke-width="1.2" opacity=".5"/>
+            </pattern>
+          </defs>
+          <g id="base"></g>
+          <g id="ink"></g>
+          <g id="preview"></g>
+          <g id="seams"></g>
+        </svg>
+        <span class="sr" id="keyboard">Use arrow keys to move the pencil, then press Enter. Press a crease letter to fold. Z undoes the last action.</span>
+      </div>
+      <div class="action">
+        <p id="instruction" role="status" aria-atomic="true"></p>
+        <div id="choices" role="group" aria-label="Fold along a marked crease" hidden></div>
+        <div class="tools">
+          <button id="back"><svg aria-hidden="true"><use href="#undo"/></svg>Undo</button>
+          <button id="restart"><svg aria-hidden="true"><use href="#reset"/></svg>Restart</button>
+          <button id="assist"><svg aria-hidden="true"><use href="#hint"/></svg><span>Hint</span></button>
+          <button class="primary" id="forward" hidden><span>Next plate</span><svg aria-hidden="true"><use href="#next"/></svg></button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="manual" aria-labelledby="manual-title">
+    <form method="dialog"><button class="close" aria-label="Close guide"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
+    <div class="label">Notes for a surveyor</div>
+    <h2 id="manual-title">A house in two places</h2>
+    <p>Every room in this house has a smaller neighbour. Walk upstairs and you will find the neighbour inside it.</p>
+    <ol>
+      <li><b>Read the gate view.</b> One grid square is one bay. North is always up on the plan. Follow the measurements under the picture.</li>
+      <li><b>Draw two rooms.</b> Tap the corner diagonally opposite each red pin, or drag from the pin. The first room is inked on paper. The second is drawn on a loose tracing.</li>
+      <li><b>Look from the balcony.</b> Tap a letter to flip the tracing over its dashed line. Each crease can be used only once. Folds that go off the sheet are unavailable. Match the walls and any red doorway described in the view.</li>
+    </ol>
+    <p class="small">Try any plate above. Undo works one step at a time. With the plan focused, use the arrows and Enter to draw, letters to fold and Z to undo.</p>
+    <form method="dialog"><button class="primary">Back to the plan</button></form>
+  </dialog>
+  <dialog id="ending" aria-labelledby="ending-title">
+    <form method="dialog"><button class="close" aria-label="Close atlas"><svg aria-hidden="true"><use href="#close"/></svg></button></form>
+    <div class="label">Five surveys · Complete</div>
+    <h2 id="ending-title">The house, folded away</h2>
+    <div id="folio"></div>
+    <p>At dusk I closed the atlas. A little rain ran from its spine. Somewhere between the last two leaves, a bell was ringing for supper.</p>
+    <form method="dialog"><button class="primary">Return to the plates</button></form>
+  </dialog>
+  <noscript>Turn on JavaScript to draw the plans and fold the tracing paper.</noscript>
+</body>
+</html>

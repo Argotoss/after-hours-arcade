@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09131e">
+<meta name="description" content="Follow three drifting postcards to expose a contradiction in a flight log.">
+<title>The Drift File · BLACK BOX</title>
+<style>
+:root{
+  color-scheme:dark;
+  --sea:#102936;--ink:#091522;--pale:#f4ead6;--dim:#a7b9bf;--gold:#ffbf69;
+  --aqua:#80c8c3;--line:#324352;--paper:#ead8b4;--type:Georgia,"Times New Roman",serif;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  margin:0;color:var(--pale);font:16px/1.5 var(--sans);min-height:100vh;
+  background:radial-gradient(ellipse at 24% 28%,#142a3a 0,transparent 58%),
+    radial-gradient(ellipse at 84% 8%,#222735 0,transparent 43%),#08121d;
+}
+button,input{font:inherit}
+button{color:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
+button:hover:not(:disabled){color:var(--gold)}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible,[tabindex="-1"]:focus-visible{
+  outline:3px solid #ffdc94;outline-offset:4px
+}
+button,input{ -webkit-tap-highlight-color:transparent }
+button svg{width:17px;height:17px;vertical-align:-3px}
+h1,h2,h3,p{margin:0}
+.skip{position:absolute;left:8px;top:-100px;background:#ffe4aa;color:var(--ink);padding:10px;z-index:10}
+.skip:focus{top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;padding:0;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:min(1280px,94%);margin:0 auto;padding:16px 0 24px}
+.topbar,.brand,.tools,.mapbar,.chartkey,.step,.recovery,.timehead,.actions,.record,.tabs,.slot{
+  display:flex;align-items:center
+}
+.topbar,.mapbar,.step,.recovery,.timehead,.actions{justify-content:space-between}
+.label,.mapbar,.slot-time,.recovery,.record b,.eyebrow,.log-time,.tabs,.chartkey,.brand,.folio{
+  font-family:var(--mono);font-size:11px;line-height:1.35;letter-spacing:.11em;text-transform:uppercase
+}
+.topbar{padding:0 0 12px;border-bottom:1px solid var(--line);gap:10px}
+.brand{font-weight:bold;font-size:13px;letter-spacing:.19em;gap:12px}
+.brand svg{height:28px;width:62px;color:var(--gold)}
+.brand span{border-left:1px solid #47606b;padding-left:13px;color:var(--dim);font-size:11px;font-weight:400}
+.tools{gap:7px}
+.tools button,.outline{
+  font-size:13px;line-height:1.2;padding:10px 13px;border:1px solid #40505e;
+  border-radius:4px;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#e3e7e5
+}
+.tools button:hover,.outline:hover{background:#1b2c39;border-color:#99805c}
+.mast{display:flex;align-items:center;gap:clamp(35px,5vw,86px);padding:22px 0 24px}
+h1{font:400 clamp(46px,5.25vw,71px)/1 var(--type);letter-spacing:-.052em;white-space:nowrap;color:#fff4db}
+h1 em{color:var(--gold);font-weight:400}
+.intro{font-size:clamp(15px,1.3vw,17px);max-width:620px;line-height:1.57;color:#c5d2d6}
+.intro strong{font-weight:550;color:var(--pale)}
+.board{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(375px,1fr);gap:clamp(16px,2.1vw,30px);align-items:start}
+.chart{border:1px solid #48606a;background:#102433;border-radius:4px;overflow:hidden;box-shadow:0 16px 48px #02091340}
+.mapbar{padding:13px 17px;border-bottom:1px solid #3a515e;color:var(--dim);gap:8px}
+.mapbar strong{font-weight:500;letter-spacing:.135em;color:var(--pale);display:flex;align-items:center;gap:10px}
+.mapbar strong:before{content:"";width:6px;height:6px;background:var(--gold);transform:rotate(45deg)}
+#chartStatus{color:var(--gold);text-align:right}
+.jump{display:none}
+#map{display:block;width:100%;height:auto;background:var(--sea)}
+.water-label{font:italic 16px var(--type);letter-spacing:.24em;fill:#8bb5be;opacity:.72}
+.place{font:bold 16px var(--mono);letter-spacing:.055em;fill:#f1ddba;stroke:#0c2431;stroke-width:5px;paint-order:stroke;stroke-linejoin:round;text-anchor:middle}
+.place .faint{fill:#aac3c3;font-size:14px}
+.coast{fill:url(#earth);stroke:#738a87;stroke-width:1.45;stroke-linejoin:round}
+.wash{fill:none;stroke:#5a9b9d;opacity:.3;stroke-width:12}
+.reeds{fill:none;stroke:#778a82;stroke-width:1.3;stroke-linecap:round}
+.ghost{stroke:#d9cdb5;stroke-width:2;stroke-dasharray:8 7;fill:none;opacity:.68}
+.tide{stroke:#88c7c7;stroke-width:2;fill:none;opacity:.3;stroke-dasharray:2 6;stroke-linecap:round}
+.tide.active{stroke:#94dfdb;opacity:.92;stroke-width:2.5;stroke-dasharray:4 6}
+.trail{stroke:#7ac4c3;stroke-width:3;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.route{stroke:#ffbb5b;stroke-width:3.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tick{fill:#0c2937;stroke:#a8dfdb;stroke-width:1.8}
+.target{cursor:pointer;fill:transparent}
+.target:hover{fill:#ace4db33}
+#cursor.moving{transition:transform .28s ease-out}
+body.rest #cursor.moving{transition:none}
+.bob{animation:bob 5.2s ease-in-out infinite;transform-origin:0 0}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-3px) rotate(-3deg)}}
+body.rest .bob,body:has(dialog[open]) .bob{animation-play-state:paused}
+.chartkey{gap:16px;justify-content:center;flex-wrap:wrap;padding:13px 9px;border-top:1px solid #3a515e;letter-spacing:.045em;font-size:11px;color:#c1cece}
+.chartkey span{display:inline-flex;align-items:center;gap:8px}
+.chartkey i{width:24px;border-top:2px dashed #c5b79e}
+.chartkey .drift{border-top:2px dotted #88cfcb}
+.chartkey .track{border-top:3px solid var(--gold)}
+.fixes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;gap:8px}
+.slot{gap:12px;padding:13px 9px 13px 14px;border:1px solid #334956;border-radius:4px;background:#101f2c99;text-align:left;min-width:0}
+.slot:hover:not(:disabled),.slot[aria-pressed=true]{border-color:#9c835c;background:#202d35}
+.slot-num{font:13px var(--mono);color:#aac0c5;display:grid;place-items:center;flex-shrink:0;border:1px solid #506776;border-radius:50%;width:26px;height:26px}
+.slot-time{display:block;color:var(--dim);letter-spacing:.07em;margin-bottom:3px;font-size:12px}
+.slot-name{font:17px/1.2 var(--type);color:#a7b8bf;display:block}
+.slot.done{border-color:#735b3d;background:#1e2830}
+.done .slot-num{background:var(--gold);color:#182635;border-color:var(--gold)}
+.done .slot-time{color:var(--gold)}
+.done .slot-name{color:var(--pale)}
+.folio{margin-top:14px;color:#91a5b1;letter-spacing:.06em;text-align:center;font-size:10px}
+.desk{min-width:0}
+.tabs{gap:5px;display:grid;grid-template-columns:1fr 1fr 1fr 1.15fr;margin-bottom:14px}
+.tabs button{font-size:12px;letter-spacing:.035em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:6px;
+  min-height:42px;border-radius:4px;border:1px solid #415364;color:#c2d0d5;background:#0e1e2c}
+.tabs button[aria-pressed=true]{color:var(--gold);border-color:#d6a258;background:#302d2b}
+.tabs button:disabled{color:#8b9da7;border-color:#32404e}
+.tabs button.complete:before{content:"✓";color:var(--aqua);font:bold 14px var(--sans)}
+.tabs button svg{width:14px;height:14px}
+.paper{position:relative;background:var(--paper);color:#1b2931;border-radius:3px;
+  background-image:radial-gradient(ellipse at 3% 95%,#a96b2b30,transparent 28%),radial-gradient(ellipse at 70% 40%,#fff5da,transparent 78%),
+  repeating-linear-gradient(86deg,#38291005 0px,transparent 2px,transparent 5px);
+  box-shadow:inset 0 0 18px #80491c21,0 8px 22px #030a1375;padding:11px 12px 15px}
+.paper:before,.paper:after{content:"";width:24px;height:24px;position:absolute;pointer-events:none;z-index:1}
+.paper:before{left:-1px;top:-1px;background:linear-gradient(135deg,#102130 7px,#ac9265 8px,#eed9af 9px,transparent 10px)}
+.paper:after{right:0;bottom:0;background:linear-gradient(-45deg,#0b1722 7px,#8c7048 8px,#d2b684 10px,transparent 11px)}
+.art{display:block;width:100%;height:auto;background:#182f3a;border-radius:1px;outline:1px solid #56473150}
+.recovery{font-size:11px;font-weight:600;letter-spacing:.08em;padding:13px 6px 9px;color:#5e4734;border-bottom:1px solid #976c4080;gap:5px}
+.recovery strong{color:#14434b}
+.note{padding:12px 7px 2px;font:italic clamp(18px,1.5vw,21px)/1.37 var(--type);color:#202c31;letter-spacing:-.01em}
+.record{gap:12px;background:#112331;border:1px solid #334b59;border-radius:4px;margin-top:12px;padding:12px 14px;min-height:69px}
+.record svg{flex-shrink:0;width:30px;height:30px;color:var(--aqua)}
+.record b{display:block;font-weight:500;font-size:11px;letter-spacing:.085em;color:var(--aqua);margin-bottom:3px}
+.record span{font-size:15px;line-height:1.38;color:#ecf0e9;display:block}
+.clock{margin-top:16px}
+.timehead{gap:12px;margin-bottom:9px}
+.timehead .label{font-size:11px;color:var(--dim)}
+.position{font-size:14px;line-height:1.4;text-align:right;color:var(--aqua)}
+#position{display:block;font-weight:600;color:#dfe9e7}
+.step{gap:10px;display:grid;grid-template-columns:1fr 1.12fr 1fr}
+.step button{min-height:46px;color:#f1e8d4;border:1px solid #4d606d;background:#192b39;border-radius:4px;font:14px var(--mono);white-space:nowrap}
+.step button:not(:disabled):hover{background:#263c49;border-color:var(--gold)}
+.step button:disabled{color:#7b8f9b;border-color:#344350;background:#12212d}
+#clockTime{font:400 clamp(29px,2.5vw,35px)/1 var(--mono);color:var(--gold);text-align:center;letter-spacing:-.05em}
+#timeline{width:100%;height:34px;margin:6px 0 3px;display:block;cursor:pointer;appearance:none;-webkit-appearance:none;background:transparent;
+  --progress:100%}
+#timeline::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,#526974 0 var(--progress),var(--aqua) var(--progress) 100%)}
+#timeline::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:19px;height:19px;border-radius:50%;margin-top:-7px;background:var(--gold);box-shadow:0 0 0 3px #162637,0 0 0 4px #b58347}
+#timeline::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(to right,#526974 0 var(--progress),var(--aqua) var(--progress) 100%)}
+#timeline::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--gold);border:2px solid #1b2a34}
+.primary{min-height:47px;font-size:15px;font-weight:650;color:#101d28;border-radius:4px;background:linear-gradient(#ffca7e,#ecac59);padding:10px 18px;display:inline-flex;align-items:center;justify-content:center;gap:9px;box-shadow:inset 0 1px #ffdb9a}
+.primary:not(:disabled):hover{color:#0a1a27;background:#ffda92}
+.primary:disabled{color:#bac6c8;background:#354855;box-shadow:none}
+.actions{gap:14px}
+.actions .primary{flex:1}
+.hint{font-size:14px;color:#e0e4df;text-decoration:underline;text-decoration-color:#627986;text-underline-offset:4px;padding:10px 7px}
+.feedback{color:#b4c6ce;font-size:14px;line-height:1.45;margin-top:10px}
+.feedback.warn{color:#ffd69e}
+.confirmed,.log-sheet{padding:20px;border-radius:4px;background:linear-gradient(133deg,#193140,#0f202e);border:1px solid #4c6875}
+.confirmed{margin-top:14px;padding:16px}
+.eyebrow{color:var(--aqua);font-size:11px;letter-spacing:.11em}
+h2{font:normal clamp(27px,2.55vw,36px)/1.1 var(--type);letter-spacing:-.035em;color:var(--pale);margin:11px 0 12px}
+.confirmed h2{color:var(--gold);font-size:26px;margin:7px 0 9px}
+.confirmed p,.log-sheet p,.modal p{font-size:15px;color:#cedbde;line-height:1.53}
+.confirmed .primary,.log-sheet .primary{width:100%;margin-top:15px}
+.log-list{display:grid;gap:10px;margin-top:20px}
+.log-choice{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;border:1px solid #4a6371;text-align:left;border-radius:4px;background:#112432;padding:16px 13px}
+.log-choice:hover:not(:disabled),.log-choice[aria-pressed=true]{border-color:#ebb465;background:#2c3032;color:#ffce85}
+.log-time{color:var(--gold);font-size:15px;letter-spacing:0;border-right:1px solid #546270;padding-right:14px}
+.log-quote{font:italic 19px/1.3 var(--type)}
+.log-sheet .feedback{font-size:14px;margin-top:13px}
+.log-sheet .warn{color:var(--gold)}
+#ending{background:radial-gradient(ellipse at top right,#323534,#142a39 60%);position:relative}
+#ending h2{color:var(--gold)}
+#ending p+p{margin-top:12px}
+#ending strong{color:#fce2b5}
+.corrected{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin:17px 0;border-block:1px solid #667380;padding:15px 0;color:var(--gold);font:17px/1.25 var(--mono)}
+.corrected del{color:#b6bcc1;text-decoration-color:#e4a17d}
+.ending-art{display:block;width:100%;height:auto;border-radius:2px;margin:15px 0}
+dialog{max-width:min(474px,92vw);max-height:88vh;overflow:auto;color:var(--pale);background:#102535;border:1px solid #627784;border-radius:6px;padding:25px;box-shadow:0 20px 100px #010811c9}
+dialog::backdrop{background:#030b14cb}
+.modal ol{padding-left:22px;margin:16px 0}
+.modal li{margin:10px 0;padding-left:4px}
+.modal li::marker{font:14px var(--mono);color:var(--gold)}
+.modal .actions{margin-top:22px}
+.modal .primary{flex:1}
+.modal strong{color:#ffd18d}
+.keys{background:#0b1c29;border-left:2px solid #7bbab8;padding:12px 14px;margin-top:16px}
+noscript{display:block;padding:18px;border:1px solid var(--gold);color:#ffdc94}
+@media(min-width:1450px){.wrap{padding-top:27px}.mast{padding-block:30px}}
+@media(min-width:831px) and (max-height:820px){
+  .wrap{max-width:clamp(1000px,152vh,1200px);padding-top:9px}
+  .topbar{padding-bottom:8px}.tools button{padding-block:8px}
+  .mast{padding:14px 0 16px}.intro{font-size:15px;line-height:1.45}h1{font-size:49px}
+  .mapbar,.chartkey{padding-block:10px}.fixes{margin-top:10px}.slot{padding-block:10px}
+  .folio{display:none}.tabs{margin-bottom:10px}.tabs button{min-height:39px}
+  .paper{padding:9px 10px 12px}.note{font-size:18px;padding:10px 5px 1px}
+  .recovery{padding:10px 5px 7px}.record{margin-top:10px;padding-block:9px;min-height:60px}
+  .clock{margin-top:9px}.timehead{margin-bottom:6px}.step button{min-height:43px}
+  .feedback{margin-top:8px}#timeline{margin-block:4px 2px}
+}
+@media(max-width:1050px){
+  .board{grid-template-columns:minmax(0,1.45fr) minmax(350px,1fr)}
+  .mast{gap:30px}.slot{padding:11px 7px;gap:8px}.slot-name{font-size:15px}
+  .tabs button{font-size:11px}.tabs{gap:4px}
+  .paper{padding:9px 10px 13px}.chartkey{gap:11px;font-size:10px}.folio{font-size:10px}
+  .note{font-size:18px}.log-sheet{padding:17px}.record{padding:11px}
+}
+@media(max-width:830px){
+  .wrap{width:min(650px,95%);padding-top:10px}
+  .mast{display:block;padding:15px 0}.intro{font-size:15px;margin-top:9px;line-height:1.42}
+  .board{display:flex;flex-direction:column;gap:12px}.map-column,.desk{width:100%}
+  .folio{display:none}.mapbar,.chartkey{padding:9px 12px}
+  .jump{display:inline-flex;font-size:13px;color:var(--aqua);padding:10px 0;align-items:center;gap:6px;text-underline-offset:3px}
+  .mapbar .jump{padding:4px 0;color:var(--pale);font-size:11px}
+  .timehead label{display:block}.timehead .jump{padding:4px 0}
+  .mapbar{font-size:10px}.mapbar strong:before{width:5px;height:5px}
+  .fixes{margin-top:8px}.slot{justify-content:center;padding:8px 4px}
+  .slot-num{width:22px;height:22px;font-size:12px}.slot-time{font-size:11px}.slot-name{font-size:15px}
+  .tabs{margin:0 0 9px}.tabs button{font-size:12px}
+  .art{max-height:155px;object-fit:cover}.paper{padding:10px 11px 13px}.note{font-size:19px}
+  .record{margin-top:10px;min-height:62px}.clock{margin-top:10px}.timehead{margin-bottom:7px}
+  .tools button{min-height:40px;padding:9px}.topbar{padding-bottom:9px}
+  #clockTime{font-size:32px}.brand{gap:6px}.brand span{display:none}
+  .place{font-size:20px;letter-spacing:.025em}.place .faint{font-size:18px}
+}
+@media(max-width:510px){
+  .wrap{width:calc(100% - 24px)}
+  .brand{font-size:11px;letter-spacing:.13em}.brand svg{width:43px;height:23px}
+  .tools{gap:6px}.tools button{font-size:12px;gap:5px;padding:8px}
+  h1{font-size:42px}.intro{font-size:14px}
+  .chartkey{font-size:10px;gap:10px;letter-spacing:.01em}.chartkey span{gap:5px}.chartkey i{width:17px}
+  .fixes{gap:5px}.slot{gap:5px}.slot-name{font-size:14px}.slot-time{font-size:10px}
+  .slot-num{width:18px;height:18px;font-size:11px}
+  .tabs button{font-size:11px;gap:4px}.tabs button.complete:before{font-size:12px}
+  .step{gap:6px}.step button{font-size:13px}.timehead .label{font-size:10px}
+  .recovery{font-size:10px}.position{font-size:13px}.note{font-size:18px}
+  .art{max-height:110px}.paper{padding:8px 9px 12px}.note{padding:10px 4px 2px}
+  .record span{font-size:14px}.recovery{padding:10px 4px 7px}
+  .log-quote{font-size:17px}.log-sheet{padding:16px}
+}
+@media(max-width:365px){
+  .tools button svg{display:none}.brand svg{width:35px}.mapbar{padding-inline:8px;letter-spacing:.065em}
+  .slot-num{display:none}.slot-time,.slot-name{text-align:center}.chartkey{font-size:9px;gap:8px;padding-inline:5px}
+  .tabs button{font-size:10px}.tabs button.complete:before{display:none}.note{font-size:17px}
+  .step button{font-size:12px}#clockTime{font-size:28px}.recovery{letter-spacing:.03em}
+}
+@media(prefers-reduced-motion:reduce){.bob{animation:none}#cursor.moving{transition:none}}
+@media(forced-colors:active){button,.slot,.record,.paper{border:1px solid ButtonText}.tabs [aria-pressed=true]{outline:2px solid Highlight}#timeline{appearance:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#evidence">Skip to the postcards</a>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="evening" x2="0" y2="1"><stop stop-color="#122639"/><stop offset=".48" stop-color="#4f6966"/><stop offset="1" stop-color="#d8a85f"/></linearGradient>
+    <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#0e1e2d"/><stop offset=".58" stop-color="#815448"/><stop offset="1" stop-color="#efac58"/></linearGradient>
+    <linearGradient id="fog" x2="0" y2="1"><stop stop-color="#152a3a"/><stop offset=".55" stop-color="#487175"/><stop offset="1" stop-color="#d6c68b"/></linearGradient>
+    <linearGradient id="reflections" x2="0" y2="1"><stop stop-color="#436363"/><stop offset="1" stop-color="#102535"/></linearGradient>
+    <linearGradient id="beam"><stop stop-color="#f8d08c" stop-opacity=".1"/><stop offset="1" stop-color="#fff5c3" stop-opacity=".62"/></linearGradient>
+    <pattern id="inkLines" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)"><path d="M0 0v4" stroke="#1b2532" stroke-width=".7" opacity=".22"/></pattern>
+    <pattern id="paperDots" width="7" height="5" patternUnits="userSpaceOnUse"><path d="M1 1h1m2 2h.6" stroke="#f4d296" stroke-width=".7" opacity=".4"/></pattern>
+    <pattern id="cabinWindows" width="14" height="12" patternUnits="userSpaceOnUse"><path d="M3 3h6v6H3Z" fill="#e1ac68"/><path d="M6 3v6" stroke="#966848" stroke-width=".8"/></pattern>
+    <g id="airplane">
+      <path d="M0 0 14-1 22-4 44-5 56-3Q68 0 61 3L44 5 17 4-6 2-14-10-9-10Z" fill="currentColor"/>
+      <path d="M31-2 2-17h11L47-4ZM29 2 4 17h11L48 4ZM-4-1-18-5h-3l11 6-10 3h5l18-2Z" fill="currentColor"/>
+      <path d="M63-9V9M24 5l-3 6m19-6 6 6m-31 0h41l4-3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M49-3h5l3 2h-8zm-6 0h4v2h-4z" fill="#d9b677"/>
+    </g>
+    <g id="hotel">
+      <path d="M0 0v-43l14-17 14 17V0Z" fill="#1a3039" stroke="#c48450"/>
+      <path d="M-3-42 14-63l17 21m-9-12v-8h4v13" stroke="#0f2430" stroke-width="3" fill="none"/>
+      <path d="M4-39h20v25H4Z" fill="url(#cabinWindows)"/>
+      <path d="M10 0v-12h8V0Z" fill="#efb363"/><circle cx="14" cy="-47" r="3" fill="#ffd385"/>
+    </g>
+    <g id="stars" fill="#efdbab">
+      <circle cx="37" cy="27" r=".9"/><circle cx="75" cy="13" r="1.1"/><circle cx="116" cy="36" r=".8"/>
+      <circle cx="128" cy="18" r="1.3"/><circle cx="151" cy="22" r=".7"/><circle cx="178" cy="12" r="1"/>
+      <circle cx="229" cy="24" r=".7"/><circle cx="271" cy="10" r="1"/><circle cx="300" cy="31" r="1.2"/>
+      <path d="M348 19v8m-4-4h8M51 40v6m-3-3h6M200 25v6m-3-3h6" stroke="#eacb91" stroke-width=".8"/>
+    </g>
+    <g id="swells" stroke-linecap="round" fill="none" stroke="#c8b787" stroke-width="1.2">
+      <path d="M3 107h16m22 13h18m5-9h23m-9 4h15m53 13h46m-65-6h36m12-6h42m24 13h43m-33-4h15m59-15h25m-2 11h30m23 10h26m-16-6h35M8 135h27m162 2h24m-103-4h22"/>
+    </g>
+    <symbol id="helpIcon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.1 2.8c-1 .4-1.1 1-1.1 2M12 17h.01"/></g></symbol>
+    <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8.3 8.3 0 1 1 2.6 7.6" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="pinIcon" viewBox="0 0 24 24"><path d="M12 22c1-2 7-8 7-13a7 7 0 0 0-14 0c0 5 6 11 7 13Z" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="12" cy="9" r="2.5" fill="currentColor"/></symbol>
+    <symbol id="lockIcon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></g></symbol>
+    <symbol id="clockIcon" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="16" cy="16" r="13"/><path d="M16 5v3m0 16v3M5 16h3m16 0h3M16 9v7l5 4"/></g><circle cx="16" cy="16" r="2" fill="currentColor"/></symbol>
+    <symbol id="wings" viewBox="0 0 88 38"><path fill="currentColor" d="M44 1c2 0 3 5 3 12l34 7v4l-34-2-1 9 10 4v2l-12-1-12 1v-2l10-4-1-9-34 2v-4l34-7C41 6 42 1 44 1ZM3 12h26l-18 4H3zm56 0h26v4h-8zM15 27h19l-9 3H15zm39 0h19v3H63z"/></symbol>
+  </defs>
+</svg>
+<div class="wrap">
+<header>
+  <div class="topbar">
+    <div class="brand"><svg aria-hidden="true"><use href="#wings"/></svg>BLACK BOX <span>Night mail archive</span></div>
+    <div class="tools">
+      <button id="guideButton" type="button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#helpIcon"/></svg>Field guide</button>
+      <button id="resetButton" type="button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#resetIcon"/></svg>Reset</button>
+    </div>
+  </div>
+  <div class="mast">
+    <h1>The <em>Drift</em> File</h1>
+    <p class="intro">On the night the sea took a neighborhood, the last mail plane dropped three postcards. <strong>Rewind each card to the moment it fell.</strong> Then find the false radio report.</p>
+  </div>
+</header>
+<noscript>This offline game needs JavaScript enabled in your browser.</noscript>
+<main class="board">
+<section class="map-column" id="chart" tabindex="-1" aria-label="Flight reconstruction">
+  <div class="chart">
+    <div class="mapbar"><strong>Vesper Sound</strong><span id="chartStatus">Card 1 · 22:20</span><a class="jump" href="#evidence">Desk ↓</a></div>
+    <svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 470" role="img" aria-labelledby="mapTitle mapDescription">
+      <title id="mapTitle">Chart of Vesper Sound</title>
+      <desc id="mapDescription">The filed route runs west to east through Wick Light, Crown Tower and Glass Pier. Rewind the cards to reconstruct the actual route.</desc>
+      <defs>
+        <radialGradient id="ocean" cx=".49" cy=".43" r=".75"><stop stop-color="#1b4350"/><stop offset=".58" stop-color="#12323f"/><stop offset="1" stop-color="#091d2c"/></radialGradient>
+        <linearGradient id="earth" x2=".28" y2="1"><stop stop-color="#516263"/><stop offset="1" stop-color="#263d44"/></linearGradient>
+        <linearGradient id="lantern"><stop stop-color="#ffce71" stop-opacity=".46"/><stop offset="1" stop-color="#ffd977" stop-opacity="0"/></linearGradient>
+        <pattern id="grid" width="60" height="58" patternUnits="userSpaceOnUse"><path d="M0 58V0H60" fill="none" stroke="#8eb6bf" stroke-width="1" opacity=".17"/><path d="M27 29h6m-3-3v6" stroke="#a3c6c7" opacity=".22" stroke-width="1"/></pattern>
+        <pattern id="water" width="147" height="69" patternUnits="userSpaceOnUse"><g stroke="#82b3b0" stroke-width=".9" opacity=".24" fill="none"><path d="M5 8q5-2 10 0t13 0m-9 4h15m60 29q12-3 25 0t24-1m-47 4h23M34 59l7-1 9 1m5-33h14m-12 3h7M122 9h6m-2 2h11"/></g></pattern>
+        <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0v7" stroke="#95aaa0" stroke-width="1.1" opacity=".45"/></pattern>
+        <pattern id="edge" width="30" height="10" patternUnits="userSpaceOnUse"><path d="M0 0v8M10 0v4M20 0v4" stroke="#779196" stroke-width="1.4"/></pattern>
+        <path id="land" d="M-20-15H213L207 12 183 20 149 18 143 37 118 42 126 58 110 64 92 65 84 80 66 86 55 107 30 110 24 132 3 142-20 137Z
+          M246-8 479-9 480 16 450 18 445 43 417 41 392 58 359 48 335 51 318 39 288 41 280 26 254 18Z
+          M502-7H740V208L700 217 679 205 661 212 645 202 652 187 628 176 622 159 600 152 595 134 612 118 614 102 640 93 648 72 633 51 603 58 581 46 560 47 545 27 512 22Z
+          M-11 184 18 180 38 157 58 155 68 139 93 129 111 139 120 159 137 166 133 187 118 195 98 190 84 202 54 197 29 212 26 234 12 241-10 237Z
+          M-6 270 18 263 28 248 43 244 66 257 98 249 122 264 130 282 159 299 161 312 143 322 130 319 104 333 91 352 72 356 63 374 31 374 20 397-9 403Z
+          M262 237 287 243 288 259 310 266 309 285 331 303 329 318 308 329 287 318 272 319 253 306 236 303 232 288 214 285 211 266 227 260 236 240Z
+          M391 116 400 98 424 103 433 92 455 97 474 114 468 133 449 148 418 146 404 158 392 148Z
+          M735 257 705 268 689 259 661 270 647 286 618 284 587 305 589 321 603 343 624 337 636 358 655 352 681 365 703 356 735 379Z
+          M731 400 687 393 659 405 641 429 609 435 591 460 590 487H737Z
+          M211 483 224 454 250 446 261 422 276 419 286 439 299 442 308 464 348 481Z
+          M42 463 51 441 69 440 84 450 87 486 35 485Z
+          M437 305 452 291 473 294 481 309 475 324 453 333 436 323Z
+          M487 363 506 355 520 369 509 380 493 377Z
+          M214 104 224 96 242 105 245 116 230 123 217 119Z
+          M513 219 520 208 535 212 533 229 518 232Z"/>
+        <g id="tree"><path d="M0 0v-7m0-16-7 12h3l-5 7H9l-5-7h3Z" fill="#1a3037" stroke="#69837a" stroke-width=".7"/></g>
+        <g id="wood"><use href="#tree" x="0" y="-4"/><use href="#tree" x="18" y="-9"/><use href="#tree" x="32" y="-2"/><use href="#tree" x="9" y="6"/><use href="#tree" x="22" y="8"/></g>
+        <g id="house"><path d="M0 0v-18l10-10 10 10V0Z" fill="#152b34" stroke="#829187"/><path d="M-2-17 10-29l12 12M14-24v-6h3v9" fill="none" stroke="#bfb294" stroke-width="1.5"/><path d="M4-15h4v5H4zm8 0h4v5h-4zM8-7h4v7H8z" fill="#ffc16b"/></g>
+        <g id="wave"><path d="M0 0q9 6 18 0t18 0 18 0M4 6q9 5 18 0t18 0" fill="none" stroke="#75acae" stroke-width="1.2" opacity=".44"/></g>
+        <g id="site"><circle r="7" fill="#0b2333" stroke="#d4c09c" stroke-width="1.7"/><circle r="2.5" fill="#e2c398"/></g>
+        <g id="packet"><rect x="-18" y="-11" width="36" height="23" rx="1" fill="#060e18" opacity=".55" transform="translate(2 3)"/><rect x="-18" y="-11" width="36" height="23" rx="1" fill="#f3d9a5" stroke="#fef0c9" stroke-width="1.2"/><path d="M-17 11-2-2 17 11M-18-10 0 3 18-10" fill="none" stroke="#935b39" stroke-width="1.5"/><path fill="#ac4a35" d="M10-8h5v6h-5z"/></g>
+      </defs>
+      <rect width="720" height="470" fill="url(#ocean)"/>
+      <rect width="720" height="470" fill="url(#grid)"/><rect width="720" height="470" fill="url(#water)"/>
+      <g fill="none" stroke="#77a6a4" stroke-width="1" opacity=".34">
+        <path d="M-10 170Q78 111 95 92T172 55 317 98 519 51 740 64M-10 162Q75 100 90 89T168 48 318 91 517 45 740 58"/>
+        <path d="M-5 427C150 391 149 305 232 344S372 430 422 373 517 411 587 369 679 415 735 390M-5 438C150 407 154 320 225 353S365 449 424 383 520 422 591 379 677 424 735 401"/>
+        <path d="M324 179C398 238 478 115 495 216S423 265 399 306 351 353 345 308 297 235 324 179ZM312 165C413 225 480 101 504 214S440 276 408 312 342 369 334 305 277 224 312 165Z"/>
+      </g>
+      <use href="#land" class="wash"/><use href="#land" class="coast"/><use href="#land" fill="url(#hatch)"/>
+      <g class="reeds" opacity=".72">
+        <path d="M0 121 18 112 26 99 53 89 83 48 113 31 156 22M0 114 17 102 20 91 58 76 74 42 148 8M0 95 23 72 30 43 78 24 87 0M282 7 298 22 346 26 409 35 430 18 473 5M569 9 615 27 649 30 686 79 670 113 631 128 672 163 676 195 721 198M597 4 646 17 697 72 697 94 678 126 700 166 720 177"/>
+        <path d="M0 200 53 176 104 166 121 175 108 181 65 182 21 197M0 283 47 274 76 281 90 298 117 303 94 318 78 337 41 350 0 377M0 294 37 284 78 292 88 310 58 332 25 335 0 346M238 274 263 258 292 279 302 303 276 304 246 292Z"/>
+        <path d="M614 311 653 299 680 276 720 282M627 319 664 310 687 291 720 298M651 334 681 325 722 327M627 465 668 435 696 419 720 427"/>
+      </g>
+      <g>
+        <use href="#wood" x="36" y="56"/><use href="#wood" x="68" y="33"/><use href="#wood" x="9" y="83"/>
+        <use href="#wood" x="312" y="25"/><use href="#wood" x="380" y="33"/>
+        <use href="#wood" x="651" y="50"/><use href="#wood" x="680" y="112"/><use href="#wood" x="669" y="174"/>
+        <use href="#wood" x="29" y="174"/><use href="#wood" x="12" y="348"/><use href="#wood" x="55" y="314"/>
+        <use href="#wood" x="666" y="325"/><use href="#wood" x="679" y="452"/><use href="#wood" x="638" y="463"/>
+        <use href="#wood" x="254" y="457"/><use href="#wood" x="449" y="317" transform="translate(110 80) scale(.75)"/>
+      </g>
+      <g fill="#758981" stroke="#425d60" stroke-width="2">
+        <path d="M159 68l10-9 17 7-12 9zm-43-4 9-5 7 9-5 5zm157 56 7-8 7 6-4 10-10-2zm67-53 10 3-2 6-13 1zm149 35 9-9 13 6-8 10zm-9 14 7-7 6 8-8 6zm-108 232 9-11 6 3-1 11-13 6zm4 18 11-5 5 7-12 4zm-166 17 8-5 11 6-3 9-13-1zm26-14 7-3 4 9-7 1zm310-116 3-8 9 1-5 8z"/>
+      </g>
+      <g>
+        <use href="#wave" x="241" y="163"/><use href="#wave" x="472" y="197"/><use href="#wave" x="367" y="267"/>
+        <use href="#wave" x="53" y="402"/><use href="#wave" x="194" y="411"/><use href="#wave" x="423" y="397"/>
+        <use href="#wave" x="592" y="390"/><use href="#wave" x="609" y="235"/>
+      </g>
+      <!-- Wick Light and the shore keeper's cottage. -->
+      <g transform="translate(98 171)">
+        <path d="M6-64 122-92 133-50Z" fill="url(#lantern)"/>
+        <path d="M-12 0-6-52H6L12 0Z" fill="#d2c39f" stroke="#142d39" stroke-width="2"/>
+        <path d="M-9-20 8-35l1 11-19 15ZM-7-40 5-51l2 8-15 13Z" fill="#995438"/>
+        <path d="M-11-55H11V-51H-11ZM-9-70 0-81 9-70Z" fill="#203843" stroke="#d1b281"/>
+        <path d="M-6-69H6V-56H-6Z" fill="#ffd586" stroke="#6b4d35" stroke-width="2"/>
+        <path d="M-3 0v-10h6V0M0-80v-6" fill="#142733" stroke="#1b303a"/>
+        <use href="#house" x="-35" y="5"/>
+      </g>
+      <!-- The old salt works. -->
+      <g transform="translate(107 302)" stroke="#b8b59b" stroke-width="1.7">
+        <path d="M-11 0-7-32H7L11 0Z" fill="#26353b"/><path d="M-10-32 0-46 10-32Z" fill="#9c5e3c"/>
+        <path d="M-23-56 22-10M-22-10 23-56" stroke-width="3"/><path d="M0-33-19-58-24-54ZM0-33 25-16 21-10ZM0-33-17-8-23-13ZM0-33 18-58 24-53Z" fill="#d8c196"/>
+        <rect x="-3" y="-10" width="6" height="10" fill="#e7ad61"/>
+      </g>
+      <!-- Crown Tower. -->
+      <g transform="translate(431 132)">
+        <path d="M-27 4v-29h14v-25l13-14 13 14v25h14V4Z" fill="#152e3b" stroke="#b9b499" stroke-width="1.5"/>
+        <path d="M-16-48H16L8-58V-65H-8V-58Z" fill="#a86646" stroke="#d2b484"/>
+        <path d="M-9-65 0-80 9-65ZM-30-25-20-37-11-25ZM11-25 20-37 30-25Z" fill="#263845" stroke="#c1b292"/>
+        <path d="M0-80v-12l15 4-15 4" stroke="#e5b263" fill="#bf7549"/>
+        <circle cy="-36" r="7" stroke="#e7c786" fill="#1c2c39" stroke-width="1.5"/><path d="M0-41v5l4 2" stroke="#edc383" fill="none"/>
+        <path d="M-23-18h5v12h-5zm9 0h5v12h-5zM9-18h5v12H9zm9 0h5v12h-5zM-3-20h6V0h-6z" fill="#eeb564"/>
+      </g>
+      <!-- Low Row, the last lit street. -->
+      <g transform="translate(239 304)">
+        <path d="M-6 3 32 5 64 12 87 10" stroke="#dec292" stroke-width="3" fill="none"/>
+        <use href="#house" y="-8"/><use href="#house" x="17" y="-21"/><use href="#house" x="37" y="-17"/>
+        <use href="#house" x="17" y="2"/><use href="#house" x="38" y="6"/><use href="#house" x="59" y="9"/>
+      </g>
+      <!-- Covered arcade at Glass Pier. -->
+      <g transform="translate(599 144)">
+        <path d="M-8 1H85M0 2v11m14-11v11m14-11v11m14-11v11m14-11v11" stroke="#c9b188" stroke-width="3.5"/>
+        <path d="M5-3v-26l22-16 22 16v26Z" fill="#b9945d" stroke="#1b3240" stroke-width="2"/>
+        <path d="M2-28 27-48 53-28Z" fill="#526f72" stroke="#bec2a5" stroke-width="1.5"/>
+        <path d="M7-25h40M8-14h40M13-28v25m9-25v25m10-25v25m9-25v25" stroke="#253944" stroke-width="2"/>
+        <path d="M-3-2v-19m57 19v-19" stroke="#d6b17e" stroke-width="2"/><circle cx="-3" cy="-22" r="3" fill="#ffcf77"/><circle cx="54" cy="-22" r="3" fill="#ffcf77"/>
+      </g>
+      <g transform="translate(618 310)">
+        <path d="M-19 11 61-1M0-4v-30h51M9-33 0-19h34L0-33M38-33v27" stroke="#c5b28a" stroke-width="2.2" fill="none"/>
+        <path d="M-4-4h13l-2-12h-9ZM30-7h16v13H30Z" fill="#ab774c" stroke="#1b3040"/>
+      </g>
+      <g transform="translate(279 79)" opacity=".86" fill="#c6c7ac" stroke="#a2b3a5">
+        <circle r="26" fill="#102936" stroke-width=".8"/><circle r="21" fill="none" stroke-dasharray="1 4"/>
+        <path d="M0-28 5-5 24 0 5 5 0 28-5 5-24 0-5-5Z" stroke-width="1.1"/>
+        <path d="M0-26 4-4 0 0ZM0 0 5 5 0 26ZM0 0-5 4-22 0ZM0 0 4-5 23 0Z" fill="#173541" stroke="none"/>
+        <circle r="3" fill="#f7bf6b" stroke="#1c3942"/><text y="-33" text-anchor="middle" font-family="Georgia,serif" font-size="13" stroke="none">N</text>
+      </g>
+      <text class="water-label" x="449" y="446" text-anchor="middle">Vesper Sound</text>
+      <g id="filed">
+        <path class="ghost" d="M-4 258 146 190 382 145 583 144 724 73"/>
+        <path d="m212 170 12 5-9 9m289-46 11 6-11 6" fill="none" stroke="#dfcfac" stroke-width="2" opacity=".9"/>
+      </g>
+      <g id="currents"></g>
+      <g id="reconstructed"></g>
+      <g class="place" pointer-events="none">
+        <text x="89" y="224">WICK LIGHT</text><text x="89" y="344" class="faint">SALT MILL</text>
+        <text x="452" y="176">CROWN TOWER</text><text x="268" y="351">LOW ROW</text>
+        <text x="640" y="188">GLASS PIER</text><text x="648" y="350" class="faint">PORT SILT</text>
+      </g>
+      <g id="sites">
+        <use href="#site" x="146" y="190"/><use href="#site" x="182" y="309"/>
+        <use href="#site" x="382" y="145"/><use href="#site" x="344" y="318"/>
+        <use href="#site" x="583" y="144"/><use href="#site" x="565" y="310"/>
+      </g>
+      <g id="pins"></g>
+      <g id="cursor" pointer-events="none"></g>
+      <g id="targets" aria-hidden="true"></g>
+      <g pointer-events="none"><rect width="720" height="9" fill="url(#edge)"/><rect width="720" height="9" transform="translate(720 470) rotate(180)" fill="url(#edge)"/>
+        <path d="M9 33V10H32M688 10h23v23M9 437v23h23m656 0h23v-23" stroke="#adbaa6" stroke-width="1.6" fill="none" opacity=".82"/></g>
+    </svg>
+    <div class="chartkey"><span><i></i>Filed route</span><span><i class="drift"></i>Card drift</span><span><i class="track"></i>Actual route</span></div>
+  </div>
+  <nav class="fixes" id="fixes" aria-label="Recorded release points"></nav>
+  <p class="folio">Vesper Sound Post &nbsp; · &nbsp; Night Mail 7 &nbsp; · &nbsp; Fictional case</p>
+</section>
+<section id="evidence" class="desk" aria-label="Evidence desk" tabindex="-1">
+  <nav class="tabs" aria-label="Choose evidence">
+    <button id="tab0" type="button" aria-pressed="true" aria-controls="postcard">Card 1</button>
+    <button id="tab1" type="button" aria-pressed="false" aria-controls="postcard">Card 2</button>
+    <button id="tab2" type="button" aria-pressed="false" aria-controls="postcard">Card 3</button>
+    <button id="tab3" type="button" disabled aria-pressed="false" aria-controls="radio ending"><svg id="lock" aria-hidden="true"><use href="#lockIcon"/></svg>Log</button>
+  </nav>
+  <div id="postcard">
+    <article class="paper" aria-labelledby="cardHeading">
+      <svg class="art" viewBox="0 0 450 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="artDesc" preserveAspectRatio="xMidYMid slice">
+        <title id="artDesc">A plane crosses the moon above a cliffside cinema.</title>
+        <g id="print0">
+          <rect width="450" height="140" fill="url(#evening)"/>
+          <use href="#stars"/>
+          <circle cx="281" cy="64" r="40" fill="#efc279"/>
+          <path d="M232 54h54l9-4h40l14 5h56M208 68h34l11 2h21m-4 9h43l13-4h32" fill="#837550" stroke="#9e8e62" stroke-width="1.7" opacity=".72"/>
+          <path d="M0 67 34 61 53 73 83 63 113 69 143 49 164 68 182 67 203 77 236 68 270 85 295 82 336 61 358 72 375 66 431 80 450 71V110H0Z" fill="#324c50"/>
+          <path d="M0 78 55 74 105 85 144 77 189 87 233 83 250 90 279 86 323 96 367 79 450 81V110H0Z" fill="#223d47"/>
+          <rect y="97" width="450" height="43" fill="url(#reflections)"/>
+          <path d="M264 97h41l-13 3 19 2-28 3 15 3-8 2 21 3-31 1 4 5-18-1-3-6 8-3-15-1 20-5-23-2Z" fill="#d3a363" opacity=".76"/>
+          <use href="#swells"/>
+          <path d="M0 20 24 31 44 31 47 43 73 49 77 68 97 70 106 86 125 86 140 95 184 96 194 104 0 114Z" fill="#112735"/>
+          <path d="M0 25 21 38 38 38 56 60 41 59 63 78 50 83 94 99M8 40l18 11-2 13 11 8-7 11 24 14" stroke="#556663" fill="none" stroke-width="2"/>
+          <path d="M63 81V32h73v49Z" fill="#e2c992" stroke="#0e2833" stroke-width="4"/>
+          <path d="M75 41h48v30H75Z" fill="#eddcaa"/>
+          <path d="M97 43 84 63h26Z" fill="#a58058" opacity=".5"/><path d="M68 81v17m62-17v13M76 84l10 12m34-12-10 12" stroke="#142635" stroke-width="4"/>
+          <path d="M209 88 135 36V77Z" fill="url(#beam)"/><path d="M202 81h23v18h-23zm-4-2 13-9 17 9Z" fill="#142733"/>
+          <rect x="204" y="84" width="7" height="5" fill="#ffaa57"/>
+          <path d="M161 92q4-6 8 0t8 0 8 0 8 0m-48-4q4-7 8 0t8 0 8 0" fill="#0c2332"/>
+          <use href="#airplane" transform="translate(230 39) rotate(-8) scale(1.05)" color="#0d2030"/>
+          <path d="M328 116h40l-8 7h-24Zm18-21h2v21h-2Z" fill="#071c29"/><path d="M345 96l-15 17h15Z" fill="#e0c58f"/>
+          <path d="M0 114 28 110 64 118 107 116 129 126 185 128 203 140H0ZM450 91 419 102 410 116 383 128 364 140H450Z" fill="#0b1c2b"/>
+        </g>
+        <g id="print1" style="display:none">
+          <rect width="450" height="140" fill="url(#dusk)"/>
+          <use href="#stars"/>
+          <circle cx="130" cy="64" r="35" fill="#ffd087"/>
+          <path d="M0 44h75l30 8h55l13 3h-64l-12-3H0M173 31h58l30 7h-40l-8-3h-40" fill="#634d48"/>
+          <path d="M0 79 46 65 66 77 109 64 142 83 188 63 199 67 241 56 269 70 296 63 327 78 350 57 386 66 404 48 450 61V107H0Z" fill="#523f40"/>
+          <path d="M0 74h23V51h10v20h19V56h18v34h58V73h25v11h21v-9h25v17h71V72h16V45h4v24h15V57h26v27h23V69h31v23h71v18H0Z" fill="#253541"/>
+          <g stroke="#0d2332" fill="none" stroke-width="2.5">
+            <path d="M40 104V17m-11 13h24m10 70V24m-11 8h23m169 75V8m-13 12h28m8 89V21m-10 9h22"/>
+            <path d="M0 18Q22 38 42 27 121 72 244 16 357 79 450 14M0 36Q27 46 63 32 137 77 268 27 366 76 450 33" stroke-width="1.4"/>
+          </g>
+          <rect y="97" width="450" height="43" fill="url(#reflections)"/>
+          <use href="#hotel" transform="translate(11 99) scale(1.07)"/><use href="#hotel" transform="translate(44 99) scale(.75)"/>
+          <use href="#hotel" transform="translate(67 99) scale(.83)"/><use href="#hotel" transform="translate(97 99) scale(.59)"/>
+          <use href="#hotel" transform="translate(118 99) scale(.66)"/><use href="#hotel" transform="translate(151 99) scale(.78)"/>
+          <use href="#hotel" transform="translate(177 99) scale(.96)"/><use href="#hotel" transform="translate(205 99) scale(.72)"/>
+          <use href="#hotel" transform="translate(226 99) scale(1.12)"/><use href="#hotel" transform="translate(263 99) scale(.85)"/>
+          <use href="#hotel" transform="translate(289 99) scale(.69)"/>
+          <path d="M0 101H314" stroke="#0c2131" stroke-width="4"/>
+          <path d="M24 105h7l-4 5 7 3-8 1 5 6-10 1M71 105h15l-6 3 7 2-9 3 4 5H70m48-13h16l-7 5 12 3-13 3 8 5-16-2m66-14h14l-6 3 10 5-13 4 6 3-12 1m46-16h24l-11 4 16 3-17 3 9 6h-23l10-6-9-3Zm42 0h11l-5 4 7 3h-16Z" fill="#dc9d58" opacity=".8"/>
+          <use href="#swells"/>
+          <g fill="#0d202f" stroke="#122432" stroke-width="2">
+            <path d="M320 119V43h10v76Zm37-3V40h12v76Zm56 0V15h11v101Z"/>
+            <path d="M306 45h69l47-33 4 9-51 34h-69Zm11 25h57l67-36v9l-65 35h-59ZM330 89h30v26h-30Zm41-4 47-24v52l-47 3Z"/>
+            <path d="M334 54v22m19-22v22m28-28v20m15-29v21m13-30v23"/>
+          </g>
+          <path d="M0 134 76 129 100 134 208 132 259 124 302 125 305 114 450 101V140H0Z" fill="#0c1e2d"/>
+          <path d="M53 119h65l-11 8H64Zm28-6h21v6H81Z" fill="#13202a"/>
+          <use href="#airplane" transform="translate(110 45) rotate(-7) scale(.51)" color="#132331"/>
+        </g>
+        <g id="print2" style="display:none">
+          <rect width="450" height="140" fill="url(#fog)"/>
+          <use href="#stars"/>
+          <circle cx="195" cy="60" r="36" fill="#e7ce90"/>
+          <path d="M0 35h67l32 6h80l9 3H80l-22-4H0ZM202 55h105l44-6h72v7l-51-1-55 5h-69Z" fill="#b5b79a" opacity=".6"/>
+          <path d="M0 58 26 61 63 49 102 75 153 67 202 86 243 73 264 75 321 48 391 54 450 35V107H0Z" fill="#324e53"/>
+          <path d="M0 75 49 70 82 89 139 80 182 94 221 82 262 88 322 66 361 76 425 61 450 71V111H0" fill="#203f4a"/>
+          <rect y="98" width="450" height="42" fill="url(#reflections)"/>
+          <path d="M167 98h57l-14 3 18 2-27 4 25 4-32 1 12 3-29 1 7-6-14-1 19-4-18-2 10-2Z" fill="#e4c080" opacity=".77"/>
+          <use href="#swells"/>
+          <path d="M-5 83 21 87 33 94 74 91 97 103 110 117 155 140H-5Z" fill="#102431"/>
+          <g transform="translate(67 98)" fill="#112333" stroke="#132432" stroke-width="3">
+            <path d="M-22 0-13-41H10L25 0ZM-18-44H16V-51H-18Z"/>
+            <path d="M-9-51V-77H9V-51" fill="#efbe72"/>
+            <path d="M-14-78 0-94 15-78Z" fill="#aa7149"/>
+            <path d="M0-78V-51M-6-64H8M2-64 32-76V-52Z" fill="#a37549"/>
+            <ellipse cx="32" cy="-64" rx="4" ry="12"/>
+            <path d="M-7 0v-19h12V0" fill="#d7a663"/>
+          </g>
+          <path d="M111 24q6 10 0 20m8-24q10 14 0 28m9-32q14 18 0 36" fill="none" stroke="#f0c77e" stroke-width="1.7"/>
+          <path d="M272 120V79h68v41zm14-41V65l14-12 14 12v14m-18-25v-9h8v9M339 86h35v34h-35Z" fill="#152937" stroke="#0c1c2b" stroke-width="2"/>
+          <path d="M275 83h58v16h-58Z" fill="url(#cabinWindows)"/>
+          <path d="M201 132 258 115 287 112 320 107 339 101 368 100 400 80 450 76V140H199Z" fill="#0d2030"/>
+          <path d="M352 107V64h5v43m17-12V54h5v41m12-5V43h4v47" fill="#0d1e2b"/>
+          <path d="M268 80Q328 79 355 65T450 26M260 87Q349 87 379 63T450 35" fill="none" stroke="#102333" stroke-width="1.5"/>
+          <use href="#airplane" transform="translate(189 55) rotate(-4) scale(.9)" color="#0e2433"/>
+          <path d="M132 76q6-5 12 1 3-6 11-5m-2 13q4-4 10 0 1-4 7-4" fill="none" stroke="#152736" stroke-width="1.8"/>
+        </g>
+        <rect width="450" height="140" fill="url(#inkLines)"/><rect width="450" height="140" fill="url(#paperDots)"/>
+        <g transform="translate(390 11) rotate(5)">
+          <path d="M0 0h46v59H0Z" fill="#e9d8b0" stroke="#e9d8b0" stroke-width="4" stroke-dasharray="3 2"/>
+          <rect x="3" y="3" width="40" height="53" fill="#9d4937"/><rect x="6" y="6" width="34" height="47" fill="none" stroke="#eac590"/>
+          <text x="23" y="16" text-anchor="middle" fill="#f2d5a5" font-size="8" font-family="Georgia,serif">POST</text>
+          <use href="#wings" x="8" y="20" width="30" height="14" color="#f0d8a7"/>
+          <text x="23" y="48" text-anchor="middle" fill="#f2d5a5" font-size="14" font-family="Georgia,serif">7</text>
+        </g>
+        <g fill="none" stroke="#251f21" opacity=".73" stroke-width="1.8" transform="translate(374 61) rotate(-12)">
+          <circle r="23"/><circle r="19"/><path d="M-16-7h32M-16 7h32M24-7q13-7 25 0t23 0M24-1q13-7 25 0t23 0M24 5q13-7 25 0t22 0"/>
+          <text font-family="monospace" font-size="10" fill="#251f21" stroke="none" x="0" y="3.5" text-anchor="middle">04 NOV</text>
+        </g>
+      </svg>
+      <div class="recovery"><strong id="cardHeading">Drift card 01</strong><span id="pickup">Recovered 22:20</span></div>
+      <p class="note" id="note">“Three minutes since the last reel ended. They’ve left the screen up on the cliff, a white sheet waiting for a ghost.”</p>
+    </article>
+    <div class="record">
+      <svg aria-hidden="true"><use href="#clockIcon"/></svg>
+      <div><b id="source">Cinema ledger</b><span id="fact">The last reel ended at 22:05.</span></div>
+    </div>
+    <section class="clock" id="controls" aria-label="Rewind the postcard">
+      <div class="timehead">
+        <div><label class="label" for="timeline">Time on the chart</label><a class="jump" href="#chart">View chart ↑</a><span class="sr" id="timelineHelp">Move left to travel back in steps of three minutes. The card's position updates as you move.</span></div>
+        <div class="position"><span id="position">Pickup point</span><span id="adrift">0 min before pickup</span></div>
+      </div>
+      <div class="step">
+        <button id="earlier" type="button" aria-label="Rewind three minutes">← 3 min</button>
+        <span id="clockTime">22:20</span>
+        <button id="later" type="button" aria-label="Go forward three minutes">3 min →</button>
+      </div>
+      <input id="timeline" type="range" min="0" max="6" value="6" step="1" aria-describedby="timelineHelp">
+      <div class="actions">
+        <button id="pin" type="button" class="primary"><svg aria-hidden="true"><use href="#pinIcon"/></svg>Pin release time</button>
+        <button id="hint" type="button" class="hint">Hint</button>
+      </div>
+      <p id="feedback" class="feedback">Use the note and the ledger to work out when this card fell. Each step on the tide is three minutes.</p>
+    </section>
+    <section id="confirmed" class="confirmed" hidden>
+      <div class="eyebrow">Release point confirmed</div>
+      <h2 id="pinTitle" tabindex="-1"></h2>
+      <p id="explanation"></p>
+      <a class="jump" href="#chart">See the route ↑</a>
+      <button class="primary" type="button" id="next">Next card →</button>
+    </section>
+  </div>
+  <section id="radio" class="log-sheet" hidden aria-labelledby="logTitle">
+    <div class="eyebrow">Night Mail 7 &nbsp; / &nbsp; Radio log</div>
+    <h2 id="logTitle" tabindex="-1">Which report is false?</h2>
+    <p>The harbor office copied three calls into the log. Compare each time and location with the release points you pinned.</p>
+    <div class="log-list" role="group" aria-label="Select the false report">
+      <button class="log-choice" type="button" aria-pressed="false"><span class="log-time">22:26</span><span class="log-quote">“Glass Pier beneath us.”</span></button>
+      <button class="log-choice" type="button" aria-pressed="false"><span class="log-time">22:08</span><span class="log-quote">“Over Wick Light now.”</span></button>
+      <button class="log-choice" type="button" aria-pressed="false"><span class="log-time">22:17</span><span class="log-quote">“Directly over Crown Tower.”</span></button>
+    </div>
+    <button id="submit" class="primary" disabled type="button">Challenge report</button>
+    <p id="logFeedback" class="feedback">All clocks in Vesper Sound use the same local time.</p>
+  </section>
+  <section id="ending" class="log-sheet" hidden aria-labelledby="endTitle">
+    <div class="eyebrow">File closed &nbsp; / &nbsp; Route corrected</div>
+    <h2 id="endTitle" tabindex="-1">One last look at home</h2>
+    <div class="corrected"><span>22:17</span><del>Crown Tower</del><span>→ Low Row</span></div>
+    <p>The gates shut at <strong>22:26</strong>. Card 2 fell nine minutes earlier, at <strong>22:17</strong>. Trace its six minutes in the tide back from pickup at 22:23 and it lands at <strong>Low Row</strong>, south of the filed route.</p>
+    <svg class="ending-art" viewBox="0 0 420 125" role="img" aria-label="The old rooftops slip beneath still water as the mail plane departs.">
+      <rect width="420" height="125" fill="url(#dusk)"/><circle cx="279" cy="63" r="37" fill="#efbd73"/>
+      <path d="M0 58 33 46 71 60 110 52 128 65 187 53 227 68 251 62 293 70 346 50 390 67 420 52V95H0Z" fill="#33454a"/>
+      <use href="#stars"/><use href="#airplane" transform="translate(262 40) rotate(-10) scale(.72)" color="#132330"/>
+      <g transform="translate(8 103)">
+        <use href="#hotel" transform="translate(0 10) scale(1.35)"/><use href="#hotel" x="39"/><use href="#hotel" x="67" y="-3"/>
+        <use href="#hotel" transform="translate(95 8) scale(1.2)"/><use href="#hotel" x="131"/><use href="#hotel" x="159" y="-7"/>
+        <use href="#hotel" x="192" y="7"/><use href="#hotel" x="224" y="15"/><use href="#hotel" x="276" y="14"/>
+        <use href="#hotel" x="311" y="5"/><use href="#hotel" x="339" y="3"/><use href="#hotel" x="374" y="-5"/>
+      </g>
+      <path d="M0 73q30-4 60 0t60 0 60 0 60 0 60 0 60 0 60 0v55H0Z" fill="url(#reflections)"/>
+      <path d="M14 78h28l-18 4 21 2-16 3H16l8-5zm47-2h10l-6 3 15 2-14 4h-9l7-6zm86 0h36l-21 6 19 4-26 3 8-6zm53 0h16l-7 4 11 2-18 3zm121 1h21l-14 4 15 3-18 2zm55-1h23l-16 5 11 3h-19Z" fill="#d8a866" opacity=".73"/>
+      <use href="#swells" y="-18"/><rect width="420" height="125" fill="url(#inkLines)"/>
+    </svg>
+    <p>The crew took one last pass over the street left outside the new sea wall. By dawn only the chimneys showed.</p>
+    <p>In the margin of the gate ledger, in the same hand as the cards, someone wrote, <em>“We left the hall light on. Just in case the house was afraid.”</em></p>
+    <a class="jump" href="#chart">See the corrected route ↑</a>
+    <button type="button" class="primary" id="again">Reopen the case</button>
+  </section>
+  <div class="sr" id="live" role="status" aria-atomic="true"></div>
+</section>
+</main>
+</div>
+<dialog id="guide" class="modal" aria-labelledby="guideHeading">
+  <div class="eyebrow">Field guide &nbsp; / &nbsp; About 3 minutes</div>
+  <h2 id="guideHeading">Follow the tide</h2>
+  <p>The new sea wall saved the harbor but left one street outside the gates. On its last dry night the crew of Night Mail 7 dropped three farewell postcards. Each note describes the exact moment its card fell into the water directly below the plane.</p>
+  <ol>
+    <li><strong>Find the release time.</strong> Match a phrase in the note to the clock record beneath it. The recovery time is when a shore net caught the card.</li>
+    <li><strong>Rewind the drift.</strong> Use the arrows, slider or dots on the chart. Each step follows three minutes of the tide. Pin the time when the note makes sense.</li>
+    <li><strong>Check the radio log.</strong> Pin all three cards, then choose the one report that contradicts a confirmed release point.</li>
+  </ol>
+  <p>Work in any order. Hints and retries are free. All times are local to the fictional islands of Vesper Sound.</p>
+  <div class="keys"><p>Use <strong>Tab</strong> to move between controls, <strong>←</strong> and <strong>→</strong> to change the time, and <strong>Enter</strong> or <strong>Space</strong> to activate a button. Press <strong>Escape</strong> to close this guide.</p></div>
+  <form method="dialog" class="actions"><button type="submit" class="primary" autofocus>Back to the chart</button></form>
+</dialog>
+<dialog id="resetDialog" class="modal" aria-labelledby="resetHeading">
+  <div class="eyebrow">Night Mail 7 / Archive</div>
+  <h2 id="resetHeading">Reopen the case?</h2>
+  <p>This clears your pins and radio log selection. All three postcards will return to their pickup points.</p>
+  <form method="dialog" class="actions">
+    <button type="submit" class="outline" autofocus>Cancel</button>
+    <button id="confirmReset" type="button" class="primary">Reset case</button>
+  </form>
+</dialog>
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const tabs = [0,1,2,3].map(i => byId('tab' + i));
+  const reports = Array.from(document.querySelectorAll('.log-choice'));
+  const stepMinutes = 3;
+  const last = 6;
+  // Each tide is listed upstream, starting where the shore net caught the card.
+  // Times are minutes past 22:00 on the same night.
+  const cards = [
+    {
+      picked:20, released:8,
+      points:[[126,407],[166,359],[182,309],[162,251],[146,190],[178,139],[207,84]],
+      places:{2:'Salt Mill',4:'Wick Light'},
+      picture:'A plane crosses the moon above a cliffside cinema with a blank screen.',
+      note:'“Three minutes since the last reel ended. They’ve left the screen up on the cliff, a white sheet waiting for a ghost.”',
+      source:'Cinema ledger', fact:'The last reel ended at 22:05.',
+      prompt:'Use the note and the ledger to find the release time. Rewind in three-minute steps, then pin it.',
+      hints:['“Since” means the card fell after the film ended. Add three minutes to the time in the ledger.',
+             'The last reel ended at 22:05. Three minutes later is 22:08. Rewind four steps from 22:20.'],
+      explain:'The film ended at 22:05. Three minutes later the card fell into the water beside Wick Light. It spent twelve minutes in the tide before the net caught it.'
+    },
+    {
+      picked:23, released:17,
+      points:[[338,414],[363,373],[344,318],[338,264],[365,210],[382,145],[363,88]],
+      places:{2:'Low Row',5:'Crown Tower'},
+      picture:'Windows glow along a low waterfront street beside the raised sea gates.',
+      note:'“Nine minutes until they shut the sea gates. Every lamp on our old street is burning. Even the one outside our kitchen.”',
+      source:'Gate ledger', fact:'The sea gates closed at 22:26.',
+      prompt:'The gates were still open when this card fell. Use the note to work back from closing time.',
+      hints:['“Until” means the card was released before the gates closed. Count back nine minutes from the gate ledger.',
+             'Nine minutes before 22:26 is 22:17. Rewind two steps from the 22:23 pickup.'],
+      explain:'Nine minutes before the gates closed was 22:17. The card drifted for six minutes from Low Row, well south of Crown Tower.'
+    },
+    {
+      picked:41, released:26,
+      points:[[558,414],[583,365],[565,310],[574,257],[551,201],[583,144],[550,80]],
+      places:{2:'Port Silt',5:'Glass Pier'},
+      picture:'A warning horn sounds as the last mail plane leaves a moonlit harbor.',
+      note:'“The siren is halfway through its twelve-minute wail. I put my hands over my ears and the whole world turned into a silent film.”',
+      source:'Signal book', fact:'The harbor siren started at 22:20.',
+      prompt:'Find the midpoint of the siren’s call. The signal book gives its start time.',
+      hints:['Half of twelve minutes is six. Add six minutes to the start of the siren.',
+             'Six minutes after 22:20 is 22:26. Rewind five steps from the 22:41 pickup.'],
+      explain:'The siren was six minutes into its call. At 22:26 the plane crossed Glass Pier, just as the sea gates shut. The card drifted for fifteen minutes.'
+    }
+  ];
+  const displayTime = minutes => '22:' + String(minutes).padStart(2,'0');
+  const atStep = (i,s) => cards[i].picked - s * stepMinutes;
+  const answerStep = i => (cards[i].picked - cards[i].released) / stepMinutes;
+  const releasePoint = i => cards[i].places[answerStep(i)];
+  const activeLocation = (i,s) => cards[i].places[s] || (s === 0 ? 'Pickup point' : 'Open water');
+  const slider = byId('timeline');
+  const guide = byId('guide');
+  const resetDialog = byId('resetDialog');
+  let active, steps, pinned, hints, selected, closed;
+  const complete = () => pinned.every(Boolean);
+  const canMove = () => active < cards.length && !pinned[active];
+  const nextUnsolved = () => {
+    for (let offset=1; offset<=cards.length; offset++) {
+      const i = (active + offset) % cards.length;
+      if (!pinned[i]) return i;
+    }
+    return 3;
+  };
+  function announce(message) {
+    byId('live').textContent = message;
+  }
+  function focusOn(element) {
+    element.focus({preventScroll:true});
+    element.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+  function feedback(message,warn=false) {
+    byId('feedback').textContent = message;
+    byId('feedback').classList.toggle('warn',warn);
+  }
+  function showClue() {
+    const level=hints[active];
+    const card=cards[active];
+    const message=level ? card.hints[level-1] : card.prompt;
+    byId('hint').textContent=['Hint','More help','Hide hint'][level];
+    feedback(message);
+    return message;
+  }
+  function start(focus=false) {
+    active=0;
+    steps=[0,0,0];
+    pinned=[false,false,false];
+    hints=[0,0,0];
+    selected=-1;
+    closed=false;
+    byId('logFeedback').textContent='All clocks in Vesper Sound use the same local time.';
+    byId('logFeedback').classList.remove('warn');
+    draw();
+    if (focus) {
+      focusOn(tabs[0]);
+      announce('Case reset. Card one is at its pickup point.');
+    }
+  }
+  // Gentle quadratic curves keep each ink line exactly on its three-minute marks.
+  function tide(points,end) {
+    let path = 'M' + points[0].join(' ');
+    for (let j=1; j<=end; j++) {
+      const [x,y] = points[j-1];
+      const [u,v] = points[j];
+      const bend = j%2 === 0 ? 6 : -6;
+      path += ' Q' + ((x+u)/2+bend) + ' ' + ((y+v)/2) + ' ' + u + ' ' + v;
+    }
+    return path;
+  }
+  function mapDrawing() {
+    let currents='', pins='', cursor='', targets='', track='';
+    let summary='The filed route runs through Wick Light, Crown Tower and Glass Pier. ';
+    byId('chartStatus').textContent=active<3
+      ? 'Card '+(active+1)+' · '+displayTime(atStep(active,steps[active]))
+      : (closed ? 'Case closed' : 'Radio log');
+    const positions=cards.map((card,i)=>card.points[answerStep(i)]);
+    for (let i=0; i<cards.length; i++) {
+      const card=cards[i], points=card.points;
+      const isActive=(i===active && !pinned[i]);
+      const [x,y]=points[steps[i]];
+      const [px,py]=points[0];
+      if (!closed || active!==3) {
+        currents+='<path class="tide'+(isActive ? ' active':'')+'" d="'+tide(points,last)+'"/>';
+        if (steps[i] && (isActive || pinned[i])) {
+          currents+='<path class="trail" d="'+tide(points,steps[i])+'" opacity="'+(isActive ? 1 : .45)+'"/>';
+        }
+      }
+      if (pinned[i]) {
+        targets+='<circle class="target" data-card="'+i+'" cx="'+x+'" cy="'+y+'" r="22"><title>Read card '+(i+1)+'</title></circle>';
+        pins+='<g transform="translate('+x+' '+y+')"><circle r="16" fill="#152332" stroke="#ffa94c" stroke-width="2"/><circle r="12" fill="#ffc16c"/><text text-anchor="middle" y="5.6" font-size="16" font-family="monospace" font-weight="bold" fill="#112433">'+(i+1)+'</text></g>';
+        summary+='Card '+(i+1)+' at '+displayTime(card.released)+' over '+releasePoint(i)+'. ';
+        if (i===0) track+='M-4 258L'+positions[0].join(' ');
+        if (i>0 && pinned[i-1]) track+='M'+positions[i-1].join(' ')+'L'+positions[i].join(' ');
+        if (i===2) track+='M'+positions[2].join(' ')+'L724 73';
+      } else if (isActive) {
+        points.forEach(([tx,ty],j)=>{
+          if (!card.places[j]) currents+='<circle class="tick" cx="'+tx+'" cy="'+ty+'" r="4.3"/>';
+          targets+='<circle class="target" data-step="'+j+'" cx="'+tx+'" cy="'+ty+'" r="22"><title>'+displayTime(atStep(i,j))+' · '+activeLocation(i,j)+'</title></circle>';
+        });
+        if (steps[i]>0) {
+          currents+='<circle cx="'+px+'" cy="'+py+'" r="7" stroke="#97d7cc" stroke-width="2" fill="#0b2936"/>';
+        }
+        const offset=i===0 ? 18 : -16;
+        cursor='<circle r="17" fill="#ffb450" fill-opacity=".12" stroke="#ffbc64" stroke-width="1.8"/>'+
+          '<circle r="8" fill="#ffbe67" stroke="#182737" stroke-width="3"/>'+
+          '<path d="M0-8L'+offset+'-28" stroke="#f8c170" stroke-width="1.6"/>'+
+          '<g transform="translate('+offset+' -30)"><g class="bob"><use href="#packet"/></g></g>';
+        summary+='Card '+(i+1)+' at '+displayTime(atStep(i,steps[i]))+', '+activeLocation(i,steps[i])+'. ';
+      } else {
+        currents+='<g transform="translate('+x+' '+y+')" opacity=".78"><use href="#packet" transform="rotate('+(i===1 ? 8 : -9)+') scale(.82)"/></g>';
+        targets+='<circle class="target" data-card="'+i+'" cx="'+x+'" cy="'+y+'" r="23"><title>Open card '+(i+1)+'</title></circle>';
+      }
+    }
+    byId('currents').innerHTML=currents;
+    byId('reconstructed').innerHTML=track ? '<path d="'+track+'" fill="none" stroke="#0a2130" stroke-width="7" stroke-linecap="round"/><path class="route" d="'+track+'"/>' : '';
+    byId('pins').innerHTML=pins;
+    const marker=byId('cursor');
+    const sameCard=cursor!=='' && marker.dataset.card===String(active);
+    marker.classList.toggle('moving',sameCard);
+    if (!sameCard) {
+      marker.innerHTML=cursor;
+      marker.dataset.card=cursor ? String(active) : '';
+    }
+    if (cursor) {
+      const [x,y]=cards[active].points[steps[active]];
+      marker.style.transform='translate('+x+'px,'+y+'px)';
+    }
+    byId('targets').innerHTML=targets;
+    byId('mapDescription').textContent=summary;
+  }
+  function updateTime() {
+    const s=steps[active];
+    const time=displayTime(atStep(active,s));
+    const location=activeLocation(active,s);
+    slider.value=last-s;
+    slider.style.setProperty('--progress',((last-s)/last*100)+'%');
+    slider.setAttribute('aria-valuetext',time+', '+location+', '+s*stepMinutes+' minutes before recovery');
+    byId('earlier').disabled=s===last;
+    byId('later').disabled=s===0;
+    byId('clockTime').textContent=time;
+    byId('position').textContent=location;
+    byId('adrift').textContent=(s*stepMinutes)+' min before pickup';
+    mapDrawing();
+  }
+  function draw() {
+    const logOpen=active===3;
+    tabs.forEach((tab,i)=>{
+      tab.setAttribute('aria-pressed',String(i===active));
+      if (i<3) {
+        tab.classList.toggle('complete',pinned[i]);
+        tab.setAttribute('aria-label','Card '+(i+1)+(pinned[i] ? ', pinned' : ', not pinned'));
+      }
+    });
+    byId('lock').style.display=complete() ? 'none' : '';
+    tabs[3].disabled=!complete();
+    tabs[3].setAttribute('aria-label',closed ? 'Closed case' : complete() ? 'Radio log' : 'Radio log, pin all three cards to open');
+    cards.forEach((card,i)=>{
+      const slot=byId('slot'+i);
+      slot.classList.toggle('done',pinned[i]);
+      slot.setAttribute('aria-pressed',String(i===active));
+      slot.setAttribute('aria-label','Open card '+(i+1)+', '+(pinned[i] ? displayTime(card.released)+' over '+releasePoint(i) : 'unpinned'));
+      slot.innerHTML='<span class="slot-num">'+(i+1)+'</span><span><span class="slot-time">'+
+        (pinned[i] ? displayTime(card.released) : 'Card '+(i+1))+'</span><span class="slot-name">'+(pinned[i] ? releasePoint(i) : 'Unpinned')+'</span></span>';
+    });
+    byId('postcard').hidden=logOpen;
+    byId('radio').hidden=!logOpen || closed;
+    byId('ending').hidden=!logOpen || !closed;
+    if (logOpen) {
+      showSelection();
+      mapDrawing();
+      return;
+    }
+    const card=cards[active];
+    for (let i=0; i<cards.length; i++) byId('print'+i).style.display=i===active ? 'inline' : 'none';
+    byId('artDesc').textContent=card.picture;
+    byId('cardHeading').textContent='Drift card 0'+(active+1);
+    byId('pickup').textContent='Recovered '+displayTime(card.picked);
+    byId('note').textContent=card.note;
+    byId('source').textContent=card.source;
+    byId('fact').textContent=card.fact;
+    byId('controls').hidden=pinned[active];
+    byId('confirmed').hidden=!pinned[active];
+    if (pinned[active]) {
+      byId('pinTitle').textContent=displayTime(card.released)+' · '+releasePoint(active);
+      byId('explanation').textContent=card.explain;
+      const next=nextUnsolved();
+      byId('next').textContent=next===3 ? (closed?'Read the finding →':'Check the radio log →') : 'Open card '+(next+1)+' →';
+      mapDrawing();
+    } else {
+      showClue();
+      updateTime();
+    }
+  }
+  function choose(i,focus=false) {
+    if (i===3 && !complete()) return;
+    active=i;
+    draw();
+    if (focus) {
+      const target=i<3 ? tabs[i] : byId(closed ? 'endTitle' : 'logTitle');
+      focusOn(target);
+      if (i<3) byId('postcard').scrollIntoView({block:'nearest'});
+    }
+    if (i<3) {
+      announce('Card '+(i+1)+'. '+(pinned[i] ? byId('pinTitle').textContent : cards[i].note+' '+cards[i].fact));
+    } else announce(closed ? 'Route corrected. The false report was at 22:17.' : 'Radio log open. Choose the false report.');
+  }
+  function move(s,fromSlider=false) {
+    if (!canMove()) return;
+    steps[active]=Math.min(last,Math.max(0,s));
+    updateTime();
+    if (byId('feedback').classList.contains('warn')) showClue();
+    if (!fromSlider) announce(slider.getAttribute('aria-valuetext'));
+  }
+  function pin() {
+    if (!canMove()) return;
+    const card=cards[active];
+    const time=atStep(active,steps[active]);
+    if (time!==card.released) {
+      const reason=time>card.released ? 'That is too late. Rewind further.' : 'That is too early. Move forward.';
+      const message=displayTime(time)+' · '+reason+' '+card.hints[0];
+      feedback(message,true);
+      announce(message);
+      return;
+    }
+    pinned[active]=true;
+    draw();
+    focusOn(byId('pinTitle'));
+    byId('next').scrollIntoView({block:'nearest'});
+    announce('Card '+(active+1)+' pinned. '+card.explain+(complete() ? ' The radio log is ready.' : ''));
+  }
+  function showSelection() {
+    reports.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===selected)));
+    byId('submit').disabled=selected===-1;
+  }
+  function selectReport(i) {
+    selected=i;
+    showSelection();
+    const text='Challenge the '+reports[i].querySelector('.log-time').textContent+' report?';
+    byId('logFeedback').textContent=text;
+    byId('logFeedback').classList.remove('warn');
+    announce(text);
+  }
+  function challenge() {
+    if (selected===-1 || active!==3 || closed) return;
+    if (selected!==2) {
+      const i=selected===0 ? 2 : 0;
+      const message='Card '+(i+1)+' confirms '+releasePoint(i)+' at '+displayTime(cards[i].released)+'. This report agrees with the evidence. Try another line.';
+      byId('logFeedback').textContent=message;
+      byId('logFeedback').classList.add('warn');
+      announce(message);
+      return;
+    }
+    closed=true;
+    choose(3,true);
+  }
+  cards.forEach((card,i)=>{
+    const slot=document.createElement('button');
+    slot.type='button';
+    slot.id='slot'+i;
+    slot.className='slot';
+    slot.addEventListener('click',()=>choose(i,true));
+    byId('fixes').appendChild(slot);
+  });
+  tabs.forEach((tab,i)=>tab.addEventListener('click',()=>choose(i)));
+  reports.forEach((button,i)=>button.addEventListener('click',()=>selectReport(i)));
+  byId('earlier').addEventListener('click',()=>move(steps[active]+1));
+  byId('later').addEventListener('click',()=>move(steps[active]-1));
+  slider.addEventListener('input',()=>move(last-Number(slider.value),true));
+  byId('targets').addEventListener('click',event=>{
+    if (event.target.hasAttribute('data-step')) move(Number(event.target.getAttribute('data-step')));
+    if (event.target.hasAttribute('data-card')) choose(Number(event.target.getAttribute('data-card')));
+  });
+  document.addEventListener('keydown',event=>{
+    if (guide.open || resetDialog.open || !canMove() || event.target===slider ||
+        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key==='ArrowLeft' || event.key==='ArrowRight') {
+      event.preventDefault();
+      move(steps[active]+(event.key==='ArrowLeft' ? 1 : -1));
+    }
+  });
+  byId('hint').addEventListener('click',()=>{
+    if (!canMove()) return;
+    hints[active]=(hints[active]+1)%(cards[active].hints.length+1);
+    announce(showClue());
+  });
+  byId('pin').addEventListener('click',pin);
+  byId('next').addEventListener('click',()=>choose(nextUnsolved(),true));
+  byId('submit').addEventListener('click',challenge);
+  byId('guideButton').addEventListener('click',()=>guide.showModal());
+  byId('resetButton').addEventListener('click',()=>resetDialog.showModal());
+  byId('again').addEventListener('click',()=>resetDialog.showModal());
+  byId('confirmReset').addEventListener('click',()=>{
+    resetDialog.close();
+    start(true);
+  });
+  // The clock only moves on input. Suspend the envelope's motion offscreen.
+  function visibility() {document.body.classList.toggle('rest',document.hidden);}
+  document.addEventListener('visibilitychange',visibility);
+  visibility();
+  start();
+})();
+</script>
+</body>
+</html>

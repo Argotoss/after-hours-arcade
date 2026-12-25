@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101113">
+<title>Light Plot — A Wedding Lighting Puzzle | The Cut</title>
+<meta name="description" content="Run the lights for a reality TV wedding. Aim and tint the spotlights in five playable scenes, keeping the cameras and crew in shadow. Play offline with touch, mouse or keyboard.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%2318191c'/%3E%3Cpath fill='%23d1fb59' d='M13 6h14v10H13zm0 13h14l8 15H5z'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--lime:#d1fb59;--line:#343539;--f:#f6f5ee;--muted:#adaeb7;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#101113;color:var(--f);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+button,input{font:inherit;color:inherit;touch-action:manipulation}
+button{border:1px solid var(--line);border-radius:8px;cursor:pointer;background:#242529;min-height:40px;padding:0 13px;font-weight:650;transition:background .15s,border-color .15s}
+button:hover:enabled{background:#36373b;border-color:#626268}
+button:active:enabled{transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+button:disabled{cursor:default}
+h1,h2,p{margin:0}
+.wrap{width:min(1370px,94%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.bar,.row,.brand,.controls,.foot,.steps,.swatches,.numbers,.status{display:flex;align-items:center;gap:12px}
+.bar{min-height:74px}
+.brand{font-size:clamp(21px,2.4vw,30px);font-weight:950;letter-spacing:-1.6px;font-style:italic;line-height:1;text-transform:uppercase;gap:0;white-space:nowrap}
+.brand b{color:var(--lime);margin:0 3px;font-size:1.18em}
+h1{font-size:18px;border-left:1px solid #494a50;padding-left:22px;margin-left:10px;letter-spacing:-.4px}
+.spacer{flex:1}
+.mono,.label,.stageid,.key,output{font:600 11px/1.4 var(--mono);letter-spacing:1.1px;text-transform:uppercase}
+.mono,.label,.key{color:var(--muted)}
+.stageid{color:var(--lime);display:block;margin-bottom:6px}
+.intro{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 19px}
+h2{font-size:clamp(26px,3vw,40px);line-height:1.06;letter-spacing:-1.5px}
+.intro p{color:#c4c5cb;margin-top:8px;font-size:14px}
+.steps{gap:7px}
+.steps button{min-width:40px;padding:0;font:600 14px var(--mono);color:#c0c1c7}
+.steps .done{color:var(--lime)}
+.steps [aria-current=true]{background:var(--lime);border-color:var(--lime);color:#141615}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,25vw,335px);gap:18px;align-items:stretch}
+.monitor,aside,dialog{background:#1a1b1e;border:1px solid var(--line);border-radius:15px;overflow:hidden}
+.monitor{display:flex;flex-direction:column}
+.scene{position:relative;display:grid;place-items:center;flex:1;background:#15131a;overflow:hidden}
+#stage{display:block;width:100%;touch-action:none;user-select:none;cursor:crosshair;-webkit-user-select:none}
+#stage text{font-family:var(--mono);font-weight:750;pointer-events:none}
+#stage [data-lamp]{cursor:pointer}
+#stage [data-lamp]:hover .dial{stroke:white;stroke-width:3}
+.status{padding:14px 18px;font-size:13px;font-weight:600;min-height:55px;gap:22px;flex-wrap:wrap;border-top:1px solid var(--line)}
+.status span{display:inline-flex;gap:7px;align-items:center}
+.status span:before{content:"";width:8px;height:8px;border-radius:50%;background:#ffa981}
+.status .yes:before{background:var(--lime)}
+.status .bad:before{background:#ff6176}
+#hint{margin-left:auto;background:none;border:0;min-height:26px;color:#dcdee6;padding:0 3px;text-decoration:underline;text-underline-offset:4px}
+aside{padding:clamp(16px,1.6vw,25px);display:flex;flex-direction:column;gap:clamp(16px,1.55vw,26px)}
+.row{justify-content:space-between}
+.heading{font-size:20px;letter-spacing:-.7px;font-weight:740}
+#reset{font-size:13px;padding:0;border:0;background:none;color:#c5c6cd;min-height:29px}
+.label{display:block;margin-bottom:10px}
+.numbers,.controls,.swatches{gap:7px}
+.numbers button,.swatches button{flex:1;min-width:0;padding:0}
+.numbers button{font:700 16px var(--mono);min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px}
+.numbers i{width:9px;height:9px;border-radius:50%;background:var(--tint);box-shadow:0 0 10px var(--tint)}
+button[aria-pressed=true]{background:#313528;border-color:var(--lime);color:var(--lime)}
+.controls button{width:40px;padding:0;flex-shrink:0;font-size:20px}
+input{width:100%;min-width:0;accent-color:var(--lime);cursor:ew-resize;height:34px;margin:0}
+output{color:var(--f);font-size:14px;margin-bottom:9px}
+.swatches button{font-size:12px;min-height:68px;display:grid;justify-items:center;align-content:center;gap:5px}
+.swatches button[aria-pressed=true]{border-color:var(--tint);color:var(--tint);background:color-mix(in srgb,var(--tint) 11%,#1a1b1e)}
+.chip{display:grid;place-items:center;background:var(--tint);color:#1a1721;font:900 17px/1 Arial;width:25px;height:25px;border-radius:50%}
+.note{font-size:13px;color:#c9c9d0;border-top:1px solid var(--line);padding-top:15px;line-height:1.5}
+#roll{margin-top:auto;min-height:49px;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--lime);color:#151811;border:0;font-size:15px}
+#roll:hover:enabled{background:#e2ff88}
+#roll:disabled{background:#313237;color:#aaaab1}
+#roll:before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor}
+.foot{padding:17px 0 25px;gap:20px;flex-wrap:wrap;font-size:12px;color:#a7a9b0}
+.key{color:#e1e2e8;letter-spacing:0;border:1px solid #414247;border-bottom-width:2px;display:inline-block;padding:2px 6px;border-radius:5px;margin-right:5px}
+dialog{max-width:min(420px,92%);color:var(--f);padding:28px;box-shadow:0 30px 100px #0009}
+dialog::backdrop{background:#090a0dbe;backdrop-filter:blur(5px)}
+dialog p{margin:18px 0;color:#d0d1d6}
+dialog button{width:100%;background:var(--lime);color:#151811}
+dialog button:hover:enabled{background:#e2ff88}
+#flash{position:absolute;inset:0;background:#fff9dd;pointer-events:none;opacity:0}
+.take{animation:flash .45s ease-out}
+@keyframes flash{0%{opacity:.9}100%{opacity:0}}
+@media(max-width:980px){
+.workspace{grid-template-columns:1fr}
+aside{display:grid;grid-template-columns:1fr 1.16fr 1fr;gap:16px;align-items:center}
+aside>.row{grid-column:1/-1}.note{grid-column:1/3;border:0;padding:0}#roll{margin:0}
+.swatches button{min-height:48px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px;padding:3px}.chip{width:20px;height:20px;font-size:13px}
+}
+@media(max-width:660px){
+.wrap{width:94%}.bar{min-height:58px;gap:8px}h1{font-size:16px;padding-left:12px;margin-left:5px}
+.bar .mono,.foot{display:none}.bar button{font-size:12px;padding:0 9px;min-height:34px}
+.intro{margin:15px 0 12px;display:grid;grid-template-columns:1fr auto;gap:6px}
+.intro>div:first-child{display:contents}.stageid{grid-column:1/-1;margin:0;font-size:10px}
+h2{font-size:23px;letter-spacing:-.9px}.intro p{grid-row:3;grid-column:1/-1;margin:0;font-size:12px}
+.steps{gap:4px}.steps button{min-width:27px;min-height:30px;font-size:12px;border-radius:6px}
+.workspace{gap:10px;padding-bottom:18px}.monitor,aside{border-radius:11px}
+.status{gap:12px;font-size:11px;min-height:41px;padding:6px 10px}
+.status span{gap:4px}.status span:before{width:6px;height:6px}
+aside{grid-template-columns:1fr 1fr;gap:12px;padding:13px}.heading{font-size:17px}
+#tilt{grid-column:1/-1;grid-row:3}#tint{grid-column:2;grid-row:2}.note{grid-column:1/-1;font-size:12px}
+.label{font-size:10px;margin-bottom:6px}output{font-size:12px;margin-bottom:6px}
+.numbers,.swatches{gap:4px}.numbers button{min-height:48px;font-size:14px;gap:4px}.numbers i{width:6px;height:6px}
+.swatches button{font-size:10px;display:grid;min-height:48px}#roll{grid-column:1/-1;min-height:43px}
+}
+@media(max-width:380px){h2{font-size:19px}.steps button{min-width:24px}.status{gap:7px}.numbers i{display:none}.swatches button{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar"><div class="brand" aria-label="The Cut">The<b>/</b>Cut</div><h1>Light Plot</h1><div class="spacer"></div><span class="mono">Lighting department</span><button id="help">How to play</button></div></header>
+<main class="wrap">
+<section class="intro"><div><span id="sceneNo" class="stageid"></span><h2 id="title"></h2><p>Match each face to its tint. Keep cameras and crew out of every beam.</p></div><nav id="steps" class="steps" aria-label="Choose a scene"></nav></section>
+<div class="workspace">
+<section class="monitor" aria-label="Wedding set">
+<div class="scene">
+<svg id="stage" viewBox="0 0 960 590" role="img" aria-label="Wedding lighting plot. Choose a numbered spotlight, then point at a face to aim.">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#292a55"/><stop offset=".48" stop-color="#9f5575"/><stop offset=".8" stop-color="#ee876e"/><stop offset="1" stop-color="#ffbf82"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#b97588"/><stop offset="1" stop-color="#464574"/></linearGradient>
+<linearGradient id="floor" x2="0" y2="1"><stop stop-color="#5a3954"/><stop offset="1" stop-color="#211e34"/></linearGradient>
+<linearGradient id="dress" x2=".8" y2="1"><stop stop-color="#fff5ec"/><stop offset="1" stop-color="#d4aec5"/></linearGradient>
+<linearGradient id="silk"><stop stop-color="#fff2db"/><stop offset=".45" stop-color="#d597ac"/><stop offset=".8" stop-color="#ffdccd"/><stop offset="1" stop-color="#b76d94"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#ffdb9a" stop-opacity=".85"/><stop offset="1" stop-color="#ff9776" stop-opacity="0"/></radialGradient>
+<radialGradient id="bulb"><stop stop-color="#fffced"/><stop offset=".2" stop-color="#ffe2a3"/><stop offset="1" stop-color="#ffc377" stop-opacity="0"/></radialGradient>
+<pattern id="tiles" width="100" height="50" patternUnits="userSpaceOnUse"><path d="M0 25 50 0l50 25-50 25Z" fill="none" stroke="#fdd3be" stroke-opacity=".09"/></pattern>
+<g id="flower">
+<path d="M0 0Q-16-10-19-3Q-14 8 0 0M0 0Q6-19 13-16Q14-6 0 0" fill="#42635a"/>
+<circle r="10" fill="#dd7185"/><circle cx="-3" cy="-2" r="7" fill="#ffa8a1"/><path d="M-7 0Q0 7 6-1Q1-8-3-3Q1 2 3-2" fill="none" stroke="#fff0d3" stroke-width="2"/>
+</g>
+<g id="sprig"><path d="M0 0Q-8-32-37-60M-7-19Q-39-29-44-13Q-18-8-7-19M-16-35Q-20-56-9-66Q2-50-16-35M-20-40Q-52-54-55-39Q-44-30-20-40" fill="#3c635e" stroke="#294341" stroke-width="3"/><use href="#flower" x="-4" y="-8"/><use href="#flower" transform="translate(-28 -30) scale(.8)"/></g>
+<g id="drape">
+<path d="M0 0 Q-18 80 20 154 Q36 190 6 292L-51 298Q-1 214-19 160Q-48 59 0 0" fill="url(#silk)" opacity=".8"/>
+<path d="M-7 17Q-30 98 9 170Q17 216-34 288M-10 29Q-17 108 15 163" fill="none" stroke="#fff6e3" stroke-opacity=".6" stroke-width="4"/>
+<use href="#sprig" transform="translate(6 178) rotate(25)"/><use href="#sprig" transform="translate(6 175) rotate(175) scale(.8)"/>
+</g>
+<g id="plant">
+<path d="M0 0Q-140-85-103-155Q-60-150 0 0Q-87-233-34-245Q-11-210 0 0Q7-180 62-152Q54-95 0 0Q60-94 104-76Q84-21 0 0" fill="#263c43"/>
+<path d="M0 0Q-62-148-69-235M0 0Q-14-159 34-202M0 0Q29-87 74-94" stroke="#628074" fill="none" stroke-width="5"/>
+<use href="#sprig" x="-5" y="-67"/><use href="#sprig" transform="translate(12 -42) scale(-1 1)"/>
+<path d="M-46-36H46L31 31H-31Z" fill="#9d6371"/><path d="M-50-36H50M-38 10H38" stroke="#e5ae86" stroke-width="8"/>
+</g>
+<g id="camera">
+<ellipse cy="97" rx="66" ry="12" fill="#130f22" opacity=".66"/>
+<path d="M-35 95 0 16 35 95M0 16V96" fill="none" stroke="#171725" stroke-width="9"/>
+<rect x="-40" y="-27" width="69" height="51" rx="7" fill="#171824" stroke="#7d7693" stroke-width="3"/>
+<path d="M28-15 56-28V25L28 12ZM-30-27V-38H7V-27" fill="#171824" stroke="#78738c" stroke-width="3"/>
+<rect x="-29" y="-16" width="28" height="19" rx="3" fill="#45506a"/><circle cx="15" cy="-13" r="5" fill="#ff647f"/>
+<path d="M-28 12H-5" stroke="#74667b" stroke-width="4"/>
+</g>
+<g id="crew">
+<ellipse cy="99" rx="54" ry="11" fill="#130f22" opacity=".66"/>
+<path d="M-19 97-13 37H13L24 97" fill="none" stroke="#191827" stroke-width="20"/>
+<path d="M-31 45Q-38-11-10-11H10Q33-10 31 45Z" fill="#292736" stroke="#161626" stroke-width="4"/>
+<path d="M-19-2Q-47 20-30 36M22-1Q47 11 33-27" fill="none" stroke="#a36d62" stroke-width="12" stroke-linecap="round"/>
+<circle cy="-26" r="23" fill="#825351"/><path d="M-26-26Q-26-60 2-57Q25-56 26-28L42-23H-24Z" fill="#181827"/>
+<path d="M-26-20V-30Q-21-60 0-58Q25-55 25-24" fill="none" stroke="#898398" stroke-width="5"/><rect x="-30" y="-35" width="14" height="23" rx="6" fill="#101321"/>
+<text y="25" fill="#c6bdcb" font-size="15" text-anchor="middle">CREW</text>
+</g>
+</defs>
+<rect width="960" height="390" fill="url(#sky)"/>
+<circle cx="677" cy="292" r="195" fill="url(#halo)"/><circle cx="677" cy="292" r="51" fill="#ffdaa1"/>
+<path d="M0 209Q124 195 213 220T412 232Q340 246 0 230M960 172Q860 153 739 190Q837 184 960 197" fill="#f3a5a0" opacity=".28"/>
+<path d="M0 269 81 238 160 272 194 262 282 305 323 290 450 330H0ZM960 256 899 241 833 278 802 275 723 317 675 329H960Z" fill="#76506c"/>
+<rect y="326" width="960" height="93" fill="url(#water)"/>
+<g id="ripples"></g>
+<path d="M0 415V339H960V415M0 352H960" fill="none" stroke="#392c48" stroke-width="6"/><g id="rail"></g>
+<rect y="402" width="960" height="188" fill="url(#floor)"/><rect y="402" width="960" height="188" fill="url(#tiles)"/>
+<path d="M314 402H646L810 590H150Z" fill="#ad6679" opacity=".49"/><path d="M323 402 174 590M637 402 786 590" stroke="#ebb892" stroke-opacity=".65" stroke-width="3"/>
+<ellipse cx="480" cy="458" rx="285" ry="29" fill="#2b2138" opacity=".5"/>
+<path d="M284 436V294A196 167 0 0 1 676 294V436M297 436V294A183 154 0 0 1 663 294V436" stroke="#f4be8a" stroke-width="6" fill="none"/>
+<use href="#drape" transform="translate(300 177) scale(.92)"/><use href="#drape" transform="translate(660 177) scale(-.92 .92)"/>
+<path d="M292 210Q439 245 526 135Q430 208 310 184" fill="url(#silk)" opacity=".73"/>
+<g id="flowers"></g>
+<use href="#plant" transform="translate(42 449) scale(1.05)"/><use href="#plant" transform="translate(918 449) scale(-1.05 1.05)"/>
+<g id="strings"></g>
+<g id="cast"></g><g id="beams" style="mix-blend-mode:screen"></g><g id="markers"></g>
+<rect width="960" height="39" fill="#171626"/>
+<path id="truss" stroke="#50475d" fill="none" stroke-width="4"/>
+<path d="M0 6H960M0 34H960" stroke="#777086" stroke-width="4"/>
+<g id="lamps"></g>
+</svg>
+<div id="flash"></div></div>
+<div class="status" aria-live="polite"><span id="match"></span><span id="clear"></span><button id="hint">Get a hint</button></div>
+</section>
+<aside aria-label="Lighting controls">
+<div class="row"><div class="heading">Light desk</div><button id="reset">↺ Reset</button></div>
+<div><div class="label">Spotlight</div><div class="numbers" id="numbers"></div></div>
+<div id="tilt"><div class="row"><label for="angle" class="label">Aim</label><output id="deg" for="angle"></output></div><div class="controls"><button id="left" aria-label="Aim left">←</button><input id="angle" type="range" min="-62" max="62" step="1" value="0"><button id="right" aria-label="Aim right">→</button></div></div>
+<div id="tint"><div class="label">Gel tint</div><div id="swatches" class="swatches"></div></div>
+<p class="note" id="note" aria-live="polite"></p>
+<button id="roll" disabled>Roll camera</button>
+</aside>
+</div>
+<footer class="foot"><span><span class="key">1–4</span> Select light</span><span><span class="key">← →</span> Aim</span><span><span class="key">C</span> Cycle tint</span><span><span class="key">H</span> Hint</span><span><span class="key">R</span> Reset</span><span><span class="key">Enter</span> Roll</span></footer>
+</main>
+<dialog id="modal"><span class="stageid" id="kicker"></span><h2 id="modalTitle"></h2><div id="copy"></div><button id="close">Back to set</button></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const gels=[['Honey','#ffce78','◆'],['Rose','#ff94bb','♥'],['Ice','#82e2ff','✦']];
+const stages=[
+ {name:'First look',line:'Select a light, then tap a face or drag the beam. Choose the gel shown above that face.',lights:[[230,-6,0],[730,9,2]],people:[[363,1,0],[597,0,1]],avoid:[[170,0],[790,1]],plan:[0,1]},
+ {name:'Cross the aisle',line:'The aisle camera is rolling. Try crossing the beams above it.',lights:[[220,31,2],[740,-30,1]],people:[[397,0,1],[563,2,0]],avoid:[[480,0],[106,1]],plan:[1,0]},
+ {name:'The toast',line:'The host has joined the couple. Each face needs a single, clean tint.',lights:[[145,34,2],[480,0,1],[815,-12,0]],people:[[300,2,2],[480,1,0],[660,0,1]],avoid:[[390,1],[777,0]],plan:[1,0,2]},
+ {name:'Cold feet',line:'The couple switched places. Watch where each beam lands beyond the faces.',lights:[[145,8,2],[480,-32,0],[815,-34,1]],people:[[300,1,1],[480,0,2],[660,2,0]],avoid:[[183,0],[570,1],[868,0]],plan:[0,2,1]},
+ {name:'Last dance',line:'Four lights for the finale. Keep the two outside beams clear of the crew.',lights:[[120,11,1],[360,38,2],[600,-37,0],[840,-11,2]],people:[[250,0,3],[405,2,0],[555,1,1],[710,0,2]],avoid:[[172,1],[788,0]],plan:[0,1,2,3]}
+];
+const rad=Math.PI/180,Y=82,faceY=320,gearY=432,spread=5;
+let current=0,selected=0,lights=[],stage,ready=false,drag=null,finished=false;
+const done=new Set();
+const seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const group=(x,y,s)=>`<g transform="translate(${x} ${y})">${s}</g>`;
+const star=(x,y,r)=>`<path transform="translate(${x} ${y}) scale(${r})" fill="#fff0ba" d="M0-1 .2-.2 1 0 .2.2 0 1-.2.2-1 0-.2-.2Z"/>`;
+$('truss').setAttribute('d','M0 33'+seq(24,i=>'l40 '+(i%2?26:-26)));
+$('rail').innerHTML=seq(24,i=>`<path stroke="#392c48" stroke-width="4" d="M${i*42} 345v58"/>`);
+$('ripples').innerHTML=seq(56,i=>`<rect x="${(i*137)%935}" y="${330+(i*29)%69}" width="${12+(i*11)%56}" height="2" rx="1" fill="#ffbe9f" opacity=".33"/>`)+seq(9,i=>`<rect x="${630+(i*17)%40}" y="${330+i*7}" width="${40+(i*27)%50}" height="3" rx="2" fill="#ffdcaa" opacity=".69"/>`);
+$('flowers').innerHTML=seq(33,i=>{
+ const a=(i/32*142+19)*rad;
+ return `<use href="#sprig" transform="translate(${480-194*Math.cos(a)} ${295-165*Math.sin(a)}) rotate(${i*49}) scale(${.49+.21*Math.sin(i*1.6)})"/>`;
+})+seq(23,i=>`<use href="#flower" transform="translate(${345+i*12} ${140+Math.pow(i-11,2)*.34+8*Math.cos(i*3)}) scale(${.7+i%3*.25})"/>`);
+$('strings').innerHTML=[0,480].map(x=>group(x,0,`<path d="M0 88Q240 253 480 88" stroke="#392b47" fill="none" stroke-width="3"/>`+seq(15,i=>{
+ let t=(i+1)/16;
+ return group(480*t,88+330*t*(1-t),'<rect width="3" height="11" fill="#332642"/><circle cy="15" r="18" fill="url(#bulb)"/><circle cy="15" r="4" fill="#fff3cd"/>');
+}))).join('')+seq(16,i=>star(52+i*56,187+(i*37)%95,3+i%5));
+function person(kind){
+ const skin=['#a85e49','#dc946b','#784039','#f7ae85'][kind],hair=['#30202d','#3a2231','#231e2d','#813f39'][kind],suit=['#fff2e4','#253047','#613552','#1a535b'][kind];
+ const gown=kind===0||kind===3;
+ return `<ellipse cy="152" rx="65" ry="10" fill="#171426" opacity=".62"/>
+ ${gown?'<path d="M-25 11Q-65 41-62 137L22 107 34 8Z" fill="#fff2e8" opacity=".45"/>':'<path d="M-16 82-21 146M16 82 22 146" stroke="#231f32" stroke-width="23"/><path d="M-17 147H-34M20 147H36" stroke="#171524" stroke-width="13" stroke-linecap="round"/>'}
+ <path d="M-14 18H14V42H-14Z" fill="${skin}"/>
+ <path d="M-14 29Q-43 27-44 66L-32 84-26 67-22 95H24L25 61 36 83 46 64Q41 29 14 29L0 40Z" fill="${gown?skin:suit}"/>
+ ${gown?`<path d="M-27 42Q-12 33 0 48Q13 33 27 42L20 77Q35 87 60 146Q8 163-61 146Q-43 99-21 77Z" fill="${kind===0?'url(#dress)':suit}"/><path d="M-18 82-38 144M-5 85-14 150M16 86 31 145" stroke="#fff9ee" stroke-opacity=".36" stroke-width="5"/><path d="M-21 76H21" stroke="#f6bd80" stroke-width="6"/><path d="M-15 29Q0 53 15 29" fill="none" stroke="#ffedc7" stroke-width="3"/>`:`<path d="M-17 27 0 78 17 27 0 36Z" fill="#fff8e6"/><path d="M-22 28-32 43-19 47-24 53 0 82 24 53 19 47 32 43 22 28 0 77Z" fill="#ffffff" opacity=".14"/><path d="M-12 33 12 44V33L-12 44Z" fill="#171526"/><use href="#flower" transform="translate(24 47) scale(.5)"/>`}
+ <path d="M-37 60Q-44 89-9 77M38 60Q46 89 9 77" stroke="${gown?skin:suit}" stroke-width="14" fill="none" stroke-linecap="round"/>
+ <circle cx="-9" cy="77" r="8" fill="${skin}"/><circle cx="9" cy="77" r="8" fill="${skin}"/>
+ ${kind===0?'<use href="#sprig" transform="translate(0 76) scale(.61)"/><use href="#sprig" transform="translate(0 76) scale(-.57 .57)"/><use href="#flower" transform="translate(0 62) scale(1.4)"/>':kind===2?'<path d="M1 78-14 46" stroke="#252437" stroke-width="9"/><circle cx="-14" cy="43" r="11" fill="#171724"/><path d="M-21 41H-8" stroke="#a8a0ac" stroke-width="3"/>':''}
+ <ellipse cy="-4" rx="33" ry="35" fill="${hair}"/>${gown?`<circle cx="-19" cy="-27" r="21" fill="${hair}"/>`:''}
+ <circle cx="-28" cy="3" r="7" fill="${skin}"/><circle cx="28" cy="3" r="7" fill="${skin}"/>
+ <path d="M-27-6Q-27-32 0-31Q27-31 27-6V6Q23 29 0 30Q-23 29-27 6Z" fill="${skin}"/>
+ <path d="${gown?'M-29 3Q-41-34-4-38Q38-40 29 1Q13-6 2-25Q-10-6-29 3':'M-28 1Q-32-12-29-25Q-17-48 18-34L32-40Q38-15 20-13Q-6-7-20-17Z'}" fill="${hair}"/>
+ ${kind===1?'<path d="M-26 5Q-11 20 0 14Q13 19 26 5Q19 32 0 31Q-20 30-26 5" fill="#66392f"/>':''}
+ <path d="M-18-4Q-13-7-7-4M7-4Q13-7 18-4" stroke="${hair}" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+ <g fill="#2a1823"><ellipse cx="-12" cy="2" rx="2.6" ry="3.6"/><ellipse cx="12" cy="2" rx="2.6" ry="3.6"/></g>
+ <path d="M-8 13Q0 22 8 13Z" stroke="#833d46" stroke-width="1.5" fill="#fff3dc"/>
+ ${gown?'<use href="#flower" transform="translate(-26 -20) scale(.68)"/><circle cx="-29" cy="11" r="3" fill="#ffebba"/><circle cx="29" cy="11" r="3" fill="#ffebba"/>':''}`;
+}
+function aim(l,x,y){return Math.round(Math.atan2(x-l.x,y-Y)/rad)}
+function hit(l,x,y,margin=0){
+ const a=l.a*rad,dx=x-l.x,dy=y-Y;
+ return Math.abs(dx*Math.cos(a)-dy*Math.sin(a)) <= Math.tan(spread*rad)*(dx*Math.sin(a)+dy*Math.cos(a))+margin;
+}
+function draw(){
+ const matches=stage.people.map(([x,t])=>{
+   const on=lights.filter(l=>hit(l,x,faceY));return on.length===1&&on[0].t===t;
+ });
+ const danger=stage.avoid.map(([x])=>lights.some(l=>hit(l,x,gearY,12)));
+ ready=matches.every(Boolean)&&!danger.some(Boolean);
+ $('beams').innerHTML=lights.map(({x,a,t},i)=>{
+   const c=gels[t][1],w=620*Math.tan(spread*rad);
+   return `<g transform="translate(${x} ${Y}) rotate(${-a})"><path d="M-5 0H5L${w} 620H${-w}Z" fill="${c}" fill-opacity="${i===selected ? .39 : .27}" stroke="${c}" stroke-opacity=".65" stroke-width="1.5"/>${i===selected?'<path d="M0 29V555" stroke="#fff" stroke-dasharray="4 10" opacity=".48" stroke-width="2"/>':''}</g>`;
+ }).join('');
+ $('markers').innerHTML=stage.people.map(([x,t],i)=>{
+   const [,c,s]=gels[t],ok=matches[i];
+   return group(x,faceY,`<circle r="48" stroke="#261e35" stroke-width="7" fill="none" opacity=".45"/><circle r="48" stroke="${ok?'#d1fb59':c}" stroke-width="4" fill="none" ${ok?'':'stroke-dasharray="8 5"'}/>
+    <rect x="-26" y="-86" width="52" height="37" rx="18" fill="#201c2a" stroke="${c}" stroke-width="3"/>
+    <text text-anchor="middle" y="-59" font-size="25" fill="${c}">${s}</text>${ok?'<circle cx="36" cy="32" r="15" fill="#d1fb59"/><path d="M29 32l5 5 10-11" stroke="#152311" fill="none" stroke-width="4"/>':''}`);
+ }).join('');
+ $('markers').insertAdjacentHTML('beforeend',stage.avoid.map(([x],i)=>group(x,gearY,`<circle r="56" fill="${danger[i]?'#ff466e33':'none'}" stroke="${danger[i]?'#ff5577':'#ffc2bc'}" stroke-width="${danger[i]?5:2}" stroke-dasharray="7 6"/><circle cy="54" r="16" stroke="#ffc2bc" stroke-width="2.5" fill="${danger[i]?'#d9244b':'#271d2d'}"/><path d="M-7 47 7 61M-7 61 7 47" stroke="#fff0e8" stroke-width="4"/>`)).join(''));
+ $('lamps').innerHTML=lights.map(({x,a,t},i)=>group(x,Y,`<g data-lamp="${i}"><rect x="-48" y="-80" width="96" height="123" fill="transparent"/><path d="M0-54V-22" stroke="#151523" stroke-width="14"/><g transform="rotate(${-a})"><path d="M-23-23H23L29 16H-29Z" fill="#282836" stroke="#141521" stroke-width="5"/><path d="M-28 19H28" stroke="${gels[t][1]}" stroke-width="9" stroke-linecap="round"/></g><circle class="dial" cy="-8" r="23" fill="${i===selected?'#d1fb59':'#14151f'}" stroke="${i===selected?'#14151f':'#a3a2b3'}" stroke-width="3"/><text y="1" font-size="26" text-anchor="middle" fill="${i===selected?'#171822':'#fff'}">${i+1}</text></g>`)).join('');
+ const l=lights[selected];
+ $('angle').value=l.a;$('deg').textContent=(l.a>0?'+':'')+l.a+'°';
+ [...$('numbers').children].forEach((el,i)=>{el.setAttribute('aria-pressed',i===selected);el.style.setProperty('--tint',gels[lights[i].t][1]);el.setAttribute('aria-label','Spotlight '+(i+1)+', '+gels[lights[i].t][0]+', '+lights[i].a+' degrees')});
+ [...$('swatches').children].forEach((el,i)=>el.setAttribute('aria-pressed',i===l.t));
+ const n=matches.filter(Boolean).length;
+ $('match').textContent=n+' / '+matches.length+' matched';$('match').className=n===matches.length?'yes':'';
+ $('clear').textContent=danger.some(Boolean)?'Set exposed':'Set clear';$('clear').className=danger.some(Boolean)?'bad':'yes';
+ $('roll').disabled=!ready;
+ $('note').textContent=ready?'All marks are lit and the crew is clear. Roll camera to capture the scene.':danger.some(Boolean)?'A red × marks a camera or crew member in a beam. Aim past them or swap which light covers each face.':stage.line;
+}
+function button(parent,text,fn){
+ const b=document.createElement('button');b.innerHTML=text;b.onclick=fn;$(parent).append(b);return b;
+}
+function steps(){
+ $('steps').replaceChildren();stages.forEach((s,i)=>{
+ const b=button('steps',done.has(i)?'✓':i+1,()=>load(i));b.title=s.name;b.setAttribute('aria-label','Scene '+(i+1)+' '+s.name+(done.has(i)?', captured':''));b.setAttribute('aria-current',i===current);if(done.has(i))b.className='done';
+ });
+}
+function load(i){
+ current=i;stage=stages[i];selected=0;drag=null;
+ lights=stage.lights.map(([x,a,t])=>({x,a,t}));
+ $('title').textContent=stage.name;$('sceneNo').textContent='Scene 0'+(i+1)+' / 05   ·   Wedding special';
+ $('cast').innerHTML=stage.people.map(([x,t,k])=>group(x,faceY,person(k))).join('')+stage.avoid.map(([x,k])=>`<use href="#${k?'crew':'camera'}" transform="translate(${x} ${gearY})"/>`).join('');
+ $('numbers').replaceChildren();lights.forEach((l,j)=>button('numbers','<i></i>'+(j+1),()=>choose(j)));
+ steps();draw();
+}
+function choose(i){if(lights[i]){selected=i;draw()}}
+function turn(a){lights[selected].a=Math.max(-62,Math.min(62,a));draw()}
+function tint(t){lights[selected].t=t;draw()}
+gels.forEach(([name,color,s],i)=>button('swatches','<span aria-hidden="true" class="chip">'+s+'</span>'+name,()=>tint(i)).style.setProperty('--tint',color));
+$('angle').oninput=e=>turn(+e.target.value);
+$('left').onclick=()=>turn(lights[selected].a-1);
+$('right').onclick=()=>turn(lights[selected].a+1);
+$('reset').onclick=()=>load(current);
+const svg=$('stage');
+function point(e){
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ if(p.y>Y+30)turn(aim(lights[selected],p.x,p.y));
+}
+svg.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ const lamp=e.target.closest('[data-lamp]');
+ drag=e.pointerId;svg.setPointerCapture(drag);
+ if(lamp)choose(+lamp.dataset.lamp);else point(e);
+};
+svg.onpointermove=e=>{if(e.pointerId===drag)point(e)};
+svg.onlostpointercapture=svg.onpointercancel=svg.onpointerup=()=>{drag=null};
+function modal(kicker,title,copy,button){
+ $('kicker').textContent=kicker;$('modalTitle').textContent=title;$('copy').innerHTML=copy;$('close').textContent=button;$('modal').showModal();
+}
+$('close').onclick=()=>$('modal').close();
+$('modal').onclose=()=>{if(finished){finished=false;done.clear();load(0)}};
+$('help').onclick=()=>modal('Lighting department','How to play','<p>Choose a numbered lamp and tap a face to aim. You can also drag on the set or fine-tune the angle below.</p><p>Match the symbol above each face with a gel. Each face needs exactly one beam. Beams may cross, but keep the center of every marked camera and crew member clear.</p><p>Use 1–4 to select, arrows to aim, C to change tint and H for a hint. When every face has a check and the set is clear, press Enter to roll.</p>','Back to set');
+$('hint').onclick=()=>{
+ const order=[selected,...lights.map((l,i)=>i).filter(i=>i!==selected)];
+ const index=order.find(i=>{const [x,t]=stage.people[stage.plan[i]];return lights[i].t!==t||lights[i].a!==aim(lights[i],x,faceY)});
+ if(index===undefined||ready){$('note').textContent='The lighting is ready. Roll camera to capture this scene.';return}
+ choose(index);const [x,t]=stage.people[stage.plan[index]],a=aim(lights[index],x,faceY);
+ $('note').textContent='Try light '+(index+1)+' at '+(a>0?'+':'')+a+'° with the '+gels[t][0]+' gel. Aim for face '+(stage.plan[index]+1)+' from the left.';
+};
+function roll(){
+ if(!ready||$('modal').open)return;
+ done.add(current);steps();$('flash').classList.remove('take');void $('flash').offsetWidth;$('flash').classList.add('take');
+ if(done.size===stages.length){
+   finished=true;modal('05 / 05  ·  In the can','That’s a wrap!','<p>You captured all five scenes, from the first look to the last dance. Every face got its light and the crew stayed out of shot.</p>','Play again');return;
+ }
+ let i=current;do{i=(i+1)%stages.length}while(done.has(i));load(i);
+}
+$('roll').onclick=roll;
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||$('modal').open)return;
+ const k=e.key.toLowerCase(),l=lights[selected];
+ if(/^[1-4]$/.test(k))choose(+k-1);
+ else if(k==='arrowleft'||k==='arrowright')turn(l.a+(k==='arrowleft'?-1:1)*(e.shiftKey?5:1));
+ else if(k==='c')tint((l.t+1)%3);
+ else if(k==='h')$('hint').click();
+ else if(k==='r')load(current);
+ else if(k==='enter'&&ready&&!e.repeat)roll();
+ else return;
+ e.preventDefault();
+});
+load(0);
+</script>
+</body>
+</html>

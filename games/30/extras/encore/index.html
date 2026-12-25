@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Encore — Backstage</title>
+<meta name="description" content="Crack the secret encore lineup. Swap four colorful instruments, check each position and play another round of this offline Backstage puzzle.">
+<style>
+:root{color-scheme:dark;--acid:#c0ff46;--paper:#f6f5eb;--muted:#a6a6ab;--line:#343438;--ink:#131316;font-family:Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--paper);min-height:100vh;background:radial-gradient(ellipse at 68% -45%,#35363a,transparent 58%),#101012}
+button,a{color:inherit;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{border:none;cursor:pointer;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:5px}
+button:disabled{cursor:default}
+.wrap{width:min(820px,91%);margin:auto}
+header,.row,.controls,.section,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:76px;border-bottom:1px solid var(--line)}
+.mono,header,footer,.section,.slot,.hint{font:700 12px/1.3 "SFMono-Regular",Consolas,"Liberation Mono",monospace;text-transform:uppercase;letter-spacing:.1em}
+header a{display:flex;align-items:center;gap:12px;text-decoration:none}
+header a:hover{color:var(--acid)}
+header a span{color:var(--acid);font:24px/1 Arial}
+.signal{display:flex;gap:4px;align-items:center;color:var(--acid)}
+.signal i{width:3px;height:12px;background:currentColor;transform:skew(-12deg)}
+.signal i:nth-child(2n){height:21px}.signal i:nth-child(3n){height:29px}
+.hero{padding:clamp(28px,5vh,58px) 0 24px}
+h1{font-size:clamp(60px,14vw,132px);font-weight:1000;font-style:italic;line-height:.9;letter-spacing:-.085em;margin:0 0 18px -.035em}
+h1 span{color:var(--acid)}
+p{margin:0;color:#c1c1c6;font-size:clamp(15px,2.1vw,18px);line-height:1.55}
+.counter{align-self:center;text-align:right;white-space:nowrap;color:var(--muted)}
+.counter b{display:block;color:var(--acid);font:900 clamp(32px,6vw,54px)/1 Arial;letter-spacing:-.06em;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.deck,.past{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(7px,1.6vw,14px)}
+.slot{color:var(--muted);display:block;text-align:center;padding:0 0 10px}
+.card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border-radius:14px;background:var(--color);color:var(--ink);aspect-ratio: .86;width:100%;padding:11% 4% 10%;transition:transform .17s,box-shadow .17s;user-select:none;isolation:isolate;overflow:hidden}
+.card:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(123deg,transparent 0 6px,#fff2 6px 7px);mask-image:linear-gradient(145deg,#000,transparent 55%)}
+.card svg{width:85%;height:auto;pointer-events:none;transition:transform .18s}
+.card strong{font-size:clamp(12px,2.5vw,22px);font-weight:900;letter-spacing:-.045em;text-transform:uppercase}
+@media(hover:hover){.card:enabled:hover{transform:translateY(-4px)}.card:enabled:hover svg{transform:rotate(-5deg) scale(1.05)}.action:hover{background:#d6ff8c}}
+.card[aria-pressed=true],.card.over{transform:translateY(-5px);box-shadow:0 0 0 3px #101012,0 0 0 6px var(--paper)}
+.card[aria-pressed=true]:after{content:"✓";position:absolute;right:6%;top:5%;border-radius:50%;background:var(--ink);color:white;width:1.5em;line-height:1.5;font-weight:bold}
+.hint{text-align:center;display:block;margin:13px 0 3px;color:var(--muted);min-height:16px;font-size:11px}
+.hit{color:var(--acid)}
+.controls{padding:14px 0 26px;border-bottom:1px solid var(--line)}
+#notice{font-size:15px;line-height:1.4;max-width:60%;color:#dfdfe0}
+.action{display:flex;align-items:center;justify-content:center;gap:22px;border-radius:999px;font-weight:800;font-size:17px;color:#131512;background:var(--acid);min-height:54px;padding:0 26px;white-space:nowrap;transition:background .15s,transform .15s}
+.action:active{transform:scale(.97)}
+.action span{font-size:23px}
+.action:disabled{background:#353539;color:#acacb0}
+.section{padding:24px 0 15px}
+.section h2{margin:0;font:inherit}.section span{color:var(--muted);font-size:11px;letter-spacing:.03em}
+#empty{font-size:14px;color:var(--muted);padding:16px 0}
+ol{list-style:none;padding:0;margin:0}
+li{display:flex;align-items:center;gap:16px;padding:10px 0;border-top:1px solid #29292d}
+li .mono{color:var(--muted)}
+.past{flex:1;gap:7px}
+.mini{display:flex;align-items:center;justify-content:center;gap:8px;background:#1e1e22;border-radius:8px;padding:7px 3px;color:#b3b3bd;font-size:14px;font-weight:700}
+.mini.hit{background:#222a19;color:var(--acid);box-shadow:inset 0 0 0 1px #526b31}
+.mini svg{width:28px;height:28px;color:var(--color)}
+footer{color:#88888f;font-size:10px;margin-top:30px;padding:18px 0 28px;border-top:1px solid var(--line)}
+footer b{font-style:italic;letter-spacing:-.04em;font:900 italic 15px Arial}
+.defs{position:absolute;height:0;width:0;overflow:hidden}
+@media(max-width:580px){header{height:60px}.card{border-radius:9px;aspect-ratio:.77;padding:14% 2%}.card svg{width:90%}.hero{padding-bottom:22px}.controls{align-items:stretch;flex-direction:column;padding-top:12px}#notice{max-width:none;text-align:center;min-height:22px;font-size:14px}.hint,.slot,.section,.counter{font-size:10px}.hint{letter-spacing:0}.section span{font-size:9px}.mini{gap:4px}.mini svg{width:23px;height:23px}.mini .name{display:none}li{gap:9px}.past{gap:4px}.card[aria-pressed=true]:after{font-size:11px}.row{gap:4px}h1{font-size:15vw}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="guitar" viewBox="0 0 120 120">
+<g stroke="currentColor" fill="none" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" transform="rotate(39 60 60)">
+<path d="M53 51C36 41 25 57 34 71C37 77 19 80 28 99C36 117 84 117 92 99C101 80 83 77 86 71C95 57 84 41 67 51"/>
+<path d="M54 68V24L50 17L52 7H68L70 17L66 24V68Z"/><path d="M47 13H51M69 13H73M47 21H51M69 21H73M54 34H66M54 44H66M48 94H72"/>
+<circle cx="60" cy="76" r="10" fill="currentColor" stroke="none"/>
+</g></symbol>
+<symbol id="drums" viewBox="0 0 120 120">
+<g stroke="currentColor" fill="none" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="60" cy="55" rx="47" ry="17"/><path d="M13 55V88C13 111 107 111 107 88V55M15 66L30 98L45 73L60 104L75 73L90 98L105 66"/>
+<path d="M15 10L63 54M105 10L77 44"/><circle cx="64" cy="55" r="4" fill="currentColor"/><circle cx="76" cy="45" r="4" fill="currentColor"/>
+</g></symbol>
+<symbol id="keys" viewBox="0 0 120 120">
+<g transform="rotate(-16 60 60)" stroke="currentColor" stroke-width="5" stroke-linejoin="round" fill="none">
+<rect x="9" y="26" width="102" height="68" rx="6"/><path d="M9 46H111M26 46V94M43 46V94M60 46V94M77 46V94M94 46V94M20 36H39" stroke-width="4"/>
+<path d="M26 46V73M43 46V73M77 46V73M94 46V73" stroke-width="10"/>
+<circle cx="89" cy="36" r="3" fill="currentColor" stroke="none"/><circle cx="99" cy="36" r="3" fill="currentColor" stroke="none"/>
+</g></symbol>
+<symbol id="horn" viewBox="0 0 120 120">
+<g transform="rotate(-22 60 60)" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 48V62M10 55H29C58 55 82 56 105 29V81C82 58 61 65 34 65A9 9 0 0 0 34 83H69A9 9 0 0 0 69 65M105 29V81"/>
+<path d="M35 41V74M49 41V74M63 41V74M31 41H39M45 41H53M59 41H67"/>
+</g></symbol>
+</defs>
+</svg>
+<div class="wrap">
+<header><a href="../../index.html"><span aria-hidden="true">←</span> Backstage</a><div class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
+<main>
+<section class="hero">
+<div class="row"><h1>ENCORE<span>.</span></h1><div class="counter mono"><b id="tries">00</b>Attempts</div></div>
+<p>Find the secret order of all four instruments. Select two to swap them, then check your lineup.</p>
+</section>
+<div id="deck" class="deck" role="group" aria-label="Instrument order"></div>
+<div class="controls"><div id="notice" role="status" aria-live="polite"></div><button class="action" id="check"><span id="label" style="font-size:inherit">Check order</span><span aria-hidden="true">→</span></button></div>
+<section aria-labelledby="history">
+<div class="section"><h2 id="history">Past attempts</h2><span><b class="hit">✓ Correct</b> &nbsp; × Move</span></div>
+<p id="empty">Your position hints will appear here.</p>
+<ol id="log" aria-label="Guesses, newest first"></ol>
+</section>
+</main>
+<footer><b>BACKSTAGE</b><span>Encore &nbsp; / &nbsp; Lineup puzzle</span></footer>
+</div>
+<script>
+'use strict';
+const instruments=[
+ ['Guitar','#ff7559'],['Drums','#ba99ff'],['Keys','#54d9ed'],['Horn','#ffce46']
+];
+const $=id=>document.getElementById(id);
+const deck=$('deck'),check=$('check'),notice=$('notice'),log=$('log');
+let order,secret,selected,attempts,won,drag,previous,known;
+const number=n=>String(n).padStart(2,'0');
+const icon=n=>'<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#'+instruments[n][0].toLowerCase()+'"/></svg>';
+function start(){
+ const old=secret?.join('');
+ order=[0,1,2,3];
+ do{
+  secret=order.slice();
+  for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[secret[i],secret[j]]=[secret[j],secret[i]]}
+ }while(secret.join('')===order.join('')||secret.join('')===old);
+ selected=drag=null;attempts=0;won=false;previous='';known=new Map();
+ log.replaceChildren();$('empty').hidden=false;
+ render('Check this lineup or swap a pair first.');
+}
+function render(message){
+ $('tries').textContent=number(attempts);
+ $('label').textContent=won?'Play again':'Check order';
+ check.disabled=!won&&previous===order.join('');
+ notice.textContent=message;
+ notice.style.color=won?'var(--acid)':'';
+ deck.innerHTML=order.map((n,i)=>{
+  const [name,color]=instruments[n],result=known.get(i+'-'+n);
+  const hint=result===undefined?'':result?'✓ Correct':'× Move';
+  return '<div><span class="slot">'+number(i+1)+'</span><button class="card" data-pos="'+i+'" style="--color:'+color+'" aria-label="Position '+(i+1)+', '+name+(hint?', '+(result?'correct':'move'):'')+'" aria-pressed="'+(selected===i)+'" draggable="'+!won+'" '+(won?'disabled':'')+'>'+icon(n)+'<strong>'+name+'</strong></button><span class="hint '+(result?'hit':'')+'">'+hint+'</span></div>';
+ }).join('');
+}
+function swap(a,b){
+ [order[a],order[b]]=[order[b],order[a]];selected=null;
+ render(previous===order.join('')?'Swap a different pair to try again.':'Ready to check the new order.');
+}
+function cardAt(i){return deck.querySelector('[data-pos="'+i+'"]')}
+deck.addEventListener('click',e=>{
+ const card=e.target.closest('button');if(!card||won)return;
+ const i=Number(card.dataset.pos);
+ if(selected===null){selected=i;render(instruments[order[i]][0]+' selected. Choose its swap partner.')}
+ else if(selected===i){selected=null;render('Selection cleared. Choose any pair.')}
+ else swap(selected,i);
+ cardAt(i).focus({preventScroll:true});
+});
+deck.addEventListener('dragstart',e=>{
+ const card=e.target.closest('button');if(!card||won)return;
+ drag=Number(card.dataset.pos);e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(drag));
+});
+deck.addEventListener('dragover',e=>{
+ const card=e.target.closest('button');if(drag===null||!card)return;
+ e.preventDefault();card.classList.add('over');
+});
+deck.addEventListener('dragleave',e=>{const card=e.target.closest('button');if(card&&!card.contains(e.relatedTarget))card.classList.remove('over')});
+deck.addEventListener('dragend',()=>{drag=null;deck.querySelectorAll('.over').forEach(el=>el.classList.remove('over'))});
+deck.addEventListener('drop',e=>{
+ const card=e.target.closest('button');if(drag===null||!card||won)return;
+ e.preventDefault();const i=Number(card.dataset.pos);card.classList.remove('over');
+ if(i!==drag)swap(drag,i);drag=null;
+});
+check.addEventListener('click',()=>{
+ if(won){start();cardAt(0).focus({preventScroll:true});return}
+ if(previous===order.join(''))return;
+ selected=null;previous=order.join('');attempts++;
+ let hits=0;
+ const row=document.createElement('li');
+ row.innerHTML='<span class="mono">'+number(attempts)+'</span><div class="past">'+order.map((n,i)=>{
+  const match=secret[i]===n,[name,color]=instruments[n];
+  known.set(i+'-'+n,match);if(match)hits++;
+  return '<div class="mini '+(match?'hit':'')+'" style="--color:'+color+'" role="img" aria-label="'+name+', '+(match?'correct':'move')+'">'+icon(n)+'<span class="name">'+name+'</span>'+(match?'✓':'×')+'</div>';
+ }).join('')+'</div>';
+ log.prepend(row);$('empty').hidden=true;
+ won=hits===4;
+ render(won?'Perfect lineup! Solved in '+attempts+' attempts.':hits+' of 4 correct. Swap two marked ×.');
+ if(!won)cardAt(order.findIndex((n,i)=>n!==secret[i])).focus({preventScroll:true});
+});
+start();
+</script>
+</body>
+</html>

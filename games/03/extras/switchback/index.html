@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Dispatch the last trains to a mountain observatory. Set signals and points, match three platforms and keep the passenger service on time.">
+<title>Switchback · Night Railway</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffda8b;--ink:#091525;--cream:#fff2d6;--muted:#a1b6c8;--edge:#34465b}
+body{margin:0;background:radial-gradient(ellipse at 42% 25%,#193049,#091523 72%);color:var(--cream);font:15px/1.45 system-ui,sans-serif;min-height:100svh;display:grid;align-content:center}
+main{width:min(1300px,96vw);margin:auto;padding:20px 0}
+header,.row,.tools,.actions,.summary,.line{display:flex;align-items:center;gap:12px}
+header,.row,.summary{justify-content:space-between}
+header{margin-bottom:18px}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,serif;font-weight:normal}
+h1{font-size:clamp(34px,4vw,55px);letter-spacing:-.045em;line-height:1.04}
+h2{font-size:28px;line-height:1.14}
+.overline,kbd,.tag,.meter,.nav button{font:600 11px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em}
+.overline{color:var(--gold)}
+button{cursor:pointer;touch-action:manipulation;color:inherit;background:#182a40;border:1px solid #41546b;font:600 14px system-ui;border-radius:10px;padding:12px 15px;transition:background .15s,transform .15s}
+button:hover:enabled{background:#293e57}
+button:active:enabled{transform:translateY(1px)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,[role=button]:focus-visible{outline:3px solid #fff3c9;outline-offset:3px}
+.board{display:grid;grid-template-columns:minmax(0,1fr) 268px;border:1px solid #47576a;border-radius:21px;overflow:hidden;background:#101f33;box-shadow:0 24px 70px #02091665;align-items:stretch}
+.scene{display:grid;align-items:center;background:#0d1d30;position:relative}
+#map{display:block;width:100%;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#map text{font-family:system-ui,sans-serif;font-weight:700}
+#map [role=button]{cursor:pointer}
+#map [role=button]:hover .case,#map [role=button]:focus .case{stroke:#fffde6;stroke-width:3}
+#map .flow{animation:roll 1.15s linear infinite}
+@keyframes roll{to{stroke-dashoffset:-26}}
+aside{display:flex;flex-direction:column;justify-content:space-between;gap:15px;padding:23px;border-left:1px solid var(--edge)}
+.summary{border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);padding:13px 0;margin-top:18px}
+.meter{color:var(--muted);letter-spacing:.07em}
+.meter b{display:block;color:var(--cream);font:normal 27px/1.2 Georgia,serif;letter-spacing:0}
+#manifest{margin-top:12px;display:grid;gap:7px}
+.line{font-weight:550;font-size:14px;gap:9px}
+.line b{margin-left:auto;font:14px ui-monospace,monospace}
+#message{font-size:14px;color:#c1d3df;min-height:4.4em;display:flex;align-items:end}
+#message.warn{color:#ffb1a1}
+.actions{gap:8px;flex-wrap:wrap}
+.actions button{flex:1}
+.primary{border:0;background:var(--gold);color:#182439;min-height:51px;font-size:16px;box-shadow:inset 0 -3px #be8c45}
+.primary:hover:enabled{background:#ffe5af}
+#advance{flex-basis:100%}
+.foot{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-top:14px;color:var(--muted);font-size:13px}
+.nav{display:flex;gap:5px}
+.nav button{padding:8px 11px;color:#c2d4e5;letter-spacing:0}
+.nav .current{background:var(--cream);color:var(--ink)}
+kbd{letter-spacing:0;border:1px solid #ffffff36;border-radius:4px;padding:2px 5px}
+#pad{display:none}
+dialog{background:#15263d;color:var(--cream);border:1px solid #62748b;border-radius:20px;width:min(410px,93vw);padding:27px;box-shadow:0 30px 90px #0008}
+dialog::backdrop{background:#020a17b8;backdrop-filter:blur(4px)}
+dialog p{margin:14px 0;color:#ccdae5}
+dialog button{width:100%;margin-top:9px}
+body.paused *{animation-play-state:paused!important}
+@media(max-width:1050px){
+main{width:min(940px,96vw);padding:12px 0}
+.board{grid-template-columns:1fr}
+aside{display:grid;grid-template-columns:1.25fr 1fr 1fr;border:0;border-top:1px solid var(--edge);padding:16px;align-items:center}
+.summary{margin-top:8px;padding:6px 0 0;border-bottom:0}
+#manifest{margin:0}
+#message{min-height:0;grid-column:1/3;grid-row:2}
+.actions{grid-column:3;grid-row:1/3}
+h2{font-size:23px}
+header{margin-bottom:12px}
+}
+@media(max-width:680px){
+main{width:100%;padding:10px 0}
+header,.foot{padding:0 12px}
+.brand svg{width:37px}
+.brand{gap:7px}
+.overline{font-size:9px}
+.board{border-radius:0;border-inline:none}
+aside{padding:13px;gap:12px;grid-template-columns:1fr 1fr}
+.actions{grid-row:4;grid-column:1/-1;flex-wrap:nowrap}
+#advance{flex:2}
+button{padding:12px 9px;font-size:13px}
+#message{grid-column:1/-1;grid-row:3;min-height:2.9em;align-items:center}
+#pad{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;grid-column:1/-1;grid-row:2}
+#pad button{padding:7px 0;font-size:15px}
+#pad small{display:block;font:600 11px/1.4 monospace}
+.line{font-size:12px;gap:5px}
+.line b{font-size:12px}
+.meter{font-size:10px}
+.meter b{font-size:22px}
+.foot{margin-top:10px;justify-content:center}
+.foot span{display:none}
+h2{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="tools brand">
+<svg viewBox="0 0 60 60" width="56" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="none" stroke="#ffda8b" stroke-width="1.5"/><path d="M7 39 20 21 25 27 35 12 54 39 35 19 24 35 20 28Z" fill="#ffda8b"/><path d="M12 41Q45 33 44 39T26 46Q18 49 37 53" fill="none" stroke="#ffda8b" stroke-width="3"/><path d="M17 11v9m-4-4h8" stroke="#ffda8b"/></svg>
+<div><div class="overline">Mt. Lyra · Night railway</div><h1>Switchback</h1></div>
+</div>
+<button id="help" aria-label="How to play">? &nbsp; Guide</button>
+</header>
+<section class="board">
+<div class="scene">
+<svg id="map" viewBox="0 0 1040 606" xmlns="http://www.w3.org/2000/svg" aria-label="Railway map with two departure tracks and three platforms">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#101732"/><stop offset=".64" stop-color="#344677"/><stop offset="1" stop-color="#b27886"/></linearGradient>
+<linearGradient id="land" x2=".2" y2="1"><stop stop-color="#355269"/><stop offset="1" stop-color="#0d2737"/></linearGradient>
+<linearGradient id="brass" x2="0" y2="1"><stop stop-color="#ffe9ad"/><stop offset="1" stop-color="#c38545"/></linearGradient>
+<radialGradient id="haze"><stop stop-color="#ffe09b" stop-opacity=".48"/><stop offset="1" stop-color="#ffe09b" stop-opacity="0"/></radialGradient>
+<g id="fir"><path fill="#102c3e" d="M-2 0v-12L-17-10l10-17-7 2 9-17-5 2L0-63l10 23-5-2 9 17-7-2 10 17-15-2V0Z"/><path fill="#49728a" d="m0-63-10 23 8-7-2 8-10 14 12-8-4 12-11 11 15-6Z"/></g>
+</defs>
+<g id="landscape"></g><g id="rails"></g><g id="stops"></g><g id="preview"></g><g id="trains" pointer-events="none"></g><g id="controls"></g>
+</svg>
+</div>
+<aside>
+<div>
+<div id="stage" class="overline"></div><h2 id="name"></h2>
+<div class="summary"><div class="meter">Turn<b id="turn"></b></div><div class="meter">Passengers<b id="due"></b></div></div>
+</div>
+<div id="manifest"></div>
+<div id="pad"></div>
+<p id="message" aria-live="polite"></p>
+<div class="actions"><button id="advance" class="primary">Run turn &nbsp; ▸</button><button id="undo">↶ Undo</button><button id="reset">Reset</button></div>
+</aside>
+</section>
+<div class="foot"><span><kbd>1</kbd> <kbd>2</kbd> signals &nbsp; · &nbsp; <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> points &nbsp; · &nbsp; <kbd>Space</kbd> run &nbsp; · &nbsp; <kbd>U</kbd> undo</span><nav class="nav" id="levels" aria-label="Choose timetable"></nav></div>
+</main>
+<dialog id="modal"><div id="copy"></div><button id="confirm" class="primary"></button><button id="back">Back to map</button></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const types={
+ S:['Dome','#ffca68','M0-12 3.4-4 12-3.6 5.3 2 7.2 11 0 6-7.2 11-5.3 2-12-3.6-3.4-4Z'],
+ P:['Passengers','#e1b8ff','M0-11a11 11 0 1 1 0 22 11 11 0 1 1 0-22M0-5.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 1 0 0-11'],
+ D:['Depot','#65e8c9','M0-12 11 0 0 12-11 0Z']
+};
+const stages=[
+ ['First light','SP','D',4,5,[1,0,0,0,1]],
+ ['The express','DS','PS',3,6,[0,1,1,0,1]],
+ ['Twin peaks','SDP','DS',5,7,[1,0,1,1,0]],
+ ['Snow line','PDS','SPD',5,8,[0,1,0,1,0]],
+ ['Last ascent','DSP','PDS',6,8,[1,0,1,0,1]]
+];
+const coords={x:[310,257],y:[310,451],x1:[188,257],x2:[66,257],y1:[188,451],y2:[66,451],a:[476,354],b:[684,250],c:[684,458],S:[925,201],P:[925,354],D:[925,507]};
+const edges={x2:['x1'],x1:['x'],y2:['y1'],y1:['y'],x:['a'],y:['a'],a:['b','c'],b:['S','P'],c:['P','D']};
+const keys=['1','2','a','b','c'],locations=[[306,184],[306,525],[474,276],[670,176],[670,535]];
+const names=['Upper signal','Lower signal','First points','Upper points','Lower points'];
+const path=(a,b)=>{let [x,y]=coords[a],[u,v]=coords[b],m=(x+u)/2;return 'M'+x+' '+y+' C'+m+' '+y+' '+m+' '+v+' '+u+' '+v};
+const sym=(t,x=0,y=0,s=1,c=types[t][1])=>'<path transform="translate('+x+' '+y+') scale('+s+')" d="'+types[t][2]+'" fill="'+c+'" fill-rule="evenodd"/>';
+const group=(x,y,content)=>'<g transform="translate('+x+' '+y+')">'+content+'</g>';
+let level=0,state,historyStack=[],busy=false,results=[],lastFrame=0,elapsed=0,frame=0;
+try{let stored=JSON.parse(localStorage.getItem('lyra-switchback-v1')||'[]');if(Array.isArray(stored))results=stored}catch{}
+function scenery(){
+ let seed=1847,random=()=>((seed=seed*16807%2147483647)/2147483647);
+ let h='<path fill="url(#sky)" d="M0 0H1040V215H0Z"/>';
+ for(let i=0;i<156;i++){
+ let x=random()*1040,y=random()*150;
+ h+='<circle cx="'+x+'" cy="'+y+'" r="'+(.4+random()*1.25)+'" fill="#fff5ce" opacity="'+(.25+random()*.72)+'"/>';
+ if(i%18===0)h+=group(x,y,'<path d="M-5 0H5M0-5V5" stroke="#ffe8be"/>');
+ }
+ h+='<circle cx="876" cy="62" r="93" fill="url(#haze)"/><circle cx="876" cy="62" r="29" fill="#ffe5ae"/><path fill="#45537b" d="M0 112 77 69 151 132 268 53 375 141 476 79 558 132 683 48 747 96 788 72 908 142 993 74 1040 112V231H0Z"/><path fill="#a4b2cb" d="m29 95 48-26 39 33-38-18-8 9-6-7zm158 12 81-54 70 58-46-24-11 5-18-19-30 30 3-13zm229 13 60-41 37 24-37-11-18 17 2-11zm183-16 84-56 64 48-50-20-15-12-24 26 3-14zm346 10 48-40 47 38-42-21-19 9 1-8Z"/>';
+ h+='<path fill="#253b59" d="M0 108 108 161 255 110 341 137 410 122 531 160 684 94 810 149 931 115 1040 143V234H0Z"/>';
+ h+=group(541,111,'<path fill="#1b304b" d="M-95 34-65 13-38 8 44 10 110 45Z"/><path fill="#e1af72" d="M-35-9H35V17H-35Z"/><path fill="#35475c" d="M-35-8H35V12H-35Z"/><path fill="#bbc9cf" d="M-36-11a36 36 0 0 1 72 0Z"/><path fill="#637890" d="M-4-47Q21-33 16-11H36Q34-39-4-47Z"/><path d="M-12-11Q-14-35 2-46" stroke="#162b40" stroke-width="10" fill="none"/><path d="M-10-25 16-56" stroke="#ffdc97" stroke-width="6"/><path d="M-40-10H40M-38 15H39" stroke="#1b293e" stroke-width="5"/><path stroke="#ffdb92" stroke-width="7" d="M-23-3v10m15-10v10M8-3v10M23-3v10"/><path d="M-60-8V16M-67-2h14" stroke="#101c33" stroke-width="3"/><circle cx="-60" cy="-9" r="3" fill="#ff9276"/>');
+ h+='<path fill="url(#land)" d="M0 142Q120 129 234 164T432 146Q516 111 579 129T780 163Q871 126 1040 150V606H0Z"/>';
+ const tree=(x,y,s)=>'<use href="#fir" transform="translate('+x+' '+y+') scale('+s+')"/>';
+ for(let i=0;i<62;i++){let x=random()*1040;if(Math.abs(x-542)>79)h+=tree(x,146+random()*37,.34+random()*.55)}
+ h+='<path fill="#102738" d="M0 293Q123 284 219 323T393 368Q247 375 143 409L0 410ZM1040 246Q930 255 814 292L955 303 1040 291ZM1040 401 825 409 955 430 1040 438Z"/><path d="M0 325Q142 309 236 361Q135 357 0 395Z" fill="#24546a"/><path d="M0 339H91m-46 15h105M0 374l54-5m44-20h64" stroke="#61869a" stroke-width="2" opacity=".6"/>';
+ for(let i=0;i<53;i++){let x=random()*1040;h+=tree(x,617+random()*35,.75+random()*1.1)}
+ for(let [x,y] of [[47,198],[130,212],[370,211],[756,175],[784,158],[395,522],[440,555],[532,486],[626,368],[727,385],[772,376],[1012,243],[1009,416],[193,545],[28,564],[101,546],[822,568]])h+=tree(x,y,.75+random()*.55);
+ h+='<g stroke="#b3d5ec" stroke-width="1" opacity=".42" fill="none"><path d="M56 35 108 50 135 20 154 52 208 33"/><path d="M721 26 747 52 792 39 815 18"/></g>';
+ for(let [x,y] of [[56,35],[108,50],[135,20],[154,52],[208,33],[721,26],[747,52],[792,39],[815,18]])h+=group(x,y,'<circle r="8" fill="url(#haze)"/><circle r="2" fill="#fff7d1"/>');
+ h+='<path d="M438 385Q499 420 482 461T509 540Q564 576 548 606H608Q631 562 551 532T526 461Q562 417 514 386Z" fill="#123548"/><path d="M462 390Q532 431 501 465T522 540Q598 582 576 606" stroke="#32617a" stroke-width="9" fill="none" opacity=".64"/><path d="M478 438h31m-24 19h23m-23 42h19m13 36h23m-3 15h18m2 38h31" stroke="#81acb7" opacity=".6" stroke-width="2"/>';
+ h+='<path fill="#253340" stroke="#0f2235" stroke-width="4" d="M405 333 437 349H510L542 335V392L513 406V390Q477 355 441 390V406L406 393Z"/><path d="M433 402V387Q475 342 520 387V402" stroke="#65707a" stroke-width="8" fill="none"/><path d="M414 381h12m98-2h10m-120 10h10m101 0h9" stroke="#62717c" stroke-width="3"/>';
+ const lodge=(x,y,k)=>'<g transform="translate('+x+' '+y+') scale('+k+')"><ellipse rx="39" ry="9" fill="#0c2537"/><path d="M-25 0V-26H24V0" fill="#875846"/><path d="M-23-23 0-44 24-23V0H-23Z" fill="#ab7450"/><path d="M13-31v-15h8v20" fill="#613f3a"/><path d="M-31-19 0-47 31-19" stroke="#172c3c" stroke-width="9" fill="none"/><path d="M-33-23 0-51 33-23" stroke="#b8d5df" stroke-width="5" fill="none"/><path d="M-16-18h9v10h-9zm23 0h9v10H7Z" fill="#ffe89b"/><circle cy="-12" r="36" fill="url(#haze)"/><path d="M-5 0v-15H5V0" fill="#4a3435"/></g>';
+ h+=lodge(107,201,.88)+lodge(146,210,.56)+lodge(590,363,.62)+lodge(162,540,.78);
+ for(let [x,y] of [[25,287],[226,286],[345,291],[845,230],[844,384],[845,536],[54,480],[222,480]]){
+ h+=group(x,y,'<path stroke="#112235" stroke-width="5" d="M0 0v-25"/><circle cy="-28" r="24" fill="url(#haze)"/><path fill="#ffd47b" stroke="#243449" stroke-width="2" d="M-5-34H5V-22H-5Z"/><path d="M-8-34H8L0-41Z" fill="#172334"/>');
+ }
+ for(let i=0;i<116;i++){
+ let x=random()*1040,y=170+random()*430;
+ h+='<path d="M'+x+' '+y+'l'+(3+random()*12)+' -1" stroke="#b0d0dc" opacity=".13" stroke-width="2"/>';
+ }
+ $('landscape').innerHTML=h;
+ let tracks=Object.entries(edges).flatMap(([a,bs])=>bs.map(b=>[a,b]));
+ $('rails').innerHTML=tracks.map(([a,b])=>'<path id="e'+a+b+'" d="'+path(a,b)+'" fill="none" />').join('')+
+ [[38,'#0a1c2a'],[32,'#49525a'],[28,'#242f39'],[31,'#9b795e','5 7'],[19,'#b9c9cd'],[13,'#273445']].map(([w,c,d])=>'<g fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="'+(d?'butt':'round')+'" '+(d?'stroke-dasharray="'+d+'"':'')+'>'+tracks.map(([a,b])=>'<use href="#e'+a+b+'"/>').join('')+'</g>').join('');
+ $('stops').innerHTML=Object.keys(types).map(t=>{
+ let [x,y]=coords[t],color=types[t][1];
+ return group(x,y,'<rect x="-68" y="-25" width="140" height="51" rx="8" fill="#101e30" stroke="#9e8468" stroke-width="3"/><path d="M-59 17H62M-59-17H62" stroke="#d3a87a" stroke-width="3" stroke-dasharray="8 5"/><path d="M-56-26V-65H57V-26" fill="#754f42" stroke="#1c2b39" stroke-width="4"/><path d="M-68-61-48-80H45L68-61Z" fill="#405470" stroke="#14293b" stroke-width="4"/><path d="M-66-62-49-79H45L65-62" stroke="#c6d6d9" stroke-width="5" fill="none"/><path d="M-45-49v14m15-14v14M30-49v14M45-49v14" stroke="#ffd88b" stroke-width="9"/><rect x="-17" y="-57" width="34" height="32" fill="#152437"/><circle r="23" fill="'+color+'" stroke="#0f2436" stroke-width="4"/>'+sym(t,0,0,1.2,'#14283d'));
+ }).join('');
+}
+function train(t){
+ let c=types[t][1];
+ return '<path d="M38-7 83-18V12L38 2Z" fill="#ffe69d" opacity=".12"/><ellipse cy="15" rx="51" ry="15" fill="#051427" opacity=".5"/><path d="M-44 10H45" stroke="#161c2a" stroke-width="10"/>'+[-28,24].map(x=>group(x,14,'<circle r="9" stroke="#0b1a2c" stroke-width="4" fill="#a2afbb"/><circle r="3" fill="#253346"/>')).join('')+'<rect x="-42" y="-23" width="84" height="34" rx="7" fill="'+c+'" stroke="#0b1c2c" stroke-width="4"/><path d="M-42-21H42" stroke="#fff1cd" stroke-width="4" stroke-linecap="round"/><rect x="-36" y="-14" width="72" height="17" rx="3" fill="#24354a"/><path stroke="#ffdfa1" stroke-width="6" d="M-30-10v9M-21-10v9M22-10v9M31-10v9"/><circle cx="43" cy="-3" r="4" fill="#ffedb9"/><circle cy="-6" r="20" fill="'+c+'" stroke="#142439" stroke-width="3"/>'+sym(t,0,-6,1.1,'#12273e');
+}
+function begin(i){
+ cancelAnimationFrame(frame);busy=false;level=i;historyStack=[];
+ const [,top,low,,,bits]=stages[i];
+ state={bits:bits.slice(),turn:0,delivered:[],cars:[]};
+ [top,low].forEach((q,j)=>[...q].forEach((t,n)=>state.cars.push({t,p:(j?'y':'x')+(n||'')})));
+ paint();
+}
+function plans(){
+ let occupied=new Set(state.cars.map(c=>c.p)),moves=[];
+ for(let c of state.cars.slice().sort((a,b)=>a.p.length-b.p.length)){
+ let p=c.p,i=keys.indexOf(p);
+ if((p==='x'||p==='y')&&!state.bits[p==='x'?0:1])continue;
+ let next=edges[p][i<0?0:state.bits[i]];
+ if(p.length>1&&occupied.has(next))continue;
+ occupied.delete(p);moves.push({...c,next});
+ }
+ return moves;
+}
+function toggle(i){
+ if(busy||$('modal').open)return;
+ state.bits[i]^=1;paint();
+}
+function paint(){
+ const [name,top,low,due,limit]=stages[level],moves=plans(),bits=state.bits,done=state.delivered;
+ $('stage').textContent='Timetable 0'+(level+1)+' / 05';
+ $('name').textContent=name;
+ $('turn').textContent=state.turn+' / '+limit;
+ $('due').textContent=state.cars.some(c=>c.t==='P')?'By '+due:'Arrived';
+ $('manifest').innerHTML=Object.keys(types).map(t=>'<div class="line"><svg width="23" height="23" viewBox="-14 -14 28 28">'+sym(t)+'</svg>'+types[t][0]+'<b>'+done.filter(v=>v===t).length+' / '+[...top+low].filter(v=>v===t).length+'</b></div>').join('');
+ $('levels').innerHTML=stages.map((s,i)=>'<button data-level="'+i+'" aria-label="Timetable '+(i+1)+' '+s[0]+'" class="'+(level===i?'current':'')+'">'+(results[i]?'✓ ':'')+'0'+(i+1)+'</button>').join('');
+ $('trains').innerHTML=state.cars.map(c=>'<g id="car'+c.p+'" transform="translate('+coords[c.p].join(' ')+')">'+train(c.t)+'</g>').join('');
+ const badBranch=m=>m.p==='a'&&((m.t==='S'&&m.next==='c')||(m.t==='D'&&m.next==='b'));
+ const stranded=state.cars.some(c=>(c.p==='b'&&c.t==='D')||(c.p==='c'&&c.t==='S'));
+ const missed=state.cars.some(c=>c.t==='P'&&state.turn+({a:2,b:1,c:1}[c.p]||2+c.p.length)>due);
+ const urgent=state.cars.some(c=>c.t==='P'&&(c.p==='x'||c.p==='y')&&state.turn+3===due&&!moves.some(m=>m.p===c.p));
+ const conflict=moves.filter(m=>m.next==='a').length>1,wrong=moves.some(m=>types[m.next]&&m.next!==m.t),fork=moves.some(badBranch);
+ $('preview').innerHTML=['a','b','c'].map((p,i)=>{
+ let t=edges[p][bits[i+2]];
+ return '<use href="#e'+p+t+'" stroke="#ffdf92" stroke-width="5" opacity=".75" fill="none"/><circle cx="'+coords[p][0]+'" cy="'+coords[p][1]+'" r="8" fill="#ffdf92"/>';
+ }).join('')+moves.map(m=>{
+ let bad=badBranch(m)||(conflict&&m.next==='a')||(types[m.next]&&m.next!==m.t);
+ return '<path class="flow" d="'+path(m.p,m.next)+'" stroke="'+(bad?'#ff785f':types[m.t][1])+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="8 18" fill="none"/>';
+ }).join('');
+ let focus=document.activeElement?.dataset?.key,focusArea=document.activeElement?.closest('#pad,#controls')?.id;
+ let pad='';
+ $('controls').innerHTML=locations.map(([x,y],i)=>{
+ let on=bits[i],label=i<2?(on?'GO':'HOLD'):(on?'↘':'↗'),key=keys[i].toUpperCase(),c=i<2?(on?'#76f2b9':'#ff967e'):'#ffdb89',desc=names[i]+', '+(i<2?label:on?'lower':'upper');
+ pad+='<button data-key="'+i+'" aria-label="'+desc+'">'+key+' <small style="color:'+c+'">'+label+'</small></button>';
+ return group(x,y,'<g role="button" tabindex="0" data-key="'+i+'" aria-label="'+desc+'"><path stroke="#0b1725" stroke-width="8" d="M0 0V'+(i===1||i===4?'-50':'50')+'"/><rect x="-58" y="-30" width="116" height="60" rx="18" fill="transparent"/><rect class="case" x="-49" y="-22" width="98" height="44" rx="14" fill="#0a1a2c" stroke="'+c+'" stroke-width="2"/><text x="-28" y="7" fill="#fff1d2" font-size="21" text-anchor="middle">'+key+'</text><path d="M-11-13V13" stroke="#405061"/>'+(i<2?'<text x="17" y="6" font-size="16" fill="'+c+'" text-anchor="middle">'+label+'</text>':'<path d="M1 0h9l12 '+(on?10:-10)+'h12m-7-7 7 7-7 7" fill="none" stroke="'+c+'" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>')+'</g>');
+ }).join('');
+ $('pad').innerHTML=pad;
+ if(focus!==undefined){let area=focusArea||'controls';$(area).querySelector('[data-key="'+focus+'"]')?.focus({preventScroll:true})}
+ $('message').className=conflict||wrong||fork||missed||urgent?'warn':'';
+ $('message').textContent=conflict?'Both trains need junction A. Set one signal to HOLD.':stranded?'This branch cannot reach the matching platform. Undo and change A.':missed?'A passenger car will arrive late. Undo to release it sooner.':fork?'Change A before the next turn. This branch misses the matching platform.':wrong?'Wrong platform ahead. Change the points on the marked route.':urgent?'Release the ring this turn to reach the middle platform in time.':!moves.length?'Both lines are held. Open a signal to release a carriage.':state.turn===0?'Tap a signal or arrow to set the route. Dots show the next turn.':'Match each symbol to its platform. The ring carries passengers.';
+ $('advance').disabled=conflict||!moves.length||busy;
+ $('undo').disabled=!historyStack.length||busy;
+}
+function run(){
+ if(busy||$('advance').disabled||$('modal').open)return;
+ busy=true;historyStack.push(JSON.stringify(state));$('advance').disabled=$('undo').disabled=true;
+ let motions=plans().map(m=>{let track=$('e'+m.p+m.next);return {...m,track,len:track.getTotalLength(),node:$('car'+m.p)}});
+ elapsed=lastFrame=0;
+ function tick(time){
+ if(!document.hidden){if(lastFrame)elapsed+=Math.min(70,time-lastFrame);lastFrame=time}else lastFrame=0;
+ let f=Math.min(1,elapsed/(matchMedia('(prefers-reduced-motion: reduce)').matches?1:630)),u=f*f*(3-2*f);
+ for(let m of motions){let pt=m.track.getPointAtLength(u*m.len);m.node.setAttribute('transform','translate('+pt.x+' '+pt.y+')')}
+ if(f<1){frame=requestAnimationFrame(tick);return}
+ let wrong=false;
+ for(let c of state.cars){
+ let m=motions.find(m=>m.p===c.p);
+ if(!m)continue;
+ c.p=m.next;
+ if(types[c.p]){if(c.p===c.t)state.delivered.push(c.t);else wrong=true}
+ }
+ state.cars=state.cars.filter(c=>!types[c.p]);state.turn++;busy=false;
+ let late=state.turn>=stages[level][3]&&state.cars.some(c=>c.t==='P'),out=state.turn>=stages[level][4]&&state.cars.length;
+ if(wrong||late||out){
+ let reason=wrong?'A carriage reached the wrong platform. Follow the symbols and adjust the last fork.':late?'A passenger car missed its deadline. Send the ring through either branch to the middle platform.':'The line closed with freight still waiting. Release one carriage every turn.';
+ show('Service interrupted',reason,'Undo turn',undo,'Restart',()=>begin(level));return;
+ }
+ paint();
+ if(!state.cars.length){
+ results[level]=true;try{localStorage.setItem('lyra-switchback-v1',JSON.stringify(results))}catch{}
+ paint();
+ let all=stages.every((s,i)=>results[i])&&level===stages.length-1;
+ let next=(level+1)%stages.length;
+ if(!stages.every((s,i)=>results[i]))while(results[next])next=(next+1)%stages.length;
+ show(all?'Night shift complete':'All aboard safely',all?'All five timetables are clear. The observatory has its supplies and the last passengers are home.':stages[level][0]+' finished in '+state.turn+' turns. All deliveries arrived on time.',all?'Play again':'Next timetable',()=>begin(next),'Replay',()=>begin(level));
+ }
+ }
+ frame=requestAnimationFrame(tick);
+}
+function undo(){if(busy||!historyStack.length)return;state=JSON.parse(historyStack.pop());paint()}
+function show(title,description,ok,action,back,other){
+ $('copy').innerHTML='<div class="overline">Mt. Lyra railway</div><h2>'+title+'</h2><p>'+description+'</p>';
+ $('confirm').textContent=ok;$('back').textContent=back||'';$('back').hidden=!back;
+ const close=fn=>()=>{$('modal').close();if(fn)fn()};
+ $('modal').setAttribute('aria-label',title);
+ $('confirm').onclick=close(action);$('back').onclick=close(other);$('modal').oncancel=e=>{e.preventDefault();close(action)()};
+ $('modal').showModal();
+}
+function help(){
+ if(busy)return;
+ show('Dispatch guide','Each turn moves every free carriage one section. The dotted lines preview those moves.</p><p><b>1 and 2</b> open or hold the two lines. Release one front carriage each turn. The queue behind it rolls forward.</p><p><b>A</b> picks the upper or lower track. <b>B and C</b> choose the platform. Gold lines show the current route. You can change any setting before running a turn.</p><p>Stars go to the top, rings to the middle and diamonds to the bottom. Red dots warn of a wrong route. Rings take three turns from the front of a queue. Every ring must arrive by the passenger deadline. Finish the full timetable within the turn limit.</p><p>Space runs a turn. U undoes it. R restarts the timetable. Press ? for this guide.','Got it');
+}
+$('advance').onclick=run;$('undo').onclick=undo;$('reset').onclick=()=>begin(level);$('help').onclick=help;
+document.addEventListener('click',e=>{
+ let button=e.target.closest('[data-key],[data-level]');if(!button)return;
+ if(button.dataset.level!==undefined)begin(+button.dataset.level);else toggle(+button.dataset.key);
+});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||$('modal').open||e.repeat)return;
+ let k=e.key.toLowerCase();
+ if(keys.includes(k))toggle(keys.indexOf(k));
+ else if(k==='u')undo();
+ else if(k==='r')begin(level);
+ else if(k==='?'||k==='h')help();
+ else if(k===' '){e.preventDefault();run()}
+ else if(k==='enter'&&e.target.hasAttribute('data-key')){e.preventDefault();toggle(+e.target.dataset.key)}
+});
+document.addEventListener('visibilitychange',()=>{lastFrame=0;document.body.classList.toggle('paused',document.hidden)});
+scenery();begin(0);
+</script>
+</body>
+</html>

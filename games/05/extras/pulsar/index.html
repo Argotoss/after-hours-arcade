@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulsar Match</title>
+<meta name="description" content="Rotate three glowing beacon dials to synchronize their pulses in three offline puzzles.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#202648,transparent 70%),#080b19;color:#eff4ff;font:16px system-ui;text-align:center}
+main{width:min(96%,630px);padding:30px 0}
+small,#score{font:12px monospace;letter-spacing:3px;color:#7ce6dd}
+h1{font-size:clamp(36px,8vw,68px);letter-spacing:-.06em;margin:10px 0}
+p{color:#bdc6de;line-height:1.55}
+section{display:flex;margin:38px 0;gap:2%}
+button{color:inherit;background:#ffffff09;border:1px solid #ffffff24;border-radius:16px;padding:13px 21px;font:600 15px system-ui;cursor:pointer;touch-action:manipulation}
+button:hover,button:focus-visible{background:#ffffff18;outline:2px solid currentColor}
+section button{width:32%;padding:5px 0 16px;color:#71f5de}
+section button:nth-child(2){color:#ffc580;translate:0 -16px}
+section button:last-child{color:#c1a0ff}
+svg{display:block;width:100%;overflow:visible}
+g{transition:transform .35s ease}
+.pulse{filter:drop-shadow(0 0 5px currentColor);animation:beat 1.6s infinite alternate}
+@keyframes beat{to{opacity:.6}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#next{background:#85f3df;color:#10152b}
+</style>
+<main>
+<small>✦ &nbsp; ORBITAL SIGNALS &nbsp; ✦</small>
+<h1>Pulsar Match</h1>
+<p>Point all three lights straight up.<br>Tap a dial or press 1, 2, 3 to turn clockwise.</p>
+<div id="score"></div>
+<section></section>
+<p id="status" role="status"></p>
+<button id="hint">Hint</button>
+<button id="reset">Reset</button>
+<button id="next" hidden>Next level →</button>
+</main>
+<script>
+const $=s=>document.querySelector(s),names=['A','B','C']
+let level=0,angles,turns,won
+const dials=names.map((name,i)=>{
+let b=document.createElement('button')
+b.innerHTML='<svg aria-hidden="true" viewBox="-60 -60 120 120"><circle r="43" fill="#0c1024" stroke="currentColor" stroke-opacity=".35"/><circle r="34" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="1 9" pathLength="80"/><path d="M-4 -54H4L0 -48Z" fill="white"/><g><path d="M0 0V-43" stroke="currentColor" stroke-width="2"/><circle r="5" fill="currentColor"/><circle class="pulse" cy="-43" r="7" fill="currentColor"/><circle cy="-43" r="3" fill="white"/></g></svg>'+name+' ↻ '+(i+1)
+b.onclick=()=>{
+if(won)return
+angles[i]++
+if(i<level)angles[i+1]++
+turns++
+draw()
+}
+$('section').append(b)
+return b
+})
+function draw(){
+won=angles.every(a=>a%8===0)
+dials.forEach((b,i)=>{
+b.querySelector('g').style.transform='rotate('+angles[i]*45+'deg)'
+b.setAttribute('aria-label',names[i]+', '+angles[i]%8+' steps clockwise from top')
+})
+$('#score').textContent='LEVEL 0'+(level+1)+' / 03  ·  TURNS '+turns
+$('#status').textContent=won?(level===2?'✦ All signals synchronized!':'✦ Signal locked!'):['Each dial turns independently.','A also turns B.','A also turns B. B also turns C.'][level]
+$('#next').hidden=!won
+$('#next').textContent=level===2?'Play again':'Next level →'
+$('#hint').hidden=won
+}
+function start(){angles=[[7,5,6],[5,3,7],[6,2,1]][level];turns=0;draw()}
+$('#hint').onclick=()=>{
+let i=angles.findIndex(a=>a%8)
+$('#status').textContent='Turn '+names[i]+' clockwise '+(8-angles[i]%8)+' × first.'
+}
+$('#reset').onclick=start
+$('#next').onclick=()=>{level=(level+1)%3;start()}
+document.onkeydown=e=>{if(!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey)dials[e.key-1]?.click()}
+start()
+</script></html>

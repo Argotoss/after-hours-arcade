@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Fold — A wormhole atlas</title>
+<meta name="description" content="Pair wormholes, turn their exits and guide a drifting probe past collapsed stars in five hand-built celestial puzzles.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f6f1e3;--dim:#a4b1bd;--line:#ffffff22;--gold:#ffda8d;--ice:#96e7df}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 29% 26%,#14232d,transparent 58%),#090e16;min-height:100vh;font:15px/1.5 system-ui,sans-serif}
+main{width:min(1120px,94%);margin:auto;padding:26px 0}
+header,.row,nav,.tools,.legend,.status{display:flex;align-items:center;gap:12px}
+header,.row,.status{justify-content:space-between}
+header{padding-bottom:18px;border-bottom:1px solid var(--line)}
+.brand,.eyebrow,.legend,.count{font:11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:2px;color:var(--dim)}
+.brand{display:flex;align-items:center;gap:12px;color:var(--ice)}
+h1,h2,p{margin:0}
+h1{font:normal clamp(40px,6vw,74px)/1 Georgia,serif;letter-spacing:-.05em}
+h2{font:normal 26px Georgia,serif}
+.row{margin:24px 0 20px;align-items:end}
+.chapter{text-align:right}
+.eyebrow{color:var(--gold);margin-bottom:5px}
+button{color:inherit;background:#ffffff06;border:1px solid var(--line);border-radius:8px;cursor:pointer;font:inherit;padding:10px 15px;touch-action:manipulation;transition:background .15s}
+button:hover:enabled,button.active{background:#ffffff14;border-color:#96e7df88}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+nav{gap:6px}
+nav button{font:12px monospace;border-radius:50%;width:34px;height:34px;padding:0}
+nav .active{color:var(--ice)}
+nav .done{box-shadow:inset 0 -3px #8cd8c577}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:18px}
+.chart,aside{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.chart{background:#080f1c;position:relative}
+#sky{display:block;width:100%;height:100%;min-height:320px;touch-action:manipulation}
+aside{background:#121c26;padding:21px;display:flex;flex-direction:column;gap:18px}
+aside p{color:#c1ccd3;font-size:14px}
+.legend{gap:15px;flex-wrap:wrap;letter-spacing:1px;font-size:10px}
+.legend span{white-space:nowrap}
+.legend i{font-style:normal;font-size:17px;vertical-align:middle}
+.tools{flex-wrap:wrap;gap:8px}
+.tools button{flex:1;padding:9px 5px;font-size:14px;white-space:nowrap}
+#launch{width:100%;margin-top:auto;background:var(--ice);color:#08231f;font-weight:650;border:0;padding:14px}
+#launch:hover{background:#cbfff4}
+#launch.won{background:var(--gold)}
+.status{padding:16px 3px;align-items:baseline}
+#message{color:var(--ice);font-size:14px}
+.count{white-space:nowrap;letter-spacing:1px}
+details{border-top:1px solid var(--line);padding:14px 0;color:var(--dim);font-size:13px}
+summary{cursor:pointer;width:fit-content}
+details p{max-width:740px;padding:10px 0}
+.gate{cursor:pointer;outline:none}
+.gate:hover .rim,.gate:focus-visible .rim{stroke:white;stroke-width:3}
+#links,#trace,#ship{pointer-events:none}
+@media(max-width:850px){.layout{grid-template-columns:1fr;gap:12px}aside{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;padding:16px}.chart #sky{min-height:0;height:auto}.legend{display:none}#launch{margin:0}.row{margin:17px 0}.status{gap:8px}main{padding:16px 0}}
+@media(max-width:560px){main{width:96%}header{padding:0 4px 12px}.brand{font-size:9px;letter-spacing:1px;gap:6px}.brand svg{width:25px}nav button{width:27px;height:27px}nav{gap:4px}h2{font-size:21px}.eyebrow,.count{font-size:9px;letter-spacing:1px}.row{padding:0 5px}aside{display:flex;gap:10px;padding:14px}aside p{font-size:13px}aside h2{display:none}.tools button{padding:10px}#launch{padding:12px}.status{padding:12px 5px}#message{font-size:13px}.chart,aside{border-radius:11px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg width="37" height="32" viewBox="0 0 40 34" fill="none" stroke="currentColor"><ellipse cx="20" cy="17" rx="19" ry="7" transform="rotate(-32 20 17)"/><ellipse cx="20" cy="17" rx="19" ry="7" transform="rotate(32 20 17)"/><circle cx="20" cy="17" r="3" fill="currentColor"/></svg>Orbital atlas</div>
+<nav id="levels" aria-label="Select chart"></nav>
+</header>
+<div class="row"><h1>The Fold</h1><div class="chapter"><div class="eyebrow" id="number"></div><h2 id="name"></h2></div></div>
+<div class="layout">
+<div class="chart">
+<svg id="sky" viewBox="0 0 900 540" xmlns="http://www.w3.org/2000/svg" aria-label="Wormhole navigation chart">
+<defs>
+<radialGradient id="cloud"><stop stop-color="#4f9d99" stop-opacity=".29"/><stop offset="1" stop-color="#214457" stop-opacity="0"/></radialGradient>
+<radialGradient id="violet"><stop stop-color="#886faf" stop-opacity=".26"/><stop offset="1" stop-color="#543870" stop-opacity="0"/></radialGradient>
+<radialGradient id="sun"><stop stop-color="#fffcdc"/><stop offset=".18" stop-color="#ffc16b" stop-opacity=".6"/><stop offset="1" stop-color="#f8a252" stop-opacity="0"/></radialGradient>
+<radialGradient id="void"><stop offset=".36" stop-color="#000007"/><stop offset=".47" stop-color="#ffac84"/><stop offset=".51" stop-color="#ad4435"/><stop offset="1" stop-color="#80293d" stop-opacity="0"/></radialGradient>
+<linearGradient id="belt"><stop stop-color="#7d313c" stop-opacity="0"/><stop offset=".35" stop-color="#ff9e74"/><stop offset=".58" stop-color="#ffe2b7"/><stop offset="1" stop-color="#c0513d" stop-opacity="0"/></linearGradient>
+<pattern id="grid" width="96" height="96" patternUnits="userSpaceOnUse" x="66" y="78"><path d="M96 0H0V96" fill="none" stroke="#bce9fc" stroke-opacity=".13" stroke-dasharray="3 7"/><circle r="3" fill="#bce9fc" opacity=".44"/></pattern>
+<g id="black">
+<circle r="45" fill="url(#void)"/>
+<g transform="rotate(-24)" fill="none" stroke="url(#belt)">
+<ellipse rx="53" ry="9" stroke-width="2"/><ellipse rx="44" ry="6" stroke-width="5"/><ellipse rx="58" ry="13"/>
+<circle r="18" fill="#030309" stroke="#ffb28b" stroke-width="1.7"/>
+<path d="M-50 0Q0 21 50 0" stroke-width="3"/><path d="M-43 4Q0 24 43 4"/>
+</g></g>
+<g id="beacon"><circle r="62" fill="url(#sun)" opacity=".7"/><g stroke="#ffda8d" fill="none"><circle r="28" stroke-dasharray="2 6"/><circle r="21"/><path d="M0-36V36M-36 0H36" opacity=".7"/></g><path fill="#fff1ba" d="M0-26L5-5 19 0 5 5 0 26-5 5-19 0-5-5Z"/></g>
+</defs>
+<rect width="900" height="540" fill="#090f1d"/>
+<ellipse cx="270" cy="160" rx="560" ry="260" transform="rotate(-28 270 160)" fill="url(#cloud)"/>
+<ellipse cx="640" cy="410" rx="510" ry="280" transform="rotate(-35 640 410)" fill="url(#violet)"/>
+<g id="dust"></g>
+<g fill="none" stroke="#bfeeff" opacity=".09"><circle cx="450" cy="270" r="238"/><circle cx="450" cy="270" r="244"/><ellipse cx="450" cy="270" rx="540" ry="182" transform="rotate(-29 450 270)"/></g>
+<rect x="22" y="30" width="856" height="480" fill="url(#grid)"/>
+<path stroke="#bce9fc" opacity=".4" fill="none" d="M20 42V20H42M858 20H880V42M20 498V520H42M858 520H880V498"/>
+<g id="objects"></g><g id="links"></g><g id="trace"></g><g id="gates"></g>
+<g id="ship"><path d="M-34 0L-8-4V4Z" fill="#74f6ec" opacity=".56"/><path d="M18 0L-12-11-6 0-12 11Z" fill="#edfff8" stroke="#94fff5" stroke-width="2"/><path d="M-6 0H8" stroke="#267e7a" stroke-width="3"/></g>
+</svg>
+</div>
+<aside>
+<h2>Flight plan</h2>
+<p>Tap two holes to pair them. Tap a linked hole to turn its exit arrow clockwise.</p>
+<p>Visit every pair and reach the gold star. The probe flies straight until it enters a hole.</p>
+<div class="legend"><span><i style="color:#96e7df">➤</i> Probe</span><span><i style="color:#ffda8d">✦</i> Goal</span><span><i style="color:#ff967a">◉</i> Collapsed star</span></div>
+<div class="tools"><button id="undo">↶ Undo</button><button id="unlink">Unpair</button><button id="reset">Restart</button><button id="hint">✧ Hint</button></div>
+<button id="launch">Launch probe →</button>
+</aside>
+</div>
+<div class="status"><p id="message" role="status" aria-live="polite"></p><span id="count" class="count"></span></div>
+<details><summary>Controls &amp; navigation</summary><p>Select two free holes to connect them. A dashed arc shows the connection. The probe leaves the partner in the direction of its arrow. Select a linked hole, then choose Unpair to release both ends. A faint straight line shows the predicted flight. Avoid the orange collapsed stars and the chart edge.</p><p>Use the letter on a hole or Tab and Enter to select it. Press Space to launch or stop, U to undo, X to unpair, ? for a hint, R to restart and Escape to clear your selection. All five charts are available above.</p></details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const maps=[
+['First light',3,1,[[2,3],[5,1]],[[4,3],[3,0],[7,4]], [1,0]],
+['The elbow',1,2,[[2,1],[4,3],[4,0],[6,2]],[[3,1],[5,3],[7,0],[1,4]],[2,0,3,1]],
+['Double tide',4,0,[[3,4],[1,1],[5,1],[6,4],[6,2],[3,0]],[[4,4],[2,2],[7,1],[5,3]], [3,0,5,2,1,4]],
+['Event horizon',2,2,[[1,2],[3,0],[3,3],[7,4],[4,4],[5,1],[7,1],[4,2]],[[2,2],[4,0],[6,3],[1,4]], [6,3,0,5,2,7,1,4]],
+['Homeward',0,4,[[2,0],[7,1],[4,1],[1,4],[1,2],[6,0],[6,3],[3,4]],[[3,0],[2,3],[4,2],[7,3],[8,0]],[4,7,1,6,0,3,5,2]]
+];
+const colors=['#8af4e4','#e0a6ff','#ffbf83','#99bfff'], dirs=[[1,0],[0,1],[-1,0],[0,-1]], compass=['right','down','left','up'];
+const pt=([x,y])=>[66+x*96,78+y*96],eq=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+let seed=391,rand=()=>((seed=seed*16807%2147483647)/2147483647);
+$('dust').innerHTML=Array.from({length:540},(_,i)=>{
+let x=rand()*900,y=rand()*540,r=rand()**4*1.35+.25;
+return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(i%4?'#d8f6ff':'#ffe6c1')+'" opacity="'+(.15+rand()*.65)+'"/>'+(i%57?'':'<path d="M'+x+' '+y+'m-5 0h10m-5 -5v10" stroke="#d7f0ff" opacity=".52"/>')
+}).join('');
+let level=0,m,holes,links,turn,selected,historyStack,flight=null,won=false,done=new Set(),raf=0;
+const label=i=>String.fromCharCode(65+m[5].indexOf(i));
+const say=t=>$('message').textContent=t;
+function nav(){
+$('levels').innerHTML=maps.map((v,i)=>'<button aria-label="Chart '+(i+1)+' '+v[0]+'" class="'+(level===i?'active ':'')+(done.has(i)?'done':'')+'" data-level="'+i+'">'+(i+1)+'</button>').join('');
+}
+$('levels').onclick=e=>{if(e.target.dataset.level!==undefined)load(+e.target.dataset.level)};
+function load(i){
+stop();level=i;m=maps[i];holes=m[3];links=holes.map(()=>-1);turn=holes.map((_,j)=>(j*3+i+2)%4);historyStack=[];selected=-1;won=false;
+$('number').textContent='Chart 0'+(i+1)+' / 05';$('name').textContent=m[0];nav();
+let [x,y]=pt([8,m[2]]);
+$('objects').innerHTML=m[4].map(p=>'<use href="#black" transform="translate('+pt(p)+')"/>').join('')+'<use href="#beacon" transform="translate('+x+' '+y+')"/><circle cx="66" cy="'+pt([0,m[1]])[1]+'" r="26" fill="none" stroke="#96e7df" opacity=".52" stroke-dasharray="3 5"/>';
+say('Choose a hole to start a pair.');draw();
+}
+function route(){
+let pos=[0,m[1]],dir=0,steps=[],seen=new Set(),visited=new Set();
+function result(msg,ok=false){return {steps,msg,ok}}
+for(;;){
+let key=pos+':'+dir;
+if(seen.has(key))return result('Caught in a loop. Turn an exit arrow.');
+seen.add(key);
+let next=pos.map((v,i)=>v+dirs[dir][i]);
+steps.push({a:pt(pos),b:pt(next),dir});pos=next;
+if(pos[0]<0||pos[0]>8||pos[1]<0||pos[1]>4)return result('Lost beyond the chart. Turn an exit arrow.');
+if(m[4].some(p=>eq(p,pos)))return result('A collapsed star captured the probe.');
+if(eq(pos,[8,m[2]]))return visited.size===holes.length?result('Signal received. All folds traversed.',true):result('Reached the star too soon. Visit every pair first.');
+let i=holes.findIndex(p=>eq(p,pos));
+if(i<0)continue;
+let j=links[i];if(j<0)return result('Hole '+label(i)+' needs a partner.');
+visited.add(i);visited.add(j);pos=holes[j];dir=turn[j];steps.push({jump:true,a:pt(holes[i]),b:pt(pos),dir});
+}}
+function ship(p,d,s=1){$('ship').setAttribute('transform','translate('+p+') rotate('+90*d+') scale('+s+')')}
+function draw(){
+let lines='',nodes='',n=0,focus=document.activeElement?.dataset?.gate;
+holes.forEach((p,i)=>{
+let [x,y]=pt(p),j=links[i],c=j<0?'#b0c6d9':colors[Math.min(j,i)%4],a=selected===i;
+if(j>i){n++;let [u,v]=pt(holes[j]);let cx=(x+u)/2+(v-y)*.15,cy=(y+v)/2-(u-x)*.15;
+lines+='<path d="M'+x+' '+y+' Q'+cx+' '+cy+' '+u+' '+v+'" stroke="'+c+'" stroke-width="2" opacity=".72" fill="none" stroke-dasharray="5 6"/>'}
+nodes+='<g class="gate" tabindex="0" role="button" data-gate="'+i+'" aria-label="Hole '+label(i)+(j<0?', free':', paired with '+label(j)+', exit '+compass[turn[i]])+'" transform="translate('+x+' '+y+')" color="'+c+'"><circle r="46" fill="transparent"/>'+
+(a?'<circle r="39" stroke="#ffda8d" stroke-width="2" stroke-dasharray="4 4" fill="none"/>':'')+
+'<circle r="32" fill="currentColor" opacity=".11"/><circle class="rim" r="25" fill="#0b1322" stroke="currentColor" stroke-width="2" '+(j<0?'stroke-dasharray="4 3"':'')+'/>'+
+'<g fill="none" stroke="currentColor" opacity=".65"><path d="M-17 8A19 19 0 1 1 18 2Q16 14 4 17"/><path d="M-30 -6A31 31 0 0 1 11 -29M29 9A31 31 0 0 1 -11 29"/></g>'+
+'<text fill="currentColor" font-family="monospace" font-size="21" font-weight="bold" text-anchor="middle" y="7">'+label(i)+'</text>'+
+'<path transform="rotate('+turn[i]*90+')" fill="currentColor" stroke="#09131d" stroke-width="1.5" d="M23-10L43 0 23 10 27 0Z"/></g>';
+});
+$('gates').innerHTML=nodes;$('links').innerHTML=lines;
+if(focus!==undefined)$('gates').querySelector('[data-gate="'+focus+'"]')?.focus({preventScroll:true});
+$('trace').innerHTML='<path d="'+route().steps.filter(s=>!s.jump).map(s=>'M'+s.a+'L'+s.b).join(' ')+'" fill="none" stroke="#a9fff1" opacity=".48" stroke-width="2.5" stroke-dasharray="3 7"/>';
+$('count').textContent=n+' / '+holes.length/2+' paired';
+$('undo').disabled=!historyStack.length;$('unlink').disabled=selected<0||links[selected]<0;
+$('launch').textContent=won?(level===maps.length-1?'Play again ↻':'Next chart →'):flight?'Stop flight':'Launch probe →';
+$('launch').classList.toggle('won',won);
+if(!flight)ship(won?pt([8,m[2]]):pt([0,m[1]]),0);
+}
+function stop(){cancelAnimationFrame(raf);flight=null}
+function save(){historyStack.push([links.slice(),turn.slice(),selected]);won=false}
+function pick(i){
+if(flight||won)return;
+if(links[i]>=0){save();selected=i;turn[i]=(turn[i]+1)%4;say(label(i)+' exits '+compass[turn[i]]+'. Paired with '+label(links[i])+'.')}
+else if(selected===i){selected=-1;say('Selection cleared.')}
+else if(selected>=0&&links[selected]<0){save();let a=selected;links[i]=a;links[a]=i;selected=i;say(label(a)+' ↔ '+label(i)+' linked. Tap either end to rotate it.')}
+else{selected=i;say('Choose a second free hole for '+label(i)+'.')}
+draw();
+}
+$('gates').onclick=e=>{let g=e.target.closest('[data-gate]');if(g)pick(+g.dataset.gate)};
+$('undo').onclick=()=>{if(!historyStack.length)return;stop();won=false;[links,turn,selected]=historyStack.pop();say('Last move undone.');draw()};
+$('unlink').onclick=()=>{if(selected<0||links[selected]<0||flight||won)return;save();links[links[selected]]=-1;links[selected]=-1;selected=-1;say('Pair released.');draw()};
+$('reset').onclick=()=>load(level);
+$('hint').onclick=()=>{
+if(flight||won)return;
+if(route().ok)return say('The route is clear. Launch the probe.');
+for(let i=0;i<holes.length;i+=2){
+let j=i+1;
+if(links[i]!==j){let k=links[i]>=0?i:links[j]>=0?j:-1;
+if(k>=0){selected=k;draw();return say('Unpair '+label(k)+' to free it for another connection.')}
+return say('Connect '+label(i)+' with '+label(j)+'.')}
+let t=holes[i+2]||[8,m[2]],p=holes[j],d=dirs.findIndex(v=>eq(v,t.map((q,k)=>Math.sign(q-p[k]))));
+if(turn[j]!==d)return say('Turn '+label(j)+' until its arrow points '+compass[d]+'.');
+}
+};
+function tick(now){
+if(!flight||document.hidden)return;
+let f=flight,s=f.steps[f.index];
+if(!s){let {ok,msg}=f;stop();won=ok;if(ok){done.add(level);nav()}say(ok&&done.size===5?'Atlas complete. All five signals received.':msg);draw();return}
+if(!f.last)f.last=now;
+f.time+=Math.min(60,now-f.last);f.last=now;
+let t=Math.min(1,f.time/(s.jump?280:190));
+if(s.jump)ship(t<.5?s.a:s.b,s.dir,Math.abs(1-2*t));
+else ship(s.a.map((x,k)=>x+(s.b[k]-x)*t),s.dir);
+if(t===1){f.index++;f.time=0}
+raf=requestAnimationFrame(tick);
+}
+function launch(){
+if(won)return load((level+1)%maps.length);
+if(flight){stop();say('Probe recalled.');draw();return}
+flight={...route(),index:0,time:0,last:0};selected=-1;say('Probe in flight…');draw();raf=requestAnimationFrame(tick);
+}
+$('launch').onclick=launch;
+document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(flight&&!document.hidden){flight.last=0;raf=requestAnimationFrame(tick)}});
+document.addEventListener('keydown',e=>{
+if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+let k=e.key.toLowerCase(),g=e.target.dataset.gate;
+if(k==='enter'&&g!==undefined){e.preventDefault();return pick(+g)}
+if(k===' '){e.preventDefault();return launch()}
+if(k==='escape'){if(flight)stop();selected=-1;draw();return}
+if(k==='h'&&holes.length===8&&e.shiftKey)return $('hint').click();
+if(k.length===1&&k>='a'&&k<='h'&&m[5][k.charCodeAt(0)-97]!==undefined)return pick(m[5][k.charCodeAt(0)-97]);
+let id={u:'undo',x:'unlink',r:'reset',h:'hint','?':'hint'}[k];if(id)$(id).click();
+});
+load(0);
+</script>
+</body>
+</html>

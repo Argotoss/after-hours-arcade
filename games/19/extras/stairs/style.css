@@ -1,0 +1,115 @@
+:root {
+  --ink: #143c3c;
+  --brick: #993e21;
+  --paper: #fffae8;
+  --edge: clamp(24px, 4vw, 82px);
+  --top: clamp(24px, 5vh, 60px);
+  --bottom: clamp(26px, 5.8vh, 76px);
+  --size: clamp(40px, 3.3vw, 50px);
+  color: var(--ink);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  background: #baded4;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box }
+body,h1,h2,p { margin: 0 }
+body { overflow: hidden }
+main, #landscape, #turns, canvas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden }
+main { touch-action: pan-y pinch-zoom; height: 100dvh; isolation: isolate; user-select: none; -webkit-user-select: none }
+#landscape { z-index: -2; pointer-events: none }
+header { position: absolute; top: max(var(--top),env(safe-area-inset-top)); left: var(--edge); right: var(--edge); display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none }
+h1,h2 { font-family: "Iowan Old Style", "Baskerville", "Times New Roman", Times, serif; font-weight: 400 }
+h1 { font-size: clamp(42px, 4.65vw, 86px); letter-spacing: -.052em; line-height: .96 }
+em { font-weight: 400; letter-spacing: -.064em }
+.tools, #rooms, #view, #marks { display: flex; align-items: center }
+.tools { gap: clamp(8px, .75vw, 16px); pointer-events: auto }
+button { cursor: pointer; appearance: none; -webkit-appearance: none; outline: none; border: 0; margin: 0; padding: 0; touch-action: manipulation; background: transparent; color: inherit; font: inherit; transition: background .2s, color .2s, border-color .2s, transform .2s, opacity .2s }
+button:focus-visible { outline: 2px solid #fff9d8; box-shadow: 0 0 0 4px var(--ink); outline-offset: 0 }
+button:active { transform: scale(.93) }
+button:disabled { opacity: .38; cursor: default }
+.round { display: grid; place-items: center; border: 1px solid #143c3c61; border-radius: 50%; width: var(--size); height: var(--size); background: #f9f6da24 }
+svg { width: 52%; height: 52%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none }
+#sound[aria-pressed=false] .on, #sound[aria-pressed=true] .off { display: none }
+#turns { pointer-events: none; z-index: -1 }
+.pivot { position: absolute; pointer-events: auto; border-radius: 50%; min-width: 44px; min-height: 44px; translate: -50% -50%; border: none; transition: none }
+.pivot:focus-visible { outline: 2px solid #fff; box-shadow: 0 0 0 4px var(--brick) }
+#caption { position: absolute; left: var(--edge); bottom: max(var(--bottom),env(safe-area-inset-bottom)); width: clamp(212px, 20.6vw, 350px); pointer-events: none }
+.small { font: 600 clamp(10px, .78vw, 13px)/1.25 "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .19em }
+#number { display: flex; align-items: center; gap: 12px; color: var(--brick); margin-bottom: 12px }
+#number::before { content: ""; height: 1px; width: 32px; background: currentColor }
+#roomName { font-size: clamp(32px, 2.95vw, 56px); letter-spacing: -.047em; line-height: 1.06; white-space: nowrap }
+#instruction { font-size: clamp(14px, 1.12vw, 20px); line-height: 1.48; letter-spacing: .005em; text-wrap: pretty; margin: 12px 0 clamp(16px, 2.8vh, 34px); max-width: 19em }
+#rooms { pointer-events: auto; gap: 7px; width: fit-content }
+#rooms button { position: relative; font: 17px/1 Georgia,serif; border-radius: 50%; width: 40px; height: 40px; border: 1px solid #16434046 }
+#rooms [aria-current=true] { background: var(--ink); color: var(--paper); border-color: var(--ink) }
+#rooms .complete::after { content: ""; position: absolute; width: 7px; height: 7px; background: #d59238; border-radius: 50%; border: 2px solid #fbefd0; right: 0; top: 0 }
+#view { position: absolute; bottom: max(var(--bottom),env(safe-area-inset-bottom)); right: var(--edge); gap: 20px }
+#bearing { display: grid; justify-items: center; margin-top: 6px }
+#marks { justify-content: center; gap: 0 }
+#marks button { display: grid; place-items: center; width: 32px; height: 28px; border-radius: 7px }
+#marks button::after { content: ""; width: 6px; height: 6px; transform: rotate(45deg); border: 1px solid var(--ink) }
+#marks [aria-pressed=true]::after { background: var(--ink); width: 8px; height: 8px }
+#continue, #resume { padding: .98em 1.65em; color: var(--paper); background: var(--ink); font-size: 15px; border-radius: 99px; font-weight: 500; letter-spacing: .02em }
+#continue { position: absolute; bottom: max(var(--bottom),env(safe-area-inset-bottom)); left: 50%; translate: -50% 0; box-shadow: 0 5px 24px #1840311f }
+#continue::after { content: " →"; margin-left: .55em }
+#continue:not([hidden]) { animation: rise .6s both }
+@keyframes rise { from { opacity: 0; transform: translateY(10px) } }
+.sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+dialog { width: min(460px, 92vw); max-height: 92dvh; color: var(--ink); background: #fffaeb; border: 0; padding: clamp(22px, 4vw, 42px); box-shadow: 0 18px 80px #102e3355; border-radius: 4px; font: 15px/1.5 "Helvetica Neue", Arial, sans-serif }
+dialog::backdrop { background: #11343980; backdrop-filter: blur(6px) }
+dialog .small { color: var(--brick); margin-top: 6px; margin-right: 36px }
+dialog h2 { font-size: 40px; letter-spacing: -.045em; margin: 14px 0 8px; line-height: 1.25 }
+#close { position: absolute; right: 14px; top: 14px; width: 36px; height: 36px }
+ul { padding: 0; display: grid; gap: 16px; margin: 24px auto; list-style: none }
+li { display: flex; align-items: flex-start; gap: 16px }
+li svg { width: 36px; height: 36px; flex-shrink: 0; color: var(--brick); stroke-width: 1.4 }
+.keys { font-size: 12px; border-top: 1px solid #143c3c44; padding: 15px 0; font-weight: 500 }
+#resume { width: 100% }
+@media (hover:hover) {
+  .round:hover:not(:disabled), #rooms button:hover:not([aria-current=true]), #marks button:hover { background:#fffbe8a6; border-color: #143c3c }
+  #continue:hover, #resume:hover { background: #256261 }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 680px) and (min-height: 540px) {
+  :root { --edge: 5vw; --top: clamp(18px, 3.4vh, 36px); --bottom: clamp(20px, 3.5vh, 45px); --size: clamp(37px, 7vw, 44px) }
+  h1 { font-size: clamp(32px, 8.1vw, 60px) }
+  .tools { gap: 6px }
+  #caption { width: calc(100% - var(--edge)*2); display: grid; grid-template-columns: 1fr; gap: 6px }
+  #number { margin-bottom: 0 }
+  #roomName { font-size: clamp(28px, 5vw, 38px) }
+  #instruction { margin: 0 0 10px; font-size: clamp(14px, 2vw, 18px); max-width: 32em; min-height: 2.85em; line-height: 1.4 }
+  #view { gap: 5px }
+  #view .small { font-size: 9px; letter-spacing: .13em }
+  #marks button { width: 25px; height: 23px }
+  #rooms { gap: 5px }
+  #rooms button { height: clamp(32px, 8.8vw, 42px); width: clamp(32px, 8.8vw, 42px); font-size: 15px }
+  #continue { left: auto; translate: 0; right: var(--edge); font-size: 13px; padding: .9em 1em }
+  main.won #view { display: none }
+}
+@media (max-height: 570px) and (min-aspect-ratio: 1/1) {
+  :root { --edge: 3vw; --top: 4.5vh; --bottom: 4.5vh; --size: 34px }
+  h1 { font-size: clamp(26px, 4.2vw, 42px) }
+  #caption { width: 24vw }
+  #number { margin-bottom: 6px; font-size: 9px }
+  #roomName { font-size: clamp(19px, 3.3vw, 30px) }
+  #instruction { font-size: clamp(12px, 1.63vw, 15px); line-height: 1.35; margin: 7px 0 12px }
+  #rooms { gap: 4px }
+  #rooms button { width: 31px; height: 31px; font-size: 14px }
+  #view { gap: 5px }
+  #view .small { font-size: 8px }
+  #marks button { width: 22px; height: 20px }
+  #continue { font-size: 13px }
+}
+@media (max-width: 360px) {
+  .tools { gap: 4px }
+  .round { width: 32px; height: 32px }
+  #rooms { gap: 3px }
+  #view { gap: 2px }
+  #marks button { width: 22px }
+  h1 { font-size: 29px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { transition: none !important; animation: none !important }
+}
+
+main.sweeping { cursor: grabbing }

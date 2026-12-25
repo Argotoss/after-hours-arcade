@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rain Window</title><meta name="description" content="Wipe three patches of fog from an airplane window and guess the city below. A tiny offline skyline puzzle.">
+<style>
+*{box-sizing:border-box}body{margin:0;text-align:center;background:radial-gradient(ellipse at top,#304963,#101929 80%);color:#effaff;font:16px system-ui;min-height:100vh;padding:3vh 8px}h1{font:italic 42px Georgia;margin:8px}small{color:#9edfdc;letter-spacing:4px}svg{display:block;width:min(78vw,320px,44vh);margin:22px auto;border-radius:43% / 34%;box-shadow:0 0 0 6px #101a2a,0 0 0 14px #728699,0 14px 40px #0009;cursor:crosshair;touch-action:manipulation}button{font:inherit;background:#25394f;color:inherit;border:1px solid #7990a4;border-radius:30px;padding:10px 15px;margin:3px}button:hover:enabled,button:focus-visible{background:#ace4df;color:#132638}#reset{border:none;background:none;color:#ade1de;text-decoration:underline}p{margin:12px auto}#status{color:#ffdaa4}
+</style>
+<small>IN FLIGHT</small><h1>Rain Window</h1>
+Tap the mist or use arrows and Space.<br>Which city lies below?
+<svg tabindex="0" role="application" aria-label="Fogged window. Move with arrows and wipe with Space." viewBox="0 0 300 380" id="pane">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#526bb0"/><stop offset=".62" stop-color="#ffac94"/><stop offset="1" stop-color="#ffdcaa"/></linearGradient>
+<pattern id="lights" width="13" height="17" patternUnits="userSpaceOnUse"><rect width="13" height="17" fill="#24324c"/><path stroke="#ffd394" stroke-width="4" d="M5 4v5"/></pattern>
+<mask id="fog"><rect width="300" height="380" fill="white"/><g id="holes"/></mask></defs>
+<path fill="url(#sky)" d="M0 0H300V380H0Z"/><circle cx="221" cy="141" r="37" fill="#fff1c1"/>
+<g id="town"/><path id="tower" fill="#24324c" fill-rule="evenodd"/>
+<g mask="url(#fog)"><rect width="300" height="380" fill="#aec9d9"/><g id="rain"/></g>
+<circle id="aim" cx="150" cy="180" r="44" stroke="white" stroke-dasharray="4 5" fill="none"/></svg>
+<p id="status" aria-live="polite"></p>
+<div id="choices"></div><button id="reset">↻ New flight</button>
+<script>
+const cities=['Paris','London','Toronto'],shapes=[
+'M150 61L159 165Q165 239 217 316H183Q150 239 117 316H83Q135 239 141 165ZM122 217H178V226H122ZM134 159H166V167H134ZM150 195L140 247H160Z',
+'M116 315V162H110L130 126L150 64L170 126L190 162H184V315ZM150 174a25 25 0 1 0 .1 0M147 180H153V197L166 205L163 210L147 202Z',
+'M150 38L155 133H165V147L184 153V173L161 185L173 319H127L139 185L116 173V153L135 147V133H145ZM122 158H178V164H122Z']
+let city=-1,left,done
+for(let i=0;i<24;i++)town.innerHTML+='<rect x="'+(i*14-9)+'" y="'+(244+Math.random()*65)+'" width="20" height="140" fill="url(#lights)"/>'
+for(let i=0;i<165;i++)rain.innerHTML+='<ellipse cx="'+Math.random()*300+'" cy="'+Math.random()*380+'" rx="2" ry="'+(2+Math.random()*5)+'" fill="#7194ac" stroke="#dcecf4"/>'
+function move(x,y){aim.setAttribute('cx',Math.max(0,Math.min(300,x)));aim.setAttribute('cy',Math.max(0,Math.min(380,y)))}
+function wipe(){
+if(done||!left)return
+holes.innerHTML+='<circle cx="'+aim.cx.baseVal.value+'" cy="'+aim.cy.baseVal.value+'" r="53"/>'
+document.getElementById('status').textContent=--left+' wipes left · Choose a city'
+if(!left)aim.style.display='none'
+}
+pane.onclick=e=>{let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(pane.getScreenCTM().inverse());move(p.x,p.y);wipe()}
+pane.onkeydown=e=>{
+let k=e.key;if(k==' ')wipe();else if(k.startsWith('Arrow'))move(+aim.getAttribute('cx')+30*((k=='ArrowRight')-(k=='ArrowLeft')),+aim.getAttribute('cy')+30*((k=='ArrowDown')-(k=='ArrowUp')));else return;e.preventDefault()}
+reset.onclick=()=>{
+city=(city+1+Math.floor(Math.random()*(city<0?3:2)))%3
+tower.setAttribute('d',shapes[city]);done=false;left=3;holes.innerHTML='';aim.style.display='';move(150,180)
+document.getElementById('status').textContent='3 wipes left'
+choices.replaceChildren(...cities.map((name,i)=>{
+let b=document.createElement('button');b.textContent=name;b.onclick=()=>{
+done=true;holes.innerHTML='<rect width="300" height="380"/>';aim.style.display='none'
+document.getElementById('status').textContent=(city==i?'Correct! Welcome to ':'You flew over ')+cities[city]+'.'
+for(let a of choices.children)a.disabled=true};return b}))}
+reset.click()
+</script></html>

@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Lift — The Courthouse Diamond</title>
+<meta name="description" content="A mechanical mystery set in a 1934 courthouse. Read five freight slips, balance a brass elevator and uncover the hiding place of a stolen diamond. Play offline.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163935;--gold:#e1b977;--paper:#f0e2bf;--red:#983f29}
+body{margin:0;color:#f7e9c9;background:radial-gradient(ellipse at 38% 24%,#1d4540 0,transparent 65%),repeating-linear-gradient(90deg,#ffffff02 0 1px,transparent 1px 5px),#081d1e;min-height:100vh;font:16px Georgia,'Times New Roman',serif}
+button{color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible{outline:3px solid #db752d;outline-offset:3px}
+button:active:enabled{transform:translateY(2px)}
+h1,h2,p{margin:0}svg{display:block}
+main{width:min(1100px,94%);margin:auto;padding:20px 0}
+header,.row,.tools,.brand,.controls,.section,.total{display:flex;align-items:center}
+header,.row,.section,.total{justify-content:space-between}
+header{margin-bottom:20px}
+.brand{gap:16px}
+h1{font-size:clamp(34px,4.2vw,56px);font-weight:normal;line-height:1;letter-spacing:.085em}
+.label,.tools,.controls,#move,.tag,.mass,.total,.step,.floor,dialog button{font:700 11px/1.3 'Courier New',monospace;text-transform:uppercase;letter-spacing:.11em}
+.label{color:var(--gold);margin-top:5px}
+.tools,.controls{gap:20px}
+.tools button,.controls button{display:flex;align-items:center;gap:7px;min-height:36px}
+.tools button:hover,.controls button:enabled:hover{color:#c98137}
+.tools svg,.controls svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#sound{border:1px solid #af945e88;border-radius:50%;width:38px;height:38px;justify-content:center;color:var(--gold)}
+.game{display:grid;grid-template-columns:46fr 54fr;gap:20px}
+.scene{position:relative;background:#091719;box-shadow:0 12px 30px #0006,inset 0 0 0 2px #c0995c;overflow:hidden}
+.scene>svg{position:absolute;width:100%;height:100%;inset:0}
+.sheet,dialog{color:var(--ink);background:repeating-linear-gradient(0deg,#70461604 0px 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 35%,#fff5d9,#efdfbb 80%,#ddc69b);box-shadow:inset 0 0 0 6px #f4e3bf,inset 0 0 0 7px #ab9568,0 12px 30px #0005,0 4px 0 #9c8055;padding:26px 30px 19px}
+.sheet{display:flex;flex-direction:column;justify-content:space-between;gap:13px;min-width:0}
+.tag{color:var(--red);font-size:12px}
+#progress{display:flex;gap:7px}
+#progress i{height:6px;width:24px;display:block;background:#b9a77f77}
+#progress .past{background:var(--ink)}#progress .now{background:var(--red)}
+h2{font-size:clamp(28px,3vw,39px);line-height:1.1;letter-spacing:-.03em;font-weight:normal;margin:7px 0}
+#story{font-size:16px;line-height:1.35;color:#534935}
+.memo{padding:10px 12px;border-left:3px solid var(--red);background:#ab743b12;font-size:17px;font-style:italic;line-height:1.28}
+.step{font-size:12px}
+.section{margin-bottom:8px;gap:6px}
+.section:after{content:'';flex:1;height:1px;background:#ae996c;order:1}
+.section span:last-child{order:2;font:12px 'Courier New',monospace}
+#cargo,#rack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.load{position:relative;background:#fff9e854;border:1px solid #ad976a;box-shadow:0 2px 0 #b6a17570;border-radius:3px;display:grid;justify-items:center;gap:3px;padding:8px 0 7px;font-size:17px;font-weight:bold}
+.load svg{height:54px;width:100%}
+.load[aria-pressed=true]{background:#d7e1c7;border-color:#23564a;box-shadow:inset 0 0 0 2px #23564a,0 2px #987f52}
+.load[aria-pressed=true]:before,.weight[aria-pressed=true]:before{content:'✓';position:absolute;right:5px;top:5px;border-radius:50%;width:17px;line-height:17px;text-align:center;background:#215449;color:#fff4d8;font: bold 13px/17px Arial;z-index:1}
+.load.done{opacity:.68}
+.load.done:after{content:'SENT';position:absolute;inset:25% auto auto 50%;background:#efdfbb;color:#8f341f;border:2px solid;padding:2px 6px;transform:translateX(-50%) rotate(-12deg);font:bold 17px 'Courier New',monospace;letter-spacing:.12em}
+.mass{letter-spacing:.035em;font-weight:normal}
+#rack{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.weight{position:relative;border-radius:4px;padding:2px;border:1px solid transparent}
+.weight svg{width:100%;height:70px;filter:drop-shadow(0 3px 1px #68441955)}
+.weight[aria-pressed=true]{background:#23564a21;border-color:#23564a}
+.weight[aria-pressed=true] svg{transform:translateY(-4px)}
+.weight:disabled svg{opacity:.2;filter:grayscale(1)}
+@media(hover:hover){.weight:enabled:hover svg,.load:enabled:hover svg{transform:translateY(-3px)}.load:enabled:hover{border-color:var(--ink)}}
+.console{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center;border-top:1px solid #ae996c;padding-top:12px}
+.total{letter-spacing:.02em;gap:4px}
+.total strong{font:normal 22px Georgia;white-space:nowrap}
+.readout{text-align:center}
+.readout small{display:block;font:10px 'Courier New',monospace;text-transform:uppercase;letter-spacing:.08em}
+#balance{width:66px;height:36px}
+#beam{transform-origin:36px 17px;transition:transform .3s ease}
+#move,dialog .primary{background:#154c41;color:#fff1cf;border-radius:3px;padding:16px 8px;box-shadow:inset 0 0 0 3px #154c41,inset 0 0 0 4px #d4b37777,0 3px 0 #092e27;font-size:14px}
+#move[data-ready=false]{background:#54665a;box-shadow:0 3px #37443c}
+#move:enabled:hover,dialog .primary:hover{background:#236357}
+#note{min-height:18px;font-size:14px;color:#76412b;line-height:1.25}
+.controls{justify-content:space-between;gap:8px;border-top:1px solid #ae996c;padding-top:4px}
+.controls button:disabled{opacity:.38}
+#car,#block,#wire,#rope{transition:transform 1s cubic-bezier(.36,.03,.35,1)}
+#gear{transform-origin:241px 51px;transition:transform 1s ease}
+#shaft text{font-family:Georgia,serif}
+dialog{max-width:min(440px,92vw);border:0;padding:32px}
+dialog::backdrop{background:#041717ca;backdrop-filter:blur(4px)}
+dialog p{font-size:17px;line-height:1.45;margin:14px 0}
+dialog button{display:block;margin:10px 0 0;width:100%;padding:12px;border:1px solid #856f45}
+dialog svg{width:88px;margin:0 auto 15px}
+@media(min-width:881px) and (min-height:850px){main{padding-top:4vh}.sheet{gap:17px;padding:32px}.load svg{height:67px}.weight svg{height:80px}}
+@media(max-width:980px){.sheet{padding:22px 20px 15px}.game{gap:12px}.load{font-size:15px}.controls{font-size:10px}.brand{gap:9px}.console{gap:10px}.tools{gap:12px}}
+@media(max-width:800px){main{max-width:580px;padding:12px 0}.game{grid-template-columns:1fr}.scene{height:clamp(188px,35vh,300px)}.scene>svg{width:100%;height:100%}.sheet{gap:12px}.brand>svg{width:43px}.label{font-size:9px}header{margin-bottom:10px}.tools button span{display:none}.tools button{width:34px;justify-content:center}.tools{gap:5px}.scene{background:repeating-linear-gradient(90deg,#132f2c 0 8px,#173832 9px 10px);border:1px solid #a68b58}.step{font-size:11px}}
+@media(max-width:500px){.sheet{padding:19px 16px 12px}.load svg{height:43px}.load{font-size:14px}.mass{font-size:10px}#rack{gap:2px}.weight svg{height:auto}#cargo{gap:5px}.memo,#story{font-size:15px}.total strong{font-size:18px}#balance{width:48px}#move{font-size:12px}.controls svg{width:15px}.controls button{gap:3px}.brand>svg{width:35px}.label{letter-spacing:.03em}h1{font-size:27px}.tag{font-size:10px}#progress i{width:16px}.console{grid-template-columns:1.1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg width="68" height="62" viewBox="0 0 68 62" fill="none" stroke="#dfb674" stroke-width="1.7" aria-hidden="true">
+<path d="M34 2 53 21 34 60 15 21Z M34 10 46 22 34 47 22 22Z M1 19H13L25 46 7 28H17M3 23H15M67 19H55L43 46 61 28H51M65 23H53"/>
+<path fill="#dfb674" d="m34 17-6 10h12zM34 37l4-7h-8z"/>
+</svg>
+<div><h1>LAST LIFT</h1><div class="label">County courthouse &nbsp;·&nbsp; 1934</div></div>
+</div>
+<nav class="tools" aria-label="Game options">
+<button id="help" aria-label="How to play"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5"/><path d="M7.5 7a2.6 2.6 0 1 1 4 2.2Q10 10 10 12m0 2.5v.1"/></svg><span>How to play</span></button>
+<button id="sound" aria-label="Turn sound on" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M2 8h4l5-4v12l-5-4H2Z"/><path id="noise" d="m14 8 4 4m0-4-4 4"/></svg></button>
+</nav>
+</header>
+<div class="game">
+<div class="scene">
+<svg id="shaft" viewBox="0 0 500 628" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Freight lift at the dock below Records, Court and Vault">
+<defs>
+<linearGradient id="metal"><stop stop-color="#55351e"/><stop offset=".13" stop-color="#b17436"/><stop offset=".32" stop-color="#ffe2a0"/><stop offset=".46" stop-color="#cb954e"/><stop offset=".75" stop-color="#8f5528"/><stop offset=".94" stop-color="#dfad62"/><stop offset="1" stop-color="#53341f"/></linearGradient>
+<linearGradient id="bar" x2="0" y2="1"><stop stop-color="#f8d48c"/><stop offset=".35" stop-color="#b68043"/><stop offset=".5" stop-color="#754728"/><stop offset="1" stop-color="#34261c"/></linearGradient>
+<linearGradient id="stone"><stop stop-color="#122528"/><stop offset=".5" stop-color="#3c5950"/><stop offset="1" stop-color="#142d2e"/></linearGradient>
+<linearGradient id="light" x2="0" y2="1"><stop stop-color="#ffecad"/><stop offset=".36" stop-color="#eab560"/><stop offset="1" stop-color="#8d492a"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#ffd477" stop-opacity=".85"/><stop offset="1" stop-color="#e49a39" stop-opacity="0"/></radialGradient>
+<pattern id="brick" width="56" height="26" patternUnits="userSpaceOnUse"><path d="M0 0H56M0 13H56M28 0v13M0 13v13" stroke="#39504a" opacity=".3" fill="none"/></pattern>
+<pattern id="mesh" width="24" height="56" patternUnits="userSpaceOnUse"><path d="m0 0 24 56M24 0 0 56" stroke="#291d14" stroke-width="5"/><path d="m0 0 24 56M24 0 0 56" stroke="#bf8d51" stroke-width="2"/><circle cx="12" cy="28" r="3" fill="#382616" stroke="#f8cd7f"/></pattern>
+<g id="column"><rect width="25" height="580" fill="url(#stone)" stroke="#825f39"/><path d="M6 0v580M12 0v580M18 0v580" stroke="#071d1c" stroke-width="3"/><path d="M7 0v580M13 0v580M19 0v580" stroke="#547060"/></g>
+<g id="lamp">
+<ellipse rx="39" ry="55" fill="url(#glow)" opacity=".6"/>
+<path d="M-11-18H11L6 14H-6Z" fill="url(#light)" stroke="#281f15" stroke-width="3"/><path d="M-3-18v32M3-18v32M0 14v10M-13-19h26" stroke="#71411e" stroke-width="2"/>
+</g>
+<g id="landing">
+<rect x="22" y="0" width="133" height="119" fill="url(#stone)" stroke="#75603e"/>
+<path d="M31 112V12H146V112ZM36 107V17H141V107Z" stroke="#987442" fill="none"/>
+<path d="M52 93V49L88 20 124 49V93Z" fill="#102b2b" stroke="#82633f"/>
+<path d="M45 42 88 8 131 42M45 48 88 14 131 48" stroke="#a18253" fill="none"/>
+<rect x="33" y="68" width="111" height="27" fill="#0c2020" stroke="#d7a966"/>
+<rect x="375" width="99" height="119" fill="url(#stone)"/>
+<path d="M384 109V10H467V109ZM390 102V16H461V102Z" stroke="#83683d" fill="none"/>
+<use href="#lamp" x="445" y="56"/>
+<path d="M21 117H157V129H21ZM371 117H478V129H371Z" fill="url(#bar)"/>
+<path d="M179 119H350M181 3H348" stroke="#40574e" stroke-width="3"/>
+<path d="M182 7 345 115M345 7 182 115" stroke="#1b3432" stroke-width="6"/>
+</g>
+<g id="pulley">
+<circle r="39" fill="#132724" stroke="url(#metal)" stroke-width="6"/>
+<circle r="31" fill="#071919" stroke="#89603a" stroke-width="3"/>
+<path d="M0-30V30M-30 0H30M-21-21 21 21M21-21-21 21" stroke="#b48146" stroke-width="6"/>
+<circle r="13" fill="url(#metal)" stroke="#412e1e" stroke-width="3"/><circle r="6" fill="#3c3323"/>
+</g>
+</defs>
+<rect width="500" height="628" fill="#0c1f20"/>
+<rect width="500" height="628" fill="url(#brick)"/>
+<use href="#landing" y="94"/><use href="#landing" y="223"/><use href="#landing" y="352"/><use href="#landing" y="481"/>
+<g fill="#f3ce8d" text-anchor="middle" font-size="15" letter-spacing="2">
+<text y="181" x="89">VAULT</text><text x="89" y="310">COURT</text><text x="89" y="439">RECORDS</text><text x="89" y="568">DOCK</text>
+</g>
+<g text-anchor="middle" font-size="38" fill="#f2cc88">
+<text x="88" y="155" id="f3">3</text><text x="88" y="284" id="f2">2</text><text x="88" y="413" id="f1">1</text><text x="88" y="542" id="f0">G</text>
+</g>
+<use href="#column" x="153" y="35"/><use href="#column" x="349" y="35"/><use href="#column" x="473" y="35"/><use href="#column" x="2" y="35"/>
+<path d="M188 37V609M340 37V609M383 47V602M417 47V602" stroke="url(#metal)" stroke-width="4"/>
+<path id="wire" d="M251-420V495M263-420V495M275-420V495" stroke="#b99463" stroke-width="3"/>
+<path id="rope" d="M396-460V110M404-460V110" stroke="#c89d68" stroke-width="3"/>
+<g id="block"><rect x="381" y="108" width="38" height="86" rx="3" fill="#251e17" stroke="url(#metal)" stroke-width="4"/><g id="plates"></g></g>
+<g id="car">
+<ellipse cx="263" cy="547" rx="125" ry="99" fill="url(#glow)" opacity=".36"/>
+<path d="M181 504 207 485H244L250 478H276L282 485H319L345 504Z" stroke="#63421e" fill="url(#bar)"/>
+<rect x="190" y="501" width="146" height="95" fill="url(#light)" stroke="#231b13" stroke-width="6"/>
+<path d="M193 503 213 518H313L334 503M213 518V577L193 595M313 518V577L334 595M213 577H313" stroke="#703d21" fill="none" stroke-width="3"/>
+<path d="M243 508H283" stroke="#ffedba" stroke-width="6" stroke-linecap="round"/>
+<g id="freight"></g>
+<rect x="192" y="505" width="144" height="90" fill="url(#mesh)" opacity=".85"/>
+<path d="M182 497H345V507H182ZM181 593H346V605H181Z" fill="url(#bar)" stroke="#332417" stroke-width="2"/>
+<path d="M183 505H195V593H183ZM331 505H343V593H331Z" fill="url(#metal)"/>
+<rect x="239" y="537" width="48" height="23" rx="2" fill="#182f2b" stroke="#ffda92" stroke-width="2"/>
+<text id="carMass" x="263" y="553" text-anchor="middle" fill="#ffe4a3" font-size="15">0 lb</text>
+</g>
+<path d="M10 9H490V88H10Z" fill="#142d2b" stroke="#997548" stroke-width="2"/>
+<path d="M13 14H487V82H13Z" stroke="#8c6c42" fill="none"/>
+<path d="M244 13H382Q401 13 401 36V88M244 18H377Q395 18 395 36V88" stroke="#b08b56" stroke-width="3" fill="none"/>
+<use href="#pulley" transform="translate(378 35) scale(.5)"/>
+<g id="gear"><use href="#pulley" x="241" y="51"/></g>
+<path d="M28 49 50 24H157L180 49 157 74H50Z" fill="#0b201f" stroke="#bd9152"/>
+<text x="104" y="45" text-anchor="middle" fill="#d5aa68" font-size="11" letter-spacing="2">FREIGHT</text>
+<text id="clock" x="104" y="64" text-anchor="middle" fill="#f8dfaf" font-size="19">3:40 PM</text>
+<path d="M289 35H354M289 43H350M289 51H344M289 59H336" stroke="#af8750" stroke-width="3"/>
+<use href="#lamp" x="445" y="47"/>
+<rect x="5" y="5" width="490" height="618" fill="none" stroke="url(#metal)" stroke-width="9"/>
+<path d="M10 614H490" stroke="#ad7c46" stroke-width="9"/>
+</svg>
+</div>
+<section class="sheet" aria-label="Freight slip">
+<div>
+<div class="row"><div id="slip" class="tag"></div><div id="progress" aria-hidden="true"></div></div>
+<h2 id="title"></h2>
+<p id="story"></p>
+</div>
+<p class="memo" id="memo"></p>
+<div><div class="section"><span class="step">01 &nbsp; Select cargo</span><span id="sent"></span></div><div id="cargo"></div></div>
+<div><div class="section"><span class="step">02 &nbsp; Match its weight</span><span>Single use · lb</span></div><div id="rack"></div></div>
+<div class="console">
+<div class="total">
+<div class="readout"><small>Cargo</small><strong id="loadMass">0 lb</strong></div>
+<svg id="balance" viewBox="0 0 72 38" aria-hidden="true"><path d="M24 34H48L36 16Z" fill="#1e473e"/><g id="beam" stroke="#193934" stroke-width="3"><path d="M5 17H67"/><circle cx="6" cy="17" r="4" fill="#b48646"/><circle cx="66" cy="17" r="4" fill="#b48646"/></g><circle cx="36" cy="17" r="4" fill="#e1af5f" stroke="#193934" stroke-width="2"/></svg>
+<div class="readout"><small>Weights</small><strong id="weightMass">0 lb</strong></div>
+</div>
+<button id="move" data-ready="false">Send lift ↑</button>
+</div>
+<p id="note" role="status" aria-live="polite"></p>
+<div class="controls">
+<button id="undo"><svg viewBox="0 0 20 20"><path d="m7 4-5 5 5 5M2 9h10q6 0 5 7"/></svg>Undo lift</button>
+<button id="reset"><svg viewBox="0 0 20 20"><path d="M3 3v6h6M3 9A7 7 0 1 1 4 15"/></svg>Restart</button>
+<button id="hint"><svg viewBox="0 0 20 20"><path d="M7 14c0-3-3-3-3-7a6 6 0 0 1 12 0c0 4-3 4-3 7ZM8 17h4M9 19h2"/></svg>Hint</button>
+</div>
+</section>
+</div>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const art={
+ Ledger:'<path fill="#74442b" d="M12 12 60 7 70 17V57L20 64 12 55Z"/><path fill="#f3d9a1" d="M17 53 64 47 69 55 21 61Z"/><path fill="#316456" d="M11 10 60 5 69 46 18 54Z"/><path fill="#bd873f" d="m11 10 9-1 8 43-10 2Z"/><path d="m24 13 32-4 7 33-32 5Z" fill="none" stroke="#e6c27b"/><path d="m31 20 21-3 2 10-21 3Z" fill="#edcf8f"/><path d="m36 24 13-2M15 20l6-1m-2 23 6-1"/>',
+ Strongbox:'<path d="M28 20V10Q28 7 32 7H49Q53 7 53 10V20" fill="none" stroke-width="5"/><path d="M5 22 17 14H73L78 22V54L66 61H5Z" fill="#314e49"/><path d="M5 22H66V61H5Z" fill="#4a6960"/><path d="M5 33H66L78 26M66 22 76 16M5 26H66"/><path d="M11 22 22 14H29L18 22V61H11ZM52 22 63 14H70L59 22V61H52Z" fill="#c6934e"/><rect x="28" y="28" width="15" height="17" rx="2" fill="#eac57c"/><path d="M35 35v6" stroke-width="4"/>',
+ Mailbag:'<path d="M31 19 23 5 37 10 42 3 48 10 59 6 50 21C62 27 72 49 66 57Q59 67 21 63Q7 60 14 43Q19 27 31 19Z" fill="#d2a15d"/><path d="M31 19Q20 40 24 50M49 19Q64 51 51 61M37 18 35 10M44 19 48 10" stroke="#876335" fill="none"/><path d="M28 18H52V23H28Z" fill="#9c4931"/><path d="M25 35 52 32 54 49 27 52Z" fill="#fff0c1"/><path d="M25 35 40 43 52 32" fill="none"/>',
+ Clock:'<path d="M18 56V28A23 23 0 0 1 64 28V56Z" fill="#a45b33"/><path d="M23 56V28A18 18 0 0 1 59 28V56Z" fill="#673e28"/><circle cx="41" cy="28" r="17" fill="#e4b85e"/><circle cx="41" cy="28" r="14" fill="#fff1cd"/><path d="M41 16v3m0 18v3M29 28h3m18 0h3m-12-9v9l7 4" fill="none"/><path fill="#bd8740" d="M14 53H68V59H14ZM9 59H73V64H9Z"/>',
+ Hatbox:'<path d="M9 22H72V50Q72 64 40 64T9 50Z" fill="#a74d36"/><path d="M16 25V55M64 25V56" stroke="#d89160" stroke-width="4"/><path d="M5 17H76V26C76 43 5 43 5 26Z" fill="#d7a862"/><ellipse cx="40.5" cy="17" rx="35.5" ry="12" fill="#cb7651"/><path d="M24 37Q41 71 59 37" stroke="#503621" fill="none" stroke-width="4"/><path d="M24 37Q41 68 59 37" stroke="#deae65" fill="none"/>',
+ Parcel:'<path fill="#d2a15b" d="M6 17 49 5 75 17V52L33 65 6 51Z"/><path fill="#efcb86" d="M6 17 49 5 75 17 33 31Z"/><path fill="#a47341" d="M6 17 33 31V65L6 51Z"/><path d="M20 58V24L61 11M55 58V24L28 11" fill="none" stroke="#694322" stroke-width="4"/><path d="M20 58V24L61 11M55 58V24L28 11" fill="none" stroke="#f4d293"/><path fill="#f8e6bf" d="m39 37 12-4v12l-12 4Z"/>',
+ Folio:'<path d="M4 13H29L36 20H75V59H4Z" fill="#b7813e"/><path fill="#fff1c8" d="M10 24 64 7 74 47 20 60Z"/><path d="M20 25 58 14M26 30 55 21"/><path fill="#dfb564" d="M4 26H78L72 61H9Z"/><circle cx="41" cy="38" r="5" fill="#9b432f"/><circle cx="41" cy="51" r="5" fill="#9b432f"/><path d="M41 38v13"/>',
+ Bust:'<path fill="#c7b38a" d="M14 53Q13 42 32 38L30 30 24 22 29 9 44 5 56 13 54 21 59 28 54 30 52 37 45 37V42Q61 44 65 53Z"/><path d="M26 29Q15 23 24 14Q23 3 36 6Q42 1 49 6Q62 5 54 17Q45 13 39 21L36 29Z" fill="#e1cfab"/><path d="M46 22h5M30 39 44 50 48 43M20 54H60V63H20Z" fill="#f2d69f"/>',
+ Scales:'<path d="M40 11V54M12 17H68" stroke="#48301c" stroke-width="6"/><path d="M40 11V54M12 17H68" stroke="#d1a153" stroke-width="3"/><path d="M4 39 15 16 26 39M54 39 65 16 76 39" fill="none"/><path fill="#c69446" d="M2 39H28Q16 57 2 39ZM52 39H78Q66 57 52 39ZM19 61 24 54H56L61 61Z"/><circle cx="40" cy="10" r="6" fill="#ebbd65"/>',
+ Camera:'<path fill="#34453e" d="M5 20H24L29 10H51L56 20H75V58H5Z"/><path fill="#c29046" d="M5 20H75V29H5ZM8 15H20V20H8ZM62 14H70V20H62Z"/><circle cx="40" cy="39" r="19" fill="#c6a575"/><circle cx="40" cy="39" r="14" fill="#162927"/><circle cx="40" cy="39" r="9" fill="#3c635c"/><circle cx="36" cy="36" r="3" fill="#e8e1c2" stroke="none"/>',
+ Diamond:'<path fill="#a1d3c3" d="M5 23 19 8H61L75 23 40 61Z"/><path fill="#ecfdf3" d="M5 23H75L61 8 52 23 40 8 27 23 19 8Z"/><path d="M27 23 40 61 52 23Z" fill="#d1eee5"/>'
+};
+function icon(name){return '<svg viewBox="0 0 82 70" aria-hidden="true"><ellipse cx="41" cy="62" rx="34" ry="4" fill="#703b201d"/><g stroke="#352e21" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+art[name]+'</g></svg>'}
+const floors=['Dock','Records','Court','Vault'];
+const cases=[
+{
+ title:'The missing diamond',time:40,
+ story:'A diamond vanished from Court during recess. Rebuild five freight slips to trace the thief’s movements.',
+ memo:'“The mailbag went first. The strongbox followed the ledger.”',
+ cargo:[['Ledger',7,1],['Strongbox',9,2],['Mailbag',5,3]],order:[2,0,1],rack:[1,2,3,4,5,6],
+ reveal:'Seal intact',finding:'The bailiff signed for the strongbox in Court at 3:42. The diamond was still inside. Someone broke the seal just minutes later.'
+},
+{
+ title:'The recess bell',time:50,
+ story:'Three objects from Court passed through the freight dock during recess. One may have carried the stone.',
+ memo:'“The hatbox went before both others. Records received the next load.”',
+ cargo:[['Clock',7,1],['Hatbox',5,2],['Parcel',12,3]],order:[1,0,2],rack:[1,2,3,4,6,8],
+ reveal:'A thread of blue',finding:'A piece of blue velvet from the diamond’s case was caught on the loading bench. The porter marked the clock, hatbox and parcel for inspection.'
+},
+{
+ title:'A second weighing',time:58,
+ story:'The inspector sent for the original invoices and a set of scales. A marble bust went up on the same slip.',
+ memo:'“The Vault delivery came right after the folio. Records was not first.”',
+ cargo:[['Folio',10,2],['Bust',11,3],['Scales',9,1]],order:[0,1,2],rack:[2,3,4,5,7,9],
+ reveal:'One pound over',finding:'The diamond weighs one pound. The hatbox matches its invoice exactly. The clock and the parcel each weigh one pound more than they should.'
+},
+{
+ title:'The torn wrapping',time:66,
+ story:'A photograph of the parcel could explain its extra weight. Recreate the trip that brought the evidence upstairs.',
+ memo:'“Court received its load before Records. The camera rode immediately before Court.”',
+ cargo:[['Ledger',9,1],['Camera',13,3],['Folio',14,2]],order:[1,2,0],rack:[2,4,5,6,8,11],
+ reveal:'A false lead',finding:'The photograph shows a lead printing plate under the parcel’s torn paper. The ledger confirms its weight, exactly one pound.'
+},
+{
+ title:'The last lift',time:75,
+ story:'The porter sent all three objects upstairs again. Reconstruct the final route to recover the diamond.',
+ memo:'“Records was last. The clock left the dock before the hatbox.”',
+ cargo:[['Hatbox',5,3],['Parcel',12,1],['Clock',7,2]],order:[2,0,1],rack:[1,2,3,5,6,7]
+}
+];
+let level=0,slip,history=[],selected=-1,picked=0,busy=false,hints=0,muted=true,audioCtx,replay=false;
+const modal=$('modal'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const used=()=>history.reduce((a,x)=>a|x.mask,0);
+const sum=mask=>slip.rack.reduce((s,n,i)=>s+((mask>>i)&1?n:0),0);
+const all=63;
+function plan(index,free){
+ if(index===3)return [];
+ const mass=slip.cargo[slip.order[index]][1];
+ for(let set=free;set;set=(set-1)&free){
+  if(sum(set)!==mass)continue;
+  const tail=plan(index+1,free^set);
+  if(tail)return [set,...tail];
+ }
+ return null;
+}
+function chime(freq,duration=.08){
+ if(muted)return;
+ try{
+  audioCtx??=new (window.AudioContext||window.webkitAudioContext)();
+  const c=audioCtx,o=c.createOscillator(),v=c.createGain();
+  o.frequency.value=freq;o.type='sine';o.connect(v);v.connect(c.destination);
+  v.gain.setValueAtTime(.055,c.currentTime);v.gain.exponentialRampToValueAtTime(.0001,c.currentTime+duration);
+  o.start();o.stop(c.currentTime+duration);
+ }catch{}
+}
+$('sound').onclick=()=>{
+ muted=!muted;$('sound').setAttribute('aria-pressed',String(!muted));
+ $('sound').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');
+ $('noise').setAttribute('d',muted?'m14 8 4 4m0-4-4 4':'M14 7Q17 10 14 13M16 4Q21 10 16 16');
+ chime(660,.35);
+};
+function weight(n,i){
+ return '<svg viewBox="0 0 72 78" aria-hidden="true"><defs><linearGradient id="w'+i+'"><stop stop-color="#714520"/><stop offset=".13" stop-color="#ce9448"/><stop offset=".28" stop-color="#ffe4a0"/><stop offset=".54" stop-color="#edbf69"/><stop offset=".88" stop-color="#b07731"/><stop offset="1" stop-color="#65401c"/></linearGradient></defs><g stroke="#69441e" stroke-width="1.6" fill="url(#w'+i+')"><path fill-rule="evenodd" d="M22 24V15A14 13 0 1 1 50 15V24H42V15A6 6 0 1 0 30 15V24Z"/><path d="M17 24Q36 20 55 24L66 65Q36 72 6 65Z"/><rect x="15" y="21" width="42" height="7" rx="3"/><rect x="4" y="64" width="64" height="8" rx="3"/></g><path d="M20 31 13 61M9 66H61" stroke="#ffedaa" stroke-width="1.5"/><text x="36" y="56" font-family="Georgia,serif" text-anchor="middle" font-weight="bold" font-size="26" fill="#392813">'+n+'</text></svg>';
+}
+function start(i){
+ level=i;slip={...cases[level]};history=[];selected=-1;picked=0;busy=false;
+ if(replay){
+  const options=[];
+  for(let a=1;a<=9;a++)for(let b=a+1;b<=10;b++)for(let c=b+1;c<=11;c++)
+  for(let d=c+1;d<=12;d++)for(let e=d+1;e<=13;e++){
+   const f=slip.cargo.reduce((s,x)=>s+x[1],0)-a-b-c-d-e;
+   if(f<=e||f>16)continue;
+   slip.rack=[a,b,c,d,e,f];
+   if(plan(0,all)&&String(slip.rack)!==String(cases[i].rack))options.push(slip.rack);
+  }
+  slip.rack=options[Math.floor(Math.random()*options.length)]||cases[i].rack;
+ }
+ $('slip').textContent='Freight slip 0'+(i+1)+' / 05';
+ $('progress').innerHTML=cases.map((_,j)=>'<i class="'+(j<i?'past':j===i?'now':'')+'"></i>').join('');
+ for(const k of ['title','story','memo'])$(k).textContent=slip[k];
+ $('cargo').innerHTML=slip.cargo.map(([name,m,f],j)=>'<button class="load" data-item="'+j+'">'+icon(name)+'<span>'+name+'</span><span class="mass">'+m+' lb · '+floors[f]+'</span></button>').join('');
+ $('rack').innerHTML=slip.rack.map((n,j)=>'<button class="weight" data-weight="'+j+'" aria-label="'+n+' pound weight">'+weight(n,j)+'</button>').join('');
+ render();
+}
+function render(message){
+ const item=slip.cargo[selected],m=item?item[1]:0,w=sum(picked),ready=m&&m===w;
+ $('sent').textContent=history.length+' / 3 sent';
+ const t=slip.time+history.length;
+ $('clock').textContent=(3+Math.floor(t/60))+':'+String(t%60).padStart(2,'0')+' PM';
+ for(const [j,b] of Array.from($('cargo').children).entries()){
+  const done=history.some(x=>x.id===j);
+  b.disabled=done||busy;b.classList.toggle('done',done);b.setAttribute('aria-pressed',String(j===selected));
+ }
+ for(const [j,b] of Array.from($('rack').children).entries()){
+  b.disabled=!!(used()&(1<<j))||busy;b.setAttribute('aria-pressed',String(!!(picked&(1<<j))));
+ }
+ $('loadMass').textContent=$('carMass').textContent=m+' lb';$('weightMass').textContent=w+' lb';
+ $('beam').style.transform='rotate('+Math.max(-20,Math.min(20,(w-m)*4))+'deg)';
+ $('move').dataset.ready=String(!!ready);
+ $('move').textContent=busy?'In transit…':'Send lift ↑';
+ $('undo').disabled=busy||!history.length;
+ for(const id of ['move','reset','hint','help'])$(id).disabled=busy;
+ $('note').textContent=message||(!item?'Use the clerk’s note to choose the next load.':ready?'Balanced. Send the lift to '+floors[item[2]]+'.':w<m?'Add '+(m-w)+' lb to balance the car.':'Remove '+(w-m)+' lb to balance the car.');
+ $('plates').innerHTML=slip.rack.map((n,i)=>'<rect x="385" y="'+(112+13*i)+'" width="30" height="11" rx="1" fill="'+(picked&(1<<i)?'url(#metal)':'#443d2b')+'"/>').join('');
+ $('freight').innerHTML=item?'<g transform="translate(222 518)">'+art[item[0]]+'</g>':'';
+ for(let i=0;i<4;i++)$('f'+i).setAttribute('fill',item&&i===item[2]?'#fffbd0':'#e0b775');
+}
+$('cargo').onclick=e=>{
+ const b=e.target.closest('button');if(!b||b.disabled||busy)return;
+ const i=+b.dataset.item;selected=selected===i?-1:i;chime(330);render();
+};
+$('rack').onclick=e=>{
+ const b=e.target.closest('button');if(!b||b.disabled||busy)return;
+ const i=+b.dataset.weight;picked^=1<<i;chime(440+i*48);render();
+};
+function travel(f){
+ for(const id of ['car','wire'])$(id).style.transform='translateY('+(-129*f)+'px)';
+ for(const id of ['block','rope'])$(id).style.transform='translateY('+(129*f)+'px)';
+ $('gear').style.transform='rotate('+(f*180)+'deg)';
+ $('shaft').setAttribute('aria-label','Freight lift at '+floors[f]);
+}
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,reduced?40:ms));
+$('move').onclick=async()=>{
+ if(busy)return;
+ const item=slip.cargo[selected],k=history.length;
+ if(!item)return render('Select a cargo card first.');
+ if(sum(picked)!==item[1])return render('Match the cargo’s '+item[1]+' lb before sending the lift.');
+ if(selected!==slip.order[k]){chime(130,.4);return render('Out of order. Check the clerk’s note and try another load.')}
+ if(!plan(k+1,all^(used()|picked))){chime(130,.4);return render('That leaves too few matching weights. Try another combination.')}
+ busy=true;render('Delivering the '+item[0].toLowerCase()+' to '+floors[item[2]]+'…');chime(160,.35);travel(item[2]);
+ await delay(1050);chime(880,.6);
+ history.push({id:selected,mask:picked});selected=-1;picked=0;
+ render('Delivered to '+floors[item[2]]+'. Returning to the dock…');
+ await delay(160);travel(0);await delay(1030);
+ busy=false;render();
+ if(history.length===3){
+  if(level===4)return verdict();
+  show('Evidence 0'+(level+1),slip.reveal,slip.finding,[['Next freight slip →',()=>start(level+1)]],true);
+ }else render(item[0]+' delivered. Choose the next load.');
+};
+$('undo').onclick=()=>{
+ if(!history.length||busy)return;
+ const last=history.pop();selected=last.id;picked=last.mask;render('Previous lift restored. Adjust its weights or cargo.');
+};
+$('reset').onclick=()=>{history=[];selected=-1;picked=0;render('Slip restarted. All six weights are back on the rack.')};
+$('hint').onclick=()=>{
+ const k=history.length,id=slip.order[k],item=slip.cargo[id],solution=plan(k,all^used());
+ hints++;
+ if(selected!==id){selected=id;picked=0;render('Send the '+item[0].toLowerCase()+' next. Tap Hint again for its weights.');return}
+ picked=solution[0];
+ render('Use '+slip.rack.filter((n,i)=>picked&(1<<i)).join(' + ')+' lb. The remaining loads will balance too.');
+};
+function show(label,title,body,actions,locked=false,picture=''){
+ modal.innerHTML=(picture?icon(picture):'')+'<div class="tag">'+label+'</div><h2 id="modalTitle">'+title+'</h2><p>'+body+'</p>';
+ actions.forEach(([text,fn],i)=>{
+  const b=document.createElement('button');b.textContent=text;if(i===0)b.className='primary';
+  b.onclick=()=>{modal.close();fn?.()};modal.appendChild(b);
+ });
+ modal.oncancel=e=>{if(locked)e.preventDefault()};
+ if(!modal.open)modal.showModal();
+}
+$('help').onclick=()=>show('Operator’s handbook','How to play',
+ 'Read the italic note to work out the delivery order. Each card shows an item’s weight and destination.</p><p>Choose a card, then tap brass weights until both sides match. Tap a weight again to put it back. Send the lift when level.</p><p>Weights stay upstairs until the slip is complete. Use Undo lift to bring back a shipment, or Hint to reveal the next move. Each slip uncovers a clue.',
+ [['Back to the lift']]);
+function verdict(message='The hatbox matched its invoice. A lead plate explained the parcel’s extra pound. The diamond weighs one pound.'){
+ show('Final deduction','Where is the diamond?',message,[
+ ['Inside the parcel · Records',()=>verdict('The lead plate explains the parcel’s extra pound. Look for unexplained weight.')],
+ ['Inside the hatbox · Vault',()=>verdict('The hatbox weighed exactly as much as it did before the theft. Try again.')],
+ ['Inside the clock · Court',()=>{
+  chime(659,.7);setTimeout(()=>chime(988,.9),200);
+  show('Case closed · 1934','The stolen minute','Behind the clock’s brass dial, the inspector finds the diamond wrapped in blue velvet. The thief sent it straight back to Court, hidden in plain sight.</p><p>Five slips solved · 15 deliveries · '+hints+' hint'+(hints===1?'':'s')+' used.',
+  [['Replay with new weights',()=>{replay=true;hints=0;start(0)}],['Replay original case',()=>{replay=false;hints=0;start(0)}]],true,'Diamond');
+ }]
+ ],true);
+}
+start(0);
+</script>
+</body>
+</html>

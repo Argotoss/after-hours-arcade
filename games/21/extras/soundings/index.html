@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pearl Soundings · Salt &amp; Silk</title>
+<meta name="description" content="Triangulate hidden pearl beds from buoy readings in a nautical logic game. Solve fresh charts before your oxygen runs out.">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 35% 0,#12565c,transparent 65%),#041521;color:#f6edd6;text-align:center;font:15px/1.5 system-ui}main{width:min(94%,470px);margin:auto;padding:3vh 0}header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:7px}header{font: bold 11px Georgia;letter-spacing:3px;color:#edca89}header:before,header:after{content:"";height:1px;background:#a58753;flex:1}svg{display:block;width:135px;margin:12px auto 0;color:#e6bf78}h1{font:normal clamp(32px,9vw,47px) Georgia;margin:0}p{color:#badbd7;font-size:14px;margin:10px auto 16px;max-width:400px}section{font-size:13px;font-weight:600;letter-spacing:1px}meter{width:26%;accent-color:#6adec6}#sea{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px;margin:12px 0;background:linear-gradient(145deg,#175660,#072536);border:1px solid #cca76b;outline:1px solid #a68a5566;outline-offset:3px;border-radius:12px;box-shadow:0 15px 40px #00131b88}button{cursor:pointer;border:1px solid #7bb7b655;background:#0d3542;color:#deeee7;border-radius:7px;font:600 14px system-ui;padding:11px 5px;flex:1}#sea button{aspect-ratio:1;padding:0;min-width:0;background:linear-gradient(155deg,#33838566,#0b334466);font:24px Georgia;color:#ffe1a5}#sea .idle{color:#7ec1bd88;font-size:19px}#sea .read{background:#082335;border-color:#d6ae6e}#sea .pearl{background:radial-gradient(circle at 43% 40%,white 2%,#cde8de 18%,#9e94a6 28%,#f9dfae 31%,#306267 34%,#103547 65%)}button:hover:not(:disabled),button:focus-visible{outline:2px solid #ffe4ab;outline-offset:0}button:disabled{cursor:default}nav{margin-top:19px}nav button:disabled{opacity:.5}[aria-pressed=true],#again{background:#e8c486;color:#102835}output{display:block;min-height:3em;margin:13px 0 6px;color:#f1d29a}#again{padding-inline:24px}
+</style>
+<main>
+<header>SALT &amp; SILK</header>
+<svg viewBox="0 0 160 60" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<defs><radialGradient id="l" cx=".35" cy=".3" r=".7"><stop stop-color="white"/><stop offset="1" stop-color="#98bebd"/></radialGradient></defs>
+<path d="M75 53Q38 32 51 24Q49 12 62 14Q67 3 75 9Q80 2 85 9Q93 3 98 14Q111 12 109 24Q122 32 85 53ZM51 24L76 49 62 14 78 46 75 9M109 24L84 49 98 14 82 46 85 9M3 36Q13 30 23 36T43 36M117 36Q127 30 137 36T157 36M17 44H40M120 44H143"/>
+<circle cx="80" cy="39" r="13" fill="url(#l)"/></svg>
+<h1>Pearl Soundings</h1>
+<p>Find the hidden pearl. Each buoy shows the distance in horizontal and vertical steps combined. Switch to Dive to collect it. Each move costs one oxygen.</p>
+<section><span id="air"></span><meter id="tank" min="0" max="7"></meter><span id="points"></span></section>
+<div id="sea" aria-label="Sounding chart"></div>
+<nav><button id="buoy">⚓ Buoy</button><button id="dive">◇ Dive</button><button id="hint">Hint −2</button></nav>
+<output id="log" aria-live="polite"></output>
+<button id="again">New chart</button>
+</main>
+<script>
+const $=id=>document.getElementById(id), cells=[], row=i=>Math.floor(i/6),dist=(a,b)=>Math.abs(a%6-b%6)+Math.abs(row(a)-row(b))
+let target,oxygen,diving,over,score=0,help
+for(let i=0;i<36;i++){
+ let b=document.createElement('button')
+ b.onclick=()=>play(i)
+ cells.push(b);$('sea').append(b)
+}
+function update(message){
+ $('air').textContent='O₂  '+oxygen+'/7'
+ $('tank').value=oxygen
+ $('points').textContent='Score '+score
+ $('log').textContent=message
+ $('hint').disabled=over||help||oxygen<3
+ for(let id of ['buoy','dive']){
+ $(''+id).disabled=over
+ $(id).setAttribute('aria-pressed',diving===(id==='dive'))
+ }
+}
+function play(i){
+ if(over)return
+ let b=cells[i],d=dist(i,target)
+ oxygen--
+ if(!d&&diving||!oxygen){
+ over=true
+ let win=!d&&diving,gain=10+oxygen*5
+ score=win?score+gain:0
+ cells.forEach(c=>c.disabled=true)
+ cells[target].className='pearl';cells[target].textContent=''
+ cells[target].ariaLabel='Pearl bed'
+ $('again').textContent=win?'Next bed':'Play again'
+ update(win?'Pearl recovered! +'+gain+' points.':'Out of oxygen. The pearl is revealed. Your streak ends.')
+ return
+ }
+ b.className='read';b.textContent=d;b.disabled=!!d
+ b.ariaLabel='Distance '+d
+ if(!d)diving=true
+ update(!d?'Right below! Dive on the zero to collect it.':(diving?'Empty bed. ':'')+d+' steps away.'+(help?' Pearl in row '+(row(target)+1)+'.':''))
+}
+$('buoy').onclick=()=>{diving=false;update('Select a buoy to measure distance.')}
+$('dive').onclick=()=>{diving=true;update('Choose the pearl bed. A miss also gives a reading.')}
+$('hint').onclick=()=>{help=true;oxygen-=2;update('Pearl in row '+(row(target)+1)+' from the top.')}
+function start(){
+ target=Math.floor(Math.random()*36);oxygen=7;over=diving=help=false
+ cells.forEach((b,i)=>{b.className='idle';b.disabled=false;b.textContent='∿';b.ariaLabel='Row '+(row(i)+1)+', column '+(i%6+1)})
+ $('again').textContent='New chart'
+ update('Try two corners on the same edge. Save oxygen for the dive.')
+}
+$('again').onclick=start
+start()
+</script></html>

@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crystal Chorus · A wedding jingle</title><meta name="description" content="Tap eight tuned wine glasses to compose, record and replay a little wedding jingle at sunset.">
+<style>
+*{box-sizing:border-box}body{margin:0;text-align:center;color:#532337;background:radial-gradient(circle at 50% 52%,#fff2b6 0 17vmin,transparent 17.2vmin),linear-gradient(#dd7075,#ffba7d 55%,#ffd294 73%,#b95659 73%,#63243e);min-height:100svh;display:grid;place-items:center;font:16px Georgia}main{width:min(96%,950px);padding:4vh 0}h1{font:normal clamp(40px,9vw,100px)/1 Georgia;letter-spacing:-.055em;margin:16px 0}small{letter-spacing:.28em;font: bold 11px system-ui;letter-spacing:.28em}#row{display:flex;align-items:end;margin:5vh 0 4vh}button{cursor:pointer;border:none;color:inherit;font:inherit;background:#fff0d3;border-radius:40px;padding:13px 22px;margin:4px}#row button{background:none;padding:0;width:12.5%;margin:0;border-radius:8px;font:bold 15px system-ui}svg{display:block;width:100%;overflow:visible;filter:drop-shadow(3px 6px 3px #822b3933);transition:.15s}#row button:hover svg,.hit svg{transform:translateY(-9px);filter:drop-shadow(0 0 9px white)}b{display:inline-block;background:#582238;color:#fff4d8;border-radius:50%;width:30px;line-height:30px}footer{background:#562237;color:#ffe9c9;border-radius:26px;padding:14px;margin:auto;width:min(96%,540px)}output{display:block;margin:10px;overflow-wrap:anywhere}button:disabled{opacity:.55;cursor:default}#rec.on{background:#ff997e}
+</style><main><small>✧　 A TOAST TO LOVE 　✧</small><h1>Crystal Chorus</h1><p>Tap the glasses or press A S D F G H J K<br>to play your wedding jingle.</p><div id="row"></div><footer><button id="rec">● Record</button><button id="play" disabled>▶ Replay</button><output id="msg" aria-live="polite">Ready for your first toast</output></footer></main>
+<script>
+let ctx,tape=[],start,recording=false,timers=[],keys='asdfghjk',notes='CDEFGABC'
+function sound(i){
+if(document.hidden)return
+let el=row.children[i]
+el.classList.add('hit');clearTimeout(el.timer);el.timer=setTimeout(()=>el.classList.remove('hit'),230)
+if(!window.AudioContext)return
+ctx??=new AudioContext();ctx.resume()
+let t=ctx.currentTime
+for(let k of [1,2.01,3.98]){
+let o=ctx.createOscillator(),g=ctx.createGain()
+o.frequency.value=523.25*2**([0,2,4,5,7,9,11,12][i]/12)*k
+g.gain.setValueAtTime(.14/k,t);g.gain.exponentialRampToValueAtTime(.0001,t+2/k)
+o.connect(g).connect(ctx.destination);o.start();o.stop(t+2/k)
+}}
+Array.from(keys,(key,i)=>{
+let b=document.createElement('button'),y=45+i*7
+b.innerHTML=`<svg viewBox="0 0 100 230"><ellipse cx="50" cy="218" rx="38" ry="6" fill="#79263b44"/><path d="M47 120V196Q47 209 18 210Q50 222 82 210Q53 209 53 196V120" fill="#ffffff85" stroke="white" stroke-width="2"/><path d="M17 15C6 52 -6 123 50 126C106 123 94 52 83 15Z" fill="#fff6e050" stroke="white" stroke-width="3"/><path d="M12 ${y}Q50 ${y+9} 88 ${y}Q93 122 50 123Q7 122 12 ${y}" fill="hsl(${344+i*5} 76% 48% / .78)"/><ellipse cx="50" cy="${y}" rx="38" ry="5" fill="#ffb394"/><ellipse cx="50" cy="15" rx="33" ry="5" fill="none" stroke="white" stroke-width="3"/><path d="M24 28Q12 80 28 99" stroke="#fff9" stroke-width="6" fill="none" stroke-linecap="round"/><text x="50" y="106" fill="white" text-anchor="middle">${notes[i]}</text></svg><b>${key.toUpperCase()}</b>`
+b.onclick=()=>{if(recording){let now=performance.now();if(!tape.length)start=now;tape.push([i,now-start]);msg.value=tape.map(([j])=>notes[j]).join(' · ')}sound(i)}
+row.append(b)})
+onkeydown=e=>{let i=keys.indexOf(e.key.toLowerCase());if(i>=0&&!e.repeat&&!e.metaKey&&!e.ctrlKey)row.children[i].click()}
+rec.onclick=()=>{timers.forEach(clearTimeout);recording=!recording;if(recording)tape=[]
+rec.classList.toggle('on',recording);rec.textContent=recording?'■ Stop':'● Record';play.disabled=!tape.length;msg.value=recording?'Listening for notes…':tape.length?tape.length+' notes saved for replay':'No notes yet'}
+play.onclick=()=>{timers.forEach(clearTimeout);sound(tape[0][0]);timers=tape.slice(1).map(([i,t])=>setTimeout(()=>sound(i),t))}
+function quiet(){
+timers.forEach(clearTimeout)
+timers=[]
+if(recording)rec.click()
+if(ctx){ctx.close().catch(()=>{});ctx=null}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet()})
+window.addEventListener('pagehide',quiet)
+</script></html>

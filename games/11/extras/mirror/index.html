@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0c1a">
+  <meta name="description" content="A turn-based museum heist. Arrange mirrors, outwit the moving light and steal five gemstones.">
+  <title>The Mirror Wing · The Ninth Thief</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="wing.css">
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="restart" viewBox="0 0 24 24"><path d="M4 10a8.6 8.6 0 1 1 1.4 7M4 4v6h6"/></symbol>
+    <symbol id="guide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.3 2.7Q12 12.3 12 14m0 2.7v.1"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6m-5-6h10q7 0 7 8"/></symbol>
+    <symbol id="wait" viewBox="0 0 24 24"><path d="M5 3h14M5 21h14M7 3v3q0 3.5 5 6-5 2.5-5 6v3m10-18v3q0 3.5-5 6 5 2.5 5 6v3M9 7h6M9 19h6"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h3v16H6zm9 0h3v16h-3z"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="hint" viewBox="0 0 24 24"><path d="m9 17-1-2q-3-3-3-6a7 7 0 0 1 14 0q0 3-3 6l-1 2zm1 4h4m-2-4v-6m-2-2 2 2 2-2"/></symbol>
+    <symbol id="diamond" viewBox="0 0 24 24"><path d="m2 9 5-6h10l5 6-10 12zM2 9h20M12 3 8 9l4 12 4-12z"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M1 12q11-14 22 0-11 14-22 0z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+    <symbol id="alert" viewBox="0 0 24 24"><path d="m12 3 10 17H2zm0 6v4m0 3v.1"/></symbol>
+    <symbol id="clear" viewBox="0 0 24 24"><path d="m3 17 10-13 8 6-8 10H7zm5-6 8 6m-3 3h8"/></symbol>
+    <symbol id="cursor" viewBox="0 0 24 24"><path d="m4 3 15 11h-7l-4 6z"/></symbol>
+    <symbol id="turn" viewBox="0 0 24 24"><path d="m5 17 12-12M3 9a9 9 0 0 1 4-5m13 9a9 9 0 0 1-9 7m0-4v4l3 3"/></symbol>
+    <symbol id="route" viewBox="0 0 24 24"><circle cx="5" cy="17" r="2"/><circle cx="19" cy="7" r="2"/><path d="M7 17h9a2.5 2.5 0 0 0 0-5H8a2.5 2.5 0 0 1 0-5h9"/></symbol>
+  </defs>
+</svg>
+<main>
+  <header>
+    <div class="brand">
+      <img src="mark.svg" alt="" width="58" height="56">
+      <div><div class="eyebrow">The Ninth Thief</div><h1>The Mirror Wing</h1></div>
+    </div>
+    <div class="flourish" aria-hidden="true"><i></i></div>
+    <nav aria-label="Gallery controls">
+      <button id="rooms" title="Choose a gallery (G)">
+        <span><span id="number" class="eyebrow"></span><strong id="title"></strong></span>
+        <svg><use href="#down"/></svg>
+      </button>
+      <span class="divider"></span>
+      <button class="icon" id="reset" title="Restart this gallery (R)" aria-label="Restart gallery"><svg><use href="#restart"/></svg></button>
+      <button class="icon" id="help" title="How to play (?)" aria-label="How to play"><svg><use href="#guide"/></svg></button>
+    </nav>
+  </header>
+  <section class="frame" aria-label="Museum floor">
+    <div class="scene">
+      <canvas id="gallery" width="520" height="322" tabindex="0" aria-label="Heist planner. Use the arrow keys to plan. Number keys turn mirrors. Press question mark for help." aria-describedby="instruction">A canvas-enabled browser is required.</canvas>
+      <div id="caption" hidden></div>
+      <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="brief">
+      <div class="message" role="status" aria-live="polite"><svg><use id="statusIcon" href="#eye"/></svg><span id="instruction"></span></div>
+      <button id="tip"><svg><use href="#hint"/></svg>Hint</button>
+    </div>
+  </section>
+  <section class="dock" aria-label="Route controls">
+    <div class="edits">
+      <button id="undo" class="soft" title="Undo the last edit (Z)"><svg><use href="#back"/></svg>Undo<kbd>Z</kbd></button>
+      <button id="hold" class="soft" title="Wait one beat (X)"><svg><use href="#wait"/></svg>Wait<kbd>X</kbd></button>
+      <button id="clearRoute" class="icon" title="Erase route, keep mirrors (C)" aria-label="Clear route"><svg><use href="#clear"/></svg></button>
+    </div>
+    <div class="score">
+      <div><svg><use href="#route"/></svg><b id="count">0</b> <span id="units">steps</span></div>
+      <small id="par"></small>
+    </div>
+    <button id="run" class="gold"><svg><use id="runIcon" href="#go"/></svg><span id="runLabel">Run heist</span><kbd>Space</kbd></button>
+  </section>
+  <footer>
+    <span><svg><use href="#cursor"/></svg>Tap a tile to plan</span>
+    <b>✦</b><span><svg><use href="#turn"/></svg>Tap a mirror to turn</span>
+    <b>✦</b><span class="slide">Drag to slide</span>
+    <span class="keys">or <kbd>WASD</kbd> to move</span>
+  </footer>
+  <section class="pad" aria-label="Fine movement">
+    <button data-dir="2" aria-label="Step left"><svg><use href="#next"/></svg></button>
+    <button data-dir="1" aria-label="Step up"><svg><use href="#next"/></svg></button>
+    <button data-dir="3" aria-label="Step down"><svg><use href="#next"/></svg></button>
+    <button data-dir="0" aria-label="Step right"><svg><use href="#next"/></svg></button>
+  </section>
+</main>
+<dialog id="dialog" aria-labelledby="modalTitle">
+  <button id="closeModal" class="icon" aria-label="Close"><svg><use href="#close"/></svg></button>
+  <div id="content"></div>
+</dialog>
+<script src="wing.js"></script>
+<script src="art.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Other Term · Orsena Public Archive</title>
+<meta name="description" content="Replay a fictional presidency, change one decision and follow two alternate paths to election night. Load an exported Orsena save or start with a sample term.">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#193c36 url(../../grain.svg);color:#242c26;font:17px/1.45 Georgia,serif}main{max-width:970px;margin:3vw auto;padding:clamp(20px,4vw,50px);background:#f6eed9 url(../../grain.svg);box-shadow:0 12px 35px #0f1919aa}header,section,.line,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{padding-bottom:14px;border-bottom:3px double #87714b}h1,h2,p{margin:10px 0}h1{font-size:clamp(33px,6vw,63px);letter-spacing:-.05em;line-height:1.04}small,header,label,select,button,a{font:600 13px/1.35 Arial,sans-serif}small,header{text-transform:uppercase;letter-spacing:.1em;color:#77462f}button,a,select{cursor:pointer;background:#fffcf044;border:1px solid #918565;padding:11px;color:#153932;border-radius:2px;text-decoration:none}button:hover,button[aria-pressed=true],a:hover{background:#1b463b;color:white}button:focus-visible,a:focus-visible{outline:3px solid #af452c}#turns{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:15px 0}#turns button{padding:10px 0}#options{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}#options button{min-height:62px}#chart{margin:10px 0;background:#fff9e751;border:1px solid #af9a7180}svg{display:block;width:100%}.base{color:#1a6152}.alt{color:#a03920}article{display:grid;grid-template-columns:1fr 1fr;gap:15px}article div{padding:14px 17px;border-top:4px solid;background:#eee3c5a6}strong{font-size:29px;display:block}details{margin-top:20px}summary{cursor:pointer;font-weight:bold}footer{margin-top:22px;border-top:1px solid #ac9771;padding-top:12px}#notice{color:#8e321b}#notice:empty{display:none}.line{padding:7px;border-bottom:1px solid #b4a57b70}select{max-width:100%}@media(max-width:600px){main{margin:0}#turns{grid-template-columns:repeat(6,1fr)}#options,article{grid-template-columns:1fr}#options button{min-height:42px}article div{padding:10px}p{font-size:16px}}
+</style>
+<script src="../../crises.js"></script><script src="../../policies.js"></script><script src="../../chamber-evidence.js"></script>
+  <script src="../../session.js"></script>
+<script src="../../engine.js"></script>
+</head>
+<body><main>
+<header>Orsena Public Archive · 1961—63 <nav><button id="sample">Sample term</button><button id="load">Open exported save</button><input id="file" type="file" accept=".json" hidden></nav></header>
+<h1>The Other Term</h1>
+<p>Change a single order. Watch its consequences travel through the rest of the term. The original record stays untouched.</p>
+<p id="notice" role="status"></p><div id="turns"></div><small id="date"></small><h2 id="title"></h2><p id="issue"></p>
+<div id="options"></div>
+<section><label>Compare <select id="measure"><option value="opinion">Approval</option><option value="cash">Treasury · B</option><option value="house">Parliament</option><option value="inflation">Inflation</option><option value="growth">Growth</option><option value="tension">Tension</option><option value="press">Press trust</option></select></label><div><b class="base">━ Record</b> &nbsp; <b class="alt">┄ Alternative</b></div></section>
+<div id="chart"></div><article id="verdict" aria-live="polite"></article>
+<details><summary>Read the two records</summary><div id="ledger"></div></details>
+<footer><p>Each later brief keeps the same A, B or C position, budget and lobbying instructions. A different crisis can change what that position means. Ministers who lose confidence withhold their favors. A completed Midnight Session repeats the same offers and evidence in both records. Unaffordable offers lapse. Incomplete saves stop at the last signed order.</p>
+<a href="../../index.html">Return to The President</a></footer>
+</main>
+<script>
+const E=Republic, el=id=>document.getElementById(id);
+let source,turn=0,pick=0;
+function date(i){return ['Spring','Summer','Autumn','Winter'][i%4]+' '+(1961+Math.floor(i/4))}
+function sample(){
+ const s=E.fresh();
+ for(const a of '011000200000'){E.sign(s,Number(a));E.next(s)}
+ source=s;el('notice').textContent='Sample record · twelve signed decisions';choose(0);
+}
+function choose(i){turn=i;pick=(source.history[i].index+1)%3;paint()}
+function path(alt){
+ const s=E.fresh(),states=[{...s}],issues=[];
+ for(const h of source.history){
+  s.budget=[...h.budget];s.whip=h.whip;s.consult=h.consult&&s[h.consult]>=40&&!s.used.includes(h.consult)?h.consult:null;
+  issues.push(E.brief(s));
+  E.sign(s,alt&&s.turn===turn?pick:h.index);
+  const old=source.sitting;
+  if(old?.outcome&&old.after===s.history.length){
+    // Re-play the speaker's choices, not the result: the evidence and
+    // influence available in the alternative term may be different.
+    const r=Chamber.create(s,old.timed,old.procedure??1);
+    s.sitting=r;
+    for(const action of old.events)Chamber.attempt(r,action);
+    r.remaining=old.remaining;
+    E.decideSession(s,old.method);
+  }
+  E.next(s);states.push({...s});
+ }
+ return {s,states,issues};
+}
+function paint(){
+ const rows=[path(false),path(true)],issue=rows[0].issues[turn],metric=el('measure').value;
+ const value=s=>metric==='opinion'?E.approval(s):s[metric];
+ el('turns').innerHTML=source.history.map((h,i)=>'<button aria-label="'+date(i)+'" data-turn="'+i+'" aria-pressed="'+(i===turn)+'">'+String(i+1).padStart(2,'0')+'</button>').join('');
+ el('date').textContent=date(turn)+' · '+(source.history[turn].ok?'Signed':'Defeated')+' in the record';
+ el('title').textContent=issue.title;el('issue').textContent=issue.body;
+ el('options').innerHTML=issue.choices.map((c,i)=>'<button data-pick="'+i+'" aria-pressed="'+(i===pick)+'">'+c.label+(i===source.history[turn].index?' · original':'')+'</button>').join('');
+ const values=rows.flatMap(r=>r.states.map(value)),lo=Math.floor(Math.min(...values))-1,hi=Math.ceil(Math.max(...values))+1;
+ const x=i=>50+i*600/source.history.length,y=v=>142-(v-lo)*120/(hi-lo);
+ let graph='<svg viewBox="0 0 680 170" role="img" aria-label="Two paths through the term. Numeric data in records below.">';
+ for(const v of [hi,E.round((hi+lo)/2),lo])graph+='<path d="M50 '+y(v)+'H650" stroke="#887042" opacity=".35"/><text x="5" y="'+(y(v)+5)+'">'+v+'</text>';
+ graph+='<path d="M'+x(turn+1)+' 10V150" stroke="#7d6649" stroke-dasharray="3 4"/>';
+ rows.forEach((r,j)=>{
+  const color=j?'#a03920':'#1a6152';
+  graph+='<polyline fill="none" stroke="'+color+'" stroke-width="3" stroke-dasharray="'+(j?'8 5':'none')+'" points="'+r.states.map((s,i)=>x(i)+','+y(value(s))).join(' ')+'"/>';
+  graph+=r.states.map((s,i)=>'<circle cx="'+x(i)+'" cy="'+y(value(s))+'" r="'+(j?3:4)+'" fill="'+color+'"><title>'+value(s)+'</title></circle>').join('');
+ });
+ el('chart').innerHTML=graph+'</svg>';
+ el('verdict').innerHTML=rows.map(({s},j)=>'<div class="'+(j?'alt':'base')+'"><small>'+(j?'Alternative':'Record')+' · '+(s.phase==='end'?'Final vote':'Vote projection')+'</small><strong>'+E.election(s).share+'%</strong><b>'+s.history[turn].headline+'</b><p>'+s.history[turn].result+'</p></div>').join('');
+ if(source.sitting?.outcome){
+  for(const [i,r] of rows.entries()){
+   const p=document.createElement('p');
+   p.textContent='Midnight Session · '+Chamber.names[r.s.sitting.outcome]+' · '+Chamber.tally(r.s.sitting).yes+' pledged';
+   el('verdict').children[i].append(p);
+  }
+ }
+ el('ledger').innerHTML=source.history.map((h,i)=>'<div class="line"><b>'+date(i)+'</b>'+rows.map((r,j)=>'<span class="'+(j?'alt':'base')+'">'+r.s.history[i].title+' · '+value(r.states[i+1])+'</span>').join('')+'</div>').join('');
+}
+el('turns').onclick=e=>{if(e.target.dataset.turn!=null){choose(+e.target.dataset.turn);el('turns').children[turn].focus({preventScroll:true})}};
+el('options').onclick=e=>{if(e.target.dataset.pick!=null){pick=+e.target.dataset.pick;paint();el('options').children[pick].focus({preventScroll:true})}};
+el('measure').onchange=paint;el('sample').onclick=sample;el('load').onclick=()=>el('file').click();
+el('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{const s=file.size<400000&&E.restore(await file.text());if(!s||!s.history.length)throw Error();
+ source=s;el('notice').textContent='Loaded record · '+s.history.length+' decisions';choose(0)}
+ catch{el('notice').textContent='Choose an Orsena save with at least one resolved brief.'}
+ e.target.value='';
+};
+sample();
+</script></body></html>

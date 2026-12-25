@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#202e2c">
+<meta name="description" content="The Weather of Empty Rooms is a folding book of three impossible coastal engravings. Return rain to a tower, carry a cloud under a stair and wind a sunless dial. An offline companion to Impossible Property.">
+<title>The Weather of Empty Rooms · Impossible Property</title>
+<style>
+*{box-sizing:border-box}
+:root{--cloth:#202e2c;--paper:#f6edd5;--ink:#1f2c29;--red:#af3720;--brass:#936527;--line:#75654780;--serif:'Iowan Old Style','Palatino Linotype','Book Antiqua',Palatino,Georgia,serif;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;align-content:center;color:var(--paper);font-family:var(--serif);background:repeating-linear-gradient(45deg,#00000008 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,#ffffff03 0 1px,transparent 1px 4px),radial-gradient(ellipse at 38% 36%,#44544c,transparent 78%),var(--cloth)}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;min-height:40px;touch-action:manipulation}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+main{width:min(94vw,1420px,max(920px,calc((100svh - 312px)*2.65)));margin:0 auto;padding:18px 0 10px}
+header,footer,.head,.actions,nav,.tools{display:flex;align-items:center;justify-content:space-between}
+header{margin-bottom:20px;gap:14px}
+h1,h2,p{margin:0;font-weight:400}
+h1{font-size:clamp(28px,3.55vw,52px);letter-spacing:-.043em;line-height:1.04}
+h1 i{font-weight:400}
+.tools{gap:24px;flex-shrink:0}
+.tools button,footer,.head,.small,.eyebrow,.turn,dialog button{font:11px/1.35 var(--mono);letter-spacing:.11em;text-transform:uppercase}
+.tools button,footer{color:#e6d9bb}
+.tools button:hover,nav button:not(:disabled):hover{color:white;text-decoration:underline;text-underline-offset:5px}
+.tools b{font:18px Georgia;vertical-align:-1px;margin-right:6px;color:#e3b46e}
+.book{position:relative;isolation:isolate;color:var(--ink);background:radial-gradient(ellipse at 30% 15%,#fff8e6 0,transparent 65%),linear-gradient(98deg,#eee0be,#f8efd9 14%,#f6edd5 52%,#fff5dc 91%,#ebddbd);border-radius:5px 8px 6px 6px;box-shadow:0 2px #aa9d80,0 4px #eee3c5,0 5px #948366,0 7px #d4c7a6,0 9px #8f7e5d,0 12px #11211c,0 25px 42px -10px #0009,0 4px 5px #0006}
+.book:after,.book:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+.book:after{z-index:3;background:linear-gradient(90deg,transparent 44%,#7a592008 46%,#73582927 48.8%,#5537154d 49.8%,#41280e88 49.99%,#f9edc58c 50.15%,#553b1820 50.6%,transparent 55%)}
+.book:before{z-index:2;opacity:.24;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h170v170H0z'/%3E%3C/svg%3E");mix-blend-mode:multiply}
+.head{padding:15px 3% 12px;color:#65583e;letter-spacing:.16em}
+.head span{display:flex;align-items:center;gap:10px}
+.head b,.eyebrow,.number{color:var(--red)}
+.head svg{width:26px;height:20px}
+.art{position:relative;margin:0 1.7%;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.art svg{display:block;width:100%;height:auto;overflow:visible}
+.art.fixed{cursor:default}
+.ink{stroke:#202b27;stroke-width:1.35;stroke-linejoin:round;stroke-linecap:round;fill:#f6edd5}
+#tab{filter:drop-shadow(1px 2px 1.7px #442a1080)}
+#vellum,#tab{transition:opacity .55s}
+.fixed #vellum,.fixed #tab{opacity:0}
+#weatherMark{transform-origin:center;transform-box:fill-box}
+@keyframes press{0%{transform:scale(1)}30%{transform:scale(.88)}65%{transform:scale(1.09)}100%{transform:scale(1)}}
+.fixed #weatherMark{animation:press .56s ease-out}
+#drawing.pulling,#drawing.pulling *{cursor:grabbing}
+#drawing.pulling #tab{filter:drop-shadow(3px 4px 3px #442a1080)}
+#track{position:relative;display:flex;align-items:center;margin:0 1.7%;height:44px}
+#track:before{content:"";position:absolute;left:8%;right:8%;height:1px;background:var(--line)}
+#track button{width:8%;height:100%;position:relative;z-index:1;font-size:23px}
+#track button:enabled:hover{color:var(--red)}
+#track button:disabled{opacity:.3}
+.scale{width:84%;position:relative;height:100%}
+.scale:before{content:"";position:absolute;left:5.3571%;right:5.3571%;top:calc(50% - 3px);height:7px;background:repeating-linear-gradient(90deg,#988668 0 1px,transparent 1px 2%)}
+.stop{position:absolute;top:50%;width:9px;height:9px;border:1px solid #695433;background:#f7ecd0;transform:translate(-50%,-50%) rotate(45deg)}
+#pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:29px;height:29px;border:1px solid #812d19;border-radius:50%;background:#c64b2b;color:#fff4d8;box-shadow:inset 0 0 0 2px #dc7642,inset 0 0 0 3px #a33b23,1px 3px 4px #341e1344;display:grid;place-items:center;pointer-events:none;font:17px Georgia}
+#range{appearance:none;-webkit-appearance:none;position:absolute;inset:0;margin:0;width:100%;height:100%;background:transparent;cursor:ew-resize;touch-action:pan-y;opacity:0}
+.scale:focus-within{outline:2px dashed var(--red);outline-offset:-1px}
+#track.done{height:44px;pointer-events:none}
+.done .scale,.done button{visibility:hidden}
+#seal{display:none;position:absolute;background:var(--paper);left:50%;transform:translateX(-50%);padding:0 16px;z-index:4;font-size:23px;color:var(--brass)}
+.done #seal{display:block}
+.caption{display:grid;grid-template-columns:1fr 1fr;padding:0 0 24px;min-height:151px}
+.caption section{margin:0 7%;border-top:1px solid var(--line);padding-top:14px}
+h2{font-size:clamp(25px,2.38vw,36px);line-height:1.1;letter-spacing:-.028em;margin-bottom:8px}
+.number{font-size:.64em;vertical-align:3px;letter-spacing:0;margin-right:12px;font-style:italic}
+p{font-size:clamp(16px,1.35vw,20px);line-height:1.38;text-wrap:pretty}
+.eyebrow{display:flex;gap:10px;align-items:center;margin-bottom:9px;font-weight:bold}
+.eyebrow:before{content:"";width:7px;height:7px;transform:rotate(45deg);background:currentColor}
+#clue{font-size:clamp(18px,1.65vw,24px);line-height:1.23;font-style:italic}
+.actions{margin-top:9px;min-height:40px;gap:10px}
+.small{letter-spacing:.045em;font-size:10px;color:#705d40}
+#hint{white-space:nowrap;border-bottom:1px dotted;min-height:25px;color:var(--red);font-size:15px}
+.turn,dialog button{background:var(--ink);color:#fff3d4;border-radius:2px;padding:10px 18px;font-weight:bold}
+.turn:hover,dialog button:hover{background:#9e321f}
+[hidden]{display:none!important}
+footer{padding:20px 2px 0;font-size:10px;gap:10px;color:#cfc4a9;letter-spacing:.11em;position:relative}
+nav{gap:10px}
+nav button{font-size:12px;min-width:37px;position:relative}
+nav button:disabled{opacity:.38}
+nav button[aria-current]{color:#ffda8b}
+nav button[aria-current]:after{content:"";position:absolute;bottom:0;left:25%;width:50%;height:2px;background:#d75b39}
+footer i{font:italic 15px var(--serif);text-transform:none;letter-spacing:0}
+.leaf{position:absolute;z-index:6;inset:0 0 0 50%;background:linear-gradient(90deg,#bead89,#faf2da 6%,#fff7dd 86%,#ddceac);pointer-events:none;transform-origin:left center;box-shadow:4px 9px 16px #2c211130;display:grid;place-items:center;backface-visibility:visible}
+.leaf:before{content:"✳";font-size:80px;color:#a2793b;border:2px double;border-radius:50%;padding:18px;line-height:1}
+dialog{max-width:min(90vw,440px);padding:30px;border:0;border-radius:3px;background:var(--paper);color:var(--ink);box-shadow:0 20px 40px #0006}
+dialog::backdrop{background:#0d1919b8}
+dialog p{margin:12px 0 22px}
+dialog form{display:flex;justify-content:flex-end;gap:10px}
+dialog button[value=cancel]{background:transparent;color:var(--ink)}
+@media(max-height:870px) and (min-width:781px){
+main{width:min(94vw,1420px,max(875px,calc((100svh - 345px)*2.65)));padding:12px 0 7px}
+header{margin-bottom:12px}h1{font-size:clamp(30px,3.3vw,39px)}
+.head{padding:8px 3%}#track,#track.done{height:40px}
+.caption{min-height:132px;padding-bottom:14px}.caption section{padding-top:10px}
+.caption p{font-size:16px;line-height:1.32}#clue{font-size:19px}
+h2{font-size:28px}.actions{margin-top:5px}footer{padding-top:13px}
+}
+@media(max-width:780px){
+main{width:95%;padding:18px 0}
+header{flex-wrap:wrap;gap:5px;margin-bottom:12px}
+h1{font-size:clamp(27px,5.75vw,39px)}
+.tools{gap:18px}.tools button{min-height:32px;font-size:10px}
+.head{padding:12px 3%;font-size:9px;letter-spacing:.07em}
+.head svg{width:20px;height:16px}.head span{gap:5px}
+.caption{padding-bottom:17px;min-height:0}
+.caption section{margin:0 6%}
+footer>i{display:none}
+}
+@media(max-width:580px){
+main{width:94%}header{display:block}h1{font-size:clamp(24px,6.84vw,37px)}.tools{justify-content:flex-start;margin-top:8px}
+.caption{display:flex;flex-direction:column;padding:0 0 10px}
+.caption section{margin:0 5%;padding:12px 0}
+.caption section+section{padding-bottom:4px}
+.caption h2{font-size:25px}.caption p{font-size:16px}
+.book:after{bottom:auto;aspect-ratio:2.08}
+.head{font-size:8px}.head svg{display:none}
+.eyebrow{font-size:10px}.small{font-size:9px;letter-spacing:.02em}
+#track button{width:10%}.scale{width:80%}
+footer{font-size:8px}nav{gap:2px}
+#track.done{height:30px}
+#tab{transform-box:fill-box;transform-origin:center;scale:1.5}
+.art{margin:0 1%}
+}
+@media(max-height:650px) and (min-width:781px){main{width:min(96%,980px);padding:8px 0}header{margin-bottom:10px}h1{font-size:30px}.head{padding:8px 3%}.caption{padding-bottom:12px}footer{padding-top:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>The Weather <i>of Empty Rooms</i></h1>
+<div class="tools"><button id="help"><b aria-hidden="true">?</b>How to fold</button><button id="restart"><b aria-hidden="true">↺</b>Restart</button></div>
+</header>
+<article class="book" aria-label="Folding book">
+<div class="head"><span><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M1 22H31M1 17H31M5 17a11 11 0 0 1 22 0M16 1V22M11 12L16 17 21 12" fill="none" stroke="#ad381e" stroke-width="1.7"/></svg>Impossible Property</span><span id="folio"></span></div>
+<div class="art" id="drawing">
+<svg id="print" viewBox="0 0 1200 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pictureTitle pictureDesc">
+<title id="pictureTitle">An impossible coastal engraving</title>
+<desc id="pictureDesc"></desc>
+<defs>
+<pattern id="shade" patternUnits="userSpaceOnUse" width="4" height="4"><rect width="4" height="4" fill="#b9af91"/><path d="M-1 1L1-1M0 4L4 0M3 5L5 3" stroke="#363e33" stroke-width=".75"/></pattern>
+<pattern id="dark" patternUnits="userSpaceOnUse" width="4" height="4"><rect width="4" height="4" fill="#25312d"/><path d="M0 0V4" stroke="#c2b891" stroke-width=".72"/></pattern>
+<pattern id="chalk" patternUnits="userSpaceOnUse" width="6" height="6"><rect width="6" height="6" fill="#ede0bf"/><path d="M-1 1L1-1M0 6L6 0M5 7L7 5" stroke="#615d46" stroke-width=".45"/></pattern>
+<pattern id="skyline" patternUnits="userSpaceOnUse" width="7" height="5"><path d="M0 .5H7" stroke="#505449" stroke-width=".45"/></pattern>
+<pattern id="sea" patternUnits="userSpaceOnUse" width="109" height="13"><rect width="109" height="13" fill="#728777"/><path d="M0 1H70m4 0h35M0 5H30m5 0h42m8 0h24M4 10H91" stroke="#20322f" stroke-width="1.3"/><path d="M0 3H37M52 3H99M15 8H69M99 8H109M3 12H23M73 12H105" stroke="#f4e9cc" stroke-width="1.4"/></pattern>
+<pattern id="mortar" width="65" height="45" patternUnits="userSpaceOnUse"><path d="M0 45V0H65" stroke="#635d42" stroke-width=".75" fill="none"/><circle cx="7" cy="7" r="1.05" fill="#867c60"/><circle cx="58" cy="38" r="1.05" fill="#867c60"/></pattern>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b3bfac"/><stop offset="1" stop-color="#f8efcf"/></linearGradient>
+<linearGradient id="vell" x2="1" y2="0"><stop stop-color="#fff5ce" stop-opacity=".85"/><stop offset=".04" stop-color="#fff8d8" stop-opacity=".26"/><stop offset=".8" stop-color="#fff8d8" stop-opacity=".095"/><stop offset="1" stop-color="#c1a47d" stop-opacity=".37"/></linearGradient>
+<linearGradient id="curl"><stop stop-color="#645230" stop-opacity=".45"/><stop offset=".6" stop-color="#6e6039" stop-opacity=".1"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></linearGradient>
+<linearGradient id="edgeShadow"><stop stop-color="#392915" stop-opacity="0"/><stop offset="1" stop-color="#392915" stop-opacity=".28"/></linearGradient>
+<clipPath id="turnback"><path id="foldBounds"/></clipPath>
+<clipPath id="frame"><path d="M18 10H1182V450H18Z"/></clipPath>
+<g id="cross" fill="none" stroke-width=".95"><circle r="6"/><path d="M-11 0H11M0-11V11"/></g>
+<g id="drop"><path d="M0-20C-4-10-13-3-13 6A13 13 0 0 0 13 6C13-3 4-10 0-20Z"/><path d="M-8 4Q-9 11-2 13" fill="none" stroke="#fff1cd" stroke-width="2"/></g>
+<g id="cloud"><path d="M-17 11C-30 11-29-6-17-5C-17-13-6-17 0-11C8-22 23-10 19-1C31 0 27 12 17 11Z"/></g>
+<g id="sun"><circle r="11"/><path d="M0-15V-24M0 15V24M-15 0H-24M15 0H24M11 11L17 17M-11 11L-17 17M11-11L17-17M-11-11L-17-17" stroke-width="3"/></g>
+</defs>
+<g clip-path="url(#frame)" class="ink" id="scene"></g>
+<path d="M18 10H1182V450H18Z" stroke="#202b27" fill="none" stroke-width="1.6"/>
+<g stroke="#534d35"><use href="#cross" x="11" y="12"/><use href="#cross" x="1189" y="12"/><use href="#cross" x="11" y="448"/><use href="#cross" x="1189" y="448"/></g>
+<g stroke="#b04026" opacity=".8"><use href="#cross" x="13" y="13"/><use href="#cross" x="1187" y="447"/></g>
+<g id="weatherMark"></g>
+<g id="vellum">
+<path id="behind" fill="#ad8c52" opacity=".11"/>
+<path id="foldShade" fill="url(#curl)"/>
+<path id="lipShadow" fill="url(#edgeShadow)"/>
+<g clip-path="url(#turnback)">
+<g id="verso" opacity=".145"><use href="#scene"/></g>
+</g>
+<path id="flap" fill="url(#vell)" stroke="#83632b" stroke-width="1"/>
+<path id="ridge" fill="none" stroke="#fff9db" stroke-width="3"/>
+<path id="corner" fill="#f3e5be" stroke="#997a46" stroke-width="1.15"/>
+<path id="edge" fill="none" stroke="#b43d25" stroke-width="1.7"/>
+<path id="stitches" fill="none" stroke="#aa3b20" stroke-width=".9" stroke-dasharray="2 6"/>
+<g id="traveler"><g id="tab"><circle r="33" fill="#fdf2d4" fill-opacity=".92" stroke="#bb4226" stroke-width="2"/><circle r="29" fill="none" stroke="#bb4226" stroke-width=".75"/><path d="M-39-5L-46 0-39 5M39-5L46 0 39 5" fill="#b6381b"/><use id="icon" fill="#c24425" stroke="#ae371d" stroke-width="1.5"/></g></g>
+</g>
+</svg>
+</div>
+<div id="track">
+<button id="left" aria-label="Move the fold left">←</button>
+<div class="scale" id="scale">
+<span id="pin" aria-hidden="true">↔</span>
+<input id="range" type="range" min="0" max="5" step="1" value="4" aria-label="Fold the engraved leaf" aria-describedby="clue">
+</div>
+<button id="right" aria-label="Move the fold right">→</button><span id="seal" aria-hidden="true">✳</span>
+</div>
+<div class="caption">
+<section><h2 id="plateName"></h2><p id="prose"></p></section>
+<section aria-live="polite" aria-atomic="true"><div class="eyebrow" id="label"></div><p id="clue"></p>
+<div class="actions"><span id="instruction" class="small"></span><button id="hint">A hint</button><button id="next" class="turn" hidden></button></div>
+</section>
+</div>
+<div class="leaf" id="leaf" hidden></div>
+</article>
+<footer><span>Three folding plates</span><nav aria-label="Leaves of the book"><button aria-label="The rain tower">I</button><button aria-label="The stairwell">II</button><button aria-label="The sunless dial">III</button><button aria-label="The final print">✳</button></nav><i>Printed in salt and light</i></footer>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle"><h2 id="dialogTitle"></h2><p id="dialogBody"></p><form method="dialog"><button value="cancel" id="cancel">Keep reading</button><button value="ok" id="confirm">Close</button></form></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const leaves=[
+ {name:'The rain tower',no:'I',mark:'drop',word:'drop',target:1,y:104,start:4,
+  alt:'A square tower collects rain in its open crown. An aqueduct strides out into a green sea.',
+  prose:'They built a cistern on the roof and forgot the pipe. By September the sea had learned to climb the outside wall.',
+  clue:'Fit the red drop into the cup above the tower.',hint:'The brass ring is over the open roof, at the second notch from the left.',
+  result:'The cup fills from below. A little cloud slips over the lip and goes looking for shade.'},
+ {name:'The lee of the stair',no:'II',mark:'cloud',word:'cloud',target:4,y:258,start:1,
+  alt:'A suspended staircase returns to its own landing. A cloud drifts below the steps, above the water.',
+  prose:'From the quay we counted nineteen steps going up and eighteen coming down. On hot days we slept in the difference.',
+  clue:'Shelter the cloud beneath the high flight.',hint:'Bring the two clouds together at the second notch from the right.',
+  result:'The missing step cools. Out of the cloud drops a hot brass disc, small as a coin.'},
+ {name:'The sunless dial',no:'III',mark:'sun',word:'sun',target:2,y:131,start:4,
+  alt:'A dark concrete room overlooks the sea. Light enters through a brass oculus and a gnomon casts its shadow across a dial.',
+  prose:'The room faces north. We set the dial by the sound of plates being laid on the terrace across the bay.',
+  clue:'Set the brass disc in the round window.',hint:'The round window sits just left of the binding, at the third notch from the left.',
+  result:'Noon strikes without a sound. For one minute every doorway on the coast leads to the same beach.'},
+ {name:'A room at low tide',no:'✳',
+  alt:'The tower, stair and dial share a single shore. A door stands open on the beach, framing a vermilion sun.',
+  prose:'We took the door off its hinges and carried it down to the water. The room came with us.',
+  result:'The rain goes up. The cloud keeps its place. There is enough daylight now to read by.'}
+];
+const paper='#f6edd5',ink='#202b27',gold='#ac7d34',red='#c34829',shade='url(#shade)',dark='url(#dark)',chalk='url(#chalk)';
+const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const path=(d,fill='none',s=ink,w=1.2)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+s+'" stroke-width="'+w+'"/>';
+const rect=(x,y,w,h,c=paper,s=ink,l=1.3)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+l+'"/>';
+const circle=(x,y,r,c,s=ink,w=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+w+'"/>';
+const group=(tf,body)=>'<g transform="'+tf+'">'+body+'</g>';
+const use=(id,x,y,c=paper,s=ink)=>'<use href="#'+id+'" x="'+x+'" y="'+y+'" fill="'+c+'" stroke="'+s+'"/>';
+const wall=(d,c=paper)=>path(d,c)+path(d,'url(#mortar)','none');
+const tickRing=(x,y,r,n=60)=>group('translate('+x+' '+y+')',many(n,i=>group('rotate('+i*360/n+')',path('M0 '+(-r)+'v'+(i%5?4:9),'none',i%5?ink:gold,i%5?.7:1.8))));
+function bird(x,y,k){
+ return group('translate('+x+' '+y+') scale('+k+')',path('M-16-5Q-4-5 0 1Q7-6 17-5Q7-4 0 5Q-7-3-16-5Z',ink,ink,.5));
+}
+function background(sunX,sunY,horizon){
+ let h=horizon;
+ return rect(0,0,1200,h,'url(#sky)','none')+rect(0,0,1200,h-4,'url(#skyline)','none')+
+ (sunX?circle(sunX,sunY,56,red,'none')+circle(sunX+2,sunY-1,59,'none',red,.8)+circle(sunX,sunY,69,'none',gold,.6):'')+
+ many(26,i=>{let x=(i*163)%1080,y=42+(i*59)%157;return path('M'+x+' '+y+'h'+(40+(i*21)%162),'none',paper,i%4?1:2.5)})+
+ path('M0 '+h+'l85 -27 52 4 43 -11 85 19 70 -6 109 22 94 -16 93 9 62 -20 97 1 67 15 56 -2 79 9 108 -37 39 8 80 -19V'+(h+8)+'H0Z',shade,ink,.85)+
+ rect(0,h,1200,480-h,'url(#sea)')+
+ many(54,i=>path('M'+((sunX||813)+Math.sin(i*12)*50-(i%7)*7)+' '+(h+i*3.2)+'h'+(5+i%13*6),'none',paper,1+i%3*.45))+
+ many(10,i=>path('M'+(30+i*125)+' '+(h+14+(i*23)%70)+'h'+(23+i%4*11),'none',paper,2));
+}
+function boat(x,y,k){
+ return group('translate('+x+' '+y+') scale('+k+')',path('M-20 1H20L14 7H-12Z',ink)+path('M-14-2L2-39V-2ZM6-31L17-2H6Z',paper)+path('M2-43V3M-24 10H19M-9 14H12','none',ink,1));
+}
+function tree(x,y,k){
+ return group('translate('+x+' '+y+') scale('+k+')',path('M-2 0V-21C-16-26-8-72-6-82L0-108C6-96 14-50 9-27L2-20V0Z',ink)+many(16,i=>path('M-4 '+(-24-i*4)+'l5 -7','none','#acaa83',.7)));
+}
+function flight(x,y,w,h,n,dx=30){
+ let s='';
+ for(let i=0;i<n;i++){
+ let a=x+i*w,b=y-i*h;
+ s+=path('M'+a+' '+b+'h'+w+'l'+dx+' -13h-'+w+'Z',paper)+rect(a,b,w,h,chalk);
+ }
+ return s;
+}
+function rail(x,y,n,space){
+ return path('M'+x+' '+y+'v-19h'+n*space+'M'+x+' '+(y-12)+'h'+n*space,'none',ink,1.4)+many(n,i=>path('M'+(x+(i+1)*space)+' '+y+'v-19','none',ink,1.1));
+}
+function viaduct(x,y,n,w,h){
+ return group('translate('+x+' '+y+')',many(n,i=>group('translate('+i*w+' 0)',
+ path('M0 0H'+w+'V'+h+'h-'+w*.2+'V'+(w*.63)+'a'+w*.31+' '+w*.31+' 0 0 0 -'+w*.62+' 0V'+h+'H0Z',chalk)+
+ path('M0 0H'+w+'V'+h+'h-'+w*.13+'V'+(w*.62)+'a'+w*.37+' '+w*.37+' 0 0 0 -'+w*.74+' 0V'+h+'H0Z',paper)+
+ rect(0,0,w,9,shade)+path('M0 14H'+w+'M0 '+(w*.62)+'h'+w*.13,'none',ink,.65))));
+}
+function tower(){
+ return background(980,108,287)+boat(1076,311,.8)+boat(91,316,.5)+
+ bird(520,83,.93)+bird(558,66,.68)+bird(582,89,.54)+bird(1091,168,.64)+
+ path('M-3 328L50 328 98 352 176 343 207 359 244 403 0 425Z',shade)+
+ viaduct(455,227,7,84,172)+rail(470,227,18,30)+
+ path('M1043 227L1086 207V379L1043 399Z',shade)+
+ path('M1043 217L1086 197V207L1043 227Z',dark)+
+ rect(456,216,587,11,paper)+
+ path('M450 400L539 388 658 392 711 401 754 413 863 424 919 450H450Z',dark)+
+ path('M433 386H665L777 450H385Z',chalk)+
+ rect(592,191,147,198,shade)+
+ wall('M633 164H763V384H633Z')+
+ rect(651,184,97,195,dark)+rect(661,196,87,183,ink)+
+ rect(686,256,61,123,'url(#sea)')+rect(686,196,61,60,'url(#sky)')+
+ path('M592 191L633 164V384L592 406Z',shade)+
+ path('M763 164L794 148V366L763 384Z',dark)+
+ path('M592 191L633 164 662 148H794L763 164H633Z',chalk)+
+ rect(625,156,144,9,paper)+path('M625 156L654 141H804L769 156Z',chalk)+path('M769 156L804 141V148L769 165Z',shade)+
+ path('M412 377H775L828 413H349Z',paper)+
+ many(8,i=>path('M'+(482+38*i)+' 377l'+(i*6-18)+' 36','none',ink,.65))+
+ path('M358 412H829V427H358Z',shade)+path('M353 427H846L890 450H353Z',paper)+
+ path('M194 136L273 86H473L404 136Z',chalk)+
+ path('M215 129L275 95H448L397 129Z',dark)+
+ path('M238 127L285 105H432L396 127Z','url(#sea)')+
+ wall('M196 137H407V411H196Z')+
+ path('M407 137L473 86V377L407 411Z',shade)+
+ path('M421 159L461 129V357L421 378Z',dark)+
+ many(5,i=>path('M423 '+(180+i*42)+'l36 -25v8l-36 24Z',ink))+
+ path('M189 130H410V148H189Z',paper)+path('M410 130L479 80V98L410 148Z',shade)+
+ path('M189 130L266 80H479L410 130H394L453 90H271L209 130Z',paper)+
+ path('M189 136H410L479 86M196 154H405M196 159H405','none',ink,.83)+
+ rect(283,166,94,232,dark)+rect(297,177,76,220,ink)+
+ many(4,i=>rect(213,190+i*41,31,9,dark))+
+ path('M204 167V394M257 167V394M274 167V394M385 167V394','none',ink,.7)+
+ path('M213 357H261L268 368H213Z',shade)+
+ '<g id="rain">'+many(49,i=>{
+  let x=301+(i*29)%70,y=151+(i*71)%238;
+  return path('M'+x+' '+y+'v-'+(4+(i*19)%28),'none',i%5?paper:'#df7a46',i%4?1.1:2.1);
+ })+'</g>'+
+ '<g id="rise">'+many(12,i=>path('M'+(301+(i*13)%65)+' '+(99+(i*17)%47)+'v-'+(11+i%6*4),'none',i%2?red:ink,1.2))+
+ path('M314 85L320 76 326 85M336 62L342 53 348 62M347 91L353 82 359 91','none',red,1.8)+'</g>'+
+ path('M175 389H392L488 419H122Z',paper)+path('M202 394H376L432 411H172Z','url(#sea)')+
+ rect(122,419,366,24,chalk)+path('M488 419L523 403V427L488 443Z',shade)+
+ path('M0 416L125 389H194L121 424H0Z',paper)+
+ tree(140,383,1.08)+tree(162,388,.66)+tree(111,386,.79)+
+ path('M0 417L86 372H207L105 444H0Z',chalk)+
+ path('M0 410H121V470H0Z',paper)+path('M121 410L207 372V391L121 435Z',shade)+
+ path('M508 462H723L931 333H770Z',dark)+
+ flight(512,447,17,7,14,47)+
+ path('M745 357L853 320H969L863 361Z',paper)+path('M745 357H863V453H745Z',chalk)+
+ path('M863 357L969 320V420L863 453Z',shade)+
+ tree(916,337,.66)+tree(932,332,.5)+
+ path('M921 454L1054 385H1215V460Z',paper)+path('M1098 454L1197 409V454Z',shade)+
+ rail(633,375,5,21)+
+ path('M322 382Q334 376 343 382M315 385Q331 379 354 386M300 393Q331 386 366 394','none',paper,1.1);
+}
+function cumulus(){
+ let contour='M-104 18Q-123 10-111-6Q-107-15-91-13Q-91-28-76-30Q-73-48-55-45Q-44-66-20-52Q-4-79 19-62Q47-64 51-38Q77-45 80-24Q97-24 96-9Q124-13 115 10Q110 23 95 21Q78 38 62 29Q44 43 23 34Q8 50-16 37Q-40 49-58 32Q-84 39-92 22Z';
+ return path(contour,paper)+
+ path('M-111 10Q-89 14-74 6Q-68 20-40 13Q-24 29-8 12Q18 25 33 4Q54 20 68-1Q83 10 101-1Q123-5 115 10Q110 23 95 21Q78 38 62 29Q44 43 23 34Q8 50-16 37Q-40 49-58 32Q-84 39-92 22Z',shade)+
+ path('M-82-9Q-78-22-65-17Q-63-41-40-36M-29-35Q-18-45-7-39Q5-60 25-48M51-25Q76-37 74-8M-49 14Q-31 6-21 13M34 4Q42-13 59-4','none',ink,.9)+
+ many(9,i=>path('M'+(-96+i*6)+' '+(i*1.1)+'h'+(12+i*3),'none',ink,.6));
+}
+function stair(){
+ return background(182,105,305)+boat(566,343,.81)+boat(1102,343,.6)+
+ bird(546,94,.85)+bird(488,107,.63)+bird(528,119,.44)+
+ path('M0 338L77 311 98 319 159 293 249 332 323 455H0Z',shade)+
+ viaduct(10,247,5,81,137)+rail(20,247,13,30)+
+ path('M25 374L109 340H277L394 448H23Z',chalk)+
+ tree(104,357,1.1)+tree(129,357,.81)+tree(150,354,.95)+
+ path('M0 365H163L249 431H0Z',paper)+
+ wall('M250 129H369V403H250Z')+path('M369 129L408 105V378L369 403Z',dark)+
+ path('M250 129L287 105H408L369 129Z',paper)+
+ rect(276,168,65,191,dark)+path('M286 183H341V296L286 332Z',ink)+
+ many(6,i=>path('M288 '+(193+i*21)+'h35','none',paper,.85))+
+ path('M351 134L507 223H727L554 134Z',shade)+
+ path('M351 118L513 204H727L562 118Z',paper)+
+ path('M349 118H563V135H349Z',chalk)+
+ path('M513 204L727 204V226H513Z',paper)+path('M351 118L513 204V226L351 135Z',shade)+
+ many(11,i=>path('M'+(366+i*13)+' '+(123+i*7)+'h187','none',ink,.8))+
+ path('M515 218H615V431H515Z',shade)+path('M615 218L655 198V403L615 431Z',dark)+
+ path('M354 362H578L646 390H408Z',paper)+
+ path('M0 455L256 360H440L555 455Z',dark)+
+ path('M147 452L447 283H641L405 452Z',chalk)+
+ flight(155,444,20,10,16,112)+
+ path('M475 295L587 282H690L634 309H475Z',paper)+
+ path('M475 309H634V334H475Z',shade)+
+ path('M642 278L1009 74H1081L714 293Z',dark)+
+ path('M669 285L1018 96V124L669 320Z',shade)+
+ path('M561 298L921 100L1021 66L667 265Z',paper)+
+ path('M560 298L927 84V121L560 335Z',dark)+
+ flight(562,284,20,11,19,87)+
+ path('M562 298L942 89V111L562 324Z',chalk)+
+ path('M560 291L942 80L956 82L562 301Z',paper)+
+ path('M916 84L991 48H1116L1040 84Z',paper)+
+ path('M916 84H1040V110H916Z',chalk)+path('M1040 84L1116 48V74L1040 110Z',shade)+
+ wall('M1001 111H1040V379H1001Z')+path('M1040 111L1092 85V349L1040 379Z',shade)+
+ rect(1013,119,15,167,dark)+rail(921,84,5,23)+
+ path('M556 265L950 49M556 273L950 57','none',ink,1.2)+
+ many(10,i=>path('M'+(562+i*40)+' '+(286-i*22)+'v-24','none',ink,1.2))+
+ path('M169 456H1200V415L988 366H804L714 409H357Z',paper)+
+ path('M685 451L844 367H985L1150 450Z',shade)+
+ path('M757 451L868 372H967L1081 451Z',dark)+
+ many(9,i=>path('M'+(798+i*19)+' '+(420-i%4*6)+'l26 -13','none',paper,.8))+
+ rect(315,408,411,56,paper)+path('M315 408L372 380H781L726 408Z',chalk)+
+ path('M726 408L781 380V428L726 455Z',shade)+
+ tree(386,391,.59)+tree(403,388,.71)+
+ '<g id="mist">'+cumulus()+many(7,i=>path('M'+(-75+25*i)+' '+(49+i%3*3)+'v'+(10+i%3*8),'none',i%2?red:ink,1.2))+'</g>';
+}
+function dial(){
+ return background(0,0,254)+boat(943,287,.89)+boat(737,273,.44)+bird(807,158,.71)+bird(843,143,.47)+
+ path('M0 0H1200V43H1102L1054 89H655V310H0Z',dark)+
+ path('M0 0H1200L1054 88H655L442 38H0Z',shade)+
+ many(12,i=>path('M'+(i*107)+' 0L'+(535+i*46)+' 87','none',ink,.9))+
+ rect(626,69,467,21,ink)+rect(642,90,35,229,shade)+
+ path('M1052 88L1121 41V342L1052 307Z',ink)+
+ wall('M1121 41L1200 0V397L1121 342Z',chalk)+
+ path('M1100 56L1121 41V342L1100 332Z',shade)+
+ path('M0 0H397L468 52V312L250 407H0Z',shade)+
+ wall('M25 0H188V394H25Z',chalk)+
+ rect(75,58,80,315,dark)+rect(85,71,70,302,ink)+
+ path('M194 0L241 23V344L194 391Z',dark)+
+ wall('M241 23L654 58V310L241 363Z',chalk)+
+ path('M241 23L654 58V75L241 46Z',shade)+
+ path('M309 95L381 100V294L309 310Z',ink)+
+ path('M318 119L381 121V294L318 306Z',dark)+
+ path('M334 174H381V294L334 303Z','url(#sky)')+
+ path('M334 254H381V294L334 303Z','url(#sea)')+
+ circle(510,131,67,shade)+circle(510,131,61,ink)+circle(510,131,53,'#bd9044',gold,2)+circle(510,131,48,'url(#skyline)',paper,.8)+tickRing(510,131,60,48)+
+ path('M0 389L654 307H1054L1200 371V469H0Z',paper)+
+ many(16,i=>path('M'+(i*110-253)+' 470L'+(610+i*31)+' 310','none',ink,.7))+
+ many(6,i=>path('M0 '+(323+i*i*5)+'h1200','none',ink,.75))+
+ path('M0 384L479 326L271 451H0Z',shade)+
+ path('M1060 309L1200 367V455H1025L846 357Z',shade)+
+ rail(688,305,15,23)+
+ '<g id="ray">'+path('M472 168L544 98L856 348L583 393Z','#ffdf83','none')+path('M472 168L583 393M544 98L856 348','none',gold,1)+'</g>'+
+ '<g transform="translate(701 381) scale(1 .31)">'+
+ circle(0,0,219,dark)+circle(0,-12,217,paper)+circle(0,-12,202,chalk)+circle(0,-12,180,paper)+
+ group('translate(0 -12)',tickRing(0,0,214,72)+
+ many(24,i=>group('rotate('+i*15+')',path('M0-36V-177','none',i%6?ink:red,i%6?1:3)))+
+ circle(0,0,123,'none',gold,2)+circle(0,0,46,paper)+circle(0,0,37,shade))+'</g>'+
+ '<g id="shadow">'+path('M694 381L766 381L882 349Z',ink)+'</g>'+
+ path('M688 379L711 245V379Z',gold)+path('M711 245V379L770 381Z',dark)+
+ path('M711 245L708 379','none',paper,1.2)+
+ circle(711,243,5,red)+
+ path('M3 438H172L278 376L410 360L291 458H0Z',chalk)+
+ path('M1034 460L1080 396L1200 399V460Z',dark)+
+ path('M1098 397L1136 370H1200V395Z',paper)+
+ tree(1157,376,.83)+tree(1172,370,.63);
+}
+function beach(){
+ return background(600,180,254)+boat(837,290,.76)+boat(965,283,.4)+boat(514,268,.35)+
+ path('M0 292L45 268 146 258 214 281 293 293 365 305 431 327 0 339Z',shade)+
+ viaduct(63,224,6,56,94)+
+ wall('M105 110H219V305H105Z')+
+ path('M219 110L257 84V285L219 305Z',shade)+
+ path('M105 110L134 84H257L219 110Z',paper)+rect(99,101,126,12,paper)+
+ rect(141,126,45,165,dark)+
+ many(17,i=>path('M'+(145+(i*11)%40)+' '+(82+i*12)+'v-25','none',i%3?paper:red,1))+
+ tree(287,302,.9)+tree(304,305,.66)+
+ path('M0 345Q293 310 482 351Q610 367 782 341Q1037 305 1200 343V460H0Z',chalk)+
+ path('M0 350Q300 322 459 357Q632 397 902 354Q1045 336 1200 344V460H0Z',paper)+
+ many(78,i=>path('M'+((i*179)%1200)+' '+(365+i*17%88)+'h'+(3+(i*13)%30),'none',i%3?ink:gold,.6))+
+ path('M831 349L1072 217V337Z',shade)+
+ flight(838,330,16,9,16,43)+
+ rect(1094,186,101,148,chalk)+rect(1114,211,57,123,dark)+
+ group('translate(918 186) scale(.66)',cumulus())+
+ path('M503 387L692 387L862 451H820L676 397H517Z',shade)+
+ path('M481 387L330 453H445L520 388Z',dark)+
+ path('M468 389V53H727V389H692V88H505V389Z',paper)+
+ path('M727 389L760 364V32L727 53Z',shade)+
+ path('M468 53L500 32H760L727 53Z',chalk)+
+ path('M505 88H692V105H520V377L505 389Z',dark)+
+ wall('M468 53L364 114V429L468 389Z',chalk)+
+ path('M374 131L455 78V368L374 405Z',shade)+
+ path('M385 139L448 97V350L385 379Z',paper)+circle(387,262,5,gold)+
+ bird(770,136,.95)+bird(832,108,.55)+bird(806,142,.61)+bird(335,69,.66)+
+ path('M535 397H698M581 410H728M493 419H623','none',gold,1.3);
+}
+const art=$('drawing'), print=$('print'), range=$('range'), scale=$('scale');
+const nav=[...document.querySelectorAll('nav button')], pictures=[tower,stair,dial,beach];
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let page=0,completed=0,position=4,drag=null,turning=false,showHint=false;
+let frame=0,oldTime=0,time=0,snap=null,pageTurn=null,swapped=false;
+const clamp=(v,min=0,max=5)=>Math.min(max,Math.max(min,v));
+const xFor=v=>150+180*v;
+const percent=v=>(5.357142857+v*17.857142857)+'%';
+const solved=()=>page<completed||page===3;
+const set=(id,attr,value)=>$(id).setAttribute(attr,value);
+const words=(id,t)=>$(id).textContent=t;
+for(let i=0;i<6;i++){
+ const node=document.createElement('span');
+ node.className='stop';
+ node.style.left=percent(i);
+ scale.insertBefore(node,$('pin'));
+}
+function stamp(){
+ const p=leaves[page],done=solved();
+ if(page===3){$('weatherMark').replaceChildren();return;}
+ const x=xFor(p.target),y=p.y;
+ $('weatherMark').innerHTML=group('translate('+x+' '+y+')',
+  circle(0,0,38,paper,'#98661f',2)+circle(0,0,32,'none',gold,.9)+
+  many(8,i=>group('rotate('+45*i+')',path('M0-33V-42','none',gold,i%2?1:2)))+
+  use(p.mark,0,0,done?red:'none',done?'#a53820':'#815a21')+
+  (done?circle(0,0,29,'none',red,.8):''));
+}
+function caption(){
+ const p=leaves[page],done=solved();
+ $('track').classList.toggle('done',done);
+ range.disabled=done;
+ art.classList.toggle('fixed',done);
+ $('hint').hidden=done;
+ $('next').hidden=!done;
+ words('label',page===3?'Colophon':done?'In register':'Fold '+p.no+'  /  '+p.word);
+ words('clue',done?p.result:showHint?p.hint:p.clue);
+ words('instruction',done?(page===3?'All three plates in register':''):showHint?'Release at the mark':'Drag the fold or use ← →');
+ words('hint',showHint?'Hide hint':'A hint');
+ words('next',page===3?'Read again ↺':page===2?'Open the last print →':'Turn the leaf →');
+ nav.forEach((b,i)=>{
+  b.disabled=i>completed;
+  if(i===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+ });
+}
+function weather(){
+ const p=leaves[page],k=position;
+ const t=motion.matches?0:time;
+ if(page===0){
+  const progress=clamp(1-Math.abs(k-p.target)/3,0,1);
+  set('rain','transform','translate(0 '+(Math.sin(t*.0018)*3)+')');
+  set('rise','opacity',progress**3);
+  set('rise','transform','translate(0 '+(4-((t*.021)%10))+')');
+  const speed=1-2*progress;
+  // Each line wraps inside its own channel in the stone.
+  const drops=$('rain').children;
+  for(let i=0;i<drops.length;i++){
+   const height=150+(i*71)%238;
+   const y=188+((height-188+timeFlow*(1+(i%4)*.14))%192+192)%192;
+   drops[i].setAttribute('transform','translate(0 '+(y-(height+1))+')');
+  }
+  if(!motion.matches)timeFlow+=lastStep*.058*speed;
+ } else if(page===1){
+  const distance=Math.abs(k-p.target);
+  const x=870+(k-p.target)*64+Math.sin(t*.00053)*3;
+  const y=268+Math.min(distance*25,72)+Math.sin(t*.0012)*3;
+  set('mist','transform','translate('+x+' '+y+') scale('+(1-Math.min(.25,distance*.06))+')');
+ } else if(page===2){
+  const a=(k-p.target)*.58;
+  const tipX=705+Math.cos(a+.46)*194,tipY=379-Math.sin(a+.46)*57;
+  $('shadow').firstElementChild.setAttribute('d','M690 378L760 382L'+tipX+' '+tipY+'Z');
+  set('ray','opacity',.04+.48*Math.pow(clamp(1-Math.abs(k-p.target)/3,0,1),2));
+  set('ray','transform','rotate('+(a*21)+' 510 131)');
+ }
+}
+let timeFlow=0,lastStep=0;
+function move(v){
+ if(page===3)return;
+ position=clamp(v);
+ const x=xFor(position),crease=(1182+x)/2,half=crease-x;
+ const y=leaves[page].y;
+ const nearest=Math.round(position);
+ range.value=nearest;
+ range.setAttribute('aria-valuetext','Notch '+(nearest+1)+' of six, '+leaves[page].word);
+ $('pin').style.left=percent(position);
+ $('left').disabled=solved()||position<=0;
+ $('right').disabled=solved()||position>=5;
+ set('traveler','transform','translate('+x+' '+y+')');
+ set('edge','d','M'+x+' 10V450');
+ set('stitches','d','M'+(x+6)+' 11V449');
+ // The loose edge and the original corner are equidistant from the crease.
+ const folded='M'+x+' 10Q'+(x+half*.45)+' 1 '+crease+' 10V450Q'+(x+half*.45)+' 457 '+x+' 450Z';
+ set('flap','d',folded);
+ set('foldBounds','d',folded);
+ set('verso','transform','translate('+(crease*2)+' 0) scale(-1 1)');
+ set('lipShadow','d','M'+x+' 10q-11 0-19 6v429l19 5Z');
+ set('corner','d','M'+x+' 450l27-1q-18-8-27-26Z');
+ set('behind','d','M'+crease+' 10H1182V450H'+crease+'Z');
+ set('foldShade','d','M'+crease+' 10h34v440h-34Z');
+ set('ridge','d','M'+(crease-2)+' 12V448');
+ lastStep=0;
+ weather();
+}
+function render(index){
+ page=index;
+ const p=leaves[page];
+ showHint=false;
+ snap=null;
+ timeFlow=0;
+ words('folio',page===3?'Coda  ·  IV':'Plate '+p.no+'  /  III');
+ words('pictureTitle',p.name);
+ words('pictureDesc',p.alt);
+ $('plateName').innerHTML='<span class="number">'+p.no+'</span>'+p.name;
+ words('prose',p.prose);
+ $('scene').innerHTML=pictures[page]();
+ if(p.mark)set('icon','href','#'+p.mark);
+ stamp();
+ caption();
+ if(page!==3)move(solved()?p.target:p.start);
+ else {$('left').disabled=true;$('right').disabled=true;}
+ requestFrame();
+}
+function settle(){
+ if(solved()||position!==leaves[page].target)return;
+ completed=page+1;
+ stamp();
+ caption();
+ $('next').focus({preventScroll:true});
+}
+function land(v){
+ if(solved()||turning)return;
+ const end=clamp(Math.round(v));
+ if(motion.matches||Math.abs(end-position)<.01){
+  snap=null;move(end);settle();
+ }else{
+  snap={from:position,to:end,start:time,duration:Math.min(390,125+Math.abs(end-position)*67)};
+  requestFrame();
+ }
+}
+function nudge(direction){
+ if(solved()||turning||drag)return;
+ const base=snap?snap.to:Math.round(position);
+ land(base+direction);
+}
+function startDrag(e){
+ if(turning||solved()||drag||e.button!==0||!e.isPrimary)return;
+ const inArt=e.currentTarget===art;
+ const rect=(inArt?print:scale).getBoundingClientRect();
+ const toValue=x=>inArt?((x-rect.left)/rect.width*1200-150)/180:((x-rect.left)/rect.width-.05357142857)/.17857142857;
+ const initial=toValue(e.clientX);
+ const adjustment=Math.abs(initial-position)<.28?position-initial:0;
+ snap=null;
+ drag={id:e.pointerId,element:e.currentTarget,previous:Math.round(position),value:x=>clamp(toValue(x)+adjustment)};
+ art.classList.add('pulling');
+ e.currentTarget.setPointerCapture(e.pointerId);
+ e.preventDefault();
+ move(drag.value(e.clientX));
+}
+function endDrag(e,cancelled){
+ if(!drag||drag.id!==e.pointerId)return;
+ const d=drag;
+ drag=null;
+ art.classList.remove('pulling');
+ if(d.element.hasPointerCapture(e.pointerId))d.element.releasePointerCapture(e.pointerId);
+ if(cancelled){move(d.previous);return;}
+ move(d.value(e.clientX));
+ land(position);
+}
+for(const el of [art,scale]){
+ el.addEventListener('pointerdown',startDrag);
+ el.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId)move(drag.value(e.clientX))});
+ el.addEventListener('pointerup',e=>endDrag(e,false));
+ el.addEventListener('pointercancel',e=>endDrag(e,true));
+ el.addEventListener('lostpointercapture',e=>endDrag(e,true));
+}
+range.addEventListener('input',()=>{if(!drag)land(Number(range.value))});
+$('left').onclick=()=>nudge(-1);
+$('right').onclick=()=>nudge(1);
+$('hint').onclick=()=>{showHint=!showHint;caption()};
+function turn(index,reset=false){
+ if(turning||drag||index<0||index>completed||index>3||(!reset&&page===index))return;
+ snap=null;
+ turning=true;
+ const reverse=page>index;
+ const exchange=()=>{if(reset)completed=0;render(index)};
+ const finish=()=>{
+  $('leaf').hidden=true;turning=false;pageTurn=null;
+  (solved()?$('next'):range).focus({preventScroll:true});
+ };
+ if(motion.matches||!$('leaf').animate){
+  exchange();finish();return;
+ }
+ $('leaf').hidden=false;
+ const transform=a=>'perspective(2200px) rotateY('+a+'deg)';
+ const steps=[{transform:transform(0),opacity:0,offset:0},{transform:transform(-7),opacity:1,offset:.12},
+ {transform:transform(-90),opacity:1,offset:.5},{transform:transform(-173),opacity:1,offset:.88},{transform:transform(-180),opacity:0,offset:1}];
+ pageTurn=$('leaf').animate(steps,{duration:680,easing:'ease-in-out',direction:reverse?'reverse':'normal',fill:'none'});
+ swapped=false;
+ const anim=pageTurn;
+ function swap(){
+  if(pageTurn!==anim||swapped)return;
+  if(anim.currentTime>=340){swapped=true;exchange()}
+  else if(!document.hidden)requestAnimationFrame(swap);
+ }
+ anim.onfinish=()=>{if(!swapped){swapped=true;exchange()}finish()};
+ anim.oncancel=finish;
+ anim.swap=swap;
+ requestAnimationFrame(swap);
+}
+$('next').onclick=()=>page===3?turn(0,true):turn(page+1);
+nav.forEach((button,i)=>button.onclick=()=>turn(i));
+const dialog=$('dialog');
+function explain(reset){
+ if(turning||drag||dialog.open)return;
+ words('dialogTitle',reset?'Begin again?':'How to fold');
+ words('dialogBody',reset?'The three marks will come apart and the book will open at the rain tower.':'Drag the red seal across the drawing, or tap a notch on the rule. Match the seal with its brass impression and let go. Use the arrow keys to move one notch at a time. Once the ink meets, press Enter to turn the leaf. The numerals below the book reopen finished plates.');
+ $('cancel').hidden=!reset;
+ words('confirm',reset?'Restart':'Close');
+ dialog.returnValue='';
+ dialog.onclose=()=>{if(reset&&dialog.returnValue==='ok')turn(0,true)};
+ dialog.showModal();
+}
+$('help').onclick=()=>explain(false);
+$('restart').onclick=()=>{if(!turning&&!drag){if(completed)explain(true);else render(0)}};
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||dialog.open||turning||drag)return;
+ if(e.key==='?'||e.key==='h'){e.preventDefault();explain(false);return;}
+ if(!solved()){
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+   e.preventDefault();nudge(e.key==='ArrowRight'||e.key==='ArrowUp'?1:-1);
+  }else if(e.key==='Home'||e.key==='End'){e.preventDefault();land(e.key==='Home'?0:5)}
+ }else if(e.key==='ArrowLeft'&&page>0){e.preventDefault();turn(page-1)}
+ else if(e.key==='ArrowRight'&&page<3){e.preventDefault();turn(page+1)}
+ else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&page<3){e.preventDefault();turn(page+1)}
+});
+function requestFrame(){
+ if(!frame&&!document.hidden)frame=requestAnimationFrame(advance);
+}
+function advance(now){
+ frame=0;
+ if(document.hidden)return;
+ lastStep=oldTime?Math.min(now-oldTime,45):0;oldTime=now;time+=lastStep;
+ if(snap){
+  const f=clamp((time-snap.start)/snap.duration,0,1);
+  const {from,to}=snap;
+  move(f===1?to:from+(to-from)*(1-(1-f)**3));
+  if(f===1){snap=null;settle()}
+ }else if(page<2&&!motion.matches)weather();
+ if(snap||(page<2&&!motion.matches))requestFrame();
+ else oldTime=0;
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){
+  if(frame)cancelAnimationFrame(frame);
+  frame=0;oldTime=0;
+  if(pageTurn)pageTurn.pause();
+  if(drag)endDrag({pointerId:drag.id},true);
+ }else{
+  if(pageTurn){pageTurn.play();pageTurn.swap()}
+  requestFrame();
+ }
+});
+motion.addEventListener('change',()=>{oldTime=0;weather();requestFrame()});
+render(0);
+</script>
+</body>
+</html>

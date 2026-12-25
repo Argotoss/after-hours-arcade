@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket Punch · Signal Yard</title>
+<meta name="description" content="Punch a railway ticket to match the conductor’s pattern in this offline puzzle with endless solvable levels, hints and undo.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#113e34;--paper:#fff1cd;--red:#b63423}
+body{margin:0;background:radial-gradient(ellipse at top,#276554,#0b302b);color:var(--ink);font:16px/1.4 system-ui,sans-serif;min-height:100svh;padding:16px}
+main{max-width:570px;margin:auto}
+nav,header,section,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav,footer{color:var(--paper);font: bold 12px monospace;letter-spacing:1px;padding:8px 0 16px}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+article{background:repeating-linear-gradient(45deg,#97732808 0 1px,transparent 1px 5px),var(--paper);border-radius:16px;box-shadow:0 12px 30px #001c1870;overflow:hidden}
+header,.stub,.play{padding:clamp(14px,4vw,25px)}
+header{border-bottom:4px double}
+small,.line,button,aside{font:bold 13px monospace;letter-spacing:1px;text-transform:uppercase}
+h1{font:bold clamp(30px,8vw,52px)/1 Georgia,serif;letter-spacing:-1.6px;margin:6px 0 0}
+svg{width:32%;max-height:88px}
+p{margin:12px 0 18px;font-size:15px}
+.line{color:var(--red)}
+section{gap:5%;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#board{width:64%}
+button{color:var(--ink);background:transparent;cursor:pointer;touch-action:manipulation;border:1.5px solid;border-radius:6px;min-height:44px}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #ec8b19;outline-offset:2px}
+#board button{position:relative;min-height:0;aspect-ratio:1;padding:0;display:grid;place-items:center;background:#f7e5b9;border-color:#16493b70}
+#board button:before,#goal i:before{content:"";width:57%;aspect-ratio:1;border:1px dashed #14463780;border-radius:50%}
+#board button.on:before,#goal i.on:before{background:var(--ink);border:1px solid var(--ink);box-shadow:inset 1px 3px 4px #00191288,0 2px #fff9e6}
+#board button.hint{background:var(--red);border-color:var(--red)}
+#board button.hint:before{border-color:white}
+#board button:active{transform:scale(.92)}
+aside{width:31%;text-align:center;font-size:clamp(10px,2.7vw,13px)}
+#goal{gap:2px;padding:5%;border:2px solid;margin:8px 0 14px}
+#goal i{display:grid;place-items:center;aspect-ratio:1;background:#183c3012}
+#goal i.on:before{background:var(--red);border-color:var(--red);box-shadow:none}
+#moves{display:block;font: bold 30px Georgia,serif}
+.stub{border-top:2px dashed #194a3a77;position:relative}
+.stub:before,.stub:after{content:"";background:#133e34;width:26px;height:26px;position:absolute;top:-14px;border-radius:50%;left:-13px}
+.stub:after{left:auto;right:-13px}
+.actions{display:flex;gap:7px}
+.actions button{flex:1}
+.actions button:hover:enabled,#board button:hover:not(.hint){background:#17453320}
+#next{background:var(--red);color:white;width:100%;margin-bottom:10px}
+#message{font-weight:650;color:var(--red);margin:14px 0 0;min-height:1.4em}
+footer{letter-spacing:0;font-weight:400;padding-top:16px;line-height:1.6}
+@media(max-width:400px){body{padding:10px}.grid{gap:3px}small,.line,button{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../../index.html">← SIGNAL YARD</a><span>PUZZLE CAR</span></nav>
+<article>
+<header>
+<div><small>Single journey • 1st class</small><h1>Ticket Punch</h1></div>
+<svg viewBox="0 0 178 98" aria-hidden="true" fill="currentColor">
+<path d="M1 88h176v4H1zM10 73h153l13 12H5zM35 64V30h56v34zM28 26h70v7H28zM87 44h59q13 0 13 14v10H87zM129 47l-4-23h18l-4 23zM122 18h24v7h-24zM104 44v-9q7-11 14 0v9z"/>
+<path fill="#fff1cd" d="M43 37h15v17H43zM66 37h15v17H66z"/>
+<path fill="#b63423" d="M21 63h143v6H21zM129 12c-13 0-16-9-33-4S71 8 67 2c16 4 25-4 40-1s22 11 22 11"/>
+<g stroke="#fff1cd" stroke-width="3"><circle cx="49" cy="72" r="15"/><circle cx="86" cy="72" r="15"/><circle cx="134" cy="76" r="11"/><path d="M49 72h37l48 4"/></g>
+</svg>
+</header>
+<div class="play">
+<div class="line"><span id="level"></span><span id="station"></span></div>
+<p>Match the red pattern. Each punch flips its own circle and the ones directly above, below, left and right.</p>
+<section>
+<div class="grid" id="board" role="group" aria-label="Ticket grid"></div>
+<aside>Target<div id="goal" class="grid" role="img"></div>Moves<b id="moves">0</b></aside>
+</section>
+<p id="message" role="status"></p>
+</div>
+<div class="stub">
+<button id="next" hidden>Next ticket →</button>
+<div class="actions"><button id="hint">Hint</button><button id="undo">Undo</button><button id="restart">Restart</button></div>
+</div>
+</article>
+<footer>Arrow keys to move · Space to punch · H hint · U undo · R restart</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), cells=[], dots=[], masks=[];
+let level=1,target,solution,state,historyList,mark;
+const range=Array.from({length:16},(_,i)=>i);
+for(const i of range){
+ const b=document.createElement('button'), d=document.createElement('i');
+ b.setAttribute('aria-label','Row '+(1+(i>>2))+', column '+(1+i%4));
+ b.onclick=()=>punch(i);
+ b.onkeydown=e=>{
+ const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.key];
+ if(!delta)return;
+ e.preventDefault();
+ const j=i+delta;
+ if(cells[j]&&(Math.abs(delta)==4||(i>>2)==(j>>2)))cells[j].focus();
+ };
+ cells.push(b);dots.push(d);$('board').append(b);$('goal').append(d);
+ masks.push(range.reduce((m,j)=>Math.abs(i%4-j%4)+Math.abs((i>>2)-(j>>2))<=1?m|(1<<j):m,0));
+}
+function draw(note=''){
+ const win=state===target;
+ cells.forEach((b,i)=>{
+ const on=!!(state&(1<<i));
+ b.className=(on?'on ':'')+(mark===i?'hint':'');
+ b.setAttribute('aria-pressed',String(on));
+ dots[i].className=target&(1<<i)?'on':'';
+ });
+ $('moves').textContent=historyList.length;
+ $('message').textContent=win?'Ticket valid! All aboard.':note||'Punch the large ticket to begin.';
+ $('next').hidden=!win;
+ $('hint').disabled=win;
+ $('undo').disabled=$('restart').disabled=!historyList.length;
+ if(win)$('next').focus();
+}
+function punch(i){
+ if(state===target)return;
+ state^=masks[i];historyList.push(i);mark=-1;
+ draw('Keep going. Match every circle.');
+}
+function reset(){state=0;historyList=[];mark=-1;draw()}
+function start(){
+ let prev=target;
+ do{
+ const bag=range.slice();solution=target=0;
+ for(let k=0;k<Math.min(7,2+Math.floor(level/2));k++){
+ const i=bag.splice(Math.floor(Math.random()*bag.length),1)[0];
+ solution|=1<<i;target^=masks[i];
+ }
+ }while(!target||target===prev);
+ $('level').textContent='Ticket № '+String(level).padStart(3,'0');
+ $('station').textContent=['Pine Halt','Mill Crossing','Copper Hill','Harbor End','North Junction'][(level-1)%5];
+ $('goal').setAttribute('aria-label','Target circles at '+range.filter(i=>target&(1<<i)).map(i=>'row '+(1+(i>>2))+' column '+(1+i%4)).join(', '));
+ reset();
+}
+$('hint').onclick=()=>{
+ const remaining=historyList.reduce((m,i)=>m^(1<<i),solution);
+ mark=range.find(i=>remaining&(1<<i));
+ draw('Try row '+(1+(mark>>2))+', column '+(1+mark%4)+'.');
+ cells[mark].focus();
+};
+$('undo').onclick=()=>{state^=masks[historyList.pop()];mark=-1;draw('Last punch undone.')};
+$('restart').onclick=reset;
+$('next').onclick=()=>{level++;start();cells[0].focus()};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ const id={h:'hint',u:'undo',r:'restart'}[e.key.toLowerCase()];
+ if(id)$(id).click();
+});
+start();
+</script>
+</body>
+</html>

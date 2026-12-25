@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fog Signals · Nautical Memory Game</title>
+<meta name="description" content="Watch four nautical flags flash through the fog, then repeat each growing sequence to raise your score in this visual memory game.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#23465a,#081924 75%);color:#fff3d4;font:16px Georgia,serif;min-height:100vh;text-align:center;padding:24px 16px}main{max-width:510px;margin:auto}header,.stats{display:flex;justify-content:space-between;align-items:center}header,a,.stats,button{font:bold 12px system-ui;letter-spacing:2px;text-transform:uppercase;color:#dfbd7b}a{text-decoration:none}a:hover{text-decoration:underline}h1{font-size:clamp(43px,10vw,68px);font-weight:normal;margin:24px 0 6px;letter-spacing:-2px}p{color:#c4d2d6;margin:0 0 22px;line-height:1.55}.stats{border-block:1px solid #af945655;padding:13px 4px}b{color:#fff3d4;font-size:18px;display:block;margin-top:3px}section{display:grid;grid-template-columns:1fr 1fr;gap:12px}button{cursor:pointer;border:1px solid #b99658;border-radius:8px;background:#102936;touch-action:manipulation;box-shadow:0 4px #050f17;position:relative}section button{padding:10px 0;color:#e3c891;background:linear-gradient(150deg,#244558,#102331);overflow:hidden}button:focus-visible{outline:3px solid white;outline-offset:3px}svg{display:block;width:100%;height:auto;max-height:142px;filter:brightness(.77) drop-shadow(2px 6px 3px #0006)}button.lit{background:#ffdf92;color:#172734;box-shadow:0 0 24px #ffd77788;transform:translateY(3px)}.lit svg{filter:brightness(1.3)}button:disabled{cursor:default}h2{font-size:21px;font-weight:normal;margin:18px 0}#go{background:linear-gradient(#fadd9c,#bf9252);color:#112837;padding:15px 25px;margin:22px 0 14px;min-width:210px}#go:disabled{opacity:.55}small{display:block;color:#a6bac3;font:13px system-ui}
+</style></head>
+<body><main>
+<header><a href="../../index.html">← Home</a><span>⚓ &nbsp; Signal deck</span></header>
+<h1>Fog Signals</h1>
+<p>Watch the flags flash, then tap them in order.<br>Each round adds one signal.</p>
+<div class="stats"><div>Level<b id="level">1</b></div><div>Score<b id="score">0</b></div><div>Best<b id="best">0</b></div></div>
+<h2 role="status" id="msg">Ready on deck</h2>
+<section aria-label="Signal flags"></section>
+<button id="go">Start game</button>
+<small>Tap a flag or use keys 1 – 4</small>
+</main>
+<script>
+const $=id=>document.getElementById(id),go=$('go'),deck=document.querySelector('section');
+const flags=[
+['Cross','#e45246','M80 17h20v80H80zM33 47h114v20H33z'],
+['Diamond','#2079cd','M90 21l50 36-50 36-50-36z'],
+['Stripe','#f7bd33','M33 17h28l86 59v21h-28L33 38z'],
+['Circle','#199b83','M90 30a27 27 0 1 0 .1 0']
+];
+const pads=flags.map(([name,color,path],i)=>{
+let p=document.createElement('button');
+p.innerHTML='<svg aria-hidden="true" viewBox="0 0 180 114"><path stroke="#b89960" stroke-width="4" d="M30 11v96"/><circle cx="30" cy="10" r="5" fill="#ffda91"/><path fill="'+color+'" d="M33 17h114v80H33z"/><path fill="'+(i===2?'#172e46':'#fff6df')+'" d="'+path+'"/><path fill="#071c3133" d="M33 17h9v80h-9zM66 17l15 80H66zM118 17l-9 80h9z"/><path fill="none" stroke="#fff9" stroke-dasharray="3 3" d="M37 20h106v74H37z"/></svg>'+(i+1)+' · '+name;
+deck.append(p);p.disabled=true;p.onclick=()=>pick(i);return p
+});
+let seq=[],pos,points,record=0;
+try{record=Number(localStorage.fogBest)||0}catch{}
+$('best').textContent=record;
+const pause=t=>new Promise(r=>setTimeout(r,t)),say=s=>$('msg').textContent=s;
+function enable(on){pads.forEach(p=>p.disabled=!on)}
+async function flash(i,t){let p=pads[i];clearTimeout(p.timer);p.classList.add('lit');p.timer=setTimeout(()=>p.classList.remove('lit'),t);await pause(t)}
+async function round(){
+pos=0;seq.push(Math.floor(Math.random()*4));$('level').textContent=seq.length;
+say('Watch the flags');await pause(650);
+for(let i of seq){await flash(i,Math.max(300,600-seq.length*22));await pause(190)}
+say('Your turn · 0 / '+seq.length);enable(true)
+}
+function pick(i){
+if(pads[i].disabled)return;
+flash(i,175);
+if(i!==seq[pos]){
+enable(false);say('Missed! Expected '+flags[seq[pos]][0].toLowerCase());
+go.textContent='Play again';go.disabled=false;return
+}
+pos++;points+=10;$('score').textContent=points;
+if(points>record){$('best').textContent=record=points;try{localStorage.fogBest=record}catch{}}
+if(pos===seq.length){enable(false);say('Signal received!');setTimeout(round,850)}
+else say('Your turn · '+pos+' / '+seq.length)
+}
+go.onclick=()=>{go.disabled=true;go.textContent='In progress';seq=[];$('score').textContent=points=0;round()};
+document.addEventListener('keydown',e=>{if(!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&/^[1-4]$/.test(e.key))pick(+e.key-1)})
+</script></body></html>

@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Sound of Pockets · Merrow Basin Lost Property</title>
+<meta name="description" content="Run a tram hall lost-property counter in 2087. Turn, shake, weigh and scan six sealed finds to reunite them with their owners.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#172e30;--cream:#fff2d6;--yellow:#ffbd55;--line:#ffffff2e}
+body{margin:0;color:var(--cream);background:#102527;font:16px/1.4 'Avenir Next','Segoe UI',system-ui,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 45% 48%,#44696366,transparent 71%),repeating-linear-gradient(90deg,transparent 0 124px,#071d1e40 125px,#ffffff05 127px);z-index:-1}
+button{color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation;transition:background .16s,box-shadow .16s,transform .16s}
+button:disabled{cursor:default}
+button:focus-visible,#stage:focus-visible{outline:3px solid #ff9736;outline-offset:3px;z-index:5}
+button:active:not(:disabled){transform:translateY(2px)}
+button svg, .brand svg,.label svg{width:20px;height:20px;vertical-align:middle;flex-shrink:0}
+svg{display:block;overflow:visible}
+.wrap{width:min(1150px,94%);margin:auto}
+header{position:relative;isolation:isolate}
+#hall{position:absolute;inset:0 0 -105px;overflow:hidden;z-index:-1;background:#112729}
+#hall svg{position:absolute;right:0;top:0;width:max(100%,1170px);height:100%}
+#hall:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#112729 0%,transparent 42%),linear-gradient(90deg,#0d2528 4%,#0d2528ed 25%,#0d252875 47%,transparent 72%)}
+nav,.row,.brand,.headActions,.label,footer,.flex{display:flex;align-items:center}
+nav,.row,footer{justify-content:space-between}
+nav{padding-top:20px}
+.brand,.micro,.label, .key, .badge, .serial{font:700 11px/1.3 'SFMono-Regular',Consolas,'Courier New',monospace;text-transform:uppercase;letter-spacing:1.55px}
+.brand{gap:10px}
+.brand svg{height:32px;width:32px;color:var(--yellow)}
+.brand i{font-style:normal;color:var(--yellow)}
+.headActions{gap:7px}
+.headActions button{height:36px;border-radius:20px;border:1px solid #ffffff50;background:#10292de8;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 13px;font-size:13px;font-weight:600;box-shadow:0 2px 6px #0001}
+.headActions button:last-child{padding:0;width:36px}
+.headActions button:hover{background:#275051}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif}
+h1{font-size:clamp(42px,4.9vw,70px);font-weight:500;line-height:1.04;letter-spacing:-.043em;margin:19px 0 8px;text-shadow:0 3px 20px #0e2224}
+h1 em{color:#ffcb78;font-weight:400}
+.intro{font-size:16px;line-height:1.5;color:#f1e7d4;text-shadow:0 1px 5px #071615;padding-bottom:24px}
+main{display:grid;grid-template-columns:1.44fr 1fr;gap:20px;align-items:stretch}
+.device{padding:15px 17px 19px;border-radius:24px;background:linear-gradient(163deg,#507775,#355753 45%,#294c49);border:1px solid #78958a;box-shadow:0 7px 0 #142e2e,0 8px 0 #335451,0 16px 36px #071416ac,inset 0 2px #c9d6c93b,inset 0 -3px #162c2e6e;display:flex;flex-direction:column;min-width:0}
+.plate{padding:1px 3px 13px;gap:8px}
+.label{gap:9px;color:#edebd2;letter-spacing:1.4px}
+.screw{display:inline-block;width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,#d9c79e,#948264 43%,#4a493b 45% 56%,#d1ba8c 60%,#88775b);box-shadow:0 -1px 2px #072627,0 1px #ffffff57}
+.dots{display:flex;gap:6px;align-items:center}
+.dots b{width:9px;height:9px;background:#1a3938;border-radius:50%;box-shadow:0 1px 1px #ffffff52,inset 0 1px #0113}
+.dots b.now{background:#ffbf59;box-shadow:0 0 9px #ffa22d8c}
+.dots b.done{background:#9df2c3}
+#stage{isolation:isolate;position:relative;background:radial-gradient(ellipse at 49% 35%,#427170,#214e50 60%,#153838);border:3px solid #132e2d;border-radius:15px;box-shadow:0 1px 1px #9fb6a4,inset 0 3px 18px #01181b88;overflow:hidden;flex:1;min-height:clamp(290px,36vh,405px);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage:active{cursor:grabbing}
+#stage:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 23px,#e6fff209 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,#e6fff209 23px 24px)}
+#display{position:absolute;inset:0;width:100%;height:100%}
+#display svg{width:100%;height:100%}
+.badge,.serial{position:absolute;top:14px;left:15px;color:#bfdbce;letter-spacing:1px}
+.badge{top:auto;bottom:15px;color:#f9ecd4;background:#123333d9;border:1px solid #94b5a15e;border-radius:6px;padding:6px 9px;font-size:11px}
+#drag{position:absolute;right:15px;bottom:18px;font-size:12px;color:#d0dfcf;display:flex;align-items:center;gap:6px}
+#drag svg{width:19px;height:19px}
+#reading{border:3px solid #173535;border-radius:10px;margin:12px 0 13px;background:repeating-linear-gradient(0deg,#162d2a05 0 1px,transparent 1px 3px),#c2d7ad;box-shadow:inset 0 2px 5px #30492c68,0 1px #b0b99d88;color:#183932;display:flex;align-items:center;gap:15px;padding:11px 15px;min-height:67px}
+#reading .micro{font-size:10px;letter-spacing:1.6px;color:#355643;margin-bottom:3px}
+#reading p{font-size:15px;font-weight:650;line-height:1.32}
+#signal{width:84px;flex-shrink:0;border-left:1px solid #28473351;padding-left:13px;margin-left:auto}
+#signal svg{width:100%;height:41px}
+#tools{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tool{position:relative;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;background:linear-gradient(#f9eed6,#dccfb3);color:#183538;border-radius:10px;box-shadow:0 4px #9d8b6d,0 6px 3px #051e22bd,inset 0 2px #fff9;border:1px solid #fff9;min-height:86px;padding:8px 2px}
+.tool svg{width:28px;height:28px;margin-bottom:1px}
+.tool b{font-size:15px}
+.tool small{font-size:11px;line-height:1.2;font-weight:600;color:#47605a}
+.tool.active{background:linear-gradient(#ffd68b,#f3b348);box-shadow:0 3px #b2712a,0 5px 3px #051e22bd,inset 0 2px #fff6;border-color:#ffc878}
+.tool:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.05)}
+.tool .key{position:absolute;top:8px;left:9px;opacity:.65;font-size:10px}
+.light{position:absolute;right:9px;top:9px;width:7px;height:7px;box-shadow:inset 0 1px 2px #142c2680,0 1px #fffa;border-radius:50%;background:#a99f87}
+.seen .light{background:#148365}
+.paper{position:relative;isolation:isolate;padding:21px 20px 19px;background:repeating-linear-gradient(0deg,#9967230b 0 1px,transparent 1px 4px),linear-gradient(120deg,#f7eacb,#e2cfab);border:1px solid #f7e3bb;border-radius:14px;color:var(--ink);box-shadow:0 3px #b19d76,0 5px #e4cea3,0 7px #9f8c64,0 15px 30px #030e106e;display:flex;flex-direction:column}
+.paperhead{margin-bottom:13px;border-bottom:1px solid #715e3f54;padding:0 0 11px}
+.paper h2{font-size:31px;line-height:1.1;letter-spacing:-1px}
+#hint{display:flex;align-items:center;gap:5px;font-weight:650;font-size:14px;color:#694819;padding:6px 10px;border:1px solid #98774682;border-radius:18px}
+#hint:hover{background:#fff0d3}
+#slips{display:grid;grid-template-rows:repeat(3,1fr);flex:1;gap:11px}
+.ticket{position:relative;text-align:left;background:#fff7e2;display:grid;grid-template-columns:66px 1fr 22px;gap:13px;align-items:center;padding:13px 15px 13px 12px;border-radius:8px;border:1px solid #cbb993;box-shadow:0 2px 3px #62593824}
+.ticket:before,.ticket:after{content:"";position:absolute;top:-1px;left:84px;height:6px;width:12px;border-radius:0 0 10px 10px;background:#ecdcbb;box-shadow:0 1px 1px #ae996c73}
+.ticket:after{top:auto;bottom:-1px;transform:rotate(180deg)}
+.ticket:hover:not(:disabled){background:#fffcf2;box-shadow:0 3px 6px #62593831;transform:translateY(-1px)}
+.ticket[aria-pressed=true]{background:#fff6d8;border-color:#17645c;box-shadow:inset 0 0 0 2px #17645c}
+.ticket[aria-pressed=true] .radio{background:#17645c;box-shadow:inset 0 0 0 4px #fffbeb;border-color:#17645c}
+.ticket:disabled{opacity:.55}
+.ticket .portrait{width:100%;height:auto}
+.ticket .copy{display:block;border-left:1px dashed #aa916d8f;padding-left:14px;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.copy strong{font-size:17px;font-weight:750;line-height:1.25}
+.copy span{display:block;font:15px/1.38 Georgia,serif;color:#3b4240;margin-top:5px}
+.radio{border-radius:50%;display:block;border:1.6px solid #978e75;width:20px;height:20px;justify-self:end;position:relative}
+@media(min-width:851px){.radio:after{position:absolute;inset:0;text-align:center;font:600 10px/17px monospace;color:#74664c}#claim0 .radio:after{content:"A"}#claim1 .radio:after{content:"B"}#claim2 .radio:after{content:"C"}.ticket[aria-pressed=true] .radio:after{visibility:hidden}}
+.primary{border-radius:9px;padding:14px 19px;display:flex;align-items:center;justify-content:center;background:#165951;box-shadow:0 3px #0a3936;color:#fff4d7;font-weight:700;gap:12px;min-height:51px;width:100%}
+.primary:hover:not(:disabled){background:#207065}
+.primary:disabled{background:#cbbd9e;color:#625b48;box-shadow:0 2px #aa9b7a}
+#give{margin-top:16px}
+#feedback{font-size:14px;color:#852d1f;font-weight:650;margin-top:12px}
+#feedback:empty{display:none}
+footer{padding:24px 2px;color:#a6c1b7;gap:12px}
+footer .micro{font-size:10px}
+footer span:last-child{font-size:12px}
+#ending{flex:1;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:15px 10px;gap:17px}
+#ending .portrait{width:104px}
+#ending h2{font-size:35px}
+#ending p{max-width:330px;font:italic 20px/1.5 Georgia,serif}
+.stamp{padding:7px 12px;color:#146855;border:3px double;border-radius:7px;transform:rotate(-5deg);font:800 15px/1.15 monospace;letter-spacing:3px;text-transform:uppercase}
+[hidden]{display:none!important}
+dialog{color:var(--ink);background:#fff1d2;width:min(420px,90%);border:0;border-radius:16px;padding:25px;box-shadow:0 16px 90px #0007}
+dialog::backdrop{background:#031419b8;backdrop-filter:blur(4px)}
+dialog h2{font-size:31px;letter-spacing:-1px;margin-bottom:15px}
+dialog p{margin:12px 0;line-height:1.5}
+dialog .row{gap:16px;margin-top:22px}
+#cancel{font-weight:650;padding:12px}
+#grain{position:fixed;inset:0;width:100%;height:100%;opacity:.045;mix-blend-mode:overlay;pointer-events:none;z-index:8}
+.spin{animation:spin .5s ease-out;transform-origin:320px 169px}
+.shake{animation:shake .67s ease-in-out}
+.weigh{animation:weigh .5s ease-out}
+.pop{animation:pop .42s ease-out;transform-origin:center}
+@keyframes spin{0%{transform:rotate(-24deg) scale(.96)}55%{transform:rotate(4deg) scale(1.03)}}
+@keyframes shake{15%,45%,75%{transform:translateX(-22px) rotate(-5deg);transform-origin:center}30%,60%,90%{transform:translateX(22px) rotate(5deg);transform-origin:center}}
+@keyframes weigh{0%{transform:translateY(-14px)}40%{transform:translateY(8px)}75%{transform:translateY(-3px)}}
+@keyframes pop{0%{opacity:0;transform:scale(.75)}65%{transform:scale(1.04)}}
+.paused *{animation-play-state:paused!important}
+@media(min-width:1550px){.wrap{width:min(1270px,90%)}.ticket .copy span{font-size:17px}}
+@media(max-height:810px) and (min-width:901px){nav{padding-top:12px}h1{font-size:50px;margin:10px 0 5px}.intro{padding-bottom:16px;font-size:15px}#stage{min-height:250px}.tool{min-height:76px;padding:6px 2px}.tool svg{width:24px;height:24px}.paper{padding:16px}.ticket{padding:10px 12px}.copy span{font-size:14px}.paperhead{padding-bottom:8px;margin-bottom:10px}#reading{margin:10px 0;min-height:61px;padding:8px 13px}footer{padding-top:18px}}
+@media(max-width:1050px){main{grid-template-columns:1.25fr 1fr;gap:14px}.device{padding:13px 12px 16px}.paper{padding:17px 14px}.ticket{grid-template-columns:54px 1fr 17px;gap:9px;padding:12px 10px}.ticket:before,.ticket:after{left:67px}.ticket .copy{padding-left:11px}.radio{height:17px;width:17px}.copy span{font-size:14px}.tool small{font-size:10px}#tools{gap:7px}.intro{max-width:500px}#hall svg{right:-70px}}
+@media(max-width:850px){.wrap{width:min(94%,640px)}main{grid-template-columns:1fr;gap:23px}#hall svg{right:-180px}#hall:after{background:linear-gradient(0deg,#112729 0%,#10292bd6 33%,#10292b38 80%),linear-gradient(90deg,#0d2528e8 0%,transparent 90%)}.intro{padding-bottom:17px}h1{margin-top:30px;font-size:clamp(34px,8.5vw,54px)}#stage{min-height:0;aspect-ratio:1.94;flex:auto}.ticket{grid-template-columns:62px 1fr 20px}.ticket:before,.ticket:after{left:75px}.copy span{font-size:16px}.paper{padding:19px}.tool small{font-size:11px}footer span:last-child{display:none}}
+@media(max-width:560px){nav{padding-top:13px}.brand{font-size:10px;letter-spacing:1px;gap:7px}.brand svg{height:26px;width:26px}.brand i{display:none}.brand span{max-width:124px}.headActions button{width:34px!important;height:34px;padding:0}.headActions span{display:none}#hall svg{right:-200px;top:-12px;width:940px}h1{margin-top:32px}.intro{font-size:14px;max-width:350px}.plate{padding-bottom:9px}.label{font-size:10px}.device{border-radius:17px;padding:10px 9px 14px}#stage{aspect-ratio:1.68}.serial{top:9px;left:9px;font-size:9px}.badge{bottom:8px;left:9px;font-size:9px;padding:4px 6px}#drag{right:9px;bottom:9px;font-size:10px}#reading{padding:8px 10px;gap:8px;margin:9px 0 10px;min-height:65px}#reading p{font-size:13px}#signal{width:58px;padding-left:8px}.tool .key{display:none}.tool b{font-size:13px}.tool small{font-size:10px}.tool{min-height:78px}.tool svg{width:23px;height:23px}.light{right:5px;top:5px}.paper{padding:15px 11px}.ticket{grid-template-columns:52px 1fr 16px;padding:12px 10px 12px 7px}.ticket:before,.ticket:after{left:63px}.copy span{font-size:14px}.paper h2{font-size:28px}.copy strong{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<header><div id="hall" aria-hidden="true"></div>
+<div class="wrap"><nav><div class="brand"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="18" cy="18" r="16"/><path d="M4 23 12 11 18 21 24 11 32 23M5 26H31M13 7H23"/></svg><span>Merrow Basin <i> / </i> Tram Hall · 2087</span></div>
+<div class="headActions"><button id="sound" aria-label="Enable sound" aria-pressed="false"></button><button id="help" aria-label="How to play"></button><button id="reset" aria-label="Restart shift" title="Restart shift"></button></div></nav>
+<h1>The Sound of <em>Pockets</em></h1>
+<p class="intro">Inspect each sealed find. Match the clues to a claim slip.</p></div></header>
+<main class="wrap">
+<section class="device" aria-label="Inspection bench">
+<div class="row plate"><span class="screw"></span><span id="counter" class="label"></span><div class="dots" id="progress" aria-hidden="true"></div><span class="screw"></span></div>
+<div id="stage" role="button" aria-label="Turn item" tabindex="0"><div id="display" aria-hidden="true"></div><span class="serial" id="serial"></span><span class="badge" id="item"></span><span id="drag"></span></div>
+<div id="reading" role="status" aria-atomic="true"><div><div class="micro" id="mode"></div><p id="readout"></p></div><div id="signal" aria-hidden="true"></div></div>
+<div id="tools" aria-label="Inspection tools"></div></section>
+<section class="paper" aria-label="Claim slips"><div class="row paperhead"><h2>Claim slips</h2><button id="hint"></button></div><div id="slips"></div><div id="feedback" role="status"></div><button id="give" class="primary" disabled>Return item</button><div id="ending" hidden></div></section>
+</main>
+<footer class="wrap"><span class="micro">Lost property office &nbsp; / &nbsp; Counter 04</span><span>1–4 &nbsp; Tools &nbsp; · &nbsp; A–C &nbsp; Slips &nbsp; · &nbsp; H &nbsp; Hint</span></footer>
+<dialog id="dialog" aria-labelledby="modalTitle"><h2 id="modalTitle"></h2><div id="message"></div><div class="row"><button id="cancel" hidden>Cancel</button><button id="okay" class="primary">Got it</button></div></dialog>
+<svg id="grain" aria-hidden="true"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#noise)"/></svg>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const iconPaths={
+sound:'M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8 M19 5q7 7 0 14',
+mute:'M3 9h4l5-4v14l-5-4H3z M16 9l6 6m0-6-6 6',
+help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2.2 M12 17v.2',
+reset:'M4 5v6h6 M4 11a8.3 8.3 0 1 1 2 7',
+hint:'M9 17c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8z M10 21h4',
+arrow:'M3 12h17m-7-7 7 7-7 7',
+drag:'M2 12h20m-5-5 5 5-5 5M7 7l-5 5 5 5',
+Turn:'M5 9V4l-3 3m3-3 3 3M5 4c10-4 19 6 14 14m0-4v5l-3-3m3 3 3-3 M19 19C9 25 0 16 4 10',
+Shake:'M5 6l10-3 4 15-10 3z M2 9v6m20-6v6M9 9l4-1',
+Weigh:'M4 10h16l2 11H2zM3 3q9 7 18 0M12 7v3 M9 17a3 3 0 0 1 6 0zM12 17l2-3',
+Scope:'M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M2 12h20M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0'};
+const icon=k=>'<svg aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+iconPaths[k]+'"/></svg>';
+const gradient=(id,colors,v=false)=>'<linearGradient id="'+id+'" '+(v?'x2="0" y2="1"':'')+'>'+colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>';
+
+$('hall').innerHTML=`<svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+<defs>${gradient('sky',['#e38558','#f8bd73','#ffe0a2','#df8963'],true)}${gradient('red',['#ee7245','#a33830','#651f24'],true)}</defs>
+<rect width="1440" height="320" fill="url(#sky)"/>
+<circle cx="887" cy="111" r="52" fill="#ffdd91"/><circle cx="887" cy="111" r="42" fill="#fff0b7"/>
+<path fill="#fce2a29c" d="M578 88h119l54-12 120 5-59 8H598m369-21 75-8 181 12-174 1zM810 112l87-7 44 5-67 4Z"/>
+<path fill="#d78a64" d="M420 194 700 87 767 114 810 95 965 143 1150 65 1240 115 1310 90 1440 132V320H400Z"/>
+${rep(45,i=>`<path fill="#9d6657" opacity=".8" d="M${563+20*i} 198v-${45+17*Math.sin(i)+i*13%36}h${15+i%3*3}v93Z"/>`)}
+<path d="M747 183v-63h6V84l5-25 5 25v36h6v63m247 0V64h10v-8h14v8h6v119" fill="#8a5e50"/>
+<g fill="#4a5250">${rep(28,i=>`<path d="M${612+i*33} 224v-${55+i*23%42}h26v94Z"/>`)}</g>
+<g fill="#2c4240"><path d="M0 0h590l161 226h-61zM0 246h1440v74H0zM0 0h1440v11H0z"/>
+${rep(6,i=>`<path fill="none" stroke="#483e39" stroke-width="3" d="M${546+i*170} 0l${85-i*20} 176"/>`)}
+<path d="M544 0h267Q675 29 651 225h-20Q642 42 752 0Zm632 0h-114q206 38 216 234h22Q1296 63 1176 0Z"/>
+<path d="M690 230Q718-37 925 -6M1098-7q154 61 153 240M520 58h920M595 33h845" stroke="#344344" fill="none" stroke-width="5"/>
+<path d="M670 100Q1082 40 1440 56M626 92Q879 61 1440 93" stroke="#2d3939" fill="none" stroke-width="2"/>
+<path fill="#152e31" d="M0 0h684L533 244H0zM1440 0H1203q123 55 138 185v119h99z"/>
+<g stroke="#203737" stroke-width="3" fill="none"><path d="m952 117 45-36-40-16h67l-27 16 53 35M978 71h39"/></g>
+<g transform="translate(0 3)"><path d="M793 230v-84q1-34 40-37l278-13q36 0 47 35l8 89Z" fill="#233838"/>
+<path d="M797 221v-78q0-24 34-28l279-13q32-1 44 33l8 86Z" fill="#e7ad6c"/>
+<path d="M797 182l282-15 80 7 6 52-368 5Z" fill="url(#red)"/>
+${rep(8,i=>`<rect x="${806+i*32}" y="${130-i*1.35}" width="26" height="${43+i*.8}" rx="5" fill="#223f40"/><path fill="#42605a" d="M${808+i*32} ${132-i*1.35}h21l-21 29Z"/>`)}
+<path d="M1065 174v-49q0-11 12-11l43-1q19 0 25 21l8 40Z" fill="#18383a"/>
+<path d="M1069 123q0-5 8-5h22l-30 47ZM1116 118l14 2 12 14-22 34h-15Z" fill="#51726a"/>
+<path stroke="#deab67" stroke-width="4" d="M1103 114v58m-306 15 277-12 87 5"/>
+<rect x="1083" y="99" width="48" height="15" rx="4" fill="#1b3435"/><text x="1107" y="110" text-anchor="middle" fill="#ffdf91" font-size="12" font-family="monospace" font-weight="bold">07</text>
+<circle cx="1079" cy="194" r="8" fill="#ffdd88"/><circle cx="1140" cy="194" r="8" fill="#ffdd88"/><path d="M797 208l270-7 94 6" stroke="#612328" stroke-width="5"/></g>
+<g fill="#10292b"><path d="M712-1h68Q581 54 611 276h-48Q570 70 712-1Zm659 0h-85q57 72 46 246h50Z"/>
+${rep(3,i=>`<g transform="translate(${[720,1204,1305][i]} ${[64,83,60][i]})"><path d="M0-94V0m-16 7Q0-17 16 7Z" stroke="#152c2c" stroke-width="3"/><ellipse cy="9" rx="12" ry="3" fill="#ffe499"/></g>`)}
+<path d="M1363 65h-87v12h87m-49-2v33h-4V75"/><circle cx="1312" cy="126" r="36"/><circle cx="1312" cy="126" r="29" fill="#ffd28b"/>
+${rep(12,i=>`<path transform="rotate(${30*i} 1312 126)" d="M1312 100v5" stroke="#283832" stroke-width="2"/>`)}
+<path d="m1298 133 14-7 7-19" fill="none" stroke="#263333" stroke-width="3"/>
+<path d="M0 218h1440v102H0z"/></g></g></svg>`;
+const marks={sun:'M0-9a9 9 0 1 1 0 18 9 9 0 1 1 0-18M0-14v-5M0 14v5M14 0h5M-14 0h-5M-10-10l-4-4M10 10l4 4M10-10l4-4M-10 10l-4 4',
+moon:'M6-17A18 18 0 1 0 17 10Q-7 9 6-17Z',
+wave:'M-19-7q5-7 10 0t10 0 10 0 10 0M-19 2q5-7 10 0t10 0 10 0 10 0M-19 11q5-7 10 0t10 0 10 0 10 0',
+peak:'M-20 13-6-12 1-3 8-16 22 13ZM-11-3l6 4 5-4 6 4 7-5',
+star:'M0-19 6-6 20-5 10 5 13 19 0 12-13 19-10 5-20-5-6-6Z',
+leaf:'M-13 12Q-24-11 15-17 21 17-13 12L9-10M-13 12l-5 6'};
+const objectPaths={
+keys:'M-29-42a16 16 0 1 1-.1 32A16 16 0 0 1-29-42ZM-34-30a5 5 0 1 0 10 0 5 5 0 0 0-10 0ZM-35-10h11v27h10v10h-10v7h7v8h-18ZM18-33a15 15 0 1 1-.1 30A15 15 0 0 1 18-33ZM13-22a5 5 0 1 0 10 0 5 5 0 0 0-10 0ZM13-3h10v26h12v10h-5v7H13Z',
+watch:'M-11-42h22v12h-22ZM-11 30h22v12h-22ZM0-28a28 28 0 1 1 0 56 28 28 0 1 1 0-56ZM0-21a21 21 0 1 0 0 42 21 21 0 1 0 0-42ZM-2-16h4V-1l12 6-2 4L-2 2Z',
+glasses:'M-46-10h92v10h-4q-3 27-23 23Q3 19 2-1h-4q-1 21-19 24Q-40 23-42 0h-4ZM-36-4q0 21 14 21T-8-4ZM8-4q0 21 14 21T36-4ZM-45-11l10-25q4-8 13-4l-1 5q-5-2-7 2l-8 22ZM45-11 35-36q-4-8-13-4l1 5q5-2 7 2l8 22Z',
+camera:'M-43-21h17l6-12h29l8 12h26v50h-86ZM0-15a19 19 0 1 0 0 38 19 19 0 0 0 0-38ZM0-8a12 12 0 1 1-.1 24A12 12 0 0 1 0-8ZM25-13h11v7H25Z',
+bell:'M-8-29a9 9 0 1 1 16 0Q28-24 27 4L38 20h-76L-27 4Q-28-24-8-29ZM-10 26q10 21 20 0Z',
+scissors:'M-4 6-28-43Q-9-35 3-10l21-33Q30-30 8 4l12 6a17 17 0 1 1-15 8L0 13l-6 6a17 17 0 1 1-15-9ZM-22 17a10 10 0 1 0 .1 20A10 10 0 0 0-22 17ZM21 17a10 10 0 1 0 .1 20A10 10 0 0 0 21 17Z'};
+const cases=[
+['Citrus tin','sun','wave','Two clinks','Soft rustle','312 g','480 g','keys','watch',
+['Mira Vale','Sun stamp, just over 300 grams. My two keys clink together.','The greenhouse opens at dawn. My seedlings and I thank you.'],
+['Ivo Reed','Waves on the seal, about 480 grams. Two keys rattling loose.','I can open the boathouse for the morning crew.'],
+['Tess Lin','A sun on the seal. About 310 grams, with my watch wrapped in tissue.','It still keeps island time. I like remembering the difference.']],
+['Night satchel','moon','peak','Soft rustle','Low thump','640 g','940 g','glasses','camera',
+['Oren Moss','A moon tag. My glasses are in crinkly paper. It weighs about 640 grams.','Now I can read the names on the departures board again.'],
+['Nia Keel','The mountain tag, nearly a kilo. Paper wrapped around my glasses.','I promised to read one more chapter on the ride home.'],
+['Sol Hart','Moon tag, about 640 grams. My old camera bumps against the side.','There’s one frame left for the last tram of the night.']],
+['Kingfisher tin','wave','star','Bright ring','Two clinks','225 g','375 g','bell','keys',
+['Pip Ash','A wave seal. A little over 220 grams. My bicycle bell still rings.','Now the ducks will hear me coming across the bridge.'],
+['Uma Gale','A star seal, about 375 grams. Listen for the ring of a little bell.','I thought I’d lost the sound of our old front door.'],
+['Ren Park','Waves on the seal, about 225 grams. Two loose keys that clink.','One for the shop and one for the music cabinet.']],
+['Velvet purse','leaf','sun','Steady tick','Dry click','185 g','260 g','watch','scissors',
+['Kit West','A leaf on the tag and about 185 grams. It’s my ticking watch.','Six minutes fast, just how I like it. I never miss the tram.'],
+['Luz Bay','A sun tag, around 260 grams. You’ll hear my little watch ticking.','It’s been ticking all the way from the far shore.'],
+['Fia Moss','A leaf tag, about 185 grams. My sewing scissors click shut.','The last buttonhole on a wedding coat is waiting for these.']],
+['Summit tin','peak','moon','Dry click','Soft rustle','415 g','590 g','scissors','glasses',
+['Ari Bloom','A mountain seal. About 415 grams. My folding scissors click shut.','The paper lanterns will be ready by nightfall after all.'],
+['Jin Rook','Moon stamp. Just under 600 grams. My shears make a short click.','The little theatre needs a new curtain by tomorrow.'],
+['Ena Finch','Mountain stamp, about 415 grams. My spectacles are in tissue paper.','I can see the fine markings on the old routes again.']],
+['Marigold bag','star','leaf','Low thump','Bright ring','830 g','710 g','camera','bell',
+['Bo Lake','Star tag. About 830 grams. My camera lands with a dull thud.','I was halfway through a portrait of every driver on this line.'],
+['Ada Quill','A leaf on the tag. Close to 710 grams. My heavy camera thumps inside.','There’s a photograph of the basin before the water rose.'],
+['Teo Pike','Star tag, around 830 grams. The brass bell inside still rings.','Just in time to call the night shift in for supper.']]
+];
+const colors=[['#ed9672','#5e2e26','#3a2a27','#276560'],['#8bb9b4','#b9714a','#40312d','#b44b30'],['#e1b458','#edba8e','#222f36','#295160'],['#94b6a2','#d39670','#64443a','#274151'],['#ea9371','#794638','#23282a','#296862'],['#d7ad75','#f2ca9c','#ad592e','#6d3945']];
+function portrait(id,receipt=false){
+const [bg,skin,hair,coat]=colors[id%6],style=id%5,glasses=id%3===1;
+return `<svg class="portrait" viewBox="0 0 80 80" aria-hidden="true"><defs><clipPath id="crop${id}${receipt?'R':''}"><circle cx="40" cy="40" r="39"/></clipPath></defs>
+<g clip-path="url(#crop${id}${receipt?'R':''})"><rect width="80" height="80" fill="${bg}"/>
+<path fill="#fff" opacity=".15" d="M-5 60 65-10h25L10 90ZM13 90l80-80v7L20 90Z"/>
+<g fill="${hair}"><path d="M17 56Q9 15 35 10q30-6 27 31l-1 17Z"/>${style===0?'<circle cx="26" cy="14" r="13"/>':style===2?rep(8,i=>`<circle cx="${18+6*i}" cy="${24-11*Math.sin(i*.45)}" r="10"/>`):''}</g>
+<path d="M30 48v12Q11 63 7 83h68Q69 61 48 59V46" fill="${skin}"/>
+<path d="M28 52Q37 64 48 56V42Z" opacity=".22"/>
+<path fill="${coat}" d="M29 57Q41 71 50 57 74 61 76 81H4Q6 63 29 57Z"/><path d="m27 59 12 13 12-13M40 72v9" fill="none" stroke="#f8dca6" stroke-width="3"/>
+<path fill="${skin}" d="M24 33q-9-6-7 4 1 7 8 7 5 15 19 13 17-1 14-30L46 17 24 24Z"/>
+<path fill="${hair}" d="${['M19 36Q10 10 39 9q28 2 21 25L47 18Q41 31 25 32v9Z','M24 38Q0 3 39 8L62 3Q67 27 28 23Z','M21 34Q8 10 43 12L63 26Q42 29 31 21L24 40Z','M20 42Q4 14 32 10q31-6 30 25L46 21Q37 30 24 31Z','M21 39Q8 16 30 10L47 11 56 22Q29 16 26 37Z'][style]}"/>
+<g stroke="#302728" stroke-linecap="round" fill="none"><path d="M32 31l6-1m11 1 5 1" stroke-width="2.1"/><path d="m45 35 2 7-4 1m-5 4q6 4 11-1" stroke-width="1.45"/><path d="M36 36v2m16-2v2" stroke-width="3"/>
+${glasses?'<g stroke-width="1.8"><circle cx="35" cy="37" r="7"/><circle cx="53" cy="37" r="7"/><path d="M42 36h4m-18-1-8-2"/></g>':''}</g>
+${style===4?'<path d="M14 26Q14 2 38 4q24 0 25 23Z" fill="#b34b33"/><path d="M14 24 65 25" stroke="#ffca68" stroke-width="6"/>':style===1?`<path d="M28 44q13 13 28 0-6 17-16 15-9-2-12-15" fill="${hair}"/>`:'<circle cx="22" cy="45" r="3" fill="#ffe997"/>'}</g></svg>`;
+}
+
+
+let round=0,chosen=-1,active=-1,seen=new Set(),won=false,wrong=new Set(),order=[],audio=null,muted=true,turns=0,profile=0;
+const names=['Turn','Shake','Weigh','Scope'],objNames={keys:'Two keys',bell:'Bell',watch:'Watch',camera:'Camera',scissors:'Scissors',glasses:'Glasses'};
+const c=()=>cases[round], clues=(p=profile)=>[c()[p===1?2:1],c()[p===2?4:3],c()[p===1?6:5],c()[p===2?8:7]];
+const caps=s=>s[0].toUpperCase()+s.slice(1);
+function art(){
+let palette=[['#812e22','#ed6241','#ff9660','#bc3926','#6a211b'],['#10294a','#2e547b','#48678a','#274c72','#102343'],['#123f54','#22858a','#54b1ae','#217280','#113545'],['#571c32','#a33751','#d86474','#962e4a','#4c1a30'],['#22492c','#539260','#85af76','#477d4c','#193d30'],['#904023','#d67c25','#ffc25c','#d88732','#79331a']][round];
+let [mark,sound,mass,obj]=clues(),bag=round%2,rot=turns%2?7:-7;
+let defs=`<defs>${gradient('paint',palette)}${gradient('lid',[palette[2],palette[1],palette[3]],true)}${gradient('brass',['#815027','#ffda86','#b67738','#f5cd7a','#975c24'])}${gradient('leather',['#662f20','#a05932','#5f2d1f'],true)}<pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M17 0H0V17" stroke="#99ffd4" stroke-width=".8" opacity=".23" fill="none"/></pattern><filter id="blur"><feGaussianBlur stdDeviation="9"/></filter></defs>`;
+let citrus=`<g stroke="#733524" stroke-width="2"><path d="M-15-23Q-86-21-85-59Q-41-71-15-23" fill="#204e40"/><path d="M-12-29Q21-88 65-48Q42-13-12-29" fill="#306d4a"/>
+<path d="M-76-55-12-24 54-49M-8-20l-5-23" fill="none" stroke="#efe1a4" stroke-width="3"/>
+<circle cx="-24" cy="8" r="40" fill="#e77122"/><circle cx="32" cy="17" r="39" fill="#fff3c7"/><circle cx="32" cy="17" r="33" fill="#ffa72b" stroke="none"/>
+${rep(9,i=>`<path d="M32 17V-17" stroke="#fff4c4" stroke-width="3.5" transform="rotate(${40*i} 32 17)"/>`)}
+<path d="M-52 2Q-49-16-30-20" stroke-linecap="round" fill="none" stroke="#ffc669" stroke-width="6"/></g>`;
+let motif=[citrus,`<path d="M14-43A49 49 0 1 0 46 27Q-20 27 14-43" fill="#ffdf91"/>${rep(5,i=>`<path d="M0-10 3-2 10 0 3 2 0 10-3 2-10 0-3-2Z" fill="#fff0bc" transform="translate(${[33,64,3,-54,-63][i]} ${[-20,5,45,-36,14][i]})"/>`)}`,
+'<circle cy="-12" r="43" fill="#e6a544"/><path d="M-82 35Q-50 30-19-19 0-55 27-27L82-18 25-13Q27 27-23 42Z" fill="#174861"/><path d="M-55 23Q-31-12 8-7Q-9 20-55 23" fill="#41948b"/><path d="M7-10Q4 14-17 26L4 33Q26 10 21-14Z" fill="#eb7840"/><circle cx="11" cy="-24" r="5" fill="#fff"/>',
+`${rep(8,i=>`<ellipse rx="11" ry="25" cy="-23" transform="rotate(${45*i})" fill="#ffb693" stroke="#fbe0bc" stroke-width="2"/>`)}<circle r="16" fill="#e8913c"/>`,
+'<circle cx="30" cy="-26" r="25" fill="#df6938"/><path d="M-90 36-32-37-15-16 0-48 83 36Z" fill="#275b51"/><path d="M-60-1-32-37-15-16 0-48 39-9 15-15 5-7-5-18-26 4-33-10Z" fill="#fffdf0"/><path d="M-73 25Q-46 6-14 28T73 17V40H-73Z" fill="#80a355"/>',
+`<g stroke="#4f3826" stroke-width="3"><ellipse rx="49" ry="20" transform="rotate(-35) translate(15 -21)" fill="#fff3c3"/><ellipse rx="49" ry="20" transform="rotate(35) translate(-15 -21)" fill="#fff3c3"/><ellipse cy="9" rx="50" ry="27" fill="#422c21"/><path d="M-24-11V30M-3-16V34M18-14V32" stroke="#ffbf3f" stroke-width="12"/><circle cx="43" cy="5" r="19" fill="#422c21"/><circle cx="49" r="4" fill="white"/></g>`][round];
+let tin=`<path d="M-157-44V49a157 79 0 0 0 314 0v-93" fill="url(#paint)" stroke="#341f19" stroke-width="4"/>
+${[32,43,51,57].map((y,i)=>`<path d="M-157 ${y}a157 79 0 0 0 314 0" fill="none" stroke="${i===0?'#ffe9a8':'url(#brass)'}" stroke-width="${i===3?6:2}"/>`).join('')}
+${rep(18,i=>`<path d="M${-146+i*17} ${Math.sqrt(1-((-146+i*17)/157)**2)*79+15}l4-8 4 8-4 8Z" fill="#ffe5a1" opacity=".7"/>`)}
+<path d="M-164-43v20a164 82 0 0 0 328 0v-20" fill="url(#paint)" stroke="#4a2821" stroke-width="4"/>
+<ellipse cy="-44" rx="164" ry="86" fill="url(#lid)" stroke="url(#brass)" stroke-width="7"/>
+<ellipse cy="-44" rx="151" ry="77" fill="none" stroke="#ffecb7" stroke-width="2"/>
+<ellipse cy="-44" rx="130" ry="67" fill="#f3deb1" stroke="url(#brass)" stroke-width="5"/>
+<g transform="translate(0 -46) scale(1.12 .86) rotate(${rot})">${motif}</g>
+<path d="M-142-68Q-107-118 13-118" stroke="#fff" opacity=".45" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+let satchel=`<path d="M-121-32Q-180-137-30-124T126-34" fill="none" stroke="#3b241b" stroke-width="32"/><path d="M-121-32Q-180-137-30-124T126-34" fill="none" stroke="#ae6035" stroke-width="23"/>
+<path d="M-151-59Q-159-89-116-91H121Q157-90 156-40L168 83Q167 124 120 122L-126 121Q-170 119-164 79Z" fill="url(#paint)" stroke="#2b2323" stroke-width="5"/>
+<path d="M-136-44Q-126 41-145 86Q-143 105-119 104H121Q151 100 143 72L136-53" fill="none" stroke="#e9bb80" stroke-dasharray="4 5" stroke-width="2"/>
+<path d="M-158-67Q-159-94-121-97H117Q158-94 158-61L145 29Q139 71 0 75T-147 30Z" fill="url(#lid)" stroke="#382522" stroke-width="5"/>
+<path d="M-148-69Q-151-84-120-87H112Q149-85 147-61L135 23Q131 60 0 64T-136 25Z" stroke="#ffe0a2" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+${[-104,104].map(x=>`<g transform="translate(${x})"><rect y="-94" x="-14" width="28" height="190" rx="10" fill="url(#leather)" stroke="#512a21" stroke-width="3"/><rect x="-20" y="12" width="40" height="39" rx="7" stroke="url(#brass)" stroke-width="8" fill="none"/><circle cy="79" r="5" fill="#edb85b"/></g>`).join('')}
+<g transform="translate(0 -16)">${motif}</g>`;
+let tag=seen.has(0)?`<g transform="translate(130 22) rotate(14)"><path d="M0 0Q-76-69 1-72T1 2" fill="none" stroke="#f4d398" stroke-width="4"/><path d="M-38 15-17-10H17L38 15V101H-38Z" fill="#f4dfae" stroke="#765c39" stroke-width="3"/><circle cy="4" r="6" fill="#45362a"/><circle cy="49" r="29" stroke="#aa4934" stroke-width="3" fill="none"/><path d="${marks[mark]}" transform="translate(0 49)" fill="none" stroke="#aa4934" stroke-width="3.5" stroke-linejoin="round"/><path d="M-24 88H24" stroke="#aa4934" stroke-width="3"/></g>`:'';
+if(round===3){
+satchel=`<path d="M-131-65Q-168-3-166 74Q-163 121-92 121L92 121Q164 121 166 75Q169 2 131-65Q0-126-131-65Z" fill="url(#paint)" stroke="#401827" stroke-width="5"/>
+<path d="M-125-61Q-157 11-153 71Q-151 109-86 110H85Q149 109 153 72Q155 0 125-61" fill="none" stroke="#fbba83" stroke-width="3" stroke-dasharray="4 5"/>
+${[-1,1].map(s=>`<g transform="scale(${s} 1)" fill="#5b172b" opacity=".45"><path d="M82-76Q70 1 124 98Q82-9 96-71ZM105-66Q112 39 144 54Q122-14 120-64ZM59-79Q34-57 51-15Q51-53 77-75Z"/></g>`).join('')}
+<path d="M-146-12Q-145-90-88-91H88Q145-91 146-12" fill="none" stroke="#462522" stroke-width="23"/>
+<path d="M-146-12Q-145-90-88-91H88Q145-91 146-12" fill="none" stroke="url(#brass)" stroke-width="17"/>
+<path d="M-146-12Q-145-90-88-91H88Q145-91 146-12" fill="none" stroke="#ffe0a2" stroke-width="2.5"/>
+<path d="M-22-88L9-119M22-88-9-119" stroke="#875328" stroke-width="9"/>
+${[-13,13].map(x=>`<circle cx="${x}" cy="-119" r="13" fill="url(#brass)" stroke="#724027" stroke-width="2"/><circle cx="${x-3}" cy="-123" r="4" fill="#ffefbd"/>`).join('')}
+<g transform="translate(0 10) scale(1.24)">${motif}</g>
+${rep(24,i=>`<circle cx="${79*Math.cos(i*.2618)}" cy="${10+76*Math.sin(i*.2618)}" r="2.5" fill="#ffdf94"/>`)}`;
+}
+let overlay='';
+if(active===1)overlay=`<g fill="none" stroke="#ffe0a4" stroke-width="5" stroke-linecap="round">${[-1,1].map(s=>`<g transform="scale(${s} 1)"><path d="M196-44q18 36 0 76M218-65q33 60 0 119M242-78q38 73 0 150"/></g>`).join('')}</g>`;
+if(active===2)overlay=`<g transform="translate(162 42)" class="pop"><circle r="87" fill="#193634" stroke="url(#brass)" stroke-width="7"/><circle r="75" fill="#fde7bb"/>${rep(21,i=>`<path d="M0-69v${i%5?7:14}" transform="rotate(${-120+12*i})" stroke="#363424" stroke-width="3"/>`)}<path d="M-5 10 0-61 5 10Z" fill="#ad4126" transform="rotate(${-120+parseInt(mass)*.24})"/><circle r="9" fill="#37382a"/><text y="46" text-anchor="middle" fill="#2c3d32" font-size="24" font-weight="bold">${mass}</text></g>`;
+if(active===3||won)overlay=`<g class="pop"><circle r="125" fill="${won?'#1f4843':'#0a3135ed'}" stroke="${won?'url(#brass)':'#8de6ca'}" stroke-width="7"/><circle r="116" fill="url(#grid)" stroke="#8de6ca"/><path transform="scale(2) rotate(-13)" d="${objectPaths[obj]}" fill="${won?'url(#brass)':'#97fcd9'}" fill-rule="evenodd" stroke="${won?'#ffde8a':'#d5fff9'}" stroke-width="1.5"/>${won?rep(10,i=>`<path transform="rotate(${i*36}) translate(0 -155)" d="M0-16 4-3 13 0 4 3 0 16-4 3-13 0-4-3Z" fill="#ffe3a2"/>`):'<path d="M-127 15H127" stroke="#a1ffe7" stroke-width="3"/>'}</g>`;
+$('display').innerHTML=`<svg viewBox="0 0 640 344">${defs}<g transform="translate(320 171)"><g fill="none" stroke="#a4cbb2" opacity=".36"><ellipse rx="267" ry="134"/><ellipse rx="250" ry="124" stroke-dasharray="2 8" stroke-width="6"/><path d="M-284 0H284M0-156v312" stroke-dasharray="5 8"/></g><ellipse cy="81" rx="183" ry="64" filter="url(#blur)" opacity=".49" fill="#001512"/></g>
+<g class="${['spin','shake','weigh',''][active]||''}"><g transform="translate(320 166) rotate(${rot})">${bag?satchel:tin}${tag}</g></g><g transform="translate(320 166)">${overlay}</g></svg>`;
+}
+
+
+let replay=false;
+function tone(type){
+if(muted||!audio||document.hidden)return;
+const notes={'Two clinks':[1230,1470],'Soft rustle':[186,201,155,187,172],'Bright ring':[1670,2520,3340],'Steady tick':[916,916,916],'Low thump':[96,73],'Dry click':[490,310],win:[440,554,659,880],scope:[440,660],tap:[280],no:[225,170]}[type]||[300];
+notes.forEach((f,i)=>{
+const t=audio.currentTime+i*(type==='Steady tick'?.32:type==='Bright ring'?.013:.12),o=audio.createOscillator(),g=audio.createGain(),d=type==='Bright ring'?.88:type==='win'?.46:type==='Two clinks'?.23:.09;
+o.frequency.value=f;o.type=type==='Soft rustle'?'sawtooth':'sine';g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.065,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+d+.03);
+});
+}
+function speaker(){
+$('sound').innerHTML=icon(muted?'mute':'sound')+'<span>Sound '+(muted?'off':'on')+'</span>';
+$('sound').setAttribute('aria-pressed',String(!muted));$('sound').setAttribute('aria-label',muted?'Enable sound':'Mute sound');
+}
+$('sound').onclick=()=>{
+if(!audio){let Audio=window.AudioContext||window.webkitAudioContext;if(!Audio){modal('Sound unavailable','All the clues are also shown on the instrument panel.');return}audio=new Audio()}
+muted=!muted;if(!muted){audio.resume();tone('scope')}else{audio.close();audio=null};speaker();
+};
+document.addEventListener('visibilitychange',()=>{
+document.body.classList.toggle('paused',document.hidden);
+if(audio&&!muted)(document.hidden?audio.suspend():audio.resume());
+});
+function progress(){
+$('counter').textContent=won&&round===5?'Shift complete':'Find 0'+(round+1)+' / 06';
+$('progress').innerHTML=rep(6,i=>`<b class="${i<round||won&&i===round?'done':i===round?'now':''}"></b>`);
+}
+function display(){
+let [mark,sound,mass,obj]=clues(),values=[caps(mark)+' seal',sound,mass,objNames[obj]];
+$('item').textContent=c()[0];$('serial').textContent='MB · '+(831+round*7);
+$('drag').innerHTML=won?'':icon('drag')+' Drag to turn';
+$('stage').setAttribute('aria-label',c()[0]+(won?', returned':'. Turn to inspect the seal.'));
+$('stage').tabIndex=won?-1:0;$('stage').setAttribute('aria-disabled',String(won));
+$('mode').textContent=won?'Match confirmed':active<0?'Inspection ready':(['Seal imprint','Acoustic reading','Bench scale','Resonance scope'][active]+' · '+seen.size+'/4');
+$('readout').textContent=won?objNames[obj]+' returned to '+c()[9+profile][0]+'.':active<0?'Use the tools to uncover clues.':[
+'The seal bears a '+mark+' symbol.',
+{'Two clinks':'Two distinct metallic clinks.','Soft rustle':'Soft paper rustling, no impact.','Bright ring':'One bright, lingering ring.','Steady tick':'A quiet, steady ticking.','Low thump':'A heavy, muffled thump.','Dry click':'A sharp click, then silence.'}[sound],
+'Stable weight of '+mass+'.','Silhouette detected — '+objNames[obj].toLowerCase()+'.'][active];
+let rhythm={'Two clinks':[5,20],'Soft rustle':[2,6,9,13,16,19,23,26],'Steady tick':[3,13,23],'Low thump':[11,12,13,14],'Bright ring':[2,4,6,8,10,12,14,16],'Dry click':[12]}[sound];
+$('signal').innerHTML=`<svg viewBox="0 0 84 44"><g stroke="#2b533f" stroke-width="2">${rep(28,i=>{
+let h=active===1?Math.max(...rhythm.map(v=>Math.max(1,(sound==='Soft rustle'?7:19)-Math.abs(i-v)*8)*(sound==='Bright ring'?1-i/30:1))):active===2?i*36<parseInt(mass)?13:2:active===3?4+Math.abs(Math.sin(i*.65))*13:2+Math.abs(Math.sin(i*.5))*3;
+return `<path d="M${i*3} ${22-h}v${h*2}"/>`;
+})}</g></svg>`;
+names.forEach((name,i)=>{
+let b=$('tool'+i);b.className='tool'+(active===i?' active':'')+(seen.has(i)?' seen':'');b.disabled=won;
+b.innerHTML=`<span class="key">${i+1}</span><span class="light"></span>${icon(name)}<b>${name}</b><small>${seen.has(i)?values[i]:['Check seal','Listen','Get mass','Look inside'][i]}</small>`;
+});
+art();progress();buttonState();
+}
+function buttonState(){
+$('give').disabled=chosen<0||won||seen.size<2;
+$('give').innerHTML=(chosen<0?'Return item':seen.size<2?'Inspect with two tools':'Return to '+c()[9+chosen][0].split(' ')[0])+icon('arrow');
+}
+function inspect(i){if(won||document.hidden)return;$('feedback').textContent='';active=i;seen.add(i);if(!i)turns++;tone(i===1?clues()[1]:i===3?'scope':'tap');display()}
+function select(n){
+const p=order[n];if(won||wrong.has(p))return;chosen=p;
+order.forEach((j,i)=>$('claim'+i).setAttribute('aria-pressed',String(j===p)));
+$('feedback').textContent='';buttonState();tone('tap');
+}
+function start(){
+active=-1;won=false;chosen=-1;turns=0;seen.clear();wrong.clear();profile=replay?Math.floor(Math.random()*3):0;
+order=[0,1,2];for(let i=2;i;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+$('slips').innerHTML=order.map((p,i)=>{
+let [name,quote]=c()[9+p];return `<button type="button" class="ticket" id="claim${i}" aria-pressed="false" aria-keyshortcuts="${'ABC'[i]}">${portrait(round*3+p)}<span class="copy"><strong>${name}</strong><span>“${quote}”</span></span><span class="radio"></span></button>`;
+}).join('');
+order.forEach((_,i)=>$('claim'+i).onclick=()=>select(i));
+$('slips').hidden=$('give').hidden=$('hint').hidden=false;$('ending').hidden=true;$('feedback').textContent='';
+document.querySelector('.paperhead h2').textContent='Claim slips';display();
+}
+function give(){
+if(won||chosen<0||seen.size<2)return;
+if(chosen!==profile){
+let mismatch=[...seen].find(i=>clues(chosen)[i]!==clues()[i]);
+if(mismatch===undefined){$('feedback').textContent='Two slips still fit. Try '+names[[0,1,2,3].find(i=>clues(chosen)[i]!==clues()[i])]+' to tell them apart.';return}
+tone('no');wrong.add(chosen);let b=$('claim'+order.indexOf(chosen));b.disabled=true;b.setAttribute('aria-pressed','false');
+$('feedback').textContent='Check the '+['seal','sound','weight','shape'][mismatch]+'. This slip suggests '+clues(chosen)[mismatch]+', but you found '+clues()[mismatch]+'. Try another slip.';chosen=-1;buttonState();return;
+}
+let remaining=order.filter(p=>[...seen].every(i=>clues(p)[i]===clues()[i]));
+if(remaining.length>1){let i=[0,1,2,3].find(i=>remaining.some(p=>clues(p)[i]!==clues()[i]));$('feedback').textContent='Two slips still fit. Try '+names[i]+' to tell them apart.';return}
+won=true;active=-1;display();tone('win');
+$('slips').hidden=$('give').hidden=$('hint').hidden=true;$('feedback').textContent='';$('ending').hidden=false;
+let [name,,note]=c()[9+profile],last=round===5;
+document.querySelector('.paperhead h2').textContent=last?'Shift complete':'Claim confirmed';
+$('ending').innerHTML=`${portrait(round*3+profile,true)}<div class="stamp">Returned · 0${round+1}/06</div><h2>${name}</h2><p>“${note}”</p>${last?'<strong>All six finds are home.</strong>':''}<button id="next" class="primary">${last?'Play a new shift':'Next find'} ${icon('arrow')}</button>`;
+$('next').onclick=()=>{if(last)replay=true;round=(round+1)%6;start();$('tool0').focus({preventScroll:true});$('stage').scrollIntoView({block:'nearest'})};$('next').focus({preventScroll:true});
+}
+function modal(title,message,reset=false){
+$('modalTitle').textContent=title;$('message').innerHTML='<p>'+message+'</p>';$('cancel').hidden=!reset;
+$('okay').textContent=reset?'Restart shift':'Got it';
+$('okay').onclick=()=>{$('dialog').close();if(reset){round=0;replay=false;start()}};
+$('dialog').showModal();
+}
+$('cancel').onclick=()=>$('dialog').close();
+$('help').innerHTML=icon('help')+'<span>How to play</span>';
+$('help').onclick=()=>modal('Your first shift','Six sealed finds have arrived at the tram hall. Each belongs to one of three travelers.</p><p><b>Turn</b> to see the seal. <b>Shake</b> for the sound pattern. <b>Weigh</b> for mass. <b>Scope</b> for the shape inside.</p><p>Use at least two tools and rule out the other slips. Select the matching traveler and return the item. You can try again freely.</p><p>Use 1–4 for tools, A–C for slips, H for a hint and Enter to confirm a selected slip. Sound is optional.');
+$('reset').innerHTML=icon('reset');$('reset').onclick=()=>modal('Restart shift?','This clears the current six finds and starts again from the citrus tin.',true);
+$('hint').innerHTML=icon('hint')+' Hint';
+$('hint').onclick=()=>{
+let possible=order.filter(p=>[...seen].every(i=>clues(p)[i]===clues()[i]));
+let n=[0,3,2,1].find(i=>!seen.has(i)&&possible.some(p=>clues(p)[i]!==clues()[i]));
+modal('Counter tip',seen.size<2||possible.length>1?['Look for the symbol on the seal. Turn the find, then compare its tag to the slips.','Try shaking it. The display describes what you would hear.','Weigh the find and compare its mass to the nearest estimate.','Look inside with the scope. Which slips mention that shape?'][n??[0,1,2,3].find(i=>!seen.has(i))]:'Only '+c()[9+profile][0]+' matches every reading you’ve collected.');
+};
+$('give').onclick=give;
+$('tools').innerHTML=rep(4,i=>`<button class="tool" id="tool${i}" aria-keyshortcuts="${i+1}"></button>`);
+names.forEach((_,i)=>$('tool'+i).onclick=()=>inspect(i));
+let down=null;
+$('stage').onpointermove=e=>{if(down===null||won)return;let dist=e.clientX-down;$('display').style.transform='rotate('+Math.max(-20,Math.min(20,dist*.17))+'deg)'};
+$('stage').onpointerdown=e=>{if(won||!e.isPrimary||e.button!==0)return;down=e.clientX;$('stage').setPointerCapture(e.pointerId)};
+$('stage').onpointerup=e=>{if(!e.isPrimary)return;$('display').style.transform='';if(down!==null)inspect(0);down=null};
+$('stage').onpointercancel=()=>{down=null;$('display').style.transform=''};
+$('stage').onclick=e=>{if(!e.detail)inspect(0)};
+document.addEventListener('keydown',e=>{
+if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||$('dialog').open||document.hidden)return;
+let k=e.key.toLowerCase();
+if(k==='?')$('help').click();
+if(won)return;
+if(/^[1-4]$/.test(k))inspect(Number(k)-1);
+if(/^[abc]$/.test(k)){select('abc'.indexOf(k));$('give').focus({preventScroll:true})}
+if(k==='h')$('hint').click();
+if(k==='arrowleft'||k==='arrowright'){e.preventDefault();inspect(0)}
+if(k==='enter'&&chosen>=0&&(document.activeElement===document.body||e.target.closest('.ticket[aria-pressed=true]'))){e.preventDefault();give()}
+if((k==='enter'||k===' ')&&e.target===$('stage')){e.preventDefault();inspect(0)}
+});
+speaker();start();
+</script></body></html>
+

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Whiteout • Emergency Radio</title><meta name="description" content="Tune a snowbound railway's emergency radio. Match frequency and phase to recover three hidden dispatches in this offline puzzle.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b141a;color:#ecf3ee;font:16px/1.5 system-ui,sans-serif}main{max-width:820px;margin:auto;padding:24px 16px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}small,b,button,output,.tag{font: bold 13px monospace;letter-spacing:1px}small{color:#abc3cc}h1{font-size:clamp(34px,7vw,58px);letter-spacing:-2px;margin:4px 0;line-height:1.1}p{margin:8px 0 16px;color:#c3d2d7}.tag{color:#ffbd73}section{border:1px solid #485b63;border-radius:16px;background:linear-gradient(130deg,#263942,#18252b);padding:clamp(14px,3vw,26px);box-shadow:0 12px 40px #0005}canvas{width:100%;height:clamp(160px,28vh,245px);display:block;margin:14px 0;border-radius:8px;border:4px solid #0a1215;background:#071e21}.green,output{color:#7df6be}.controls{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:18px 0}input{width:100%;margin:16px 0 4px;accent-color:#72e8b3;cursor:pointer}button{background:#ffbc74;color:#16232a;border:none;padding:14px 18px;border-radius:7px;cursor:pointer}button:disabled{background:#405158;color:#aabdc4;cursor:default}#log{padding:0;list-style:none}li{margin:8px 0;border-left:3px solid #80eabc;padding:10px 14px;background:#17262e;font:15px/1.55 monospace}#hint{font:14px monospace;color:#c9dbe1}svg{width:100%;display:block}button:focus-visible,input:focus-visible{outline:3px solid white;outline-offset:4px}@media(max-width:520px){.controls{grid-template-columns:1fr;gap:10px}.row{flex-wrap:wrap}main{padding-top:14px}}
+</style></head><body><main>
+<header><small>NORTH PASS / RAIL OPERATIONS</small><span class="tag">● SOS</span></header>
+<h1>Whiteout radio</h1>
+<svg viewBox="0 0 800 78" aria-hidden="true"><path fill="#243d4b" d="M0 64L95 15 147 47 235 4 315 48 405 12 495 56 606 8 686 44 728 24 800 52V78H0Z"/><path fill="#abc9d4" d="M53 37L95 15 130 37 96 27 81 33 82 26ZM179 31L235 4 281 29 240 19 223 24 228 15ZM548 33L606 8 656 34 608 21 590 28 594 20Z"/><path fill="#d2e3e7" d="M0 64Q150 48 300 67T600 62L800 56V78H0Z"/><path stroke="#304753" stroke-width="3" d="M0 69H800M0 75H800"/><g fill="#e68e53"><path d="M372 63V39H445L462 55V63Z"/><rect x="280" y="40" width="87" height="23" rx="3"/></g><path stroke="#ffe6ad" stroke-width="8" stroke-dasharray="11 6" d="M288 50H360M382 50H444"/><path stroke="#11212b" stroke-width="8" stroke-linecap="round" d="M292 64h7m52 0h6m29 0h8m46 0h8"/><path fill="#ffdb8d" opacity=".5" d="M460 55L570 40V63L460 58Z"/></svg>
+<p>A blizzard has cut the line. Match the green trace to the dashed amber signal to recover three dispatches.</p>
+<section><div class="row"><b id="station"></b><span id="quality" class="tag"></span></div>
+<canvas id="scope" width="1200" height="360" aria-label="Oscilloscope showing the amber target and green receiver waves"></canvas>
+<div class="row"><small class="tag">┄ INCOMING</small><small class="green">━ RECEIVER</small></div>
+<div class="controls"><label><span class="row"><b>FREQUENCY</b><output id="fo"></output></span><input id="freq" type="range" min="80" max="140" value="86" aria-label="Frequency in kilohertz"></label>
+<label><span class="row"><b>PHASE</b><output id="po"></output></span><input id="phase" type="range" min="0" max="360" step="5" value="20" aria-label="Phase in degrees"></label></div>
+<div class="row"><span id="hint" role="status"></span><button id="decode" disabled>DECODE</button></div></section>
+<h2><small>DISPATCH LOG</small></h2><ol id="log"><li>Awaiting signal…</li></ol>
+<script>
+const $=id=>document.getElementById(id),f=$('freq'),p=$('phase'),c=$('scope'),ctx=c.getContext('2d'),btn=$('decode'),log=$('log');
+const calls=[[104,115,'WEST TOWER','Avalanche across the main line. Divert the night train to the old tunnel.'],[128,280,'SWITCH HOUSE','The points are frozen. Use the heated lever in locker 7.'],[93,65,'NIGHT TRAIN','We’re through the tunnel. All 42 passengers safe. Keep the lantern burning.']];
+let i=0;
+function draw(){
+const [a,b,name]=calls[i],x=+f.value,y=+p.value,d=a-x,r=(b-y+540)%360-180,ok=!d&&!r;
+$('station').textContent='0'+(i+1)+' / '+name;$('fo').textContent=x+' kHz';$('po').textContent=y+'°';
+$('quality').textContent=ok?'LOCKED':Math.round(100-60*Math.abs(d)/60-40*Math.abs(r)/180)+'% MATCH';
+$('hint').textContent=d?(d>0?'Raise':'Lower')+' frequency to match the spacing.':r?(r>0?'Increase':'Decrease')+' phase to align the peaks.':'Signal clear. Ready to decode.';
+btn.disabled=!ok;ctx.clearRect(0,0,1200,360);ctx.strokeStyle='#204044';ctx.lineWidth=1;ctx.setLineDash([]);
+for(let j=0;j<=1200;j+=40){ctx.beginPath();ctx.moveTo(j,0);ctx.lineTo(j,360);ctx.moveTo(0,j);ctx.lineTo(1200,j);ctx.stroke()}
+for(const [hz,deg,color,w,dash] of [[a,b,'#ffb96a',9,[14,10]],[x,y,'#76fbc4',4,[]]]){
+ctx.strokeStyle=color;ctx.lineWidth=w;ctx.setLineDash(dash);ctx.beginPath();
+for(let j=0;j<=1200;j++)ctx.lineTo(j,180-125*Math.sin(Math.PI*2*((j/1200)*(hz-60)/10+deg/360)));ctx.stroke()}
+}
+f.oninput=p.oninput=draw;
+btn.onclick=()=>{
+if(i===3){i=0;f.value=86;p.value=20;f.disabled=p.disabled=false;log.innerHTML='<li>Awaiting signal…</li>';btn.textContent='DECODE';draw();return}
+if(!i)log.replaceChildren();let entry=document.createElement('li');entry.textContent=calls[i][2]+' — '+calls[i][3];log.prepend(entry);
+i++;if(i===3){$('hint').textContent='Line secure. All dispatches recovered.';btn.textContent='REPLAY';f.disabled=p.disabled=true}else draw()
+};draw();
+</script></main></body></html>

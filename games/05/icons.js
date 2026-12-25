@@ -1,0 +1,46 @@
+(function(root){
+  'use strict';
+  const lines = {
+    galaxy:'<ellipse cx="12" cy="12" rx="11" ry="4.3" transform="rotate(-33 12 12)"/><circle cx="12" cy="12" r="2.3"/><path d="M5 8a8.2 8.2 0 0 1 12-2M7 18a8 8 0 0 0 12-2"/>',
+    book:'<path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/>',
+    sliders:'<path d="M3 5h4m4 0h10M3 12h10m4 0h4M3 19h2m4 0h12"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="19" r="2"/>',
+    sound:'<path d="M11 4 5 9H2v6h3l6 5zM15 8c2.4 2 2.4 6 0 8m3-11c4 3 4 11 0 14"/>',
+    mute:'<path d="M11 4 5 9H2v6h3l6 5zM16 9l6 6m0-6-6 6"/>',
+    save:'<path d="M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-4.5L5 21z"/>',
+    help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2c-1 .9-2 1.1-2 2.8m0 3v.2"/>',
+    search:'<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
+    fit:'<path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/><circle cx="12" cy="12" r="2.5"/>',
+    minus:'<path d="M5 12h14"/>', plus:'<path d="M5 12h14m-7-7v14"/>',
+    edit:'<path d="m15 6 3 3M5 15 17 3l4 4L9 19l-5 1z"/>',
+    'step-back':'<path d="M5 5v14"/><path d="M19 5 8 12l11 7z" fill="currentColor" stroke="none"/>',
+    step:'<path d="M19 5v14"/><path d="m5 5 11 7-11 7z" fill="currentColor" stroke="none"/>',
+    play:'<path d="M6 4.7C6 3.4 7 3 8 3.6l12 7.2c1 .6 1 1.8 0 2.4L8 20.4C7 21 6 20.5 6 19z" fill="currentColor" stroke="none"/>',
+    pause:'<path d="M8 5v14m8-14v14" stroke-width="4"/>',
+    down:'<path d="m6 9 6 6 6-6"/>',left:'<path d="m15 5-7 7 7 7"/>',right:'<path d="m9 5 7 7-7 7"/>',
+    arrow:'<path d="M3 12h17m-6-6 6 6-6 6"/>',back:'<path d="M21 12H4m6-6-6 6 6 6"/>',
+    close:'<path d="m5 5 14 14m0-14L5 19"/>',
+    light:'<path d="M2 12c5-9 15-9 20 0-5 9-15 9-20 0Z"/><circle cx="12" cy="12" r="3"/>',
+    true:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
+    target:'<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>',
+    radio:'<circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M8 8a5.6 5.6 0 0 0 0 8m8-8a5.6 5.6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>',
+    wave:'<path d="M2 11v2m4-6v10m4-14v18m4-14v10m4-12v14m4-9v4"/>',
+    history:'<path d="M3 10a9 9 0 1 1 2.5 8.5M3 4v6h6m3-3v5l3 2"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+    trace:'<path d="M12 2 21 12 12 22 3 12z"/><path d="M12 8.3 15.3 12 12 15.7 8.7 12z" fill="currentColor" stroke="none"/>',
+    star:'<path d="M12 2c1 7.5 2.5 9 10 10-7.5 1-9 2.5-10 10-1-7.5-2.5-9-10-10 7.5-1 9-2.5 10-10Z"/>',
+    check:'<path d="m4 12 5 5L20 6" stroke-width="2.2"/>',
+    lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
+    decode:'<path d="M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M2 12h5l2-4 4 9 3-6 1 1h5"/>',
+    archive:'<path d="M4 8v12h16V8m-18-5h20v5H2zm7 10h6"/>',
+    reset:'<path d="M3 4v6h6M3 10a9 9 0 1 1 2.2 8.1"/>',
+    bars:'<path d="M5 19v-7m7 7V5m7 14V9" stroke-width="3"/>',
+    route:'<circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7.5"/>',
+    leaf:'<path d="M5 19 16 8m-9 9C-2 4 15 6 21 3c0 11-4 18-14 14Z"/>',
+    pin:'<path d="m15 3 6 6-3 1-4 4v4L6 10h4l4-4zM10 14l-7 7"/>',
+    download:'<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',
+    upload:'<path d="M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5"/>',
+    swap:'<path d="M3 8h17l-5-5m6 13H4l5 5"/>'
+  };
+  root.icon = name => '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+lines[name]+'</svg>';
+  document.querySelectorAll('i[data-icon]').forEach(i => {i.outerHTML = root.icon(i.dataset.icon);});
+})(globalThis);

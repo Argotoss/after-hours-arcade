@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Featherprint — BLACK BOX Air Mail Mystery</title>
+<meta name="description" content="Rotate two torn traces of an air-mail crest and deduce which of four winged couriers carried the missing envelope in this offline BLACK BOX puzzle.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#193e3b;background:#f4eedc;font:16px/1.45 system-ui,sans-serif}
+main{width:min(920px,94%);margin:auto;padding:20px 0 42px}
+header,.row,.tools,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{border-bottom:2px solid;padding-bottom:12px}
+small,.tag,h2,output{font:bold 12px/1.4 monospace;text-transform:uppercase;letter-spacing:1.4px}
+.tag{color:#fff8df;background:#173e3b;padding:6px 10px}
+h1{font:italic bold clamp(44px,8vw,78px)/1 Georgia,serif;letter-spacing:-.06em;margin:19px 0 8px}
+p{margin:6px 0 16px;max-width:740px}
+button{color:inherit;background:transparent;border:1px solid #829386;border-radius:6px;padding:10px 14px;cursor:pointer;font:bold 14px system-ui}
+button:hover{background:#e8dfc7}
+button:focus-visible{outline:3px solid #db7739;outline-offset:3px}
+button:disabled{cursor:default}
+#bench,#fleet{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+#bench{padding:16px;background-color:#153e3c;background-image:linear-gradient(#f9efce0a 1px,transparent 1px),linear-gradient(90deg,#f9efce0a 1px,transparent 1px);background-size:18px 18px;border-radius:12px;color:#fff4d7}
+article{text-align:center;min-width:0}
+article+article{border-left:1px dashed #8ca596}
+svg{display:block;width:100%;margin:auto}
+article svg{max-width:210px;filter:drop-shadow(2px 6px 3px #001c1e66);transition:transform .28s}
+.tools{justify-content:center;gap:15px;margin-top:5px}
+.tools button{font:24px/1 system-ui;width:48px;height:42px;padding:0;border-color:#94b1a7}
+.tools button:hover{background:#39615c}
+output{min-width:39px;color:#ffcc87}
+h2{margin:19px 0 10px}
+#fleet{grid-template-columns:repeat(4,1fr)}
+.card{position:relative;background:#fff9e8;padding:8px 4px 12px;box-shadow:0 3px #163e3b22;font:bold 18px Georgia}
+.card svg{max-width:145px}
+.card[aria-pressed=true]{border-color:#b24b2c;box-shadow:inset 0 0 0 2px #b24b2c;background:#ffe8bd}
+.card small{position:absolute;left:8px;top:7px;letter-spacing:0;color:#825837}
+footer{margin-top:16px;border-top:1px solid #88978b;padding-top:14px}
+#note{font-size:15px;margin:0}
+#submit{background:#ab4125;border:none;color:white;padding:14px 22px;white-space:nowrap}
+#submit:hover{background:#87351e}
+#submit:disabled{background:#586e65}
+@media(max-width:600px){
+main{padding-top:10px}header small{font-size:10px;letter-spacing:0}
+#bench{padding:12px 4px;gap:0}article small{font-size:10px;letter-spacing:.6px}
+.tools{gap:4px}.tools button{width:39px}
+#fleet{grid-template-columns:1fr 1fr;gap:8px}
+.card svg{max-width:111px}.card{font-size:16px}
+footer{flex-direction:column;align-items:stretch}
+}
+@media(prefers-reduced-motion:reduce){article svg{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="tag">BLACK BOX</span><small>Air post &nbsp; / &nbsp; Lost mail</small><button id="reset">Reset</button></header>
+<h1>Featherprint</h1>
+<p>The midnight envelope is missing. One courier’s satchel left wet paint on the latch and a scrap of stencil in the chute. Turn both triangles to the top, then match the two halves to one crest.</p>
+<section id="bench" aria-label="Recovered traces"></section>
+<div class="row"><h2>Which courier took it?</h2><small id="count"></small></div>
+<section id="fleet" aria-label="Courier register"></section>
+<footer><p id="note" role="status"></p><button id="submit" disabled>Check courier</button></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const names=['Brindle Jay','Dusk Lark','Copper Kite','North Swift'];
+const paint=['two broad bars','three narrow bars'];
+const cut=['crescent','four-point star'];
+const pick=n=>Math.floor(Math.random()*n);
+let codes,answer,angles,chosen,tries,solved;
+function crest(code,side,id){
+ const a=code>>1,b=code&1;
+ const edge='M100 0L96 37 103 45 97 64 101 73 96 99 104 117 98 133 102 160 97 175 100 200';
+ const shape=side===0?edge+'H0V0Z':side===1?edge+'H200V0Z':'M0 0H200V200H0Z';
+ const bars=a?'M42 76h40l-7 11H47z M47 95h36l-7 11H52z M54 114h30l-7 11H60z':'M38 78h46L73 97H48z M50 105h34l-11 19H60z';
+ const symbol=b?'M140 69Q143 95 164 99Q143 103 140 132Q136 103 114 99Q136 95 140 69Z':'M151 76A27 27 0 1 0 156 122A26 26 0 0 1 151 76Z';
+ const label=side===0?'Paint transfer, '+paint[a]:side===1?'Stencil fragment, '+cut[b]:paint[a]+' and '+cut[b];
+ return `<svg viewBox="0 0 200 200" role="img" aria-label="${label}">
+ <defs><clipPath id="${id}"><path d="${shape}"/></clipPath></defs>
+ <g clip-path="url(#${id})">
+ <circle cx="100" cy="100" r="90" fill="#f8e9be"/>
+ <circle cx="100" cy="100" r="84" fill="none" stroke="#25524c" stroke-width="3"/>
+ <circle cx="100" cy="100" r="77" fill="none" stroke="#25524c" stroke-width="4" stroke-dasharray="1 5"/>
+ <path fill="#c14c29" d="M${side===0?80:side===1?120:100} 29l11 18h-22z"/>
+ <path fill="#214d49" d="M100 50Q82 68 88 102L94 111 88 109Q88 129 98 142L99 161H102L103 142Q114 126 112 102L106 107 113 93Q115 67 100 50Z"/>
+ <path stroke="#f8e9be" fill="none" stroke-width="2" d="M100 62v80M100 92l-9-13M100 118l10-17M100 104l-9-11M100 84l10-14"/>
+ <path fill="${a?'#217675':'#bf4825'}" d="${bars}"/>
+ <path fill="#254c49" d="${symbol}"/>
+ <path stroke="#ab7e41" stroke-width="2" fill="none" d="M52 136q14 18 38 22m20 0q24-4 38-22"/>
+ <circle cx="100" cy="169" r="4" fill="#b94b2c"/>
+ </g></svg>`;
+}
+function turn(i,d){
+ angles[i]+=d;
+ $('disc'+i).style.transform='rotate('+(angles[i]*90)+'deg)';
+ $('angle'+i).textContent=((angles[i]%4+4)%4)*90+'°';
+}
+function reset(fresh){
+ if(fresh){
+ codes=[0,1,2,3];
+ for(let i=3;i;i--){let j=pick(i+1);[codes[i],codes[j]]=[codes[j],codes[i]]}
+ answer=pick(4);
+ }
+ angles=[1+pick(3),1+pick(3)];chosen=-1;tries=0;solved=false;
+ $('bench').innerHTML=['Paint transfer','Stencil scrap'].map((name,i)=>`<article><small>0${i+1} / ${name}</small><div id="mount${i}">${crest(codes[answer],i,'trace'+i)}</div><div class="tools"><button aria-label="Turn ${name} left" onclick="turn(${i},-1)">↶</button><output id="angle${i}"></output><button aria-label="Turn ${name} right" onclick="turn(${i},1)">↷</button></div></article>`).join('');
+ angles.forEach((v,i)=>{$('mount'+i).firstChild.id='disc'+i;turn(i,0)});
+ $('fleet').innerHTML=names.map((name,i)=>`<button class="card" aria-pressed="false" onclick="selectCard(${i})"><small>0${i+1}</small>${crest(codes[i],2,'seal'+i)}${name}</button>`).join('');
+ $('submit').disabled=true;$('submit').textContent='Check courier';
+ $('count').textContent='0 guesses';
+ $('note').textContent='Compare the painted bars and the cutout beside the feather.';
+}
+function selectCard(i){
+ if(solved)return;
+ chosen=i;
+ document.querySelectorAll('.card').forEach((el,j)=>el.setAttribute('aria-pressed',j===i));
+ $('submit').disabled=false;
+ $('note').textContent=names[i]+' selected. Do both marks match?';
+}
+$('submit').onclick=()=>{
+ if(solved){reset(true);return}
+ if(chosen<0)return;
+ const target=codes[answer],diff=target^codes[chosen];
+ tries++;$('count').textContent=tries+(tries===1?' guess':' guesses');
+ if(!diff){
+ solved=true;
+ $('note').textContent='Envelope traced to '+names[answer]+'! Only this crest pairs '+paint[target>>1]+' with a '+cut[target&1]+'.';
+ $('submit').textContent='New case';
+ document.querySelectorAll('.card').forEach(el=>el.disabled=true);
+ }else{
+ $('note').textContent=diff===3?'Neither mark matches. Turn the triangles up and compare each side separately.':diff===2?'The cutout fits. Count the painted bars on the left again.':'The paint fits. Check whether the right edge of the cutout curves or comes to a point.';
+ $('submit').disabled=true;
+ }
+};
+$('reset').onclick=()=>reset(false);
+reset(true);
+</script>
+</body>
+</html>

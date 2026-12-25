@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#292833">
+<meta name="description" content="Tune a shortwave receiver, match glowing traces and identify six curious broadcasts in Signal Catcher, a playable field lab from The Company.">
+<title>Signal Catcher · The Company</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23292833'/%3E%3Cpath d='M2 17h6l4-10 6 18 5-13 3 5h4' fill='none' stroke='%2377efbc' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#292833;--paper:#fff6dd;--rust:#a43f25;--orange:#ff8144;--green:#256151;--mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;--line:2px solid var(--ink);font:16px/1.4 "Avenir Next","Trebuchet MS",Arial,sans-serif;color:var(--ink);background:#eee3cb}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(#69513924 .8px,transparent 1px) 0 0/5px 5px}
+button{border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:not(:disabled):active{translate:0 2px}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid #137cb2;outline-offset:3px}
+svg{display:block;flex-shrink:0}
+h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+.wrap{width:min(1160px,93%);margin:auto}
+header{background:#292833;color:var(--paper);border-bottom:3px solid #181722}
+.row,.head,.title,.identity,.log,.deck,.dialValue,.screenline,.kicker,.stages,.readout,.under,.dialoghead{display:flex;align-items:center}
+.head,.title,.deck,.screenline,.kicker,.readout,.under,.dialoghead{justify-content:space-between}
+.head{height:61px;gap:12px}
+.identity{gap:12px}
+.brand{font:900 20px/1 var(--mono);letter-spacing:1px;color:#fff4d8}
+.lab,.engrave,.label,.tag,.serial,.stationnum,.kicker,.step,.dialname,.dia,.sig,.under,.badge{font:700 12px/1.3 var(--mono);text-transform:uppercase;letter-spacing:1px}
+.lab{border-left:1px solid #736d78;color:#e0d4c2;padding-left:17px;margin-left:4px}
+.row{gap:10px}
+.topbtn{font-size:14px;min-height:36px;border:1px solid #746c7c;border-radius:6px;padding:6px 12px;background:#383644}
+.topbtn:hover{background:#504b58}
+.topbtn:focus-visible{outline-color:#ffbf5b}
+.topbtn.on{color:#92efbd;border-color:#76b696}
+.title{padding:24px 0 20px;gap:10px}
+h1{font-size:clamp(36px,4.2vw,55px);font-weight:900;line-height:1.04;letter-spacing:-2.6px}
+.title .row{gap:16px}
+.waves{color:#c14e2e}
+.log{gap:13px;border:var(--line);border-radius:7px;box-shadow:0 3px var(--ink);background:#fff5da;padding:9px 14px;font-size:15px}
+.log:hover,.secondary:hover{background:#ffe5af}
+.log b{color:#fef2d4;background:#363340;border-radius:4px;padding:3px 7px;font:700 13px var(--mono)}
+main{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(315px,1fr);gap:clamp(16px,2vw,26px);align-items:stretch}
+.receiver{border:3px solid var(--ink);border-radius:18px;padding:0 13px;position:relative;background:repeating-linear-gradient(86deg,#481d2221 0 2px,transparent 2px 6px),linear-gradient(90deg,#ba6947 0%,#8d4434 4%,#b1633f 93%,#7d4336 99%);box-shadow:inset 0 3px #efa776,inset 0 -5px #663734,0 6px 0 #292833,0 11px 10px #67492b33;min-width:0;display:flex}
+.face{flex:1;min-width:0;position:relative;padding:0 clamp(16px,1.65vw,24px) 17px;border-inline:var(--line);border-radius:6px;background:repeating-linear-gradient(0deg,#86684305 0 1px,transparent 1px 3px),linear-gradient(110deg,#f7e9c9,#eddbb6 57%,#d1b993);box-shadow:inset 0 4px #fff3d4,inset 0 -5px #b19d7f;display:flex;flex-direction:column}
+.deck{min-height:51px;gap:8px;padding:0 4px}
+.screw{width:13px;height:13px;border:1.5px solid #62584c;background:linear-gradient(135deg,#ffeecc 41%,#63574b 42% 56%,#c6af8a 57%);border-radius:50%;box-shadow:0 1px #fff8df;flex:none}
+.screw:last-child{rotate:85deg}
+.engrave{display:flex;align-items:center;gap:9px;white-space:nowrap;letter-spacing:1.5px}
+.emblem{color:#fff3d2;background:#353340;border-radius:4px;padding:4px 8px;letter-spacing:.5px}
+.rule{height:2px;box-shadow:0 1px #fff6d8;background:#8b7b63;flex:1;margin-inline:4px}
+.standby,.lamp{width:12px;height:12px;display:inline-block;border:2px solid #39343b;border-radius:50%;background:#ff8541;box-shadow:inset 0 1px #ffcd8b,0 1px #fff2ce;vertical-align:middle}
+.standby{box-shadow:0 0 6px #ff8843;background:#ff753f}
+.console{display:grid;grid-template-columns:minmax(0,2.55fr) minmax(122px,1fr);gap:14px;min-height:240px;flex:1}
+.bezel{position:relative;padding:9px;border-radius:23px;background:linear-gradient(#524f55,#302e37 50%,#57525a);border:3px solid #24232b;box-shadow:inset 0 3px #746e71,0 2px 0 #ffefc9,0 -2px 0 #94836b;display:flex;min-width:0}
+.glass{flex:1;position:relative;border:3px solid #131f23;border-radius:8% / 14%;overflow:hidden;background:radial-gradient(ellipse at 51% 45%,#204c43,#102f2e 75%,#0b2223);box-shadow:inset 0 0 18px #091a20}
+.glass:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,#f0ffff0e 0 23%,transparent 23% 27%,#f0ffff06 27% 32%,transparent 32%),repeating-linear-gradient(#0000 0 3px,#0b171b26 3px 4px);border-radius:inherit;box-shadow:inset 0 0 16px #09191c80}
+canvas{position:absolute;width:100%;height:100%;inset:0;display:block}
+.screenline{position:absolute;left:5%;right:5%;top:7%;color:#96efc4;font:700 11px var(--mono);letter-spacing:1px;z-index:1}
+.screenline.bottom{top:auto;bottom:7%;letter-spacing:.4px}
+.live{display:flex;align-items:center;gap:6px}
+.live:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 6px}
+.legend{display:flex;align-items:center;gap:6px}
+.legend:before{content:"";width:22px;border-top:2px solid currentColor}
+.gold{color:#ffcb73}
+.gold:before{border-top-style:dashed}
+.instrument{display:flex;flex-direction:column;justify-content:space-between;gap:13px;min-width:0}
+.meter{background:#35323a;border:2px solid #26252c;border-radius:9px;box-shadow:inset 0 2px #625d61,0 2px #fff2d5;padding:6px;position:relative}
+.meter svg{width:100%;border-radius:4px;background:linear-gradient(#cf9b5b,#ffe5a0 33%,#ffe8ae);border:2px solid #181823}
+#needle{transform-origin:90px 110px;transition:transform .28s cubic-bezier(.27,1.5,.46,1)}
+.readout{padding:8px 4px 2px;font:700 11px/1 var(--mono);letter-spacing:.5px;color:#fce5b5}
+#quality{font-size:14px;color:#ffbb69}
+.grill{flex:1;min-height:52px;margin:0 4px;background:repeating-linear-gradient(to bottom,#4b4240 0px,#262631 4px,#766155 5px,#ffe9bf 6px,transparent 7px 10px);border-radius:6px}
+.dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:19px;border-top:2px solid #7d6a53;box-shadow:inset 0 1px #fff2cd;padding-top:16px}
+.dial{text-align:center;min-width:0;position:relative}
+.dial+.dial{border-left:1px solid #aa9473;box-shadow:-1px 0 #fff0cf}
+.dialname{display:flex;justify-content:center;align-items:center;gap:8px;letter-spacing:1.3px;font-size:13px}
+.lamp{background:#776951;box-shadow:inset 0 2px #5c5142,0 1px #fff4d7}
+.near .lamp{background:#ffae42;box-shadow:inset 0 2px #ffdd7c,0 0 6px #ffe2a0}
+.locked .lamp{background:#4bdf97;box-shadow:inset 0 2px #c2ffc5,0 0 6px #56c985}
+.rotary{width:clamp(116px,11vw,148px);max-width:95%;aspect-ratio:1.13;margin:4px auto 0;touch-action:none;cursor:grab;user-select:none;position:relative;border-radius:45%;-webkit-user-select:none}
+.rotary:active{cursor:grabbing}
+.rotary[aria-disabled=true]{cursor:default}
+.rotary svg{width:100%;height:100%;overflow:visible}
+.pointer{transform-origin:80px 77px}
+.dialValue{justify-content:center;gap:6px;margin-top:1px}
+.dialValue button{height:34px;width:34px;border:var(--line);box-shadow:0 2px var(--ink),inset 0 2px #fff7dd;background:#f3e5c4;border-radius:7px;font:bold 21px/1 var(--mono)}
+.dialValue button:enabled:hover{background:#ffb268}
+.dialValue button:disabled{opacity:.52}
+.dialValue output{font:700 16px/1 var(--mono);display:inline-flex;align-items:baseline;justify-content:center;gap:4px;background:#39363b;border:2px solid #29272e;border-radius:5px;color:#ffe9b9;min-width:90px;padding:7px 3px;box-shadow:inset 0 2px #1e2025,0 1px #fff0cd}
+.dialValue small{font-size:11px}
+.dia{display:block;margin:11px auto 0;color:#6b533e;min-height:15px;font-size:11px;letter-spacing:1.3px}
+.locked .dia{color:#185743}
+.locked output{color:#95f5bf}
+.clipboard{border:3px solid var(--ink);box-shadow:0 5px var(--ink),0 10px 12px #61473126;background:var(--paper);border-radius:13px;overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.kicker{padding:15px 19px;background:#fae8c1;border-bottom:var(--line);gap:8px}
+.kicker .row{gap:8px}
+.difficulty{display:flex;gap:3px;align-items:end}
+.difficulty i{width:5px;border-radius:1px;background:#cdbb98}
+.difficulty .active{background:#b24a29}
+.land{position:relative;overflow:hidden;border-bottom:var(--line);background:#fbb478}
+.land svg{width:100%;height:auto;max-height:178px;min-height:128px}
+.info{padding:20px 21px;display:flex;flex-direction:column;flex:1;gap:14px;background:repeating-linear-gradient(transparent 0 25px,#9573460a 25px 26px)}
+.info h2{line-height:1.1;font-size:clamp(25px,2.3vw,34px);letter-spacing:-1.1px;font-weight:850}
+.info p{font-size:15px;line-height:1.5}
+.tag{color:var(--rust);font-size:11px;letter-spacing:1.4px;margin-bottom:5px}
+.stages{gap:6px;margin:2px 0}
+.stage{height:7px;border-radius:2px;background:#dfceb0;flex:1}
+.stage.done{background:#347762}
+.step{font-size:11px;color:#755842;letter-spacing:.4px;margin-left:6px}
+.secondary,.primary{border:var(--line);border-radius:7px;background:#faeac7;font-size:15px;box-shadow:0 3px var(--ink);min-height:43px;padding:9px 14px;line-height:1.2}
+.primary{background:var(--orange);box-shadow:inset 0 2px #ffb677,0 3px var(--ink)}
+.primary:hover{background:#ff9958}
+.action{margin-top:auto;display:flex;flex-direction:column;gap:12px}
+#hint{font:700 13px/1.5 var(--mono);color:#754321}
+#hint:empty,#response:empty{display:none}
+#response{font-size:14px;line-height:1.35;color:#a43f25}
+.under{margin:23px 0 0;padding-bottom:24px;font-size:11px;color:#675846;letter-spacing:.35px;gap:12px}
+.under .row{gap:7px}
+kbd{font:inherit;padding:2px 5px;background:#fff2d4;border:1px solid #887962;border-radius:4px;box-shadow:0 1px #887962}
+.swatch{height:11px;width:68px;display:block;transform:skewX(-22deg);background:linear-gradient(90deg,#be4b30 0 29%,transparent 29% 35%,#e5843a 35% 64%,transparent 64% 70%,#2c7264 70%)}
+#choices{display:grid;gap:9px}
+.choice{background:#f9ebcd;border:var(--line);border-radius:7px;box-shadow:0 2px var(--ink);padding:7px 10px;justify-content:space-between;font-size:14px;line-height:1.2;text-align:left;min-height:52px}
+.choice svg{width:40%;max-width:126px}
+.choice:enabled:hover{background:#ffda92}
+.choice:disabled{color:#8e6754;background:#e6d6bc;border-style:dashed;box-shadow:none}
+.identify .land{display:none}
+.identify .info{gap:13px}
+.capture .land svg{max-height:200px}
+.capture .tag{color:var(--green)}
+dialog{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:13px;padding:0;box-shadow:0 6px var(--ink);width:min(480px,91vw);max-height:88dvh}
+dialog::backdrop{background:#191925a8;backdrop-filter:blur(3px)}
+.dialoghead{position:sticky;top:0;background:#f6e2b9;border-bottom:var(--line);padding:12px 19px;z-index:1}
+.dialoghead button{font:700 26px/1 var(--mono);width:35px;height:35px;border:var(--line);border-radius:6px;background:var(--paper)}
+.dialoghead h2{font-size:23px;letter-spacing:-.7px}
+#content{padding:20px;display:grid;gap:15px;font-size:15px}
+#content p{line-height:1.48}
+#content b{color:var(--rust)}
+.bookitem{display:flex;gap:13px;justify-content:flex-start;text-align:left;border:var(--line);border-radius:7px;background:#f6e8cd;padding:8px 10px;min-height:57px}
+.bookitem:enabled:hover{background:#ffd794}
+.bookitem:disabled{opacity:.65;border-style:dashed}
+.bookitem svg{width:73px;height:40px;border-radius:4px;overflow:hidden}
+.bookitem small{font:700 11px var(--mono);color:#735437;display:block;margin-top:3px}
+.bookitem .index{font:700 16px var(--mono);padding:5px}
+.bookitem .arrow{margin-left:auto}
+#content .land{border:var(--line);border-radius:7px}
+#content .land svg{max-height:none}
+#content .row>*{flex:1}
+.sr{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:981px) and (max-height:790px){
+.head{height:53px}.title{padding:17px 0 15px}h1{font-size:43px}.console{min-height:209px}.deck{min-height:45px}.rotary{width:119px}.dials{margin-top:14px;padding-top:12px}.land svg{max-height:153px}.info{gap:11px;padding:17px 19px}.under{margin-top:19px}.instrument{gap:9px}.grill{min-height:40px}.dia{margin-top:8px}
+}
+@media(max-width:1050px){
+.wrap{width:95%}.receiver{padding-inline:9px}.face{padding-inline:14px}.dialValue output{min-width:78px;font-size:14px}.console{gap:10px}.dialValue{gap:4px}.dialValue button{width:30px}.info{padding-inline:17px}.engrave{font-size:11px}.lab{font-size:11px}.readout{font-size:10px}.meter{padding:4px}.dialname{font-size:12px}.under{font-size:10px}
+}
+@media(max-width:880px){
+.wrap{width:min(95%,720px)}main{grid-template-columns:1fr;gap:21px}.title{padding:17px 0}.head{height:55px}.lab{display:none}.console{min-height:216px}.rotary{width:124px}.deck{min-height:45px}.clipboard{display:grid;grid-template-columns:36% 1fr}.kicker{grid-column:1/-1}.land{display:flex;align-items:stretch;border-right:var(--line);border-bottom:0}.land svg,.capture .land svg{height:100%;max-height:none;position:absolute;inset:0}.identify .info{grid-column:1/-1}.info{gap:11px}.info p{font-size:15px}.under .serial{display:none}.under{justify-content:center}.under .swatch{display:none}.dialValue button{width:36px}.dialValue output{min-width:90px}.waves{width:46px}.info h2{font-size:27px}.kicker{padding:12px 16px}#content .land svg{position:static;height:auto}#content .land{display:block}
+}
+@media(max-width:560px){
+.wrap{width:94%}.brand{font-size:15px;letter-spacing:.4px}.identity{gap:7px}.identity svg{width:28px}.head>.row{gap:6px}.topbtn{padding:5px 8px;font-size:12px;gap:5px}.topbtn svg{width:17px}.topbtn .hidephone,.waves,.engrave .model,.standby~span,.under{display:none}.title{padding:17px 0 14px}.title h1{font-size:clamp(26px,7.6vw,36px);letter-spacing:-1.4px}.log{font-size:13px;padding:7px 9px;gap:6px}.log b{font-size:11px;padding:3px 4px}.log svg{width:16px}.receiver{border-radius:12px;padding-inline:5px}.face{padding:0 7px 13px}.deck{min-height:37px;gap:5px}.emblem{font-size:10px;padding:3px 5px}.engrave{font-size:10px;gap:6px;letter-spacing:1px}.screw{width:10px;height:10px}.rule{margin-inline:2px}.console{display:flex;flex-direction:column;gap:9px;min-height:auto}.bezel{padding:5px;border-radius:17px;min-height:clamp(163px,44vw,215px)}.glass{border-width:2px}.screenline{font-size:10px}.instrument{flex-direction:row;align-items:center;gap:11px}.meter{width:100%;display:flex;align-items:center;padding:0 8px;gap:9px;box-shadow:0 1px #fff3d1;border-radius:5px}.meter>svg{display:none}.readout{gap:7px;width:100%;padding:6px 0}.readout:after{content:"";order:1;flex:1;height:9px;background:repeating-linear-gradient(to right,transparent 0 6px,#35323a 6px 8px),linear-gradient(to right,#89e6b3 0 var(--q,0%),#655e59 var(--q,0%) 100%)}#quality{order:2;font-size:12px}.grill{display:none}.dials{margin-top:11px;padding-top:10px}.dialname{font-size:clamp(9px,2.6vw,12px);letter-spacing:.3px;gap:4px}.lamp{width:10px;height:10px}.rotary{width:95%;max-width:120px}.dialValue{gap:0;display:grid;grid-template-columns:1fr 1fr;margin:1px 6px 0;row-gap:5px}.dialValue output{grid-row:1;grid-column:1/-1;min-width:0;font-size:14px;padding:5px 1px}.dialValue button{width:95%;height:32px;justify-self:center;line-height:1}.dia{font-size:9px;margin-top:9px;letter-spacing:.4px}.clipboard{display:flex;margin-bottom:24px}.kicker{padding:11px 14px;font-size:11px}.land{height:106px;display:block;border:0;border-bottom:var(--line)}.land svg,.capture .land svg{width:100%;min-height:0;object-fit:cover}.info{padding:15px 16px 18px;gap:10px}.info h2{font-size:25px}.tag{font-size:10px;margin-bottom:3px}.info p{font-size:14px}.step{font-size:10px}.action{gap:10px}#content .land{height:auto}.dialoghead{padding:10px 14px}#content{padding:15px;gap:12px}main{gap:18px}
+}
+@media(max-width:370px){.topbtn .soundtext,.log .loglabel{display:none}.topbtn{min-width:36px}.title h1{font-size:26px}.dia{letter-spacing:0}.identity{gap:5px}.dialValue{margin-inline:4px}.engrave{letter-spacing:.3px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap head">
+  <div class="identity">
+   <svg width="37" height="34" viewBox="0 0 36 32" aria-hidden="true"><path fill="#ff8546" d="M14 2h8v3h6v4h4v4h3v3H1v-3h3V9h4V5h6ZM1 19h34v3H1zm5 6h24v3H6zm6 5h12v2H12z"/></svg>
+   <span class="brand">THE COMPANY</span><span class="lab">Field lab &nbsp; / &nbsp; 1975</span>
+  </div>
+  <div class="row">
+   <button id="sound" class="topbtn" aria-pressed="false" aria-label="Enable sound">
+    <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="speaker" d="m16 9 6 6m-6 0 6-6"/></svg><span class="soundtext">Sound off</span>
+   </button>
+   <button class="topbtn" id="guide" aria-label="Field guide"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.8 2.4c-1.6 1-1.8 1.6-1.8 2.6m0 3v.2"/></svg><span class="hidephone">Field guide</span></button>
+  </div>
+ </div>
+</header>
+<div class="wrap">
+ <div class="title">
+  <div class="row"><h1>Signal Catcher</h1><svg class="waves" width="68" height="37" viewBox="0 0 68 37" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4" aria-hidden="true"><path d="M3 17v4m9-10v14m9-20v26m9-18v11m9-21v31m9-24v17m9-13v8m8-5v3"/></svg></div>
+  <button class="log" id="log"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="16" height="18" rx="2"/><path d="M2 7h6M2 12h6M2 17h6m3-9h7m-7 4h5"/></svg><span class="loglabel">Logbook</span> <b id="count">0 / 6</b></button>
+ </div>
+ <main>
+  <section class="receiver" aria-label="Shortwave receiver">
+   <div class="face">
+    <div class="deck"><i class="screw"></i><div class="engrave"><span class="emblem">SC–75</span><span>Shortwave <span class="model">receiver</span></span></div><i class="rule"></i><div class="engrave"><i class="standby"></i><span>Power</span></div><i class="screw"></i></div>
+    <div class="console">
+     <div class="bezel"><div class="glass">
+      <canvas id="scope" role="img" aria-label="Oscilloscope showing a solid live trace and a dashed target"></canvas>
+      <div class="screenline"><span class="live" id="mode">TUNING</span><span id="channel">CH 01</span></div>
+      <div class="screenline bottom"><span class="legend" id="trace">LIVE</span><span class="legend gold" id="target">TARGET</span></div>
+     </div></div>
+     <div class="instrument">
+      <div class="meter">
+       <svg viewBox="0 0 180 106" aria-hidden="true">
+        <path d="M17 53Q90 -17 163 53" fill="none" stroke="#483e37" stroke-width="2"/>
+        <path d="M133 31Q149 39 163 53" fill="none" stroke="#bc4027" stroke-width="6"/>
+        <g id="ticks"></g>
+        <g fill="#453e38" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle"><text x="34" y="65">0</text><text x="90" y="41">50</text><text x="143" y="65">100</text><text x="90" y="71" font-size="18">S</text></g>
+        <g id="needle"><path d="M88 110 89 13l2-4 1 101" fill="#b13a22"/><path d="M90 105V46" stroke="#4b3027" stroke-width="2"/></g>
+        <path d="M48 110a44 24 0 1 1 84 0" fill="#39353a" stroke="#25232b" stroke-width="3"/><circle cx="90" cy="103" r="7" fill="#827466"/>
+       </svg>
+       <div class="readout"><span>COHERENCE</span><span id="quality">0%</span></div>
+      </div>
+      <div class="grill" aria-hidden="true"></div>
+     </div>
+    </div>
+    <div id="dials" class="dials"></div>
+   </div>
+  </section>
+  <section id="file" class="clipboard" aria-label="Intercept file">
+   <div class="kicker"><div class="row"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M1 17h18M10 6 6 17m4-11 4 11m-6-4h4M5 10a6 6 0 0 1 0-8m10 0a6 6 0 0 1 0 8"/><circle cx="10" cy="6" r="1.6"/></svg><span id="fileNum">Intercept 01 / 06</span></div><div class="difficulty" id="difficulty"></div></div>
+   <div class="land" id="art"></div>
+   <div class="info">
+    <div><div class="tag" id="task">01 · Tune the receiver</div><h2 id="heading">Pine Ridge</h2></div>
+    <p id="brief"></p>
+    <div id="stages" class="stages"></div>
+    <div id="choices" hidden></div>
+    <p id="response" role="status"></p>
+    <div class="action"><div id="hint" role="status"></div><button id="action" class="secondary"></button></div>
+   </div>
+  </section>
+ </main>
+ <div class="under">
+  <div class="row"><svg width="17" height="19" viewBox="0 0 18 20" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><rect x="3" y="1" width="12" height="18" rx="6"/><path d="M9 4v4"/></svg>Drag dials up or down &nbsp;·&nbsp; <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Select &nbsp; <kbd>←</kbd><kbd>→</kbd> Tune &nbsp; <kbd>Shift</kbd> ×5</div>
+  <i class="swatch"></i><span class="serial">Research division &nbsp; / &nbsp; Lab 03</span>
+ </div>
+</div>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="dialoghead"><h2 id="modalTitle"></h2><button id="close" aria-label="Close">×</button></div><div id="content"></div></dialog>
+<div id="status" role="status" class="sr"></div>
+<noscript>Turn on JavaScript to use this receiver.</noscript>
+<script>
+
+'use strict'
+const $=id=>document.getElementById(id)
+const clamp=(v,l,h)=>Math.max(l,Math.min(h,v)), two=n=>String(n).padStart(2,'0'), TAU=Math.PI*2
+const missions=[
+ {place:'Pine Ridge',name:'Weather balloon',t:[64,72,17],start:[28,34,44],width:5,notes:'1.2.4...',alts:[['Trail beacon','4.2.1...'],['Cable lift','2.2.2...']],type:'sine',story:'A weather balloon is reporting the temperature of a cloud. The last reading came with a little sneeze.',post:'The cloud was minus seven degrees.'},
+ {place:'Copper Bay',name:'Harbor tug',t:[32,39,47],start:[72,76,15],width:4,notes:'11..4.4.',alts:[['Fog bell','4.4.11..'],['Buoy relay','11..2.2.']],type:'triangle',story:'A pocket-sized tugboat is steering a lost fleet of rubber ducks back to the pier. All twelve are accounted for.',post:'One duck has been promoted to captain.'},
+ {place:'Moonlit Mesa',name:'Lunar rover',t:[78,61,23],start:[35,30,5],width:3,notes:'4.3.11.3.4..',alts:[['Dust sensor','4.3.11.2.3..'],['Desert radar','1.3.44.3.1..']],type:'square',story:'An experimental rover on the Moon has found a remarkably round rock. It wants to know if it can keep it.',post:'The rock is now listed as a passenger.'},
+ {place:'Juniper Pass',name:'Mail airship',t:[48,82,52],start:[18,51,26],width:2,notes:'22.4.3.1.22.',alts:[['Mountain tram','22.4.1.3.22.'],['Forest tower','2.44.3.11.2.']],type:'triangle',story:'The night mail airship has crossed the pass. A postcard drops onto the lab roof, addressed to whoever is listening.',post:'The stamp smells faintly of pine.'},
+ {place:'Polar Reach',name:'Icebreaker',t:[22,47,9],start:[67,77,46],width:2,notes:'3.11.4.3.22.4...',alts:[['Snow crawler','3.11.4.3.22.1...'],['Drift station','3.1.44.3.2.44...']],type:'square',story:'An icebreaker is tapping on the ocean floor with its sonar. Something very large is tapping back in perfect time.',post:'The sonar operator suspects a waltz.'},
+ {place:'Meridian Zero',name:'Orbiting teapot',t:[86,68,31],start:[43,28,54],width:1,notes:'1.3.44.2.33.4.1.',alts:[['Survey satellite','1.3.44.2.33.1.4.'],['Return capsule','1.3.44.3.22.4.1.']],type:'sine',story:'An old orbital kitchen is still on schedule. Every ninety minutes its teapot whistles above a different part of the world.',post:'Tea is served at an altitude of 400 km.'}
+]
+const palettes=[
+ ['#ef7851','#ffcd7a','#fff2ac','#bf674f','#844b50','#493946','#292b39'],
+ ['#58a7ae','#ffe7a2','#fff6c7','#719d97','#40797e','#315567','#233747'],
+ ['#49406f','#ec806d','#fff3bd','#ab6173','#7b516b','#493c59','#292b45'],
+ ['#f09552','#ffe48c','#fffacf','#b49265','#62775f','#345a53','#243c3c'],
+ ['#4c6998','#a6eee0','#ffefbf','#86b7c8','#5a87aa','#455f83','#2d3856'],
+ ['#282a51','#ad719a','#fff1ac','#885b86','#67466a','#423956','#25273d']
+]
+const ink='#292833'
+function postcard(i,reveal=false){
+ const [sky,haze,sun,ridge,hill,wood,night]=palettes[i],water=i===1||i===4
+ const line=(d,clr=night,w=2)=>'<path d="'+d+'" fill="none" stroke="'+clr+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>'
+ const shape=(d,clr)=>'<path fill="'+clr+'" d="'+d+'"/>'
+ const disc=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
+ const tree=(x,y,h,c)=>'<g transform="translate('+x+' '+y+') scale('+h/60+')">'+shape('M0 0 -8 19 -4 18 -13 32 -7 31 -17 47 -3 45 -3 60 3 60 3 45 16 48 7 31 12 33 4 18 8 20Z',c)+'</g>'
+ const sx=[260,270,274,252,268,262][i],sy=[65,71,55,78,59,64][i]
+ let pic='<svg viewBox="0 0 360 172" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+(reveal?missions[i].name+' over ':'Listening station at ')+missions[i].place+'"><defs><linearGradient id="sky'+i+'" x2="0" y2="1"><stop stop-color="'+sky+'"/><stop offset=".76" stop-color="'+haze+'"/></linearGradient></defs><rect width="360" height="172" fill="url(#sky'+i+')"/>'
+ if(i===4)pic+=shape('M0 20Q90 57 155 17T360 31V0H0Z','#8be0c4aa')+shape('M20 0 Q150 50 245 0Z','#a7ffcf99')
+ if(i>=2&&i!==3)for(let k=0;k<37;k++)pic+=disc((k*137+34)%360,(k*43+11)%83,k%4===0?1.3:.7,'#fff6ca')
+ pic+=disc(sx,sy,36,sun)
+ if(i===2)pic+=disc(sx-13,sy-10,7,'#e7c2a0')+disc(sx+15,sy+11,5,'#e7c2a0')
+ if(i===5)pic+='<ellipse cx="262" cy="64" rx="57" ry="9" transform="rotate(-15 262 64)" fill="none" stroke="#fcaf72" stroke-width="4"/>'
+ if(i<2||i===3)pic+=shape('M0 40h29l8-5h17l6-3h25l8 5h17v3Zm145 25h34l6-4h39l5 4h27v2H145zM286 36h16l8-5h24l10 4h16v3h-74Z','#fff2bc9e')
+ pic+=shape('M0 93 47 66 66 72 110 50 134 72 156 76 181 94 218 74 245 81 300 50 313 59 338 51 360 65V172H0Z',ridge)
+ if(i===4||i===3)pic+=shape('M77 67 110 50 136 73 111 64 105 68 96 62ZM262 72 300 50 314 60 300 57 294 62 291 59Z','#f3e7d0')
+ pic+=shape('M0 90 18 82 65 96 97 82 134 93 180 89 211 102 241 100 302 78 332 86 360 76V172H0Z',hill)
+ pic+=shape('M0 111Q35 93 80 105T160 114Q213 98 273 109T360 98V172H0Z',wood)
+ if(water){
+  pic+=shape('M0 108H360V172H0Z',i===4?'#b2d8d4':'#7eb4a7')
+  for(let n=0;n<18;n++){let x=(n*89)%357;pic+=line('M'+x+' '+(111+n*3)+'h'+(6+n%5*7),n%3===0?wood:sun,1.3)}
+ }else{
+  for(let n=0;n<21;n++)pic+=tree(n*18,99+Math.cos(n*7)*4,17+n%4*3,wood)
+ }
+ pic+=shape('M0 122Q52 99 128 121L181 140 203 146 245 145 294 130 360 122V172H0Z',night)
+ const tower='<g stroke="'+night+'" stroke-linejoin="round" fill="none"><path d="M66 118 89 33l23 89M89 33v-9M54 114 89 41l39 76" stroke-width="2"/><path d="M70 105 104 90 79 74 95 62 85 51M109 107 74 90 100 74 83 62 94 51M84 55h11m-16 19h21M74 90h30m-34 16h39" stroke-width="1.6"/><path d="M83 47h12M74 77h30" stroke-width="4"/></g>'
+ pic+=tower+disc(89,24,5,night)+disc(89,24,2.7,'#ffe997')
+ for(let n=1;n<4;n++){let r=7*n+2;pic+=line('M'+(89-r*.72)+' '+(24-r*.69)+'q'+(-r*.64)+' '+(r*.69)+' 0 '+r*1.38+'M'+(89+r*.72)+' '+(24-r*.69)+'q'+(r*.64)+' '+(r*.69)+' 0 '+r*1.38,sun,2)}
+ pic+=shape('M112 123V104L137 91 166 105V132Z',night)+shape('M108 106 136 89 170 105 166 108 136 95 112 109Z',night)+shape('M122 108h9v7h-9zm13 0h9v7h-9zm17 1h6v15h-6Z',sun)
+ pic+=tree(17,70,70,night)+tree(39,93,43,night)+tree(326,90,58,night)+tree(350,73,71,night)+tree(305,112,37,night)
+ if(!reveal)pic+=line('M184 39q6-2 10 5 4-7 11-5M210 27q4-1 7 4 4-5 8-4M175 55q4-1 7 3 3-4 8-3',night,2)
+ const drawings=[
+ '<path fill="#fff0bc" d="M-25-10a25 25 0 1 1 50 0Q24 6 6 22H-6Q-25 3-25-10Z"/><path fill="#ed6638" d="M-10-10Q-10-31 0-35 12-29 10-10L4 22h-8Z"/><path d="M-5 22v8m10-8v8"/><rect x="-9" y="29" width="18" height="12" rx="2" fill="#ffc562"/><path d="M0 41v7"/>',
+ '<path d="M-42 2H43L30 20H-31Z" fill="#f36440"/><path d="M-23 2v-22h40V2Z" fill="#ffeba8"/><path d="M-8-20v-15H7v15" fill="#c95b3a"/><path d="M-15-13h8v7h-8zm15 0h8v7H0zM-42 11h77" fill="#395464"/><path d="M-42 21q9 7 19 0 9 7 19 0 9 7 19 0 9 7 19 0 9 7 19 0" fill="none"/>',
+ '<path fill="#f4d38b" d="M-32-3H32V15H-32Z"/><path d="M-19-4v-18H8v18m6-4 9-11" fill="#fcf1d4"/><path d="M10-34Q6-13 34-13Z" fill="#fdf1cb"/><path d="M20-24l8-8"/><circle cx="29" cy="-33" r="3" fill="#ef754e"/><path d="M-10-15h8v6h-8Z" fill="#445f69"/>'+[-26,0,26].map(x=>'<circle cx="'+x+'" cy="17" r="10" fill="#414252"/><circle cx="'+x+'" cy="17" r="4" fill="#fff1d2"/>').join(''),
+ '<path d="M-29 0-53-20v38Z" fill="#d55c37"/><ellipse cx="0" cy="0" rx="47" ry="23" fill="#ffe5ae"/><path d="M-47 0Q0-15 47 0 0 13-47 0Z" fill="#ed6536"/><path d="M-14 22H12V33H-14ZM-14 22-1 30 12 22" fill="#fff3d4"/>',
+ '<path d="M-46 2H49L28 21H-32Z" fill="#ed6438"/><path d="M-31 1v-13h15v-16h36V1Zm28-29v-13m-9 5H7" fill="#fff5c3"/><path d="M-10-21h7v7h-7zm13 0h8v7H3z" fill="#496d81"/><path d="M-55 18-40 24-22 16-6 26 11 19 31 24 48 15 56 26" fill="#d9faff"/>',
+ '<path d="M-18 0Q-48-23-44 4T-16 16M19 11 37-3 43-16H31L17-5Z" fill="#f8b964"/><ellipse cx="0" cy="3" rx="28" ry="24" fill="#ffe9ac"/><path d="M-22-12Q0-34 22-12Z" fill="#f57444"/><circle cx="0" cy="-26" r="5" fill="#f57444"/><path d="M-10-1v9l9-4v-9l10-4v9" fill="none"/><path d="M-41 27Q0 41 43 23" fill="none" stroke="#fff1aa"/>'
+ ]
+ if(reveal)pic+='<g transform="translate('+(water?234:216)+' '+(water?104:61)+')" stroke="'+ink+'" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none">'+drawings[i]+'</g>'
+ return pic+'</svg>'
+}
+
+
+const config=[['Frequency',100,'kHz'],['Gain',100,'%'],['Phase',60,'°']]
+const key='the-company.signal-catcher.v1'
+let data={}
+try{data=JSON.parse(localStorage.getItem(key))||{}}catch{}
+let done=Number.isInteger(data.done)?clamp(data.done,0,6):0,index=Number.isInteger(data.index)?clamp(data.index,0,Math.min(done,5)):Math.min(done,5)
+let m=missions[index],values=m.start.slice(),mode='tune',answer=-1,drag=null,elapsed=0,previous=0,beat=-1,frame=0,ctx=null,sound=false,voices=[],helped=-1
+const modal=$('modal'),canvas=$('scope'),pen=canvas.getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+function save(){try{localStorage.setItem(key,JSON.stringify({done,index,values,mode}))}catch{}}
+function freq(i,v){return i===0?520+v*10:i===1?v:v*5}
+function val(i,v){return freq(i,v)+' '+config[i][2]}
+function locked(i){return values[i]===m.t[i]}
+function strength(i){return Math.abs(values[i]-m.t[i])/config[i][1]}
+function meter(){
+ let score=0,n=0
+ for(let i=0;i<3;i++){
+  const d=Math.abs(values[i]-m.t[i]),ok=locked(i),part=$('dial'+i),knob=$('rot'+i)
+  score+=Math.max(0,1-strength(i)*1.58)
+  if(ok)n++
+  part.className='dial'+(ok?' locked':d<=m.width+9?' near':'')
+  $('pointer'+i).style.transform='rotate('+(-135+270*values[i]/config[i][1])+'deg)'
+  $('output'+i).innerHTML=freq(i,values[i])+' <small>'+config[i][2]+'</small>'
+  const state=ok?'✓ Locked':d<=m.width?'On target':d<=m.width+9?'Close':d<=m.width+21?'Warm':'Cold'
+  $('dia'+i).textContent=state
+  knob.setAttribute('aria-valuenow',values[i])
+  knob.setAttribute('aria-valuetext',val(i,values[i])+', '+state)
+  knob.setAttribute('aria-disabled',String(ok))
+  part.querySelectorAll('button').forEach((b,j)=>b.disabled=ok||values[i]===(j?config[i][1]:0))
+ }
+ const q=Math.min(n===3?100:99,Math.round(score*100/3))
+ $('quality').textContent=q+'%'
+ $('needle').style.transform='rotate('+(-49+q*.98)+'deg)'
+ document.documentElement.style.setProperty('--q',q+'%')
+ $('stages').innerHTML=[0,1,2].map(i=>'<div class="stage '+(i<n?'done':'')+'"></div>').join('')+'<span class="step">'+n+' / 3 locked</span>'
+ return n
+}
+function makeDials(){
+ let ticks=''
+ for(let a=-48;a<=48;a+=6)ticks+='<path d="M90 18v'+(a%24?5:10)+'" transform="rotate('+a+' 90 110)" stroke="#483e37" stroke-width="'+(a%24?1.5:2.4)+'"/>'
+ $('ticks').innerHTML=ticks
+ $('dials').innerHTML=config.map(([name,max],i)=>{
+  let marks='',teeth=''
+  for(let k=0;k<=24;k++)marks+='<path d="M80 5v'+(k%4===0?11:6)+'" stroke="#51483e" stroke-width="'+(k%4===0?3:1.6)+'" transform="rotate('+(k*11.25-135)+' 80 77)"/>'
+  for(let k=0;k<36;k++)teeth+='<path d="M80 23v6" stroke="#797277" stroke-width="2.7" transform="rotate('+(k*10)+' 80 77)"/>'
+  return '<div id="dial'+i+'" class="dial"><div class="dialname"><i class="lamp"></i>'+name+'</div><div class="rotary" role="slider" aria-label="'+name+'" tabindex="0" aria-valuemin="0" aria-valuemax="'+max+'" id="rot'+i+'"><svg viewBox="0 0 160 142" aria-hidden="true"><defs><linearGradient id="face'+i+'" x2=".35" y2="1"><stop stop-color="#64616b"/><stop offset="1" stop-color="#32313a"/></linearGradient></defs>'+marks+'<ellipse cx="81" cy="84" rx="57" ry="56" fill="#795434" opacity=".38"/><circle cx="80" cy="79" r="56" fill="#292933" stroke="#1b1b25" stroke-width="3"/>'+teeth+'<circle cx="80" cy="77" r="47" fill="url(#face'+i+')" stroke="#171722" stroke-width="3"/><path d="M38 66a43 43 0 0 1 82-6" fill="none" stroke="#8a8586" stroke-width="2"/><circle cx="80" cy="77" r="34" fill="#393941" stroke="#292730" stroke-width="2"/><circle cx="80" cy="77" r="30" fill="none" stroke="#55545d" stroke-width="1.5"/><g class="pointer" id="pointer'+i+'"><path d="M80 25V53" stroke="#1f2028" stroke-width="12" stroke-linecap="round"/><path d="M80 25V53" stroke="#ff914e" stroke-width="7" stroke-linecap="round"/><path d="M80 25v6" stroke="#ffe0a2" stroke-width="7" stroke-linecap="round"/></g></svg></div><div class="dialValue"><button aria-label="Decrease '+name+'">−</button><output id="output'+i+'"></output><button aria-label="Increase '+name+'">+</button></div><span class="dia" id="dia'+i+'"></span></div>'
+ }).join('')
+ config.forEach(([name,max],i)=>{
+  const k=$('rot'+i)
+  k.onpointerdown=e=>{
+   if(locked(i)||drag||e.button!==0)return
+   k.focus({preventScroll:true})
+   k.setPointerCapture(e.pointerId)
+   drag={i,id:e.pointerId,x:e.clientX,y:e.clientY,v:values[i]}
+  }
+  k.onpointermove=e=>{
+   if(!drag||drag.id!==e.pointerId||i!==drag.i)return
+   const dx=e.clientX-drag.x,dy=drag.y-e.clientY
+   change(i,drag.v+Math.round((Math.abs(dx)>Math.abs(dy)?dx:dy)*max/170),false)
+  }
+  k.onlostpointercapture=k.onpointerup=k.onpointercancel=e=>{
+   if(drag&&drag.id===e.pointerId&&i===drag.i){drag=null;change(i,values[i],true)}
+  }
+  k.onkeydown=e=>{
+   const step=e.shiftKey?5:1
+   const map={ArrowLeft:-step,ArrowDown:-step,ArrowRight:step,ArrowUp:step,PageUp:5,PageDown:-5,Home:-max,End:max}
+   if(Object.hasOwn(map,e.key)){e.preventDefault();change(i,values[i]+map[e.key],true)}
+  }
+  $('dial'+i).querySelectorAll('button').forEach((b,j)=>b.onclick=()=>change(i,values[i]+(j?1:-1),true))
+ })
+}
+function change(i,v,finish){
+ if(mode!=='tune'||locked(i)&&!drag&&v!==values[i])return
+ const before=values[i]
+ values[i]=clamp(v,0,config[i][1])
+ if(!finish&&values[i]===before)return
+ if(finish&&Math.abs(values[i]-m.t[i])<=m.width){
+  values[i]=m.t[i]
+  $('status').textContent=config[i][0]+' locked'
+  tone(530+i*130,.14,'sine',.055)
+ }else if(finish||values[i]%4===0)tone(160+values[i]*3,.036,'triangle',.022)
+ if(helped===i){$('hint').textContent='';helped=-1}
+ if(meter()===3&&finish){identify();return}
+ if(finish)save()
+}
+function soundOff(){
+ for(const o of voices){try{o.stop()}catch{}}
+ voices=[]
+}
+function tone(hz,len,type='sine',volume=.045){
+ if(!sound||!ctx||document.hidden||modal.open)return
+ const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime
+ osc.type=type;osc.frequency.value=hz
+ gain.gain.setValueAtTime(.0001,now)
+ gain.gain.linearRampToValueAtTime(volume,now+.012)
+ gain.gain.exponentialRampToValueAtTime(.0001,now+len)
+ osc.connect(gain);gain.connect(ctx.destination)
+ voices.push(osc);osc.onended=()=>{voices=voices.filter(a=>a!==osc);osc.disconnect();gain.disconnect()}
+ osc.start();osc.stop(now+len+.01)
+}
+$('sound').onclick=()=>{
+ try{
+  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)()
+  ctx.resume().catch(()=>{})
+  sound=!sound
+  soundOff()
+  if(sound){if(mode==='tune')tone(520,.15);else replay()}
+  $('sound').setAttribute('aria-pressed',String(sound))
+  $('sound').setAttribute('aria-label',sound?'Mute sound':'Enable sound')
+  $('sound').classList.toggle('on',sound)
+  $('sound').querySelector('span').textContent=sound?'Sound on':'Sound off'
+  $('speaker').setAttribute('d',sound?'M16 8q5 4 0 8m3-11q8 7 0 14':'m16 9 6 6m-6 0 6-6')
+ }catch{$('sound').textContent='Visual only';$('sound').disabled=true}
+}
+function replay(){soundOff();elapsed=0;beat=-1;previous=0}
+function pattern(notes){
+ const step=120/notes.length
+ let bars=''
+ for(let j=0;j<notes.length;j++){
+  const n=+notes[j]
+  if(n)bars+='<rect x="'+(j*step+1)+'" y="'+(37-8*n)+'" width="'+(step-1.6)+'" height="5.6" rx="1" fill="#236552"/>'
+ }
+ return '<svg viewBox="0 0 120 40" role="img" aria-label="Notes '+Array.from(notes,n=>n==='.'?'rest':n).join(', ')+'"><path d="M0 8H120M0 16H120M0 24H120M0 32H120" stroke="#d8c59f"/>'+bars+'</svg>'
+}
+const bulb='<svg width="18" height="20" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 15c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7Zm0 3h6m-4 3h2"/></svg>'
+function action(text,fn,primary=false){
+ $('action').innerHTML=text;$('action').onclick=fn;$('action').className=primary?'primary':'secondary'
+}
+function screen(kind){
+ mode=kind
+ const tuning=kind==='tune'
+ $('file').className='clipboard '+kind
+ $('mode').textContent=tuning?'TUNING':kind==='identify'?'SIGNAL LOCK':'RECORDED'
+ $('trace').textContent=tuning?'LIVE':'PITCH'
+ $('target').textContent=tuning?'TARGET':'TIME →'
+ $('channel').textContent='CH '+two(index+1)
+ $('choices').hidden=kind!=='identify';$('stages').hidden=!tuning
+ $('hint').textContent='';$('response').textContent=''
+ $('count').textContent=done+' / 6'
+ $('fileNum').textContent='Intercept '+two(index+1)+' / 06'
+ $('difficulty').innerHTML=missions.map((a,i)=>'<i class="'+(i<=index?'active':'')+'" style="height:'+(5+i*2)+'px"></i>').join('')
+ $('difficulty').setAttribute('aria-label','Difficulty '+(index+1)+' of six')
+ canvas.setAttribute('aria-label',tuning?'Match the solid mint trace to the dashed amber wave. Get a hint for directions.':'Pitch pattern from low to high, 1 to 4. '+Array.from(m.notes,x=>x==='.'?'rest':x).join(', '))
+ replay()
+}
+function start(i,restore=false){
+ index=i;m=missions[i];helped=-1;drag=null
+ values=restore&&Array.isArray(data.values)&&data.values.length===3&&data.values.every((v,k)=>Number.isInteger(v)&&v>=0&&v<=config[k][1])?data.values.slice():m.start.slice()
+ if(meter()===3){
+  if(restore&&data.mode==='capture'&&index<done)capture()
+  else identify()
+  return
+ }
+ screen('tune')
+ $('art').innerHTML=postcard(i)
+ $('task').textContent='01 · Tune the receiver'
+ $('heading').textContent=m.place
+ $('brief').textContent='Match the solid mint trace to the dotted amber wave. Drag each dial up or down until its lamp turns green.'
+ let taps=0,last=-1
+ action(bulb+'Get a hint',()=>{
+  const j=values.findIndex((v,k)=>v!==m.t[k])
+  if(j<0)return
+  helped=j;taps=last===j?taps+1:1;last=j
+  $('hint').textContent=taps>1?'Set '+config[j][0].toLowerCase()+' to '+val(j,m.t[j])+'.':(values[j]<m.t[j]?'Raise ':'Lower ')+config[j][0].toLowerCase()+'. '+['Watch the spacing of the peaks.','Match the height of the peaks.','Slide the peaks into alignment.'][j]
+  $('rot'+j).focus({preventScroll:true})
+ })
+ save()
+}
+function identify(){
+ screen('identify')
+ $('task').textContent='02 · Identify the source'
+ $('heading').textContent='Signal locked!'
+ $('brief').textContent='Read the glowing pattern from left to right. Higher marks mean higher notes. Which recording matches?'
+ const options=m.alts.slice()
+ answer=[1,2,0,2,1,0][index]
+ options.splice(answer,0,[m.name,m.notes])
+ $('choices').innerHTML=options.map(([name,notes])=>'<button class="choice">'+name+pattern(notes)+'</button>').join('')
+ $('choices').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+  if(i===answer){capture();return}
+  b.disabled=true
+  $('response').textContent='Different call. Compare the pitch and the gaps, then try again.'
+  replay()
+ })
+ action('↻ &nbsp; Replay signal',replay)
+ $('status').textContent='Signal locked. Match the note pattern to a recording.'
+ save()
+}
+function capture(){
+ done=Math.max(done,index+1)
+ screen('capture')
+ $('task').textContent='✓ Logged at '+m.place
+ $('heading').textContent=m.name
+ $('art').innerHTML=postcard(index,true)
+ $('brief').textContent=m.story
+ $('status').textContent=m.name+' logged. '+done+' of 6.'
+ if(index<5)action('Next intercept &nbsp; →',()=>{start(index+1);$('rot0').focus({preventScroll:true});window.scrollTo(0,0)},true)
+ else action('View completed logbook &nbsp; →',book,true)
+ save()
+}
+
+
+function show(title,html){
+ $('modalTitle').textContent=title
+ $('content').innerHTML=html
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+ pause()
+}
+$('close').onclick=()=>modal.close()
+$('guide').onclick=()=>{
+ show('Field guide',`<p><b>1. Catch the signal.</b> Use the knobs or the − and + buttons to bring the mint trace onto the dashed amber target. Each lamp goes from cold to warm to close. Release on target to lock that dial.</p>
+ <p><b>Frequency</b> changes how many peaks fit on the screen. <b>Gain</b> controls their height. <b>Phase</b> slides the wave sideways. The meter shows how close the three settings are together.</p>
+ <p><b>2. Name the source.</b> After all three dials lock, match the glowing notes to a recording. Read from left to right. Higher lines mean higher notes, and gaps are silence. Sound is optional.</p>
+ <p><b>Controls</b> · Drag vertically or sideways. Press 1, 2 or 3 to focus a dial, then use the arrow keys. Hold Shift to step by five. Get a hint twice for an exact setting.</p>
+ <p>Each catch opens another channel. The tuning gets finer and the calls grow longer. Replay any discovery from your logbook.</p><button class="primary" id="back">Back to the receiver</button>`)
+ $('back').onclick=()=>modal.close()
+}
+function book(){
+ let html='<p>'+(done===6?'<b>All six signals caught!</b> Your receiver has earned a permanent spot on the lab bench.':'Catch signals to reveal their senders. Select a logged transmission to see its postcard.')+'</p>'
+ for(let i=0;i<6;i++){
+  const item=missions[i]
+  html+='<button class="bookitem" '+(i>done?'disabled':'')+'><span class="index">'+two(i+1)+'</span>'+(i<=done?postcard(i,i<done):'')+'<span>'+(i<done?item.name:i===done?item.place:'Channel closed')+'<small>'+(i<done?item.place:i===done?'Available':'Awaiting signal')+'</small></span><span class="arrow">'+(i<=done?'›':'')+'</span></button>'
+ }
+ show('Logbook · '+done+' / 6',html)
+ $('content').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+  if(i===done){modal.close();if(i!==index)start(i);return}
+  let a=missions[i]
+  show(a.name,'<div class="land">'+postcard(i,true)+'</div><p><b>'+a.place+' · '+val(0,a.t[0])+'</b></p><p>'+a.story+'</p><p>'+a.post+'</p><div class="row"><button id="all" class="secondary">Logbook</button><button id="again" class="primary">Tune again</button></div>')
+  $('all').onclick=book
+  $('again').onclick=()=>{modal.close();start(i);window.scrollTo(0,0)}
+ })
+}
+$('log').onclick=book
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||modal.open)return
+ if(e.key==='?')$('guide').click()
+ if(/^[123]$/.test(e.key)&&mode==='tune')$('rot'+(+e.key-1)).focus()
+})
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight,r=Math.min(devicePixelRatio||1,2)
+ if(!w||!h)return
+ if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){
+  canvas.width=Math.round(w*r);canvas.height=Math.round(h*r)
+ }
+ const c=pen
+ c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h)
+ function line(x,y,x2,y2,color,width=1){
+  c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=width;c.stroke()
+ }
+ for(let x=0;x<=16;x++)line(x*w/16,0,x*w/16,h,x===8?'#68bb9966':'#6dcba32a')
+ for(let y=0;y<=10;y++)line(0,y*h/10,w,y*h/10,y===5?'#68bb9966':'#6dcba32a')
+ for(let x=0;x<80;x++)line(x*w/80,h/2-2,x*w/80,h/2+2,'#83cea57d')
+ for(let y=0;y<50;y++)line(w/2-2,y*h/50,w/2+2,y*h/50,'#83cea57d')
+ const mint='#91ffbd',gold='#ffd082'
+ if(mode==='tune'){
+  const noise=strength(0)+strength(1)+strength(2)
+  const wave=(v,x)=>{
+   const a=(x/w*(1.15+v[0]*.059)+v[2]/72)*TAU
+   const y=Math.sin(a)+(index>0?.23*Math.sin(a*2+.5):0)+(index>2?.17*Math.cos(a*3):0)+(index>3?.12*Math.sin(a*5):0)
+   return h*(.5-y*(.064+.0026*v[1])/(index>2?1.27:1.04))
+  }
+  function trace(v,live){
+   c.beginPath()
+   for(let x=0;x<=w;x++){
+    let y=wave(v,x)
+    if(live){
+     const t=reduced?0:elapsed*8
+     y+=noise*(1.4*Math.sin(x*1.72+t)+1.2*Math.cos(x*.37-t)+1.8*Math.sin(x*.81+t*.7))
+    }
+    if(x===0)c.moveTo(x,y);else c.lineTo(x,y)
+   }
+   c.lineJoin='round';c.lineCap='round'
+   c.setLineDash(live?[]:[5,6]);c.lineWidth=live?2.45:2.1
+   c.strokeStyle=live?mint:gold;c.shadowColor=c.strokeStyle;c.shadowBlur=live?8:3
+   c.stroke();c.shadowBlur=0;c.setLineDash([])
+  }
+  trace(m.t,false);trace(values,true)
+  if(!reduced){
+   const x=(elapsed*.19%1)*w
+   c.fillStyle='#abffd214';c.fillRect(x-14,0,14,h)
+   c.fillStyle='#dcffe7';c.beginPath();c.arc(x,wave(values,x),3.1,0,TAU);c.fill()
+  }
+ }else{
+  const notes=m.notes,unit=.26,step=.86*w/notes.length,spot=elapsed/unit%notes.length
+  const now=Math.floor(spot)
+  if(beat!==now){
+   beat=now
+   const n=+notes[now]
+   if(n)tone([0,294,370,440,587][n],.25,m.type,m.type==='square'?.035:.078)
+  }
+  for(let n=1;n<=4;n++)line(w*.07,h*(.9-.16*n),w*.93,h*(.9-.16*n),'#85d5a856')
+  for(let j=0;j<notes.length;j++){
+   const n=+notes[j],x=.07*w+j*step
+   if(!n)continue
+   const y=h*(.9-.16*n)
+   c.shadowColor=mint;c.shadowBlur=8
+   c.fillStyle=now===j?gold:mint
+   c.fillRect(x+step*.09,y-h*.021,step*.82,h*.042)
+   c.shadowBlur=0
+  }
+  const cursor=w*.07+(reduced?now+.5:spot)*step
+  line(cursor,.18*h,cursor,.83*h,'#ffcb78bc',2)
+ }
+}
+function animate(t){
+ if(document.hidden||modal.open)return
+ if(previous)elapsed+=Math.min(.08,(t-previous)/1000)
+ previous=t
+ draw()
+ frame=requestAnimationFrame(animate)
+}
+function pause(){
+ cancelAnimationFrame(frame);previous=0;soundOff()
+}
+function resume(){
+ pause()
+ if(!document.hidden&&!modal.open)frame=requestAnimationFrame(animate)
+}
+document.addEventListener('visibilitychange',resume)
+window.addEventListener('pagehide',pause)
+window.addEventListener('pageshow',resume)
+modal.addEventListener('close',resume)
+makeDials()
+start(index,true)
+resume()
+
+</script>
+</body>
+</html>

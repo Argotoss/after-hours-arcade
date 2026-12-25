@@ -1,0 +1,330 @@
+/* State belongs to the host. A scene can stay mounted through every delivery. */
+svg.tf-giant {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.tf-giant g {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+/* Each threshold adds parts to the previous one. These are also the poses
+   for Still mode, including the angle of the gauge, bridge and telescope. */
+.city-giant:is([data-power="1"], [data-power="2"], [data-power="3"], [data-power="4"]) .tf-giant {
+  --tf-giant-on1: inline;
+  --tf-giant-off1: none;
+  --tf-giant-charge: .25;
+  --tf-giant-needle: -34deg;
+  --tf-giant-deck: -30deg;
+  --tf-giant-tram: 34px;
+  --tf-giant-scope: -11deg;
+  --tf-giant-lift: 5px;
+  --tf-giant-turn: tf-giant-turn;
+  --tf-giant-pump: tf-giant-pump;
+  --tf-giant-ripples: tf-giant-ripples;
+}
+.city-giant:is([data-power="2"], [data-power="3"], [data-power="4"]) .tf-giant {
+  --tf-giant-on2: inline;
+  --tf-giant-off2: none;
+  --tf-giant-charge: .5;
+  --tf-giant-needle: 0deg;
+  --tf-giant-deck: -15deg;
+  --tf-giant-tram: 38px;
+  --tf-giant-scope: -17deg;
+  --tf-giant-lift: 3px;
+  --tf-giant-tail: tf-giant-tail;
+  --tf-giant-propeller: tf-giant-turn;
+  --tf-giant-hit: tf-giant-hit;
+  --tf-giant-swing: tf-giant-swing;
+  --tf-giant-clapper: tf-giant-clapper;
+  --tf-giant-ring: tf-giant-ring;
+}
+.city-giant:is([data-power="3"], [data-power="4"]) .tf-giant {
+  --tf-giant-on3: inline;
+  --tf-giant-off3: none;
+  --tf-giant-charge: .75;
+  --tf-giant-needle: 34deg;
+  --tf-giant-deck: 0deg;
+  --tf-giant-tram: 87px;
+  --tf-giant-scope: -22deg;
+  --tf-giant-lift: 0px;
+  --tf-giant-fin: tf-giant-fin;
+  --tf-giant-clouds: tf-giant-clouds;
+}
+.city-giant[data-power="4"] .tf-giant {
+  --tf-giant-on4: inline;
+  --tf-giant-off4: none;
+  --tf-giant-charge: 1;
+  --tf-giant-needle: 67deg;
+  --tf-giant-tram: 135px;
+  --tf-giant-scope: -26deg;
+  --tf-giant-lift: -1px;
+}
+
+.tf-giant .tf-giant__from-1 { display: var(--tf-giant-on1, none); }
+.tf-giant .tf-giant__from-2 { display: var(--tf-giant-on2, none); }
+.tf-giant .tf-giant__from-3 { display: var(--tf-giant-on3, none); }
+.tf-giant .tf-giant__from-4 { display: var(--tf-giant-on4, none); }
+.tf-giant .tf-giant__before-1 { display: var(--tf-giant-off1, inline); }
+.tf-giant .tf-giant__before-2 { display: var(--tf-giant-off2, inline); }
+.tf-giant .tf-giant__before-3 { display: var(--tf-giant-off3, inline); }
+.tf-giant .tf-giant__before-4 { display: var(--tf-giant-off4, inline); }
+
+.tf-giant .tf-giant__horizon { opacity: calc(.08 + var(--power, var(--tf-giant-charge, 0)) * .38); }
+.tf-giant .tf-giant__needle { transform: rotate(var(--tf-giant-needle, -68deg)); }
+.tf-giant .tf-giant__deck { transform: rotate(var(--tf-giant-deck, -44deg)); }
+.tf-giant .tf-giant__tram { transform: translateX(var(--tf-giant-tram, 30px)); }
+.tf-giant .tf-giant__scope { transform: rotate(var(--tf-giant-scope, -4deg)); }
+.tf-giant .tf-giant__whale { transform: translateY(var(--tf-giant-lift, 7px)); }
+.tf-giant .tf-giant__beam { opacity: .31; }
+.tf-giant .tf-giant__flow { stroke-dasharray: 10 6; }
+.tf-giant .tf-giant__reflection { opacity: .63; }
+
+.city-giant:is([data-power="2"], [data-power="3"], [data-power="4"]) .tf-giant__west,
+.city-giant:is([data-power="3"], [data-power="4"]) .tf-giant__east {
+  --tf-giant-sounding: 1;
+  --tf-giant-hammer-angle: -3deg;
+  --tf-giant-bell-angle: 5deg;
+}
+.tf-giant .tf-giant__east { --tf-giant-beat: -.92s; }
+.tf-giant .tf-giant__strike { transform: rotate(var(--tf-giant-hammer-angle, -32deg)); }
+.tf-giant .tf-giant__bell { transform: rotate(var(--tf-giant-bell-angle, 0deg)); }
+.tf-giant .tf-giant__ring { opacity: var(--tf-giant-sounding, 0); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tf-giant .tf-giant__horizon { transition: opacity .65s; }
+  .tf-giant :is(.tf-giant__needle, .tf-giant__scope, .tf-giant__whale, .tf-giant__deck, .tf-giant__tram) {
+    transition: transform .65s cubic-bezier(.36, 0, .27, 1);
+  }
+  .city-giant[data-power="0"] .tf-giant g { transition: none; }
+  .tf-giant .tf-giant__drive { animation: var(--tf-giant-turn, none) 8s linear infinite; }
+  .tf-giant .tf-giant__blink { animation: tf-giant-blink 4.7s ease-in-out infinite; }
+  .tf-giant .tf-giant__spark { animation: tf-giant-glint 2.8s ease-in-out infinite; }
+  .tf-giant .tf-giant__spark-alt { animation: tf-giant-glint 3.3s ease-in-out -1.6s infinite; }
+  .tf-giant .tf-giant__ripples { animation: var(--tf-giant-ripples, none) 2.8s ease-in-out infinite alternate; }
+  .tf-giant .tf-giant__reflection { animation: tf-giant-reflection 1.7s ease-in-out infinite alternate; }
+
+  @keyframes tf-giant-turn {
+    from { transform: rotate(0); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes tf-giant-blink {
+    0%, 74%, 79%, 100% { transform: scaleY(1); }
+    76.5% { transform: scaleY(.1); }
+  }
+  @keyframes tf-giant-glint {
+    0%, 36%, 100% { opacity: .2; transform: scale(.58); }
+    54% { opacity: 1; transform: scale(1.16); }
+    71% { opacity: .73; transform: scale(.81); }
+  }
+  @keyframes tf-giant-ripples {
+    from { transform: translateX(-4px); }
+    to { transform: translateX(4px); }
+  }
+  @keyframes tf-giant-reflection {
+    from { opacity: .4; transform: translateX(-2px); }
+    to { opacity: .87; transform: translateX(2px); }
+  }
+
+  /* Both crank layers and the vertical yoke start together. The easing
+     approximates a half cosine on each of the two piston strokes. */
+  .tf-giant .tf-giant__wheel { animation: var(--tf-giant-turn, none) 6.4s linear infinite reverse; }
+  .tf-giant .tf-giant__yoke { animation: var(--tf-giant-pump, none) 6.4s cubic-bezier(.37, 0, .63, 1) infinite; }
+  .tf-giant .tf-giant__flow { animation: tf-giant-current .62s linear infinite; }
+  .tf-giant .tf-giant__drip { animation: tf-giant-drip 1.15s ease-in infinite; }
+  .tf-giant .tf-giant__spume { animation: tf-giant-spume .82s ease-in-out infinite alternate; }
+  .tf-giant .tf-giant__spray { animation: tf-giant-spray 1.24s ease-out infinite; }
+
+  @keyframes tf-giant-pump {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(16px); }
+  }
+  @keyframes tf-giant-current {
+    to { stroke-dashoffset: -16px; }
+  }
+  @keyframes tf-giant-drip {
+    0% { opacity: 0; transform: translateY(-7px); }
+    21%, 82% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(17px); }
+  }
+  @keyframes tf-giant-spume {
+    from { transform: scale(1, .7); }
+    to { transform: scale(1.08, 1.08); }
+  }
+  @keyframes tf-giant-spray {
+    0% { opacity: 0; transform: translateY(6px) scale(.8); }
+    38% { opacity: 1; transform: translateY(-2px); }
+    100% { opacity: 0; transform: translateY(7px) scale(1.5, 1); }
+  }
+
+  .tf-giant .tf-giant__open { animation: tf-giant-bloom .56s ease-out; }
+  .tf-giant .tf-giant__pollen { animation: tf-giant-turn 9s linear infinite reverse; }
+  .tf-giant .tf-giant__petals { animation: tf-giant-petals 3.7s ease-in-out infinite alternate; }
+  .tf-giant .tf-giant__flit { animation: tf-giant-flit 4.2s ease-in-out infinite; }
+  .tf-giant .tf-giant__flutter { animation: tf-giant-flutter .31s ease-in-out infinite alternate; }
+
+  @keyframes tf-giant-bloom {
+    0% { transform: scale(.35) rotate(-23deg); }
+    72% { transform: scale(1.055) rotate(2deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+  @keyframes tf-giant-petals {
+    from { transform: rotate(-6deg); }
+    to { transform: rotate(6deg); }
+  }
+  @keyframes tf-giant-flit {
+    0%, 100% { transform: translate(-5px, 2px) rotate(-12deg); }
+    35% { transform: translate(3px, -6px) rotate(16deg); }
+    70% { transform: translate(8px, 3px) rotate(10deg); }
+  }
+  @keyframes tf-giant-flutter {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(.24); }
+  }
+
+  /* Start both clocks on the second delivery. The right-hand bell has zero
+     swing until the third, so it joins half a beat off regardless of timing. */
+  .tf-giant :is(.tf-giant__strike, .tf-giant__bell, .tf-giant__clapper, .tf-giant__ring) {
+    --tf-giant-arc: calc(1deg * var(--tf-giant-sounding, 0));
+    animation-duration: 1.84s;
+    animation-delay: var(--tf-giant-beat, 0s);
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+  }
+  .tf-giant .tf-giant__strike { animation-name: var(--tf-giant-hit, none); }
+  .tf-giant .tf-giant__bell { animation-name: var(--tf-giant-swing, none); }
+  .tf-giant .tf-giant__clapper { animation-name: var(--tf-giant-clapper, none); }
+  .tf-giant .tf-giant__ring { animation-name: var(--tf-giant-ring, none); }
+  .city-giant[data-power="4"] .tf-giant__plume { animation: tf-giant-plume .92s ease-in-out infinite; }
+  .city-giant[data-power="4"] .tf-giant__nod { animation: tf-giant-nod 1.84s ease-in-out infinite; }
+  .tf-giant .tf-giant__notes { animation: tf-giant-notes 1.84s ease-out var(--tf-giant-beat, 0s) infinite; }
+
+  @keyframes tf-giant-hit {
+    0%, 46%, 100% { transform: rotate(-32deg); }
+    12% { transform: rotate(calc(-32deg + 34 * var(--tf-giant-arc))); }
+    22% { transform: rotate(calc(-32deg + 15 * var(--tf-giant-arc))); }
+  }
+  @keyframes tf-giant-swing {
+    0%, 12%, 78%, 100% { transform: rotate(0deg); }
+    22% { transform: rotate(calc(9 * var(--tf-giant-arc))); }
+    39% { transform: rotate(calc(-5 * var(--tf-giant-arc))); }
+    55% { transform: rotate(calc(2.5 * var(--tf-giant-arc))); }
+    68% { transform: rotate(calc(-1 * var(--tf-giant-arc))); }
+  }
+  @keyframes tf-giant-clapper {
+    0%, 12%, 84%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(calc(-29 * var(--tf-giant-arc))); }
+    42% { transform: rotate(calc(21 * var(--tf-giant-arc))); }
+    58% { transform: rotate(calc(-12 * var(--tf-giant-arc))); }
+    72% { transform: rotate(calc(5 * var(--tf-giant-arc))); }
+  }
+  @keyframes tf-giant-ring {
+    0%, 12% { transform: translateX(1px); opacity: 0; }
+    22% { opacity: var(--tf-giant-sounding, 0); }
+    54%, 100% { transform: translateX(-8px); opacity: 0; }
+  }
+  @keyframes tf-giant-plume {
+    0%, 100% { transform: rotate(0); }
+    38% { transform: rotate(-11deg); }
+    73% { transform: rotate(9deg); }
+  }
+  @keyframes tf-giant-nod {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+  }
+  @keyframes tf-giant-notes {
+    0% { opacity: 0; transform: translate(0, 3px) rotate(0); }
+    24%, 63% { opacity: 1; }
+    100% { opacity: 0; transform: translate(6px, -9px) rotate(12deg); }
+  }
+
+  /* Finish lowering the span before letting the tram leave its approach.
+     Skipping straight to victory also lands it on a level rail. */
+  .city-giant[data-power="3"] .tf-giant__tram { transition-delay: .65s; }
+  .city-giant[data-power="4"] .tf-giant__deck { transition: none; }
+  .city-giant[data-power="4"] .tf-giant__tram {
+    animation: tf-giant-cross 6.8s ease-in-out -3.4s infinite alternate;
+  }
+  .city-giant[data-power="4"] .tf-giant__axle {
+    animation: tf-giant-roll 6.8s ease-in-out -3.4s infinite alternate;
+  }
+  .tf-giant .tf-giant__tug { animation: tf-giant-tug 4s ease-in-out infinite alternate; }
+
+  @keyframes tf-giant-cross {
+    from { transform: translateX(30px); }
+    to { transform: translateX(240px); }
+  }
+  @keyframes tf-giant-roll {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(2800deg); }
+  }
+  @keyframes tf-giant-tug {
+    from { transform: translate(-13px, 1px) rotate(-2deg); }
+    to { transform: translate(13px, -1px) rotate(2deg); }
+  }
+
+  .city-giant[data-power="4"] .tf-giant__scope {
+    animation: tf-giant-scan 5.3s ease-in-out infinite alternate;
+  }
+  .tf-giant .tf-giant__beam { animation: tf-giant-beam 2.4s ease-in-out infinite alternate; }
+  .tf-giant .tf-giant__comet { animation: tf-giant-comet 4.6s ease-out infinite; }
+
+  @keyframes tf-giant-scan {
+    from { transform: rotate(-22deg); }
+    to { transform: rotate(-30deg); }
+  }
+  @keyframes tf-giant-beam {
+    from { opacity: .18; }
+    to { opacity: .4; }
+  }
+  @keyframes tf-giant-comet {
+    0% { opacity: 0; transform: translate(-16px, -5px); }
+    11%, 30% { opacity: 1; }
+    52%, 100% { opacity: 0; transform: translate(72px, 12px); }
+  }
+
+  .tf-giant .tf-giant__propeller { animation: var(--tf-giant-propeller, none) 1.75s linear infinite; }
+  .tf-giant .tf-giant__pennant { animation: tf-giant-pennant 1.4s ease-in-out infinite alternate; }
+  .tf-giant .tf-giant__tail { animation: var(--tf-giant-tail, none) 2.6s ease-in-out infinite alternate; }
+  .tf-giant .tf-giant__fin { animation: var(--tf-giant-fin, none) 2.6s ease-in-out infinite alternate; }
+  .tf-giant .tf-giant__clouds { animation: var(--tf-giant-clouds, none) 9s ease-in-out infinite alternate; }
+  .tf-giant .tf-giant__spout { animation: tf-giant-spout 2.6s ease-in-out infinite; }
+  .city-giant[data-power="4"] .tf-giant__whale { animation: tf-giant-float 5.2s ease-in-out infinite; }
+
+  @keyframes tf-giant-pennant {
+    from { transform: skewY(-6deg) scaleX(.9); }
+    to { transform: skewY(4deg) scaleX(1); }
+  }
+  @keyframes tf-giant-tail {
+    from { transform: rotate(-8deg); }
+    to { transform: rotate(9deg); }
+  }
+  @keyframes tf-giant-fin {
+    from { transform: rotate(6deg); }
+    to { transform: rotate(-19deg); }
+  }
+  @keyframes tf-giant-clouds {
+    from { transform: translateX(-10px); }
+    to { transform: translateX(10px); }
+  }
+  @keyframes tf-giant-spout {
+    0%, 100% { transform: scale(.8, .26); }
+    46% { transform: scale(1, 1); }
+    68% { transform: scale(1.05, .72); }
+  }
+  @keyframes tf-giant-float {
+    0%, 100% { transform: translateY(1px) rotate(1deg); }
+    50% { transform: translateY(-2px) rotate(-1deg); }
+  }
+}
+
+.still .tf-giant *,
+.tf-giant.still * {
+  animation: none !important;
+  transition: none !important;
+}

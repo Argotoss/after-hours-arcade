@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Sky · Morrow Ridge</title><meta name="description" content="Fold a transparent observatory chart over itself until the stars fall into their old pattern.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 45% 28%,#2d4450,#0a1620 77%);color:#e9e3ce;font:16px/1.5 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center}
+main{width:min(720px,94%);padding:26px 0}header,.buttons,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font:normal clamp(38px,7vw,68px)/1.1 Georgia,serif;margin:6px 0}small,#round{color:#e8bc78;font:12px monospace;letter-spacing:.15em}
+button{color:#e4e6d9;background:#31434c;border:1px solid #6e8588;border-radius:4px;padding:12px 16px;cursor:pointer;font:600 14px system-ui}
+button:hover,button:focus-visible{background:#465c63;outline:2px solid #efbc78}button:disabled{opacity:.42;cursor:default}
+.buttons button{flex:1;min-width:60px;font-size:17px}
+svg{display:block;width:100%;border-radius:8px;box-shadow:0 12px 33px #060e15a6;margin:22px 0;background:#0d2028}
+footer{margin-top:16px}#status{min-height:48px;color:#a6e8d8}#next{background:#efbe80;color:#14242a}p{margin:12px 0}
+</style></head>
+<body><main><small>MORROW RIDGE &nbsp; / &nbsp; CHART ROOM</small><header><h1>Paper Sky</h1><b id="round"></b></header>
+<p>Fold the edge you choose over the rest of the sheet. Two overlapping stars cancel in the light. Match the little chart on the right.</p>
+<svg id="map" viewBox="0 0 640 370" aria-label="Working chart and reference" role="img"></svg>
+<div class="buttons" id="keys"></div><p id="status" role="status"></p>
+<footer><button id="undo">Undo</button><button id="reset">Reset</button><button id="hint">Hint</button><button id="next" hidden>Next chart →</button></footer>
+<p><small>ARROW KEYS · FOLD &nbsp; / &nbsp; Z · UNDO</small></p></main>
+<script>
+const $=id=>document.getElementById(id);
+const levels=[
+  ['Bird at the sill',['0100','1101','0011','0111'],'L'],
+  ['Two cabins',['01100','11001','10001','00011'],'RU'],
+  ['Low tide',['101011','101110','010110','101001','110010'],'DRL'],
+  ['Last bus',['010111','011101','001001','100011','010111','111010'],'URLD'],
+  ['House lights',['0010111','1101100','0011100','0110111','1011001','0101001'],'ULRDU']
+];
+const dirs={L:'Left',R:'Right',U:'Top',D:'Base'};
+let level=0,grid,stack=[],target,won=false;
+function fold(g,d){
+ let a=g.map(row=>row.slice());
+ if(d==='L'||d==='R'){
+   if(a[0].length<2)return g;
+   for(const r of a){if(d==='R')r.reverse();let edge=r.shift();r[0]^=edge;if(d==='R')r.reverse()}
+ }else{
+   if(a.length<2)return g;
+   if(d==='D')a.reverse();let edge=a.shift();
+   a[0]=a[0].map((n,i)=>n^edge[i]);if(d==='D')a.reverse();
+ }
+ return a;
+}
+function reset(){
+ grid=levels[level][1].map(r=>[...r].map(Number));stack=[];
+ target=[...levels[level][2]].reduce(fold,grid);draw();
+}
+function paper(g,cx,size,ref=false){
+ const scale=Math.min(size/Math.max(g.length,g[0].length),ref?55:96);
+ const w=g[0].length*scale,h=g.length*scale, x=cx-w/2,y=190-h/2;
+ let html='<g transform="translate('+x+' '+y+')"><rect x="3" y="6" width="'+w+'" height="'+h+'" fill="#071318"/><rect width="'+w+'" height="'+h+'" rx="2" fill="'+(ref?'#ffe5ae':'#cbd7ca')+'"/>';
+ g.forEach((row,j)=>row.forEach((v,i)=>{
+   html+='<g transform="translate('+((i+.5)*scale)+' '+((j+.5)*scale)+') scale('+scale/60+')"><rect x="-30" y="-30" width="60" height="60" stroke="#687776" fill="none" stroke-dasharray="3 3" opacity=".8"/>';
+   html+=v?'<circle r="19" fill="none" stroke="#917e5d"/><path d="M0 -21 Q2 -2 17 0 Q2 2 0 21 Q-2 2 -17 0 Q-2 -2 0 -21" fill="#1e3d48"/><circle r="3" fill="#fff3cd"/>':'<circle r="1.7" fill="#798f88"/>';
+   html+='</g>';
+ }));
+ return html+'</g>';
+}
+function draw(){
+ won=JSON.stringify(grid)===JSON.stringify(target);
+ const remaining=levels[level][2].length-stack.length;
+ $('round').textContent='0'+(level+1)+' / 05';
+ $('map').innerHTML='<path d="M399 19V352" stroke="#426067"/><g font-family="monospace" font-size="17" letter-spacing="3" text-anchor="middle" fill="#a8d7cb"><text x="202" y="30">TRACING PAPER</text><text x="518" y="30">REFERENCE</text></g>'+paper(grid,200,282)+paper(target,517,185,true)+'<g font-family="monospace" font-size="16" text-anchor="middle" fill="#eac285"><text x="200" y="354">'+remaining+' FOLDS LEFT</text><text x="518" y="354">'+target[0].length+' × '+target.length+'</text></g>';
+ $('map').setAttribute('aria-label','A star is one, empty is zero. Your rows '+grid.map(r=>r.join(' ')).join(', ')+'. Target '+target.map(r=>r.join(' ')).join(', '));
+ $('status').textContent=won?(level===4?'All five charts agree. Somewhere in the drowned valley, five windows turn their lights on.':'A match. Hold it up to the window. '+levels[level][0]+'.'):remaining?'Each fold moves just one row or column. '+remaining+' remaining.':'Those lights fall in different places. Undo the last fold or start this chart again.';
+ $('undo').disabled=!stack.length;$('next').hidden=!won;$('next').textContent=level===4?'Play again':'Next chart →';$('hint').disabled=won;
+ for(const d in dirs)$('key'+d).disabled=won||!remaining||fold(grid,d)===grid;
+}
+function move(d){
+ if(!$('key'+d)||$('key'+d).disabled)return;
+ stack.push(grid);grid=fold(grid,d);draw();
+}
+for(const [d,label] of Object.entries(dirs)){
+ const b=document.createElement('button');b.textContent=label;b.id='key'+d;b.onclick=()=>move(d);$('keys').appendChild(b);
+}
+$('undo').onclick=()=>{if(stack.length){grid=stack.pop();draw()}};
+$('reset').onclick=reset;
+$('next').onclick=()=>{level=(level+1)%levels.length;reset()};
+$('hint').onclick=()=>{$('status').textContent='From a reset sheet, fold these edges in order. '+[...levels[level][2]].map(k=>dirs[k]).join(' → ')+'.'};
+document.addEventListener('keydown',e=>{
+ const d={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'}[e.key];if(d){e.preventDefault();if(!e.repeat)move(d)}
+ if(e.key.toLowerCase()==='z')$('undo').click();
+});
+reset();
+</script></body></html>

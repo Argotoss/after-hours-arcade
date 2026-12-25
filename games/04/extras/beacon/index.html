@@ -1,0 +1,44 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Beacon · Orsena Harbor 1961</title><meta name=description content="Watch the harbor lights and repeat the signal in this offline maritime memory game."><style>
+*{box-sizing:border-box}body{margin:0;background:#092831;color:#fce8bc;text-align:center;font:16px Georgia;min-height:100svh;display:grid;place-items:center}main{width:min(94%,440px);padding:24px 12px}header,footer,b,button{font:bold 12px monospace;letter-spacing:2px}header,footer{border-block:1px solid #78958b;padding:12px}h1{font-size:clamp(48px,15vw,80px);margin:14px 0 0;letter-spacing:-3px}aside{height:94px;overflow:hidden;background:radial-gradient(circle at 65% 80%,#ffc677 32px,transparent 33px),linear-gradient(#092831,#537d79 60%,#ed9764);position:relative}aside:before,aside:after{content:"";position:absolute;inset:0;background:#092831;clip-path:polygon(0 70%,20% 85%,27% 78%,29% 36%,27% 36%,32% 20%,37% 36%,35% 36%,37% 84%,45% 88%,49% 100%,0 100%)}aside:after{clip-path:polygon(72% 100%,80% 79%,89% 84%,100% 58%,100% 100%)}section{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:12px 6%;background:repeating-linear-gradient(#17434c 0 2px,transparent 2px 9px)}button{cursor:pointer;color:#092831;background:#ffc477;border:none;padding:15px 26px;border-radius:4px;touch-action:manipulation}section button{height:clamp(84px,16vh,138px);border:4px double #b59765;background:#102e36;border-radius:18px;color:var(--c);display:grid;place-items:center;padding:0}section button:before{content:attr(data-n);display:grid;place-items:center;font-size:20px;border-radius:50%;width:clamp(62px,12vh,106px);aspect-ratio:1;background:repeating-radial-gradient(#0005 0 3px,#0007 4px 6px),var(--c);box-shadow:0 0 0 5px #061b22,inset 0 0 16px black;color:white;text-shadow:0 1px 5px black}section .on:before{background:white;color:#092831;text-shadow:none;box-shadow:0 0 12px 8px var(--c),0 0 40px var(--c)}p{margin:15px 0}footer{margin-top:20px}button:disabled{opacity:.65}
+</style><main><header>ORSENA HARBOR ✦ 1961</header><h1>Beacon</h1><aside></aside><p id=msg aria-live=polite>Watch the lights. Repeat the signal.</p><section id=deck></section><p><b id=score></b></p><button id=start>START WATCH</button><footer>PORT AUTHORITY · SIGNAL STATION 04</footer></main><script>
+let seq=[],pos,ready,best=0,points,lamps=[]
+// Only visible time counts toward a lamp's signal.
+function wait(remaining){
+ return new Promise(resolve=>{
+  let timer,started;
+  function resume(){
+   if(document.hidden){
+    if(timer!==undefined){clearTimeout(timer);remaining=Math.max(0,remaining-performance.now()+started);timer=undefined}
+   }else if(timer===undefined){
+    started=performance.now();
+    timer=setTimeout(()=>{document.removeEventListener('visibilitychange',resume);resolve()},remaining);
+   }
+  }
+  document.addEventListener('visibilitychange',resume);
+  resume();
+ });
+}
+function show(){score.textContent='SCORE '+points+'   /   BEST '+best}
+async function flash(i,t){let l=lamps[i];l.className='on';await wait(t);l.className=''}
+async function round(){
+ready=false;pos=0;seq.push(Math.floor(Math.random()*4));msg.textContent='Watch signal '+seq.length
+await wait(700)
+for(let i of seq){await flash(i,Math.max(240,540-points*20));await wait(180)}
+ready=true;msg.textContent='Your turn · Tap the lights or press 1–4'
+}
+for(let c of ['#ff664d','#47eac1','#ffbf32','#69baff']){
+let l=document.createElement('button'),i=lamps.length;l.style.setProperty('--c',c);l.dataset.n=i+1;l.setAttribute('aria-label','Lamp '+(i+1));deck.append(l);lamps.push(l)
+l.onclick=()=>{
+if(!ready)return
+flash(i,160)
+if(i!==seq[pos++]){ready=false;msg.textContent='Signal lost · Expected lamp '+(seq[pos-1]+1);start.disabled=false;start.textContent='PLAY AGAIN'}
+else if(pos===seq.length){points++;best=Math.max(points,best);show();round()}
+}}
+start.onclick=()=>{start.disabled=true;start.textContent='ON WATCH';seq=[];points=0;show();round()}
+document.addEventListener('keydown',event=>{
+ if(ready&&!event.repeat&&!event.metaKey&&!event.ctrlKey&&!event.altKey&&/^[1-4]$/.test(event.key)){
+  event.preventDefault();lamps[Number(event.key)-1].click();
+ }
+});
+points=0;show()
+</script></html>

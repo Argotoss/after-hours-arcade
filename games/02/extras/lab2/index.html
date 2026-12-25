@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142929">
+<meta name="description" content="Light mountain watchfires and warn the villages before the storm. Plan around shifting winds and precious fuel in four offline relay puzzles.">
+<title>Fire on the Ridge · GODSIM Lab 02</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#203733;--paper:#f0e2bd;--gold:#e4ba74;--line:#83643859;--rust:#a44623;--serif:Georgia,'Times New Roman',serif;--sans:'Avenir Next','Trebuchet MS',system-ui,sans-serif}
+html{background:#102224}
+body{margin:0;color:#ffefcd;font:15px/1.4 var(--sans);background:radial-gradient(ellipse at 38% 0%,#284442,transparent 71%),linear-gradient(115deg,#11282b,#111f21);min-height:100vh}
+button,select{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{border:0;background:none;padding:0}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #ed8c39;outline-offset:4px}
+button svg,.glyph{display:inline-block;width:1.28em;height:1.28em;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;line-height:1.08}
+.wrap{max-width:1670px;margin:auto;padding:0 clamp(12px,2.1vw,36px) 20px}
+header,.brand,nav,.row,.stat,.controls,.tag,.choice,.action,.vill,.windTitle{display:flex;align-items:center}
+header{height:clamp(74px,10.5vh,100px);justify-content:space-between;gap:12px}
+.brand{gap:14px}
+.brand>svg{width:53px;height:58px}
+.eyebrow,.tag,.small,.kicker{font:700 10.5px/1.25 var(--sans);letter-spacing:.16em;text-transform:uppercase}
+.eyebrow{color:var(--gold);margin-bottom:4px;letter-spacing:.23em}
+h1{font-size:clamp(27px,2.55vw,42px);letter-spacing:-.03em}
+nav{gap:7px}
+nav button,.close{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:600;height:41px;padding:0 14px;border:1px solid #d5bd843d;border-radius:6px;color:#eddfbd;background:#0d222435}
+nav button svg{color:var(--gold);font-size:15px}
+nav button:hover:enabled,.close:hover{background:#ffd28a17;border-color:var(--gold)}
+nav button:last-child{margin-left:7px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(304px,24vw,368px);min-height:630px;height:calc(100svh - clamp(74px,10.5vh,100px) - 22px);max-height:1050px;gap:14px}
+#map,.paper{position:relative;isolation:isolate;border-radius:9px;overflow:hidden;box-shadow:0 10px 24px #020f154d}
+#map{background:#46716b;container-type:size;border:1px solid #d1ad71}
+#map:after,.paper:after{content:"";position:absolute;inset:6px;border:1px solid #f9d8906b;border-radius:4px;pointer-events:none;z-index:5}
+#map:before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 40px #0f202590;pointer-events:none;z-index:4}
+#terrain,#network,#sites,.mist{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#storm{transition:transform .75s ease-out}
+#sites{z-index:3}
+.site{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);width:clamp(54px,min(10.6cqw,14.7cqh),143px);aspect-ratio:1;border-radius:50%;isolation:isolate}
+.site .object{width:100%;height:100%;position:absolute;left:0;top:-14%;overflow:visible;stroke:none;filter:drop-shadow(0 3px 1.8px #08161a79);transition:transform .2s ease}
+.site.town{width:clamp(62px,min(13cqw,17cqh),160px)}
+.site.town .object{top:-7%}
+.site .label{position:absolute;top:78%;white-space:nowrap;line-height:1.25;font-family:var(--serif);font-size:clamp(12px,1.52cqw,18px);font-weight:bold;letter-spacing:.01em;color:#fff4d6;background:#142b2bed;box-shadow:0 2px 3px #0c202a60;border:1px solid #91a28a;border-radius:4px;padding:3px 8px;display:flex;align-items:center;gap:4px}
+.site.town .label{top:80%;background:#ffedc5;color:#2d3730;border-color:#946a3b}
+.site .label svg{width:1em;height:1em;stroke-width:2.5}
+.site.lit .label{background:#70351c;border-color:#ffd886;color:#fff1b2}
+.site.saved .label{background:#175345;border-color:#b0d795;color:#ffefc1}
+.site .disc{position:absolute;top:4%;right:2%;border-radius:50%;background:#ffdd8f;color:#302416;border:2px solid #432f22;box-shadow:0 2px 3px #0a1e23a3;display:flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 5px;line-height:1;font-size:14px;font-weight:bold;gap:1px}
+.disc svg{width:14px;height:14px;stroke-width:2}
+.site .disc.short{background:#b4492a;color:#fff5db}
+.site .disc.early{background:#922f1e;color:white}
+.site .disc.done{background:#185842;color:white;border-color:#e4ce93}
+.site:before{content:"";position:absolute;top:43%;width:92%;height:36%;border-radius:50%;border:2px solid transparent;z-index:-1}
+.site.ready:before{border-color:#f8cb7c;box-shadow:0 0 13px #ffb32970,inset 0 0 12px #fbc355b0}
+.site.chosen:before,.site:focus-visible:before{border-color:#fff9b7;box-shadow:0 0 0 4px #f49b32,0 0 26px 8px #ffcd52a6,inset 0 0 20px #f7a037be}
+.site.chosen .label{background:#ffcf77;color:#2c2b21;border-color:#fff2bf}
+.site.chosen,.site:focus-visible{z-index:4}
+.site:hover .object,.site:focus-visible .object{transform:translateY(-3px)}
+.site:hover .label{border-color:#fff6bc}
+.fire{transform-origin:50px 35px;animation:flicker 1.2s ease-in-out infinite alternate}
+.flare{animation:flare 2.2s ease-in-out infinite alternate}
+.sparks{animation:sparks 2.1s linear infinite}
+@keyframes flicker{0%{transform:scale(.94,1.1) skewX(2deg)}35%{transform:scale(1.09,.94)}60%{transform:skewX(-3deg)}to{transform:scale(.95,1.18)}}
+@keyframes flare{from{opacity:.57}to{opacity:.97}}
+@keyframes sparks{from{transform:translate(0,8px);opacity:0}24%{opacity:1}to{transform:translate(9px,-15px);opacity:0}}
+.ray{animation:relay 1.6s linear infinite}
+@keyframes relay{to{stroke-dashoffset:-32}}
+.mapKey{position:absolute;z-index:2;bottom:15px;left:18px;display:flex;align-items:center;gap:18px;color:#fff1d2;font-size:12px;font-weight:600;text-shadow:0 1px 3px #0c1e19;pointer-events:none}
+.mapKey span{display:inline-flex;gap:7px;align-items:center}
+.mapKey i{display:block;width:27px;border-top:2px dashed #e6debf}
+.mapKey b{font-size:11px;display:flex;align-items:center;justify-content:center;border-radius:50%;height:18px;width:18px;background:#ffdd8f;color:#302416;text-shadow:none}
+.mapKey .vmark{background:#f8e2b2;color:#253f3b;padding:2px 4px;border-radius:3px;display:flex}
+#place{position:absolute;bottom:17px;right:20px;font-style:italic;font:italic 16px var(--serif);color:#e4d3a9;letter-spacing:.05em}
+.paper{background:radial-gradient(ellipse at 55% 22%,#fff5d9,transparent 77%),linear-gradient(125deg,#d9bc85,#f6e8c7 26%,#ecdbb1 78%,#ddc294);border:1px solid #c9ab7a;color:var(--ink);box-shadow:inset 0 0 25px #9968332d,0 10px 25px #0215184f}
+.paper:after{border-color:#9c794c63}
+.paper:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.13;background:repeating-linear-gradient(3deg,transparent 0 3px,#99724538 4px,transparent 5px 8px)}
+aside{padding:clamp(20px,1.9vw,30px);display:flex;flex-direction:column;gap:clamp(11px,1.9vh,23px)}
+.choice{justify-content:space-between;position:relative;gap:8px;width:100%;text-align:left;padding-block:2px 4px}
+.choice h2{font-size:clamp(26px,2.05vw,34px);letter-spacing:-.04em}
+.choice>svg{border:1px solid var(--line);border-radius:50%;padding:5px;width:29px;height:29px}
+.choice:hover h2{color:var(--rust)}
+.kicker{color:#99502a;margin-bottom:5px;display:flex;align-items:center;gap:7px}
+.kicker svg{width:16px;height:16px}
+#objective{font-size:14px;line-height:1.45;margin-top:3px;color:#495143}
+.resources{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--line);padding:clamp(11px,2vh,20px) 0}
+.stat{gap:9px}
+.stat:last-child{padding-left:12px;border-left:1px solid var(--line)}
+.stat>svg{width:clamp(31px,3vw,45px);height:auto;flex:none}
+.stat strong{display:block;font:normal clamp(27px,2.35vw,37px)/1 var(--serif);font-variant-numeric:tabular-nums}
+.stat .small{font-size:10px;letter-spacing:.09em;color:#66573c}
+.windTitle,.row{justify-content:space-between;gap:6px}
+.windTitle{margin-bottom:9px}
+#windWord{font-weight:bold;font-size:12px;color:#8f4322}
+#forecast{display:flex;gap:5px}
+.turn{background:#95764512;border:1px solid #81694355;border-radius:4px;flex:1;height:clamp(36px,5.1vh,50px);display:flex;align-items:center;justify-content:center;font:700 11px var(--sans);gap:2px}
+.turn svg{width:1.8em;height:1.8em;stroke-width:2.1}
+.turn.past{opacity:.45}
+.turn.now{background:#244942;color:#ffda8b;border-color:#244942;box-shadow:0 2px 0 #b88e4e}
+.caption{margin-top:7px;font-size:12px;color:#6b5940}
+.villages{flex:1;display:flex;flex-direction:column;gap:5px}
+#townList{display:grid;gap:1px}
+.vill{justify-content:space-between;text-align:left;width:100%;gap:7px;min-height:31px;border-bottom:1px solid #9a7a493e;font-size:14px}
+.vill svg{color:#8f6236;font-size:16px}
+.vill strong{margin-right:auto;font: bold 15px var(--serif)}
+.vill small{color:#745d40;font-size:12px}
+.vill.safe *{color:#336446}
+.vill .urgent{color:#a0391a;font-weight:700}
+.vill:hover{background:#9674321c}
+.selection{padding-top:14px;border-top:1px solid #9474468c;position:relative}
+.selection:before{content:"";position:absolute;background:#99703c;width:6px;height:6px;top:-4px;left:49%;transform:rotate(45deg)}
+.tag{color:#85532b;gap:6px;font-size:10px;letter-spacing:.13em}
+.selection h3{margin:6px 0;font-size:clamp(24px,2vw,32px);letter-spacing:-.025em}
+#detail{font-size:13.5px;line-height:1.4;min-height:2.8em;color:#424d41}
+.controls{margin-top:12px;gap:7px}
+.action{min-height:49px;justify-content:center;gap:8px;background:linear-gradient(#2c574c,#193e38);color:#fff3ce;border-radius:5px;border:1px solid #18352c;box-shadow:inset 0 0 0 3px #295148,inset 0 0 0 4px #b39761,0 2px 3px #563d212b;padding:9px 14px;font-weight:700;font-size:14px}
+.action:hover:enabled{background:#376b58}
+#light{flex:1}
+#light svg{color:#ffd184}
+#light b{font-size:12px;font-weight:500;white-space:nowrap}
+.secondary{min-height:49px;border:1px solid #876d4690;border-radius:5px;padding:8px 11px;font-size:13px;font-weight:bold}
+.secondary:hover:enabled{background:#8c65281a}
+#wait svg{margin-right:3px}
+dialog{background:transparent;color:var(--ink);border:0;overflow:visible;padding:0;max-width:min(440px,92vw);width:100%}
+dialog::backdrop{background:#091b20b3;backdrop-filter:blur(3px)}
+.dialogInner{padding:30px;max-height:89svh;overflow:auto}
+.dialogInner h2{font-size:32px;margin:6px 0 16px;letter-spacing:-.025em;padding-right:24px}
+.dialogInner p{font-size:15px;margin-bottom:15px}
+.dialogInner .controls{justify-content:flex-end;margin-top:22px}
+.close{position:absolute;right:17px;top:17px;z-index:2;color:#58492e;border-color:var(--line);height:32px;width:32px;padding:6px}
+.mission{display:flex;align-items:center;gap:12px;text-align:left;border-top:1px solid var(--line);width:100%;padding:14px 5px}
+.mission:hover{background:#a9783f1f}
+.mission>b{font:24px var(--serif);color:#96552a}
+.mission strong{font: bold 19px var(--serif);display:block}
+.mission small{display:block;font-size:12px;margin-top:3px}
+.mission svg{margin-left:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+@media(min-width:901px) and (max-height:866px){
+aside{padding:18px 22px;gap:10px}
+.resources{padding:10px 0}.turn{height:35px}.windTitle{margin-bottom:6px}.caption{margin-top:5px}
+.vill{min-height:27px}.selection{padding-top:11px}.controls{margin-top:9px}.action,.secondary{min-height:45px}
+.choice h2{font-size:27px}.selection h3{font-size:24px;margin:4px 0}.stat strong{font-size:28px}
+}
+@media(max-width:1050px){#place{display:none}.wrap{padding-inline:12px}main{gap:10px}.site .label{padding:3px 5px}}
+@media(max-width:900px){
+header{height:70px}.brand{gap:9px}.brand>svg{width:40px;height:48px}nav button{padding:0 10px}nav button:last-child{margin-left:0}
+main{height:auto;max-height:none;min-height:0;display:flex;flex-direction:column;gap:9px}
+#map{height:clamp(400px,61svh,710px);min-height:61vw;max-height:90vw}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px;padding:20px 24px}
+.missionInfo{grid-area:1/1}.resources{grid-area:1/2;border:none;padding:0}.weather{grid-area:2/1}.villages{grid-area:3/1}.selection{grid-area:2/2/4/3;align-self:start}
+.choice h2{font-size:25px}#objective{font-size:13px}.turn{height:36px}
+}
+@media(max-width:620px){
+.wrap{padding:0 7px 12px}header{height:63px;padding:0 4px}.brand>svg{width:32px;height:42px}.brand{gap:6px}
+h1{font-size:clamp(19px,5.7vw,28px)}.eyebrow{font-size:8px;letter-spacing:.18em;margin-bottom:2px}
+nav{gap:4px}nav button{height:36px;width:36px;padding:0}nav button span{display:none}
+#map{height:clamp(341px,49svh,109vw);min-height:87vw;max-height:116vw}
+.site{width:clamp(45px,13cqw,74px)}.site.town{width:clamp(52px,15cqw,86px)}
+.site .label{font-size:clamp(10px,2.8vw,13px);padding:2px 4px;gap:2px;letter-spacing:-.02em}
+.site .disc{height:22px;min-width:22px;padding:0 3px;right:-10%;top:-4%;font-size:12px;border-width:1px}
+.site .disc svg{width:11px;height:11px}
+.mapKey{bottom:9px;left:12px;gap:12px;font-size:10px}.mapKey span{gap:4px}.mapKey b{width:14px;height:14px;font-size:9px}.mapKey i{width:18px}
+#map:after,.paper:after{inset:4px}
+aside{padding:14px 16px 16px;gap:11px 9px;grid-template-columns:1fr 1fr}
+.missionInfo{grid-area:1/1}.resources{grid-area:1/2;justify-items:center;gap:4px}.weather{grid-area:2/1/3/3;border-top:1px solid var(--line);padding-top:9px;display:flex;gap:9px;align-items:center}
+.villages{grid-area:4/1/5/3}.selection{grid-area:3/1/4/3;padding-top:10px}.selection:before{display:none}
+.windTitle{display:block;margin:0;min-width:80px}.windTitle .small{display:block;font-size:9px}.weather .caption{display:none}#forecast{flex:1;gap:4px}.turn{height:32px;font-size:10px}.turn svg{width:16px}
+.kicker{font-size:9px;letter-spacing:.09em;margin-bottom:2px}.kicker svg{width:12px;height:12px}.choice h2{font-size:clamp(18px,4.9vw,25px)}.choice>svg{width:21px;height:21px;padding:3px}.choice{gap:4px;padding:0}
+#objective{display:none}.stat{gap:4px}.stat>svg{width:24px}.stat:last-child{padding-left:6px}.stat strong{font-size:24px}.stat .small{font-size:8px;letter-spacing:.04em}
+.selection h3{font-size:22px;margin:4px 0}.tag{font-size:9px}
+#detail{font-size:13px;min-height:auto}.controls{margin-top:9px}.action,.secondary{min-height:45px}
+.villages{padding-top:8px;border-top:1px solid var(--line)}.vill{min-height:34px}.vill strong{font-size:14px}
+}
+@media(max-width:365px){.brand>svg,.stat>svg{display:none}.choice h2{font-size:17px}.mapKey{font-size:9px}.site .label{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*,*:after,*:before{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="undoIcon" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M4 11h10q7 0 7 8"/></symbol>
+<symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></symbol>
+<symbol id="guideIcon" viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v15q-5-2-10 1-5-3-10-1ZM12 6v15"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M5 22V3q4-2 8 0t8 0v11q-5 2-8 0t-8 0"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7M3 9l3 3-3 3"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="m2 12 10-9 10 9M5 10v11h14V10M10 21v-7h4v7"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 6L21 5"/></symbol>
+<symbol id="hour" viewBox="0 0 24 24"><path d="M5 2h14M5 22h14M7 2v4q0 3 5 6 5-3 5-6V2M7 22v-4q0-3 5-6 5 3 5 6v4M8 19h8"/></symbol>
+<symbol id="ember" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 1C13 8 2 10 5 18q3 7 11 4Q25 18 17 7q0 4-2 5Q17 5 12 1ZM12 12Q13 15 10 17q-3 4 2 5 6-1 0-10Z"/></symbol>
+<symbol id="closeIcon" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<radialGradient id="aura"><stop stop-color="#fff5a0"/><stop offset=".35" stop-color="#ffa01d" stop-opacity=".85"/><stop offset="1" stop-color="#ff7312" stop-opacity="0"/></radialGradient>
+<linearGradient id="sky" x2=".8" y2=".4"><stop stop-color="#6e9a9c"/><stop offset=".52" stop-color="#ebc28a"/><stop offset="1" stop-color="#798d91"/></linearGradient>
+<linearGradient id="valley" x2=".15" y2="1"><stop stop-color="#98ab89"/><stop offset=".4" stop-color="#557e70"/><stop offset="1" stop-color="#21494b"/></linearGradient>
+<linearGradient id="water" x2=".25" y2="1"><stop stop-color="#e4d7a4"/><stop offset=".5" stop-color="#78b7b2"/><stop offset="1" stop-color="#498f98"/></linearGradient>
+<linearGradient id="cloud" x1="0" y1="1" x2=".5" y2="0"><stop stop-color="#536c78"/><stop offset="1" stop-color="#263d50"/></linearGradient>
+<pattern id="scratches" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(31)"><path d="M0 0v6" stroke="#142d34" opacity=".34" stroke-width="1.5"/></pattern>
+<pattern id="rain" width="17" height="26" patternUnits="userSpaceOnUse"><path d="m13 0-7 17m11 1-2 5" stroke="#b5c5c6" stroke-width="1.4" opacity=".5"/></pattern>
+<pattern id="fleck" patternUnits="userSpaceOnUse" width="117" height="77"><path d="m4 8 4 1m53 13 3-1M23 51h2m17-26 2-1M96 60h4M54 68l6-1M80 9h3M3 35h5" stroke="#fff4c4" opacity=".3" stroke-width="1.4"/><path d="M63 40h8m12 18 6-1M20 31l4-1M5 69h6m29-57h4M101 26h6" stroke="#163534" opacity=".3"/></pattern>
+<g id="fir">
+<path d="M-1 0v-21h3L1 0" fill="#362f25"/>
+<path d="M0-57-7-38l3-1-8 13 6-2-10 14 6-2-9 12L0-8l17 4-9-13 6 2-9-14 6 3-8-14 4 2Z" fill="currentColor"/>
+<path d="M0-53-6-38l4-2-9 13 7-3-10 15 9-5-12 15 13-7-1 3 5-2Z" fill="#ddcd87" opacity=".24"/>
+<path d="m1-40 5 9m-4 5 7 8m-7 1 9 9" fill="none" stroke="#102c32" opacity=".5" stroke-width="1.4"/>
+</g>
+<g id="peak">
+<path d="M-172 134-110 87-91 74-73 47-54 52-28 19-17 20 0 0 28 29 38 31 68 75 82 66 137 117 181 151Z" fill="currentColor"/>
+<path d="M-172 134-110 87-91 74-73 47-54 52-28 19-17 20 0 0-12 42-9 56-46 95-31 89-62 123ZM28 29l10 2 30 44-16-12ZM82 66l-16 39-41 22Z" fill="#f3d09a" opacity=".51"/>
+<path d="M0 0 28 29 38 31 68 75 32 54 15 35 18 55 3 34-4 38-9 59-15 51-44 80-25 46-38 53-61 70-28 19-17 20ZM-93 77l20-30 20 5-24 13 3-6Z" fill="#f3e7c7"/>
+<path d="M0 0 28 29 38 31 68 75 32 54 15 35 18 55 3 34-5 36 2 16Z" fill="#b9c9c4"/>
+<path d="M2 36 38 92 69 111 2 99-33 118ZM-73 52l-26 55 42-46Z" fill="url(#scratches)"/>
+<path d="M-116 110-76 73l-8 19m42-10 22-27m-48 53 24-19M10 49l10 29 21 24m-71 4 23-38m43-4 28 32" stroke="#294953" stroke-width="1.5" opacity=".65" fill="none"/>
+</g>
+<g id="cottage" stroke="#413325" stroke-linejoin="round" stroke-width="1.7">
+<path d="M-15 0v-20L-5-34 7-19V0Z" fill="#f3d9a3"/><path d="M7 0v-19l22-3v18Z" fill="#ad8154"/>
+<path d="m-20-18 15-19 25-2 14 18-27 4L-5-32-16-18Z" fill="#ad4930"/>
+<path d="m-5-37 12 18 26-2m-42-10-10 12" fill="none" stroke="#f6b967"/>
+<path d="M-8 0v-11h7V0" fill="#5a4536"/><path d="M14-14h6v7h-6ZM-8-21h5v5h-5Z" fill="currentColor"/>
+</g>
+</defs>
+</svg>
+<div class="wrap">
+<header>
+<div class="brand">
+<svg viewBox="0 0 62 68" aria-hidden="true"><g fill="none" stroke="#cda76b"><path d="M31 2 57 16V50L31 66 5 50V16Z"/><path d="M31 6 53 18V48L31 62 9 48V18Z" opacity=".5"/><path d="m17 54 27-9m-26 0 26 9" stroke-width="3"/><path d="M18 28l-3-3m29 3 3-3M22 20l-1-4m19 4 1-4"/></g><path fill="#f7bc64" d="M30 11q4 9-7 17-11 13 8 17 20-3 10-22-1 6-5 8 3-11-6-20Z"/><path d="M30 26q0 6-4 10t5 8q9-2-1-18" fill="#b55028"/></svg>
+<div><div class="eyebrow">Godsim · Lab 02</div><h1>Fire on the Ridge</h1></div>
+</div>
+<nav aria-label="Game controls">
+<button id="undo" aria-label="Undo last turn" title="Undo last turn (Z)"><svg><use href="#undoIcon"/></svg><span>Undo</span></button>
+<button id="reset" aria-label="Restart mission" title="Restart mission"><svg><use href="#resetIcon"/></svg><span>Restart</span></button>
+<button id="guide" aria-label="How to play" title="How to play (?)"><svg><use href="#guideIcon"/></svg><span>How to play</span></button>
+</nav>
+</header>
+<main>
+<section id="map" aria-label="Watchtowers and villages. Select a site to inspect it.">
+<svg id="terrain" viewBox="0 0 1000 800" preserveAspectRatio="none" aria-hidden="true">
+<rect width="1000" height="800" fill="url(#sky)"/>
+<circle cx="185" cy="93" r="151" fill="url(#aura)" opacity=".68"/>
+<circle cx="185" cy="93" r="43" fill="#fff2b0"/>
+<g fill="none" stroke="#ffe8ab" opacity=".82"><circle cx="185" cy="93" r="50"/><circle cx="185" cy="93" r="57" stroke-dasharray="1 5" stroke-width="4"/></g>
+<path d="M0 45q35-9 67 5 24-8 53 6l63 6H0ZM43 97l59-7q30-12 53 0l100 7ZM237 41l63-8q18-10 48-5 47-12 73 4l82 8Z" fill="#f6dbb0" opacity=".71"/>
+<g id="distant"></g>
+<path d="M0 229 99 191 152 212 264 174 342 231 434 203 536 189 644 222 771 185 865 202 1000 139V800H0Z" fill="url(#valley)"/>
+<path d="M0 176 85 228 121 219 231 269 322 252 524 313 572 330 357 345 95 324 0 296ZM1000 174 879 202 780 250 702 256 634 305 557 328 741 317 1000 257Z" fill="#3c635c" opacity=".7"/>
+<path d="M604 224Q569 263 634 272T639 321Q540 343 594 376T589 446Q526 469 551 497T635 553Q687 588 592 653T424 800H319Q364 710 515 653T593 565Q461 505 549 445T562 387Q502 341 609 317T606 282Q544 267 604 224Z" fill="#346264"/>
+<path d="M604 224Q569 263 634 272T639 321Q541 343 590 376T584 446Q517 469 544 497T629 553Q673 588 578 653T405 800H343Q385 714 528 653T602 565Q474 505 559 445T569 387Q509 341 620 317T613 280Q543 266 604 224Z" fill="url(#water)"/>
+<g fill="none" stroke="#e0e0ba" opacity=".75" stroke-linecap="round">
+<path d="M604 229q-28 32 25 43M644 316q-12 5-34 10M566 373q5 7 17 13M550 508q20 16 54 31m28 25q21 30-45 69M518 671q-83 40-94 57m-3 14-35 45" stroke-width="3"/>
+<path d="M571 394h15m-4 6h11m-51 93 9 10m91 62-2 27m-32 31-37 26m-152 76 63-35m-75 63-18 18m117-67 29-19"/>
+</g>
+<g id="hills"></g>
+<g id="woods"></g>
+<g transform="translate(605 546) rotate(25)" stroke="#433629" stroke-linecap="round"><path d="M0-39V39" stroke-width="15"/><path d="M0-39V39" stroke="#ce9d5f" stroke-width="12" stroke-dasharray="4 1"/><path d="M-7-39V39M7-39V39" stroke-width="2"/></g>
+<path d="M0 660q117 40 158 37 83 21 178 103H0ZM1000 680Q866 695 766 738L573 800H1000Z" fill="#183d3d"/>
+<g id="near"></g>
+<path d="M0 741q200 25 308 59H0ZM1000 705 858 755 700 800h300Z" fill="#112e32"/>
+<g id="storm">
+<path d="M550 0H1070V160L928 144 851 112 746 94 699 65 588 40Z" fill="url(#rain)"/>
+<path d="M485 0Q531 38 609 31 627 62 687 53 699 74 765 66 798 101 872 89 911 123 1020 115V0Z" fill="url(#cloud)"/>
+<path d="M581 0q25 25 99 18 23 32 92 22 17 27 66 18 30 23 73 20 37 20 117 9V0Z" fill="#273c4d" opacity=".77"/>
+<path d="M623 42q35 14 61 4 25 22 74 14m11 4q33 28 90 19m30 7q58 23 96 14" stroke="#95acac" stroke-width="2" fill="none"/>
+<path d="M845 61 821 92l12-3-20 36 38-48-15 6 19-22Z" fill="#f1e7bd" opacity=".83"/>
+</g>
+<path d="M286 82q7-3 14 4 4-8 12-8m12-16q5-3 10 3 4-7 9-6M95 115q6-2 12 3 5-7 11-7" fill="none" stroke="#3b5452" stroke-width="2.5"/>
+<rect width="1000" height="800" fill="url(#fleck)" opacity=".6"/>
+<g transform="translate(83 674)" fill="#e0c995" stroke="#e0c995">
+<circle r="35" fill="#193b3c" opacity=".68"/><circle r="28" fill="none" stroke-dasharray="2 5"/>
+<path d="M-39 0 0-6 39 0 0 6ZM0-43 7 0 0 42-7 0Z" fill="#e2cc95"/><path d="M0-43 7 0H0V42L-7 0H0Z" fill="#304340"/><circle r="4" fill="#f4dda9"/>
+<text y="-49" text-anchor="middle" font-family="Georgia,serif" font-size="18" stroke="none">N</text>
+</g>
+</svg>
+<svg id="network" viewBox="0 0 1000 800" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div id="sites" role="group" aria-label="Signal network"></div>
+<div class="mapKey" aria-hidden="true"><span><i></i>Sightline</span><span><b>1</b>Fuel cost</span><span><span class="vmark"><svg class="glyph"><use href="#home"/></svg></span>Village</span></div>
+<div id="place" aria-hidden="true">The Bracken Range</div>
+</section>
+<aside class="paper" aria-label="Mission and actions">
+<div class="missionInfo">
+<div class="kicker"><svg class="glyph"><use href="#flag"/></svg><span id="number"></span></div>
+<button class="choice" id="choose" aria-haspopup="dialog" title="Choose mission"><h2 id="missionName"></h2><svg><use href="#chev"/></svg></button>
+<p id="objective"></p>
+</div>
+<div class="resources">
+<div class="stat">
+<svg viewBox="0 0 50 46" aria-hidden="true"><g stroke="#5c3c26" stroke-width="1.8" stroke-linejoin="round"><path fill="#9b6039" d="M4 26 29 13q10-2 10 12L13 40Z"/><path fill="#b67545" d="M18 29 41 16q10 3 5 14L25 43Z"/><path fill="#cb8a4c" d="M10 15 33 3q10 0 9 11L17 29Z"/><path d="M15 17 37 5M24 32l18-11m-13-1 8-4M28 37l14-9" stroke="#75472b"/><g fill="#e7b670"><ellipse cx="9" cy="33" rx="6.5" ry="7.5"/><ellipse cx="22" cy="36" rx="6.5" ry="7.5"/><ellipse cx="14" cy="22" rx="6.5" ry="7.5"/></g><path d="M10 36q-5-4-1-6m14 9q-5-4-1-6m-7-8q-5-4-1-6" fill="none"/></g></svg>
+<div><strong id="fuel"></strong><div class="small">Fuel</div></div>
+</div>
+<div class="stat">
+<svg viewBox="0 0 50 46" aria-hidden="true"><g stroke="#284044" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 28q-13-3-6-13 3-4 9-3Q21-4 34 8l3 6q12-1 10 9l-5 5Z" fill="#607e80"/><path d="M7 20q0-5 8-4 5-13 17-6" fill="none" stroke="#b2c5ad"/><path d="m24 19-9 15 8-2-4 12 16-19-9 2 5-8Z" fill="#e9a53b"/><path d="m10 33-4 7m32-7-5 8m11-8-2 4"/></g></svg>
+<div><strong id="turns"></strong><div class="small">Turns left</div></div>
+</div>
+</div>
+<div class="weather">
+<div class="windTitle"><div class="small">Wind forecast</div><span id="windWord"></span></div>
+<div id="forecast"></div><p class="caption">With the wind 1 · Across 2 · Against 3</p>
+</div>
+<div class="villages"><div class="row"><span class="small">Villages warned</span><strong id="count"></strong></div><div id="townList"></div></div>
+<div class="selection">
+<div class="tag" id="status"></div><h3 id="siteName"></h3><div id="detail"></div>
+<div class="controls"><button id="light" class="action"></button><button id="wait" class="secondary" title="Spend one turn to change the wind (W)"><svg><use href="#hour"/></svg>Wait</button></div>
+</div>
+</aside>
+</main>
+</div>
+<div class="sr" id="announce" aria-live="polite" aria-atomic="true"></div>
+<dialog id="modal" aria-labelledby="modalHeading"><div class="paper dialogInner"><button class="close" id="close" aria-label="Close"><svg><use href="#closeIcon"/></svg></button><div class="kicker" id="modalKicker"></div><h2 id="modalHeading"></h2><div id="modalBody"></div></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const icon=id=>'<svg class="glyph" aria-hidden="true"><use href="#'+id+'"/></svg>';
+const places={
+ s:[105,398,'Hearth'],a:[278,249,'Fox Ridge'],b:[277,555,'Ash Grove'],
+ c:[490,166,'Sky Pass'],d:[486,396,'The Spine'],e:[485,648,'Stonefall'],
+ f:[703,282,'Flint Cap'],g:[702,530,'Crow Hill'],
+ h:[876,161,'Sunstead'],i:[888,404,'Bellwick'],j:[873,650,'Mossbank']
+};
+const missions=[
+ {name:'First Light',start:'s',focus:'a',fuel:6,wind:'EENSE',links:'sa sb ac ad bd be cf df dg eg',towns:{h:'cf',j:'eg'},due:{},
+ intro:'Light a chain of watchfires to warn both villages before the storm.'},
+ {name:'Broken Pass',start:'s',focus:'b',fuel:6,wind:'SNWENE',links:'sa sb ac be cf eg fg',towns:{h:'c',i:'fg',j:'e'},due:{},ruin:'d',
+ intro:'The Spine has fallen. Split your fires across the two outer ridges.'},
+ {name:'Backdraft',start:'c',focus:'a',fuel:5,wind:'WSEWS',links:'ca cf ad ab fd fg db dg de be eg',towns:{s:'b',i:'fg',j:'ge'},due:{s:3},
+ intro:'Start on Sky Pass. Warn Westmere by turn 3, then cover the east.'},
+ {name:'Last Watch',start:'e',focus:'b',fuel:6,wind:'WENNSE',links:'eb ed eg ba bd ac ad dc df dg cf fg',towns:{s:'ab',h:'c',i:'f',j:'g'},due:{s:2,h:4},
+ intro:'Reach Westmere by turn 2 and Sunstead by turn 4. Warn all four villages.'}
+];
+const windNames={E:'East',W:'West',N:'North',S:'South'};
+const bearings={E:0,S:90,W:180,N:270};
+let seed=407;
+function rng(){seed=seed*16807%2147483647;return seed/2147483647}
+function range(a,b){return a+(b-a)*rng()}
+function pick(list){return list[Math.floor(rng()*list.length)]}
+function paint(){
+ let peaks='';
+ for(let i=0;i<12;i++){
+  const x=i*102-40,y=range(72,134);
+  peaks+='<use href="#peak" transform="translate('+x+' '+y+') scale(1.1 1.21)" color="#879e9c"/>';
+ }
+ for(const [x,y,w,h,color] of [[35,77,1.3,1.9,'#516e75'],[221,135,1.2,1.12,'#69888b'],[396,45,1.17,1.75,'#657e82'],[567,81,1.4,1.45,'#55727a'],[706,102,1.2,1.2,'#597b7a'],[944,56,1.62,1.76,'#496773']]){
+  peaks+='<use href="#peak" color="'+color+'" transform="translate('+x+' '+y+') scale('+w+' '+h+')"/>';
+ }
+ $('distant').innerHTML=peaks;
+ let hills='',woods='',near='';
+ function tree(x,y,scale,color){
+  return '<use href="#fir" color="'+color+'" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') scale('+scale.toFixed(2)+')"/>';
+ }
+ for(let n=0;n<6;n++){
+  let y=298+n*85;
+  for(let side=0;side<2;side++){
+   let x=side?1000:0,dx=side?-1:1;
+   let extent=side?range(245,360):range(335,450);
+   hills+='<path d="M'+x+' '+(y-55)+'q'+dx*160+' -58 '+dx*extent+' 32l'+(-dx*extent)+' 79Z" fill="'+(side?'#234952':'#41685c')+'" opacity=".42"/>';
+  }
+ }
+ for(const [id,p] of Object.entries(places)){
+  let [x,y]=p;
+  const w=id==='d'?108:id==='s'?140:120;
+  const h=range(85,139);
+  hills+='<g transform="translate('+x+' '+(y+12)+') scale('+w/120+' '+h/110+')">'+
+   '<path d="M-163 111-99 54-84 30-58 13-38-4-10-13 30-9 72 12 96 53 131 80 159 109 88 95 61 110 26 96-20 100-77 90Z" fill="#355552"/>'+
+   '<path d="M-163 111-99 54-84 30-58 13-38-4-10-13 30-9 10 16-18 25-46 61-55 54-101 82Z" fill="#87936c"/>'+
+   '<path d="M-126 90-83 32-64 27-87 60-60 48-86 76ZM-44 66-15 26 7 19-4 65-19 85-14 56ZM22 17 58 26 79 74 61 57 40 77 39 48 31 64Z" fill="#536f61"/>'+
+   '<path d="M-99 54-84 30-58 13-38-4-10-13 30-9 72 12 43 23-5 21-45 32-71 30Z" fill="#a9a573"/>'+
+   '<path d="M-92 40-48 18-21 20-67 29ZM-75 61-50 37-57 52M-27 56-10 29-8 39M8 62l7-35 6 7Z" fill="#d3ba7c"/>'+
+   '<path d="M-10 23 43 20 72 13 113 74 77 56 74 91 33 77 10 90Z" fill="url(#scratches)"/>'+
+   '<path d="M-52 48l-26 22m45-27-13 10m53-18-8 20m64-19 6 13M44 37l4 25M-77 34l-19 26" stroke="#304943" stroke-width="1.5" fill="none"/></g>';
+ }
+ for(const [cx,cy,rx,ry,n,sc] of [[42,268,108,53,44,.78],[214,340,86,40,31,.64],[364,235,59,39,22,.55],[838,259,76,45,22,.5],[978,346,75,47,39,.8],[384,482,78,54,39,.7],[98,563,107,74,60,1.03],[267,700,113,49,45,.79],[781,462,64,43,33,.6],[956,534,91,66,34,.97],[729,668,62,47,30,.84],[515,268,46,26,18,.5],[400,613,37,44,21,.58],[345,369,46,23,20,.62],[46,730,56,31,16,1.12]]){
+  const group=[];
+  for(let k=0;k<n;k++){
+   let t=range(0,Math.PI*2),r=Math.sqrt(rng()),x=cx+Math.cos(t)*r*rx,y=cy+Math.sin(t)*r*ry;
+   if(Object.values(places).some(([px,py])=>Math.abs(x-px)<58&&Math.abs(y-py)<48))continue;
+   group.push([x,y,sc*range(.44,1.1),pick(['#183d3b','#26534b','#31594b','#244f4a'])]);
+  }
+  for(const a of group.sort((a,b)=>a[1]-b[1]))woods+=tree(...a);
+ }
+ for(let k=0;k<110;k++){
+  const right=k%2,x=right?range(650,1040):range(-30,333),y=right?800-(x-648)*.23:716+x*.25;
+  near+=tree(x,y+range(10,55),range(.5,1.75),pick(['#0f2d31','#163634','#183d3e']));
+ }
+ $('hills').innerHTML=hills;$('woods').innerHTML=woods;$('near').innerHTML=near;
+}
+function tower(lit){
+ return '<svg class="object" viewBox="0 0 100 100" aria-hidden="true">'+
+ '<ellipse cx="50" cy="78" rx="38" ry="7" fill="#15282a" opacity=".42"/>'+
+ '<g stroke="#312d24" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9">'+
+ '<path d="m18 75 13-8 30-4 18 7 6 9-44 5-27-6Z" fill="#927e5d"/>'+
+ '<path d="m27 74 8-33 30-2 8 34-21 6Z" fill="#e1c596"/>'+
+ '<path d="M52 78 50 42l15-3 8 34Z" fill="#796953"/>'+
+ '<path d="M31 62l21 3 17-4M33 53l18 3 16-4M38 54l-1 8m8 3v11m14-20 1 7m4-1 1 11" fill="none" stroke="#543e2b" stroke-width="1.15"/>'+
+ '<path d="M35 76v-9q4-6 7 0v10m1-27v7l-4-1v-6Zm15-2v7l4-1v-7Z" fill="'+(lit?'#ffce51':'#253232')+'"/>'+
+ '<path d="M28 34v12l22 4 22-6V32Z" fill="#945631"/>'+
+ '<path d="M50 49v-9l22-8v11Z" fill="#5a3829"/>'+
+ '<path d="M22 30 49 25 77 30 51 39Z" fill="#b88549"/>'+
+ '<path d="M22 30v7l29 6 26-7v-6l-26 6Z" fill="#7f4630"/>'+
+ '<path d="M23 31 51 37l25-6" fill="none" stroke="#f0be77"/>'+
+ '<path d="M29 32V16m42 15V18M36 34V23m29 10V23" fill="none" stroke-width="2.6"/>'+
+ '<path d="M28 16q-10-5-20-1l6 4-6 5q11-5 20 0Z" fill="'+(lit?'#f8993b':'#b5472e')+'"/>'+
+ '<path d="M34 25h32l-6 8H40Z" fill="#302b28"/>'+
+ '<path d="m37 22 22 5m-17 1 19-8" stroke="#573727" stroke-width="4"/>'+
+ '<path d="m32 47-3 16m24-13 1 25" stroke="#f3d9a6" fill="none"/></g>'+
+ (lit?'<circle class="flare" cx="50" cy="20" r="44" fill="url(#aura)"/><g class="fire"><path d="M35 24Q29 13 44 2L42-9Q58-1 54 11L63 2Q74 24 57 30L42 29Z" fill="#f97324" stroke="#9c3921" stroke-width="1.5"/><path d="M39 24Q36 17 48 7L48 0Q57 12 53 19L61 13Q65 26 53 30L44 29Z" fill="#ffca32"/><path d="M44 27q-3-7 6-12-1 8 6 6 1 10-12 6" fill="#fff7b2"/></g><g class="sparks" fill="#ffdc61"><circle cx="34" cy="4" r="2"/><circle cx="57" cy="-6" r="2"/><circle cx="68" cy="5" r="1.6"/></g>':'')+'</svg>';
+}
+function village(safe){
+ return '<svg class="object" viewBox="0 0 120 100" aria-hidden="true" color="'+(safe?'#ffee82':'#463d30')+'">'+
+ '<ellipse cx="60" cy="77" rx="55" ry="8" fill="#192e29" opacity=".45"/>'+
+ '<g color="#204d44"><use href="#fir" transform="translate(24 66) scale(.8)"/><use href="#fir" transform="translate(94 73) scale(.98)"/><use href="#fir" transform="translate(102 74) scale(.71)"/></g>'+
+ '<path d="M39 60V32L50 12 62 32V60Z" fill="#f9dda0" stroke="#45352c" stroke-width="2"/>'+
+ '<path d="m34 35 16-29 17 29-16-3Z" fill="#9d432e" stroke="#43342a" stroke-width="1.8"/>'+
+ '<path d="M47 48V38h6v10Z" fill="currentColor"/>'+
+ '<use href="#cottage" transform="translate(67 56) scale(.86)"/><use href="#cottage" transform="translate(28 72) scale(.94)"/><use href="#cottage" transform="translate(62 80) scale(1.06)"/>'+
+ (safe?'<circle cx="54" cy="60" r="44" fill="url(#aura)" opacity=".55"/><path d="M50 9V-9" stroke="#462f20" stroke-width="2"/><path d="M51-9h22l-5 5 5 5H51Z" fill="#f9ca57"/>':'')+'</svg>';
+}
+const ruins='<svg class="object" viewBox="0 0 100 100" aria-hidden="true"><g fill="#847660" stroke="#362f27" stroke-width="2"><path d="m16 77 13-15 4-21 10 8 5-16 13 26 19 3 7 14-34 7Z"/><path d="m28 61 28 4 24-3m-44-11 20 3m-12 9-3 16m19-12 3 9M24 37l48 35M17 49l46 26" fill="none" stroke-width="3"/></g></svg>';
+let index,m,state,historyStack,links,sites;
+const wins=new Set();
+const name=id=>id==='s'&&m.towns.s?'Westmere':places[id][2];
+const isTown=id=>!!m.towns[id];
+const isLit=id=>state.lit.includes(id);
+const warned=id=>[...m.towns[id]].some(isLit);
+const towns=()=>Object.keys(m.towns);
+const count=()=>towns().filter(warned).length;
+const left=()=>m.wind.length-state.step;
+const near=id=>links.filter(e=>e.includes(id)).map(e=>e.replace(id,''));
+function price(from,to){
+ const [x,y]=places[from],[a,b]=places[to],dx=a-x,dy=b-y;
+ const dot=({E:dx,W:-dx,N:-dy,S:dy})[m.wind[state.step]]/Math.hypot(dx,dy);
+ return dot>.44?1:dot<-.44?3:2;
+}
+function option(id){
+ if(!id||isLit(id)||isTown(id)||id===m.ruin||!left())return null;
+ return near(id).filter(isLit).map(from=>({from,cost:price(from,id)})).sort((a,b)=>a.cost-b.cost)[0]||null;
+}
+function outcome(){
+ if(count()===towns().length)return 'win';
+ const missed=towns().find(t=>m.due[t]<=state.step&&!warned(t));
+ if(missed)return name(missed)+' needed a signal by turn '+m.due[missed]+'.';
+ if(!left())return 'The storm has crossed the ridge. The remaining watchfires are too wet to light.';
+ if(state.fuel===0)return 'The last bundle of wood is gone. Try a route with more tailwinds.';
+ return '';
+}
+function choices(){
+ return sites.filter(id=>option(id)).sort((a,b)=>{
+  const score=id=>option(id).cost-towns().filter(t=>!warned(t)&&m.towns[t].includes(id)).length*.65;
+  return score(a)-score(b);
+ });
+}
+function start(i){
+ if($('modal').open)$('modal').close();
+ index=i;m=missions[i];links=m.links.split(' ');
+ sites=Object.keys(places).filter(id=>id===m.ruin||isTown(id)||links.some(e=>e.includes(id)));
+ state={step:0,fuel:m.fuel,lit:[m.start],selected:m.focus,chain:[],log:[]};
+ historyStack=[];
+ $('sites').innerHTML=sites.map(id=>'<button class="site" type="button" data-id="'+id+'" id="site-'+id+'"></button>').join('');
+ $('missionName').textContent=m.name;
+ $('number').textContent='Mission 0'+(index+1)+' / 04';
+ $('choose').setAttribute('aria-label','Choose mission, current mission '+m.name);
+ $('objective').textContent=m.intro;
+ draw();announce(m.name+'. '+m.intro);
+}
+function announce(msg){$('announce').textContent=msg+' '+state.fuel+' fuel. '+left()+' turns remaining.'}
+function drawLines(){
+ const edges=links.slice();
+ for(const t of towns())for(const k of m.towns[t])edges.push(k+t);
+ const sel=state.selected, source=option(sel)?.from;
+ let paths='';
+ for(let edge of edges){
+  let [a,b]=edge;
+  const bright=source&&edge.includes(sel)&&edge.includes(source);
+  const used=state.chain.some(pair=>pair.includes(a)&&pair.includes(b))||(isTown(b)&&isLit(a));
+  const contact=edge.includes(sel);
+  if((bright&&b===source)||(used&&state.lit.indexOf(a)>state.lit.indexOf(b)&&!isTown(b)))[a,b]=[b,a];
+  const [x,y]=places[a],[xx,yy]=places[b],d='M'+x+' '+(y+12)+'L'+xx+' '+(yy+12);
+  const line=(color,width,dash,alpha,cls)=>'<path d="'+d+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'" opacity="'+alpha+'" class="'+cls+'" vector-effect="non-scaling-stroke" stroke-linecap="round"/>';
+  paths+=line('#15282b',bright?6:4.7,'none',bright ? .84 : .58,'')+
+    line(bright?'#fff5b1':used?'#ffb747':contact?'#ffe9ad':'#f6ead0',bright?3.5:used?3:2.1,used?'none':bright?'9 7':'4 7',contact||used?1:.85,bright?'ray':'');
+ }
+ $('network').innerHTML=paths;
+}
+function draw(){
+ const end=outcome(),wind=m.wind[state.step];
+ $('fuel').textContent=state.fuel;$('turns').textContent=left();
+ $('undo').disabled=!historyStack.length;
+ $('wait').disabled=!!end;
+ $('storm').setAttribute('transform','translate('+(-state.step*64)+' 0) scale('+(1+state.step*.064)+' '+(1+state.step*.075)+')');
+ $('windWord').textContent=wind?'Blowing '+windNames[wind].toLowerCase():'Storm here';
+ $('forecast').innerHTML=[...m.wind].map((w,n)=>{
+  const label='Turn '+(n+1)+', '+windNames[w]+(n===state.step?', current wind':'');
+  return '<span class="turn '+(n===state.step?'now':n<state.step?'past':'')+'" title="'+label+'" aria-label="'+label+'" role="img"><svg class="glyph" style="transform:rotate('+bearings[w]+'deg)"><use href="#arrow"/></svg>'+w+'</span>';
+ }).join('');
+ $('count').textContent=count()+' / '+towns().length;
+ $('townList').innerHTML=towns().map(id=>{
+  const ok=warned(id),due=m.due[id];
+  return '<button class="vill '+(ok?'safe':'')+'" data-town="'+id+'">'+icon(ok?'tick':'home')+'<strong>'+name(id)+'</strong><small class="'+(!ok&&due?'urgent':'')+'">'+(ok?'Warned':due?'By turn '+due:'Awaiting fire')+'</small></button>';
+ }).join('');
+ drawLines();
+ for(const id of sites){
+  const el=$('site-'+id),[x,y]=places[id],v=isTown(id),safe=v&&warned(id),lit=isLit(id),pick=option(id),broken=id===m.ruin,chosen=state.selected===id;
+  el.style.left=x/10+'%';el.style.top=y/8+'%';
+  el.className='site'+(v?' town':'')+(lit?' lit':'')+(safe?' saved':'')+(pick&&!end?' ready':'')+(chosen?' chosen':'');
+  el.setAttribute('aria-pressed',String(chosen));
+  const status=broken?'ruined tower':v?safe?'village warned':'village awaiting warning'+(m.due[id]?' by turn '+m.due[id]:''):lit?'fire lit':pick?'costs '+pick.cost+' fuel from '+name(pick.from):'out of range';
+  el.setAttribute('aria-label',name(id)+', '+status);el.title=name(id)+' · '+status;
+  const badge=pick&&!end?'<span class="disc '+(pick.cost>state.fuel?'short':'')+'">'+icon('ember')+pick.cost+'</span>':
+   safe?'<span class="disc done">'+icon('tick')+'</span>':v&&m.due[id]?'<span class="disc early">'+icon('hour')+m.due[id]+'</span>':'';
+  el.innerHTML=(v?village(safe):broken?ruins:tower(lit))+badge+'<span class="label">'+(v?icon('home'):'')+name(id)+'</span>';
+ }
+ describe(end);
+}
+function describe(end){
+ const id=state.selected,plan=option(id),v=isTown(id);
+ let tag,desc,action='Show relay',disabled=false;
+ $('siteName').textContent=name(id);
+ if(end){
+  tag=end==='win'?'All villages warned':'Mission over';
+  desc=end==='win'?'The bells are ringing across the valley.':end;action='View result';
+ }else if(v){
+  tag=warned(id)?'Village · Warned':'Village · Awaiting fire';
+  desc=warned(id)?'Safe. The signal arrived from '+name([...m.towns[id]].find(isLit))+'.':'Light '+[...m.towns[id]].map(name).join(' or ')+' to warn this village'+(m.due[id]?' by turn '+m.due[id]:'')+'.';
+ }else if(id===m.ruin){
+  tag='Ruined watchtower';desc='A rockslide broke this crossing. Use the high pass or the southern hills.';
+ }else if(isLit(id)){
+  tag='Watchtower · Burning';desc='This fire can relay to '+(near(id).filter(k=>!isLit(k)).map(name).join(', ')||'no new towers')+'.';
+ }else if(plan){
+  const reaches=towns().filter(t=>m.towns[t].includes(id)&&!warned(t));
+  tag='Ready · '+['','Tailwind','Crosswind','Headwind'][plan.cost];
+  desc='From '+name(plan.from)+'. '+(reaches.length?'Warns '+reaches.map(name).join(' and ')+'.':'Opens routes to '+(near(id).filter(k=>!isLit(k)).map(name).join(' and ')||'no new towers')+'.');
+  disabled=plan.cost>state.fuel;
+  action=icon('ember')+(disabled?'Need '+plan.cost+' fuel':'Light fire <b>· '+plan.cost+' fuel</b>');
+  if(disabled)desc='Short on fuel. Choose another relay or wait one turn for a new wind.';
+ }else{
+  tag='Watchtower · Out of range';desc='First light '+near(id).map(name).join(' or ')+'.';
+ }
+ $('status').textContent=tag;$('detail').textContent=desc;$('light').innerHTML=action;$('light').disabled=disabled;
+}
+function select(id){
+ if(!sites.includes(id))return;
+ state.selected=id;draw();
+ $('announce').textContent=name(id)+'. '+$('status').textContent+'. '+$('detail').textContent;
+}
+function snapshot(){
+ historyStack.push({...state,lit:[...state.lit],chain:[...state.chain],log:[...state.log]});
+}
+function take(wait){
+ if(outcome())return;
+ const id=state.selected,p=option(id);
+ if(!wait&&(!p||p.cost>state.fuel))return;
+ snapshot();
+ const before=count();
+ if(!wait){
+  state.fuel-=p.cost;state.lit.push(id);state.chain.push(p.from+id);
+ }
+ state.step++;
+ let message=wait?'Waited one turn.':name(id)+' lit for '+p.cost+' fuel.';
+ if(count()>before)message+=' '+(count()-before)+' more warned.';
+ state.log.push(message);
+ const end=outcome();
+ if(!end&&(!wait||!option(id)))state.selected=choices()[0]||id;
+ draw();announce(message);
+ if(end){if(end==='win')wins.add(index);result()}
+}
+function undo(){
+ if(!historyStack.length)return;
+ if($('modal').open)$('modal').close();
+ state=historyStack.pop();draw();announce('Turn undone.');
+}
+function act(){
+ if(outcome()){result();return}
+ const id=state.selected;
+ if(option(id)){take(false);return}
+ const options=choices();
+ const suggested=options.find(k=>isTown(id)?m.towns[id].includes(k):near(id).includes(k))||options[0];
+ if(suggested)select(suggested);
+}
+function popup(kicker,title,body){
+ $('modalKicker').textContent=kicker;$('modalHeading').textContent=title;
+ $('modalBody').innerHTML=body;
+ if(!$('modal').open)$('modal').showModal();
+ $('modal').querySelector('.action,.mission,#close:last-child')?.focus();
+}
+function button(label,command,primary=true){
+ return '<button class="'+(primary?'action':'secondary')+'" data-do="'+command+'">'+label+'</button>';
+}
+function result(){
+ const win=outcome()==='win',last=index===missions.length-1;
+ const text=win?'All '+count()+' villages heard the signal in '+state.step+' turns. You have '+state.fuel+' fuel and '+left()+' turns to spare.':outcome();
+ const next=last?button('Missions','missions'):button('Next mission','next');
+ popup(m.name+' · '+count()+' / '+towns().length+' warned',win?'The valley is safe':'The warning fell short',
+ '<p>'+text+'</p><p>'+wins.size+' of 4 missions complete.</p><div class="controls">'+
+ (win?button('Replay','reset',false)+next:button('Restart','reset',false)+button('Undo turn','undo'))+'</div>');
+}
+function choose(){
+ popup('The Bracken Range','Choose a mission','<p>Switching missions starts a fresh watch.</p>'+missions.map((q,i)=>
+  '<button class="mission" data-mission="'+i+'"><b>0'+(i+1)+'</b><span><strong>'+q.name+'</strong><small>'+Object.keys(q.towns).length+' villages · '+q.fuel+' fuel · '+q.wind.length+' turns'+(index===i?' · Current':'')+'</small></span>'+(wins.has(i)?icon('tick'):'')+'</button>').join(''));
+}
+function guide(){
+ popup('Field guide','How to play',
+ '<p><b>Warn every village before the storm.</b> A burning watchtower can pass its signal along any dashed sightline. Select a tower with a gold cost marker and choose <b>Light fire</b>.</p>'+
+ '<p><b>One fire per turn.</b> Fires stay lit. Connected villages are warned immediately, for free. Select a village to find its towers. A red hourglass marks the latest turn you can warn it.</p>'+
+ '<p><b>Wind changes each turn.</b> The arrows show where it blows. Sending fire downwind costs 1 fuel, across costs 2, against costs 3. The cheapest lit source is chosen automatically. Wait spends a turn and saves fuel.</p>'+
+ '<p><b>Controls.</b> Tap or click any site to inspect it. Use Tab or the arrow keys to move, Enter to select, L to light, W to wait and Z to undo. Open the mission title to switch maps.</p>'+
+ '<div class="controls">'+button('Back to the ridge','close')+'</div>');
+}
+$('sites').addEventListener('click',e=>{const el=e.target.closest('[data-id]');if(el)select(el.dataset.id)});
+$('townList').addEventListener('click',e=>{const el=e.target.closest('[data-town]');if(el)select(el.dataset.town)});
+$('light').onclick=act;$('wait').onclick=()=>take(true);$('undo').onclick=undo;
+$('choose').onclick=choose;$('guide').onclick=guide;
+$('reset').onclick=()=>{
+ if(!state.step){start(index);return}
+ popup('Mission 0'+(index+1),'Restart '+m.name+'?','<p>Return to the first fire with a full supply of wood. Your current moves will be cleared.</p><div class="controls">'+button('Keep playing','close',false)+button('Restart','reset')+'</div>');
+};
+$('close').onclick=()=>$('modal').close();
+$('modal').addEventListener('click',e=>{
+ if(e.target===$('modal')){$('modal').close();return}
+ const el=e.target.closest('button');
+ if(!el)return;
+ if(el.dataset.mission!==undefined){const i=Number(el.dataset.mission);if(i===index&&!outcome())$('modal').close();else start(i);return}
+ switch(el.dataset.do){
+  case 'undo':undo();break;
+  case 'close':$('modal').close();break;
+  case 'missions':choose();break;
+  case 'reset':start(index);break;
+  case 'next':start(index+1);break;
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
+ const key=e.key.toLowerCase();
+ if($('modal').open){if(key==='z'&&outcome())undo();return}
+ const dirs={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]};
+ if(dirs[key]){
+  e.preventDefault();
+  const [dx,dy]=dirs[key],base=document.activeElement.dataset.id||state.selected,[x,y]=places[base];
+  let nearest=null,best=Infinity;
+  for(const id of sites){
+   const [u,v]=places[id],a=u-x,b=v-y,forward=dx*a+dy*b;
+   if(forward<35)continue;
+   const score=forward+Math.abs(dy*a-dx*b)*1.75;
+   if(score<best){nearest=id;best=score}
+  }
+  if(nearest){select(nearest);$('site-'+nearest).focus({preventScroll:true})}
+ }else if(key==='l'){take(false)}
+ else if(key==='w'){take(true)}
+ else if(key==='z'){undo()}
+ else if(key==='?'){guide()}
+});
+paint();start(0);
+</script>
+</body>
+</html>

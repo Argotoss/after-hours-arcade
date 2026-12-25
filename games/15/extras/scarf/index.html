@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The Scarf Shed · Rookfield FC</title>
+<meta name="description" content="Weave a pixel scarf for the away end, match three supporter orders or design and save your own knit pattern.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#171f2b;background:#15413e;font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,94%);margin:24px auto;background:#f8ecd5;box-shadow:0 10px 0 #092d2b;padding:clamp(16px,4vw,36px);border-radius:8px}
+header,.row,.keys,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:3px solid;margin-bottom:18px;padding-bottom:14px}
+h1{font:normal clamp(38px,6vw,66px)/1 Impact,'Arial Narrow',sans-serif;text-transform:uppercase;margin:5px 0}
+small,.stamp{font:bold 12px monospace;letter-spacing:1.5px;text-transform:uppercase;color:#ac402e}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}
+button,a{font:700 14px system-ui;color:#172131;cursor:pointer}
+button{border:1.5px solid #293345;border-radius:4px;padding:10px 14px;background:#fff7e9;box-shadow:0 2px #293345}
+button:hover,button:focus-visible,a:focus-visible{outline:3px solid #db573a;outline-offset:3px}
+button.active{background:#1b3444;color:#fff4d6}
+#order{display:grid;grid-template-columns:1fr 240px;align-items:center;gap:12px;background:#ead8ba;padding:14px 18px;border-left:5px solid #b4482e}
+#order b{display:block;font:700 18px system-ui;margin-bottom:4px}
+#sample{width:100%;image-rendering:pixelated}
+.loom{padding:24px 2%;margin:22px 0 16px;background:#25343b;border:4px solid #16262d;box-shadow:inset 0 0 0 4px #354c54}
+canvas{display:block;width:100%;image-rendering:pixelated}
+#knit{touch-action:none;cursor:crosshair;outline:none}
+#knit:focus-visible{outline:3px solid #fff3bd;outline-offset:4px}
+.wool{width:42px;height:42px;padding:0;border-radius:50%;border:2px solid #18242e;background-color:var(--yarn);background-image:repeating-linear-gradient(45deg,transparent 0 3px,#ffffff27 3px 4px)}
+.wool.picked{outline:3px solid #c24e37;outline-offset:3px}
+.tools{margin:18px 0}.tools button{padding:8px 11px}.row{justify-content:space-between}
+#progress{font-size:14px;font-weight:700}
+#done{font-weight:750;color:#16604c;min-height:26px}
+footer{padding-top:16px;border-top:1px dashed #7f715a;margin-top:12px;font-size:13px}
+@media(max-width:600px){main{margin:10px auto}#order{grid-template-columns:1fr}#sample{max-width:210px}button{font-size:13px;padding:8px}.wool{width:36px;height:36px}.loom{padding:18px 0}.keys{gap:8px}}
+</style></head>
+<body><main>
+<header><div><small>Supporters’ trust · Rookery Lane</small><h1>The Scarf Shed</h1></div><a href="../../index.html">Clubhouse ↗</a></header>
+<nav id="jobs"></nav>
+<section id="order"><div id="brief"></div><canvas id="sample" width="216" height="54" aria-label="Target pattern"></canvas></section>
+<div class="loom"><canvas width="864" height="216" id="knit" tabindex="0" aria-label="Scarf loom, 24 columns and 6 rows. Use arrow keys and Space to paint."></canvas></div>
+<div class="row"><div class="keys" id="palette"></div><div id="progress"></div></div>
+<div class="tools"><button id="mode">Brush · stitch</button><button id="mirror">Mirror off</button><button id="undo">Undo</button><button id="clear">Unpick all</button><button id="export">Save PNG ↓</button></div>
+<div id="done" role="status"></div>
+<footer>Drag to knit. Change brush to fill a row or column. Mirror paints both ends together. Keys 1–6 choose yarn. Arrow keys move the needle, Space knits, Z undoes. Each order keeps its own pattern on this device.</footer>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const wool=['#ffbd32','#152438','#fff3d4','#df5644','#3b917d','#83c2d0'];
+const names=['Amber','Ink','Cream','Brick','Pine','Sky'];
+const jobs=[
+ ['The railway end','Four wide bands of amber for the morning train.',(x,y)=>Math.floor(x/3)%2],
+ ['Ferry colours','Pine borders, cream trim and a blue channel for the ferry crew.',(x,y)=>[4,2,5,5,2,4][y]],
+ ['Two little rooks','Match the twin diamonds on the old supporter badge.',(x,y)=>{const d=Math.abs(x%12-5.5)+Math.abs(y-2.5);return d===3?2:d<3?3:d===4?0:1}],
+ ['Free knit','Make something of your own. Save the finished scarf as an image.',null]
+];
+const canvas=$('knit'),ctx=canvas.getContext('2d'),key='rookfield.scarves';
+let data=jobs.map(()=>Array(144).fill(1)),job=0,paint=0,mirror=false,mode=0,down=false,historyStack=[],cursor=-1;
+try{const old=JSON.parse(localStorage.getItem(key));if(Array.isArray(old)&&old.length===4&&old.every(a=>Array.isArray(a)&&a.length===144&&a.every(i=>Number.isInteger(i)&&i>=0&&i<6)))data=old}catch{}
+function draw(c,pixels,size,needle){
+ c.clearRect(0,0,size*24,size*6);
+ pixels.forEach((v,i)=>{
+   const x=i%24*size,y=Math.floor(i/24)*size;
+   c.fillStyle=wool[v];c.fillRect(x,y,size,size);
+   if(size>10){
+     c.lineWidth=1;c.strokeStyle='#06132035';c.strokeRect(x+.5,y+.5,size-1,size-1);
+     for(let j=0;j<size;j+=9)for(let k=0;k<size;k+=9){
+       c.strokeStyle='#ffffff28';c.lineWidth=2;c.beginPath();c.moveTo(x+k+1,y+j+1);c.lineTo(x+k+4,y+j+7);c.lineTo(x+k+7,y+j+1);c.stroke();
+     }
+   }
+   if(i===needle){c.lineWidth=5;c.strokeStyle='#ffeaca';c.strokeRect(x+3,y+3,size-6,size-6);c.lineWidth=2;c.strokeStyle='#c62e47';c.strokeRect(x+4,y+4,size-8,size-8)}
+ });
+}
+function pattern(j){return Array.from({length:144},(_,i)=>jobs[j][2]?.(i%24,Math.floor(i/24))??1)}
+function complete(j){return !!jobs[j][2]&&pattern(j).every((v,i)=>v===data[j][i])}
+function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{$('done').textContent='Storage unavailable. Save a PNG to keep your design.'}}
+function nav(){
+ $('jobs').innerHTML=jobs.map(([name],i)=>`<button class="${i===job?'active':''}" data-job="${i}">${complete(i)?'✓ ':''}${name}</button>`).join('');
+ $('brief').innerHTML='<b>'+jobs[job][0]+'</b>'+jobs[job][1];
+ $('sample').hidden=job===3;$('sample').style.display=job===3?'none':'block';
+ draw($('sample').getContext('2d'),pattern(job),9,-1);
+}
+function palette(){
+ $('palette').innerHTML=wool.map((color,i)=>`<button title="${names[i]}" aria-label="${names[i]}" aria-pressed="${paint===i}" data-yarn="${i}" style="--yarn:${color}" class="wool ${paint===i?'picked':''}"></button>`).join('')
+}
+function show(){
+ draw(ctx,data[job],36,cursor);
+ const n=pattern(job).filter((v,i)=>v===data[job][i]).length;
+ $('progress').textContent=job===3?'24 × 6 stitches':n+' / 144 matched';
+ $('done').textContent=complete(job)?'Order complete. Another scarf for the away end!':'';
+ $('undo').disabled=!historyStack.length;
+}
+function remember(){historyStack.push([...data[job]]);if(historyStack.length>80)historyStack.shift()}
+function knit(i){
+ const x=i%24,y=Math.floor(i/24);
+ for(let j=0;j<144;j++){
+   const a=j%24,b=Math.floor(j/24);
+   if(mode===1?b===y:(mode===2||b===y)&&(a===x||mirror&&a===23-x))data[job][j]=paint;
+ }
+ show()
+}
+function locate(e){
+ const r=canvas.getBoundingClientRect();
+ return Math.min(23,Math.max(0,Math.floor((e.clientX-r.left)*24/r.width)))+24*Math.min(5,Math.max(0,Math.floor((e.clientY-r.top)*6/r.height)))
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(down||e.button!==0)return;
+ down=true;cursor=-1;canvas.setPointerCapture(e.pointerId);remember();knit(locate(e))
+});
+canvas.addEventListener('pointermove',e=>{if(down&&canvas.hasPointerCapture(e.pointerId))knit(locate(e))});
+function release(){if(down){down=false;nav();save()}}
+canvas.addEventListener('lostpointercapture',release);
+canvas.addEventListener('pointerup',release);
+canvas.addEventListener('pointercancel',release);
+canvas.addEventListener('blur',()=>{cursor=-1;show()});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.job!==undefined){job=+b.dataset.job;historyStack=[];cursor=-1}
+ if(b.dataset.yarn!==undefined){paint=+b.dataset.yarn;palette();return}
+ if(b.id==='mode'){mode=(mode+1)%3;b.textContent='Brush · '+['stitch','row','column'][mode]}
+ if(b.id==='mirror'){mirror=!mirror;b.textContent='Mirror '+(mirror?'on':'off')}
+ if(b.id==='undo'&&historyStack.length)data[job]=historyStack.pop();
+ if(b.id==='clear'){remember();data[job].fill(1)}
+ if(b.id==='export'){
+   const a=document.createElement('a');a.download='Rookfield-scarf-'+(job+1)+'.png';
+   draw(ctx,data[job],36,-1);a.href=canvas.toDataURL('image/png');a.click()
+ }
+ nav();show();save()
+});
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ if(/^[1-6]$/.test(e.key)){paint=+e.key-1;palette();return}
+ if(e.key.toLowerCase()==='z'){$('undo').click();return}
+ if(e.target!==canvas)return;
+ const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-24,ArrowDown:24};
+ if(e.key in d){e.preventDefault();cursor=cursor<0?0:(cursor+144+d[e.key])%144;show()}
+ if(e.key===' '){e.preventDefault();remember();cursor=Math.max(0,cursor);knit(cursor);nav();save()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)release()});
+nav();palette();show();
+</script></body></html>

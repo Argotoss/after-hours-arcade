@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Pick a game from the offline Dead Internet arcade. Explore a fictional social network, solve its puzzles and make something strange.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'">
+<title>After Hours Arcade · Dead Internet</title>
+<link rel="icon" href="skull.svg">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--acid:#c1fc69;--line:#393854;--muted:#b3b0cf;font:16px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+body{margin:0;color:#fffcff;background:radial-gradient(ellipse at 15% 8%,#302158,transparent 58%),radial-gradient(#393256 1px,transparent 1px) 0 0/19px 19px,#11111f;min-height:100vh}
+img{image-rendering:pixelated}
+.shell{max-width:1220px;margin:auto;padding:clamp(18px,4vw,48px)}
+header,.line,.tabs,.slot,.action,footer{display:flex;align-items:center;gap:12px}
+header{margin-bottom:28px;justify-content:space-between}
+.brand{font:900 20px/1 'Arial Black',Arial,sans-serif;letter-spacing:-.7px;display:flex;align-items:center;gap:9px}
+.brand img{width:37px}.brand i{font:600 12px monospace;letter-spacing:1.6px;color:#efa2ff;background:#4b275a;border-radius:4px;padding:6px;margin-left:4px}
+button,input,a{font:inherit;color:inherit}
+button,a{cursor:pointer;background:none;text-decoration:none;border:0;padding:0}
+button:disabled{opacity:.34;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acid);outline-offset:3px}
+#random{color:var(--acid);font:600 14px monospace}
+main{display:grid;grid-template-columns:1.15fr 1fr;border:1px solid #494463;background:#1a192a;border-radius:26px;overflow:hidden;box-shadow:0 20px 70px #08071880}
+section{min-width:0}
+#console{padding:clamp(20px,3vw,40px);background:linear-gradient(145deg,#2c2a43,#181826);border-right:1px solid var(--line);display:flex;flex-direction:column}
+.line{justify-content:space-between;color:#cfcaeb;font:600 12px monospace;letter-spacing:1.8px;line-height:1.4;margin-bottom:20px;text-transform:uppercase}
+.lamp{display:inline-block;width:8px;height:8px;background:var(--acid);border-radius:8px;box-shadow:0 0 10px #c1fc6988;margin-right:8px}
+.screen{background:black;border:8px solid #100f1c;border-radius:17px;position:relative;box-shadow:0 2px 0 #4d4767}
+.screen>img{width:100%;display:block;aspect-ratio:2.45;border-radius:10px}
+.screen:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(#14082711 0 2px,#14082730 2px 3px);pointer-events:none}
+#portrait{position:absolute;border-radius:16px;border:5px solid #191728;right:5%;bottom:-26px;width:19%;box-shadow:0 3px 0 #0004;z-index:1}
+#genre{display:block;color:#ceabff;text-transform:uppercase;font:700 12px monospace;letter-spacing:2px;margin-top:32px}
+h1{font-size:clamp(30px,3.8vw,56px);line-height:1.03;letter-spacing:-.05em;margin:12px 0}
+p{margin:0;font-size:17px;color:#ccc8e2;max-width:46ch}
+.action{margin-top:auto;padding-top:24px}
+#play{display:flex;align-items:center;justify-content:space-between;background:var(--acid);border-bottom:5px solid #7fa940;padding:14px 21px;color:#192313;flex:1;font-size:18px;font-weight:800;border-radius:12px}
+#play:hover{background:#d6ff9f}#play:active{translate:0 2px}
+#star{width:55px;aspect-ratio:1;border:1px solid #4d4766;border-radius:13px;font-size:26px;color:#ffcf77}
+#shelf{display:flex;flex-direction:column}
+.tabs{gap:4px;border-bottom:1px solid var(--line);padding:16px}
+.tabs button{font-size:13px;color:var(--muted);padding:7px 11px;border-radius:8px;font-weight:600}
+.tabs button[aria-pressed=true]{color:white;background:#413a5b}
+#list{height:clamp(460px,60vh,660px);overflow-y:auto;scrollbar-color:#514771 transparent;scrollbar-width:thin;padding:8px 11px}
+.slot{width:100%;padding:10px 12px;border:1px solid transparent;text-align:left;border-radius:12px}
+.slot:hover{background:#27253b}.slot[aria-current=true]{border-color:#ad86ff;background:#342d50}
+.slot span{flex:1}.slot img{border-radius:9px;width:41px}.slot strong,.slot small{display:block}.slot strong{font-size:16px}.slot small{color:var(--muted);font-size:12px}
+.slot b{color:#ffd988;font-size:15px}.slot em{color:var(--muted);font:12px monospace}
+.empty{padding:21px;color:var(--muted)}
+footer{justify-content:space-between;color:var(--muted);font-size:13px;margin:17px 4px;flex-wrap:wrap}
+footer a{color:var(--acid)}
+@media(max-width:850px){.shell{max-width:670px}main{display:block}.screen{margin:auto 0}.brand{font-size:17px}.brand img{width:28px}.brand i{font-size:10px;letter-spacing:0}.tabs{padding:11px 9px;justify-content:space-around;gap:0}.tabs button{padding:8px}#console{border-right:none;border-bottom:1px solid var(--line)}.line{margin-bottom:12px}#list{height:45svh}h1{font-size:33px}p{font-size:15px}.action{padding-top:16px}.shell{padding:12px}header{margin:5px 0 15px}#random{font-size:12px}footer span{display:none}}
+@media(max-width:430px){.brand i{display:none}.line{font-size:10px}.tabs button{font-size:12px}.slot{padding:8px}.slot strong{font-size:14px}#genre{margin-top:22px;font-size:10px}#console{padding:16px}#play{padding:10px 15px}#star{width:47px}}
+</style>
+<script src="art.js"></script>
+</head>
+<body>
+<div class="shell">
+<header><div class="brand"><img src="skull.svg" alt="">DEAD INTERNET <i>AFTER HOURS</i></div><button id="random">⤨ Shuffle</button></header>
+<main>
+<section id="console" aria-live="polite">
+<div class="line"><span><i class="lamp"></i>Offline arcade</span><span id="counter"></span></div>
+<div class="screen"><img id="scene" alt=""><img id="portrait" alt=""></div>
+<span id="genre"></span>
+<h1 id="name"></h1><p id="description"></p>
+<div class="action"><a id="play" href="index.html">Play <span>▶</span></a><button id="star" aria-label="Favorite" title="Toggle favorite"></button></div>
+</section>
+<section id="shelf" aria-label="Game shelf"><div class="tabs" id="tabs"></div><div id="list"></div></section>
+</main>
+<footer><span>↑ ↓ Pick a game &nbsp; · &nbsp; Enter to play &nbsp; · &nbsp; F to favorite</span><a href="index.html">Back to the simulator ↗</a></footer>
+</div>
+<script>
+'use strict';
+const games=[
+  ['', 'Dead Internet','Sim','moon',14,'Write a sentence. Watch twenty tiny strangers turn it into a rumor and two rival histories.'],
+  ['dig','Thread Archaeology','Puzzle','dream',11,'A cancelled moon. A crab with authority. Trace five viral pictures back to the moment somebody got the wrong idea.'],
+  ['lab1','Signal Loom','Puzzle','signal',5,'Patch colored cables through a rack of effects. Can you send each little face to the right output?'],
+  ['lab2','Mod Garden','Sim','nature',10,'Grow tiny subcultures under glass. Keep their in-jokes in balance through three seasons in the greenhouse.'],
+  ['lab3','Echo Vault','Puzzle','signal',7,'Recover the missing faces from twelve broken floppy disks by reading the patterns left behind.'],
+  ['lab4','Pixel Pet Studio','Create','food',3,'Paint a new friend pixel by pixel. Take your tiny creation into Heart Run to catch some love.'],
+  ['runner','Feed Runner','Puzzle','signal',16,'Guide a courier through a circuit full of glitches. Get one message through without changing a word.'],
+  ['machine','Meme Machine','Create','moon',13,'Play a five-piece band of internet creatures. Rebuild a mysterious loop by ear or give it your own beat.'],
+  ['stickers','Sticker Stack','Puzzle','food',15,'Peel and layer reaction stickers until they match the picture. Design your own puzzle for a second round.'],
+  ['microfilm','Microfilm','Create','dream',20,'Turn a few hand-painted frames into a looping pixel animation. Keep a strip of your favorite frames.'],
+  ['lights','Lurker Lights','Puzzle','moon',2,'The city is still awake. Find the switches that put every apartment to sleep.'],
+  ['carousel','Carousel Cache','Puzzle','nature',4,'Rotate rings of miniature treasures to restore a hidden pattern.'],
+  ['drift','Word Drift','Puzzle','dream',9,'Transform a word in a chain of tiny edits. Each new message can change just one letter.'],
+  ['reply','Reply All','Puzzle','food',12,'Send a wave of mail through a network of inboxes. Try to reach everyone exactly once.'],
+  ['blink','Blink','Puzzle','moon',1,'Wait for the moon to open its eyes. How quickly can you react without jumping the gun?'],
+  ['dial','Dream Dial','Puzzle','signal',19,'Turn the knobs on a midnight radio and bring a hidden station into focus.']
+];
+const $=id=>document.getElementById(id);
+let index=0, favorites=new Set(), filter='All';
+const key='deadInternetArcade1';
+try{
+ const data=JSON.parse(localStorage.getItem(key));
+ if(data&&games[data.index]&&Number.isInteger(data.index))index=data.index;
+ if(Array.isArray(data?.stars))favorites=new Set(data.stars);
+}catch{}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify({index,stars:[...favorites]}))}catch{}};
+const visible=()=>games.map((g,i)=>i).filter(i=>filter==='All'||games[i][2]===filter||filter==='Stars'&&favorites.has(i));
+const ordinal=i=>String(i+1).padStart(2,'0');
+function select(i,scroll=true){
+ index=i;save();
+ const [slug,name,genre,scene,id,about]=games[index];
+ $('counter').textContent='No. '+ordinal(i)+' / '+games.length;
+ $('name').textContent=name;
+ $('genre').textContent=genre;
+ $('description').textContent=about;
+ $('scene').src=Art.poster(scene,index%4);
+ $('portrait').src=Art.avatar(id);
+ $('play').href=slug?'extras/'+slug+'/index.html':'index.html';
+ $('star').textContent=favorites.has(i)?'★':'☆';
+ $('star').setAttribute('aria-pressed',favorites.has(i));
+ document.querySelectorAll('.slot').forEach(b=>b.setAttribute('aria-current',Number(b.dataset.i)===i));
+ const choice=document.querySelector('.slot[aria-current=true]');
+ if(scroll&&choice)choice.scrollIntoView({block:'nearest'});
+}
+function list(){
+ const ids=visible();
+ $('list').innerHTML=ids.map(i=>`<button class="slot" data-i="${i}"><em>${ordinal(i)}</em><img src="${Art.avatar(games[i][4])}" alt=""><span><strong>${games[i][1]}</strong><small>${games[i][2]}</small></span><b>${favorites.has(i)?'★':''}</b></button>`).join('')||'<p class="empty">Press the star next to Play to save a favorite.</p>';
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',filter===b.textContent));
+ select(ids.includes(index)||!ids.length?index:ids[0],false);
+ $('random').disabled=ids.length<2;
+}
+$('tabs').innerHTML=['All','Puzzle','Sim','Create','Stars'].map(label=>'<button>'+label+'</button>').join('');
+$('tabs').onclick=e=>{if(e.target.matches('button')){filter=e.target.textContent;list();$('list').scrollTop=0;}};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){select(Number(b.dataset.i),false);if(innerWidth<=850)window.scrollTo(0,0)}};
+$('star').onclick=()=>{if(favorites.has(index))favorites.delete(index);else favorites.add(index);list()};
+$('random').onclick=()=>{const ids=visible().filter(i=>i!==index);if(ids.length)select(ids[Math.floor(Math.random()*ids.length)])};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ const ids=visible();if(!ids.length)return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+  e.preventDefault();select(ids[(ids.indexOf(index)+(e.key==='ArrowUp'?-1:1)+ids.length)%ids.length]);$('play').focus({preventScroll:true});
+ }else if(e.key==='Enter'&&e.target===document.body)$('play').click();
+ else if(e.key.toLowerCase()==='f')$('star').click();
+});
+list();
+</script>
+</body>
+</html>

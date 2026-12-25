@@ -1,0 +1,200 @@
+window.MOON_STORY = [
+  {
+    id: "singer",
+    name: "Nell Arden",
+    role: "Lounge singer",
+    room: "306",
+    title: "The Last Request",
+    opening: "Do you hear that piano? I put the lid down years ago.",
+    ledger: "Nell always sang the last paid request for her encore. A star punched through a request meant the money had been returned.",
+    history: "When the river took the lights, Nell kept singing. Otis, the porter, led the diners towards her voice and the service door beyond the lounge.",
+    echo: "The courier takes off his cap and whistles the introduction, a little flat.",
+    real: {
+      key: "A copper hair is wound round the ring of 306. The brass smells faintly of the violets pinned to her fur.",
+      receipt: "Last requests on the till roll. 11:20, No. 8 · 11:25, No. 4 · 11:30, No. 9. A star is punched through No. 9.",
+      room: "The song list lies open on the lounge piano. No. 4, Borrowed June · No. 8, Sunday Shoes · No. 9, Little Ferry.",
+      message: "The pianist calls. “We played the encore twice. Once for the money and once to get them out.”",
+      question: "What did you sing for the encore?",
+      answer: "Borrowed June. Otis used to whistle the birdsong for me from behind the palms.",
+      proof: "No. 9 was refunded, leaving No. 4 as the last paid request. The pianist’s list gives No. 4 as Borrowed June, just as Nell said.",
+      admit: "Nell hangs her fur on the staff peg. A few bars into the song, a shy, clear whistle joins her.",
+      refuse: "She counts out the coins for a cab, then counts them again. From the kerb you hear her trying to whistle both parts."
+    },
+    double: {
+      key: "A copper hair is wound round the ring of 306. The brass smells faintly of the violets pinned to her fur.",
+      receipt: "Last requests on the till roll. 11:20, No. 4 · 11:25, No. 8 · 11:30, No. 9. A star is punched through No. 9.",
+      room: "The song list lies open on the lounge piano. No. 4, Borrowed June · No. 8, Sunday Shoes · No. 9, Little Ferry.",
+      message: "The pianist calls. “We played the encore twice. Once for the money and once to get them out.”",
+      question: "What did you sing for the encore?",
+      answer: "Borrowed June. Otis used to whistle the birdsong for me from behind the palms.",
+      proof: "With No. 9 refunded, the last paid request was No. 8, Sunday Shoes. Borrowed June was the earlier request at 11:20.",
+      admit: "She takes her bow in the empty lounge. Beneath each table a pair of white gloves begins to clap.",
+      refuse: "Her reflection stays in the glass to finish the verse. It knows all the words."
+    }
+  },
+  {
+    id: "porter",
+    name: "Otis Bell",
+    role: "Night porter",
+    room: "0",
+    title: "The Two Gates",
+    opening: "If the lift comes up empty, give it a moment. Some of them are slow getting out.",
+    ledger: "The lift opens on opposite sides at the kitchen and the winter garden. Each key bears the emblem of the gate it unlocks.",
+    history: "Otis took the lift up one last time for Kit, the stranded pilot. Management docked him a week’s pay for leaving his post.",
+    echo: "Nell holds a note in the lounge until Otis finds the harmony.",
+    real: {
+      key: "A brass crescent hangs from the key marked 0. Its inner curve is worn bright under his thumb.",
+      receipt: "Locksmith’s docket. “Key 0, kitchen gate of service lift. Issued to Otis Bell in exchange for the broken one.”",
+      room: "Inside the service lift, a brass sun crowns one gate. A crescent moon crowns the other. Blue silk clings to the floor grille.",
+      message: "A pilot on a windy line. “He picked me up at the winter garden. I’d given up ringing by then.”",
+      question: "Which gate did you open to let the pilot in?",
+      answer: "The sun. Her scarf caught on one of the rays. I had to cut it free.",
+      proof: "The crescent on the kitchen key puts the moon gate at the kitchen. The opposite gate, the sun, was the one Otis opened at the garden.",
+      admit: "Otis oils the runners with a little can from his breast pocket. For the first time in years the lift comes when you call.",
+      refuse: "He straightens the braid on his cap and asks you to keep an ear out for the bell. He waits outside until you promise."
+    },
+    double: {
+      key: "A brass crescent hangs from the key marked 0. Its inner curve is worn bright under his thumb.",
+      receipt: "Locksmith’s docket. “Key 0, kitchen gate of service lift. Issued to Otis Bell in exchange for the broken one.”",
+      room: "Inside the service lift, a brass sun crowns one gate. A crescent moon crowns the other. Blue silk clings to the floor grille.",
+      message: "A pilot on a windy line. “He picked me up at the winter garden. I’d given up ringing by then.”",
+      question: "Which gate did you open to let the pilot in?",
+      answer: "The moon. Her scarf caught on the tip of the crescent. I had to cut it free.",
+      proof: "The crescent key was issued for the kitchen. The garden used the opposite gate, so he could only have let the pilot in through the sun.",
+      admit: "The lift descends. Through the grille you see him on every landing, cap in hand, waiting to get in.",
+      refuse: "He tips you a brass button and backs into the rain. A thread comes loose on your cuff."
+    }
+  },
+  {
+    id: "pilot",
+    name: "Kit Marlow",
+    role: "Airmail pilot",
+    room: "12½",
+    title: "A Light in the Glass",
+    opening: "All those miles by compass, and I still lose my way between the palms.",
+    ledger: "Kit and the printer faced each other across the courtyard. She lit one of three lamps set in a straight row along the winter garden glass.",
+    history: "Kit and Emil used to wave across the courtyard on their smoke breaks. That night her signal told him the night maid had got the service door open.",
+    echo: "Otis holds still while Kit knots a scrap of her blue scarf round his wrist.",
+    real: {
+      key: "12½ is stamped on a sliver of aircraft aluminium. A fine trail of greenhouse soil runs along the teeth of the key.",
+      receipt: "Garden stores. Three oil lamps, one for each tree along the courtyard window. One box of matches charged to K. Marlow.",
+      room: "From Kit’s spot inside the glass, looking out at the print room, the trees run left to right. Lemon, palm, fig.",
+      message: "Emil on the telephone. “I stood at my press looking straight at her. Only the lamp on my far left was lit.”",
+      question: "Which tree was under the lamp you lit?",
+      answer: "The fig. I picked one for the boy downstairs and carried it all night in my glove.",
+      proof: "Facing Kit, Emil saw her right as his left. The fig stood on her far right, exactly where the lit lamp had to be.",
+      admit: "Kit sets a green fig on the counter. “Give it another day,” she says. For a moment you can imagine another day.",
+      refuse: "She wraps the fig in her handkerchief and leaves it for the boy. A little warmth comes through the cloth."
+    },
+    double: {
+      key: "12½ is stamped on a sliver of aircraft aluminium. A fine trail of greenhouse soil runs along the teeth of the key.",
+      receipt: "Garden stores. Three oil lamps, one for each tree along the courtyard window. One box of matches charged to K. Marlow.",
+      room: "From Kit’s spot inside the glass, looking out at the print room, the trees run left to right. Fig, palm, lemon.",
+      message: "Emil on the telephone. “I stood at my press looking straight at her. Only the lamp on my far left was lit.”",
+      question: "Which tree was under the lamp you lit?",
+      answer: "The fig. I picked one for the boy downstairs and carried it all night in my glove.",
+      proof: "Emil’s far left was Kit’s far right, where the lemon tree stood. The lamp over the fig would have appeared on his right.",
+      admit: "A lamp flares behind the garden glass. Across the court the windows of the print room go dark, one by one.",
+      refuse: "She wipes a patch of mist from the air with her glove. Through it you see the hotel from a great height."
+    }
+  },
+  {
+    id: "printer",
+    name: "Emil Voss",
+    role: "Hotel printer",
+    room: "808",
+    title: "The Pink Copy",
+    opening: "You can wash your hands of ink. The little half-moons round the nails take longer.",
+    ledger: "Emil took orders on a white sheet over a pink carbon copy. Every pencil stroke marked both sheets until he pulled them apart.",
+    history: "Iris Shaw saw the maid break the manager’s lock to let the diners out. At dawn he crossed the maid’s name off the register and ordered Emil to reprint it.",
+    echo: "At Kit’s wave across the courtyard, Emil raises two ink-black fingers in the old salute.",
+    real: {
+      key: "A slug of type hangs beside 808. In the desk mirror the letters read NIGHT STAFF.",
+      receipt: "White order sheet, all in pencil. “REPRINT REGISTER. SIX COPIES. OMIT NIGHT MAID.” A thumbprint clouds the last word.",
+      room: "A pink carbon is pinned behind the press. “REPRINT REGISTER. SIX COPIES.” Below that, clean pink paper.",
+      message: "Iris Shaw calls. “I hid the pink copy behind the press while the manager pencilled one last instruction on the white sheet.”",
+      question: "What did the manager add after you separated the sheets?",
+      answer: "Omit night maid. He was still wearing the blanket she’d put round him.",
+      proof: "Only the order to omit the night maid is missing from the carbon. Emil remembered the words added after the sheets came apart.",
+      admit: "Emil unlocks a shallow drawer. He has kept a whole line of type set all these years, ready for one more printing.",
+      refuse: "He takes off his spectacles to rub his eyes. Long after he has gone you find them folded on the desk."
+    },
+    double: {
+      key: "A slug of type hangs beside 808. In the desk mirror the letters read NIGHT STAFF.",
+      receipt: "White order sheet, all in pencil. “REPRINT REGISTER. SIX COPIES. OMIT NIGHT MAID.” A thumbprint clouds the last word.",
+      room: "A pink carbon is pinned behind the press. “REPRINT REGISTER. SIX COPIES.” Below that, clean pink paper.",
+      message: "Iris Shaw calls. “I hid the pink copy behind the press while the manager pencilled one last instruction on the white sheet.”",
+      question: "What did the manager add after you separated the sheets?",
+      answer: "Six copies. One for each man on the board, he said. He counted them off on his fingers.",
+      proof: "SIX COPIES appears on the pink sheet, so it was written before the sheets parted. The later instruction was OMIT NIGHT MAID.",
+      admit: "The press rolls once. Every key behind you now hangs under a small white label reading VACANT.",
+      refuse: "His lips keep moving. The last few words come from a stack of folded newspapers."
+    }
+  },
+  {
+    id: "widow",
+    name: "Iris Shaw",
+    role: "Widow",
+    room: "−1",
+    title: "Supper for Three",
+    opening: "My husband went back for my wrap. I do wish I’d said I was warm.",
+    ledger: "Each diner at table six had a different sweet. The birds beside the Shaws’ names on their key tag also marked their silver dessert covers.",
+    history: "The maid put the courier’s small hand in Iris’s and led them through the service door. Iris waited on the steps for her husband until daylight.",
+    echo: "Iris slips Emil’s folded square of pink paper into her glove like a dance card.",
+    real: {
+      key: "On the gold tag of −1, a wren beside IRIS and a swallow beside ALBERT. A wedding band too large for her hand hangs below.",
+      receipt: "Table six, sweets. One pear in wine · one slice of almond cake · one lemon ice. The bill is still open.",
+      room: "In the flooded dining room the wren and swallow covers are stuck fast. Under a third, marked COURIER, almond cake floats above its plate.",
+      message: "The waiter whispers. “I put the pear in wine under the swallow. The cherry was for me. It always was.”",
+      question: "What was under your silver cover?",
+      answer: "Lemon ice. The spoon was a little silver spade. My husband wanted to take it home.",
+      proof: "Albert’s swallow covered the pear and the courier had the cake. That leaves the lemon ice under Iris’s wren.",
+      admit: "Iris sets the little spoon beside her husband’s plate. After a while it moves a fraction of an inch towards the empty chair.",
+      refuse: "She lifts her veil to thank you for taking the trouble. Outside, she still leaves room for someone under her umbrella."
+    },
+    double: {
+      key: "On the gold tag of −1, a swallow beside IRIS and a wren beside ALBERT. A wedding band too large for her hand hangs below.",
+      receipt: "Table six, sweets. One pear in wine · one slice of almond cake · one lemon ice. The bill is still open.",
+      room: "In the flooded dining room the wren and swallow covers are stuck fast. Under a third, marked COURIER, almond cake floats above its plate.",
+      message: "The waiter whispers. “I put the pear in wine under the swallow. The cherry was for me. It always was.”",
+      question: "What was under your silver cover?",
+      answer: "Lemon ice. The spoon was a little silver spade. My husband wanted to take it home.",
+      proof: "The key tag gives Iris the swallow. The waiter put the pear under that bird, so the lemon ice belonged to her husband.",
+      admit: "She takes her place at table six. Opposite her, an empty dinner jacket fills slowly with water and sits up.",
+      refuse: "Her veil drifts sideways as if caught in a current. The smell of river mud goes with her."
+    }
+  },
+  {
+    id: "courier",
+    name: "Robin Pike",
+    role: "Postal courier",
+    room: "∞",
+    title: "The Midnight Mail",
+    opening: "I’ve been up and down these stairs since I was nine. Will you sign for this?",
+    ledger: "The attic clock stamped each collection a fixed number of minutes fast. The station kept true time. The flood stopped both clocks at once.",
+    history: "Robin was the boy Iris led out of the flood. When the maid’s name vanished from the register, her signature survived on his collection slip.",
+    echo: "When Iris takes his free hand, his cap suddenly looks much too big for him.",
+    real: {
+      key: "A brass eight hangs sideways from a loop of postal twine. The little key still has a fleck of red sealing wax on its tip.",
+      receipt: "Attic collection slip. One letter from the night maid for the midnight mail. Stamped 12:07 a.m. The signature is folded under.",
+      room: "In a pool of moonlight the attic clock stands at 12:20 a.m. Through the round window you see the station clock at 12:08 a.m.",
+      message: "The stationmaster’s voice under a hiss of steam. “The mail train left on the stroke of midnight. I blew the whistle myself.”",
+      question: "Had the train left when you collected her letter?",
+      answer: "No, there was still time. She tied my laces in double knots so I could run.",
+      proof: "The attic ran twelve minutes fast. Its 12:07 stamp puts collection at 11:55, five minutes before the train left, as Robin remembered.",
+      admit: "He unfolds the slip and smooths it with his palm. Seven letters rise through the damp paper in a small, determined hand.",
+      refuse: "On the pavement Robin turns the envelope over and over, looking for a return address."
+    },
+    double: {
+      key: "A brass eight hangs sideways from a loop of postal twine. The little key still has a fleck of red sealing wax on its tip.",
+      receipt: "Attic collection slip. One letter from the night maid for the midnight mail. Stamped 12:07 a.m. The signature is folded under.",
+      room: "In a pool of moonlight the attic clock stands at 12:20 a.m. Through the round window you see the station clock at 12:16 a.m.",
+      message: "The stationmaster’s voice under a hiss of steam. “The mail train left on the stroke of midnight. I blew the whistle myself.”",
+      question: "Had the train left when you collected her letter?",
+      answer: "No, there was still time. She tied my laces in double knots so I could run.",
+      proof: "The attic ran four minutes fast. Its 12:07 stamp puts collection at 12:03, three minutes after the train he said he could still catch.",
+      admit: "You slit the flap. Inside is a fresh page of the register, already ruled through where her name should be.",
+      refuse: "He turns for the stairs. The same soft knock sounds again, this time from inside the desk."
+    }
+  }
+];

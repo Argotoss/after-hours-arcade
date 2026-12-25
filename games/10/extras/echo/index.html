@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Light Echo · A Celestial Triangulation Puzzle</title>
+<meta name="description" content="Place listening stations among the stars, read their circular echoes and pinpoint an invisible signal in five rounds.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#edca85;--ink:#080e1a;--faint:#a1aec2;--line:#29354a;--ice:#9ce4ef}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 36% 20%,#14213a,transparent 65%),var(--ink);color:#f6f1e5;font:15px/1.5 system-ui,sans-serif}
+main{width:min(1140px,93%);margin:auto;padding:clamp(20px,5vh,68px) 0}
+header,.brand,.stats,.statline,footer,.reading,.actions{display:flex;align-items:center}
+header,footer,.statline{justify-content:space-between}
+header{margin-bottom:24px}
+.brand{gap:14px}
+.brand svg{width:54px;color:var(--gold)}
+h1,h2{font:normal clamp(34px,4vw,52px)/1.08 Georgia,serif;letter-spacing:-.04em;margin:0}
+h1 em{color:var(--gold);font-weight:normal}
+.stats{gap:clamp(20px,4vw,60px);font:24px Georgia,serif;font-variant-numeric:tabular-nums}
+small,.label,.badge{display:block;color:var(--faint);font:11px/1.5 ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase}
+.stats small{margin-bottom:3px}
+.stats span{color:var(--gold)}
+.stats i{font:16px Georgia;color:var(--faint)}
+button{cursor:pointer;color:inherit;background:none;border:0;font:inherit;min-height:44px}
+button:focus-visible,#sky:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+button:disabled{opacity:.42;cursor:default}
+#reset{border:1px solid #39455a;border-radius:50%;width:44px;display:grid;place-items:center;color:var(--faint)}
+#reset:hover,.minor:hover{color:white;border-color:var(--gold)}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 294px;background:#0e1829;border:1px solid #384458;border-radius:16px;box-shadow:0 24px 70px #0004}
+.chart{position:relative;align-self:stretch;border-radius:15px 0 0 15px;overflow:hidden;background:#050d20;display:grid;place-items:center}
+#sky{width:100%;display:block;touch-action:manipulation;cursor:crosshair;user-select:none;-webkit-tap-highlight-color:transparent}
+#sky:focus-visible{outline-offset:-5px}
+#sky.done{cursor:default}
+#sky text{font:600 19px ui-monospace,monospace;text-anchor:middle;dominant-baseline:central}
+#sky .tick{font:13px monospace;letter-spacing:3px;fill:#c5cfdf99}
+aside{display:flex;flex-direction:column;border-left:1px solid var(--line);padding:clamp(22px,2.4vw,34px);gap:22px}
+.badge{color:var(--gold);display:flex;align-items:center;gap:8px}
+.badge:before{content:"";width:6px;height:6px;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 10px #edca8570}
+h2{font-size:30px;margin:12px 0 10px;letter-spacing:-.025em}
+p{margin:0;color:#b8c5d7;line-height:1.55}
+.log{margin:auto 0}
+.statline{padding-bottom:10px;border-bottom:1px solid var(--line)}
+#count{color:var(--ice)}
+.reading{gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font:14px ui-monospace,monospace;color:#718099}
+.reading b{display:grid;place-items:center;width:25px;height:25px;border:1px dashed #51617b;border-radius:50%;font-size:12px}
+.reading span{margin-left:auto}
+.reading.active{color:var(--ice)}
+.active b{background:var(--ice);border-color:transparent;color:var(--ink)}
+.actions{flex-direction:column;gap:6px}
+#action{background:var(--gold);border-radius:8px;width:100%;font-weight:650;color:#191a20;min-height:49px;transition:background .15s}
+#action:hover:enabled{background:#ffdfa1}
+.minor{color:var(--faint);font-size:14px}
+[hidden]{display:none!important}
+footer{margin-top:19px;color:var(--faint);font-size:13px;gap:12px;flex-wrap:wrap}
+.legend{display:flex;gap:20px;align-items:center}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend span:before{content:"";border:1.5px solid var(--ice);border-radius:50%;width:11px;height:11px}
+.legend span+span:before{border-color:var(--gold);border-radius:0;transform:rotate(45deg);width:8px;height:8px}
+kbd{font:12px monospace;color:#cbd5e6;border:1px solid #354258;border-radius:4px;padding:3px 5px}
+.pulse{animation:appear .5s ease-out;transform-box:fill-box;transform-origin:center}
+@keyframes appear{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+@media(max-width:900px){
+main{max-width:760px;padding:20px 0}.game{grid-template-columns:1fr}.chart{border-radius:15px 15px 0 0}
+aside{border-left:none;border-top:1px solid var(--line);padding:20px;display:grid;grid-template-columns:1fr 200px;gap:16px}
+.log{grid-column:1/-1;grid-row:2;display:flex;justify-content:space-between;gap:12px}.statline{display:none}.reading{flex:1;padding:0;border:0;gap:5px}.reading span{margin-left:3px}h2{font-size:26px;margin:6px 0}.actions{justify-content:center}
+}
+@media(max-width:580px){
+main{width:94%;padding:14px 0}header{margin:0 0 14px}.brand{gap:6px}.brand svg{width:33px}h1{font-size:clamp(24px,7vw,34px)}.stats{font-size:18px;gap:14px}.stats i{font-size:13px}.stats small{font-size:9px;letter-spacing:.08em}#reset{min-height:36px;width:36px}
+aside{display:flex;gap:14px;padding:16px}.actions{flex-direction:row}.minor{white-space:nowrap}p{font-size:14px}.reading{font-size:12px}.reading b{width:21px;height:21px}.log{gap:5px}.keys{display:none}footer{justify-content:center;margin-top:12px}.badge{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" aria-hidden="true">
+<circle cx="30" cy="30" r="22"/><circle cx="30" cy="30" r="17" stroke-dasharray="1 4"/>
+<path d="M30 1L34 25L59 30L34 34L30 59L26 34L1 30L26 25Z" fill="currentColor" stroke="none"/>
+<ellipse cx="30" cy="30" rx="29" ry="9" transform="rotate(-39 30 30)"/><circle cx="30" cy="30" r="3" fill="#121d31"/>
+</svg>
+<h1>Light <em>Echo</em></h1>
+</div>
+<div class="stats">
+<div><small>Round</small><span id="round">01</span><i> / 05</i></div>
+<div><small>Score</small><span id="score">0</span></div>
+<button id="reset" title="Reset game" aria-label="Reset game"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+</div>
+</header>
+<section class="game" aria-label="Triangulation game">
+<div class="chart">
+<svg id="sky" viewBox="0 0 1000 760" tabindex="0" role="application" aria-label="Star chart. Arrow keys move, Shift moves faster, Enter places a station or a target, P switches to pinpoint mode." aria-describedby="hint">
+<defs>
+<radialGradient id="space" cx=".5" cy=".45" r=".7"><stop stop-color="#142d4b"/><stop offset="1" stop-color="#050b1a"/></radialGradient>
+<radialGradient id="dust"><stop stop-color="#5887ab" stop-opacity=".24"/><stop offset="1" stop-color="#5887ab" stop-opacity="0"/></radialGradient>
+<radialGradient id="flare"><stop stop-color="#fff5ce"/><stop offset=".14" stop-color="#fae1a1" stop-opacity=".55"/><stop offset="1" stop-color="#dfae61" stop-opacity="0"/></radialGradient>
+<radialGradient id="world" cx=".75" cy=".13" r=".84"><stop stop-color="#e0b574"/><stop offset=".16" stop-color="#8f755b"/><stop offset=".54" stop-color="#354056"/><stop offset="1" stop-color="#090e20"/></radialGradient>
+<linearGradient id="shade" x2="1" y2=".3"><stop stop-color="#02091c" stop-opacity=".92"/><stop offset="1" stop-color="#070d1d" stop-opacity="0"/></linearGradient>
+<clipPath id="disc"><circle r="89"/></clipPath>
+<path id="star" d="M0 -16L2 -2L12 0L2 2L0 16L-2 2L-12 0L-2 -2Z" fill="#ffedbd"/>
+<path id="cross" fill="none" stroke="currentColor" stroke-width="2.4" d="M-25 0h15M10 0h15M0 -25v15M0 10v15M-15 0a15 15 0 1 0 30 0a15 15 0 1 0-30 0"/>
+<path id="corner" d="M23 60V23H60M28 34v-6h6" fill="none" stroke="#eac98c" stroke-width="1.5"/>
+</defs>
+<rect width="1000" height="760" fill="url(#space)"/>
+<g transform="rotate(-32 500 380)">
+<ellipse cx="500" cy="357" rx="890" ry="175" fill="url(#dust)"/>
+<ellipse cx="335" cy="288" rx="420" ry="88" fill="url(#dust)"/>
+<ellipse cx="800" cy="423" rx="490" ry="100" fill="url(#dust)"/>
+</g>
+<g fill="none" stroke="#9cb5ce" opacity=".14">
+<circle cx="500" cy="380" r="325"/><circle cx="500" cy="380" r="313" stroke-dasharray="1 9" stroke-width="5"/>
+<circle cx="500" cy="380" r="210" stroke-dasharray="3 7"/><path d="M500 20V740M20 380H980" stroke-dasharray="3 7"/>
+<ellipse cx="500" cy="380" rx="600" ry="190" transform="rotate(22 500 380)"/>
+<ellipse cx="500" cy="380" rx="590" ry="290" transform="rotate(-35 500 380)"/>
+</g>
+<g id="stars"/>
+<g stroke="#c3d6e8" stroke-opacity=".28" fill="none">
+<path d="M78 246L154 148L222 178L289 114L338 135M154 148L191 81M694 601L767 535L824 558L881 498L924 556L851 642L824 558"/>
+</g>
+<g transform="translate(101 673) rotate(-23)">
+<g fill="none" stroke="#e2bb79"><ellipse rx="174" ry="29" stroke-width="4" opacity=".38"/><ellipse rx="186" ry="34" opacity=".64"/><ellipse rx="151" ry="24" opacity=".8"/></g>
+<circle r="90" fill="url(#world)" stroke="#bca87c"/>
+<g clip-path="url(#disc)">
+<path d="M-97-45Q-20-17 105-45M-105-25Q-20 1 105-24M-95 34Q0 61 95 33" stroke="#f6c78e" stroke-width="8" opacity=".16" fill="none"/>
+<path d="M-90-40Q0-8 90-39M-100-13Q0 10 100-13M-80 51Q0 69 80 50" fill="none" stroke="#edd09e" stroke-width="2" opacity=".45"/>
+<circle r="89" fill="url(#shade)"/>
+</g>
+<path d="M-174 0a174 29 0 0 0 348 0" fill="none" stroke="#d7b87d" stroke-width="5" opacity=".7"/>
+<path d="M-186 0a186 34 0 0 0 372 0M-151 0a151 24 0 0 0 302 0" fill="none" stroke="#f0d7a3"/>
+</g>
+<g transform="translate(865 117) rotate(34)"><circle r="73" fill="url(#flare)" opacity=".32"/><circle r="34" fill="#10192a"/><path d="M0-34A34 34 0 0 1 0 34Q41 0 0-34" fill="#eac789"/></g>
+<g opacity=".7"><use href="#corner"/><use href="#corner" transform="translate(1000 0) scale(-1 1)"/><use href="#corner" transform="translate(0 760) scale(1 -1)"/><use href="#corner" transform="translate(1000 760) scale(-1 -1)"/></g>
+<g id="scale"/><g id="rings"/><g id="markers"/><g id="fix"/><g id="cursor" visibility="hidden" color="#f4cb82"><use href="#cross"/></g>
+</svg>
+</div>
+<aside>
+<div aria-live="polite" aria-atomic="true">
+<div class="badge" id="phase">Listening</div>
+<h2 id="heading">Place a station</h2>
+<p id="hint">Tap the chart to listen. Each echo ring passes through the hidden signal.</p>
+</div>
+<div class="log">
+<div class="statline"><small>Stations</small><small id="count">0 / 3</small></div>
+<div class="reading"><b>A</b><span>— ly</span></div>
+<div class="reading"><b>B</b><span>— ly</span></div>
+<div class="reading"><b>C</b><span>— ly</span></div>
+</div>
+<div class="actions">
+<button id="action" disabled>Pinpoint signal</button>
+<button class="minor" id="back" hidden>Keep listening</button>
+</div>
+</aside>
+</section>
+<footer><div class="legend"><span>Range echo</span><span>Your fix</span></div><div class="keys"><kbd>↑ ↓ ← →</kbd> Move &nbsp; <kbd>Enter</kbd> Place &nbsp; <kbd>P</kbd> Pinpoint</div></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),sky=$('sky'),action=$('action'),back=$('back');
+const group=(p,inside,cls='')=>`<g transform="translate(${p.x} ${p.y})"><g class="${cls}">${inside}</g></g>`;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+let seed=449;
+function random(){seed=seed*16807%2147483647;return seed/2147483647}
+let stars='',ticks='';
+for(let i=0;i<1850;i++){
+ const x=random()*1000,y=i<1000?random()*760:665-.61*x+(random()+random()+random()-1.5)*135;
+ const r=i<1000?.4+random()**5*1.65:.3+random()*.65;
+ stars+=`<circle cx="${x|0}" cy="${y|0}" r="${r.toFixed(1)}" opacity="${(.2+random()*.75).toFixed(2)}" fill="${i%5?'#c3d9ee':'#ffe0a6'}"/>`;
+}
+for(const [x,y] of [[78,246],[154,148],[222,178],[289,114],[338,135],[191,81],[694,601],[767,535],[824,558],[881,498],[924,556],[851,642],[565,181],[367,521],[647,408],[421,282],[80,425],[736,89],[333,677]]){
+ stars+=group({x,y},`<circle r="24" fill="url(#flare)"/><use href="#star" transform="scale(${.35+random()*.65})"/>`);
+}
+$('stars').innerHTML=stars;
+for(let x=100;x<=900;x+=20)ticks+=`M${x} 23v${x%100?4:10}M${x} 737v-${x%100?4:10}`;
+for(let y=80;y<=680;y+=20)ticks+=`M23 ${y}h${y%100?4:10}M977 ${y}h-${y%100?4:10}`;
+$('scale').innerHTML=`<path d="${ticks}" stroke="#c3d6e8" opacity=".4"/>`;
+let round,total,source,stations,mode,pin,pos,error,points;
+function start(reset=false){
+ if(reset){round=0;total=0}
+ round++;source={x:125+Math.random()*750,y:110+Math.random()*540};
+ stations=[];pin=null;mode='listen';pos={x:500,y:380};
+ $('rings').replaceChildren();$('markers').replaceChildren();$('fix').replaceChildren();
+ $('cursor').setAttribute('visibility','hidden');refresh();
+}
+function refresh(){
+ const n=stations.length,done=mode==='done',aim=mode==='aim',end=done&&round===5;
+ $('round').textContent=String(round).padStart(2,'0');$('score').textContent=total.toLocaleString('en-US');
+ $('count').textContent=n+' / 3';
+ document.querySelectorAll('.reading').forEach((row,i)=>{
+  row.classList.toggle('active',i<n);
+  row.lastElementChild.textContent=i<n?dist(stations[i],source).toFixed(1)+' ly':'— ly';
+ });
+ $('phase').textContent=done?(end?'Survey complete':'Signal revealed'):aim?'Triangulation':'Listening';
+ $('heading').textContent=done?(end?total.toLocaleString('en-US')+' / 5,000':'+'+points+' points'):aim?'Mark your fix':n?'Place station '+'ABC'[n]:'Place a station';
+ $('hint').textContent=done?`Your fix was ${error.toFixed(1)} ly away. ${end?'Final round earned '+points+' points.':'The gold star marks the source.'}`:aim?(pin?'Tap again to adjust your fix, then confirm.':'Tap where the rings meet to mark the signal.'):n===2?'Two rings can cross twice. Place a third station away from the first two to narrow it down.':n?'Place another station far from the first. Its ring will cross the first echo.':'Tap the chart to listen. Each echo ring passes through the hidden signal.';
+ action.textContent=done?(end?'Play again':'Next round  →'):aim?'Confirm fix':'Pinpoint signal';
+ action.disabled=aim?!pin:!done&&!n;back.hidden=!aim||n===3;
+ sky.classList.toggle('done',done);
+ if(done)$('cursor').setAttribute('visibility','hidden');
+}
+function mark(p){
+ pin={...p};
+ $('fix').innerHTML=group(pin,'<path d="M0-14L14 0L0 14L-14 0Z" fill="#150e09" stroke="#ffda8a" stroke-width="3"/><circle r="3.5" fill="#ffda8a"/>');
+}
+function place(p){
+ if(mode==='done')return;
+ if(mode==='aim'){mark(p);refresh();return}
+ if(stations.some(s=>dist(s,p)<36)){$('hint').textContent='Too close to another station. Choose a spot farther away.';return}
+ const r=dist(p,source),letter='ABC'[stations.length];
+ stations.push({...p});
+ $('rings').insertAdjacentHTML('beforeend',group(p,`<circle r="${r}" fill="none" stroke="#0a1727" stroke-width="5" opacity=".6"/><circle r="${r}" fill="none" stroke="#9ce4ef" stroke-width="2.2"/>`,'pulse'));
+ $('markers').insertAdjacentHTML('beforeend',group(p,`<circle r="21" fill="#0b2338" stroke="#a6eaf2" stroke-width="2"/><text fill="#c0f6ff">${letter}</text>`));
+ if(stations.length===3)mode='aim';
+ refresh();
+}
+function advance(){
+ if(mode==='done'){start(round===5);return}
+ if(mode==='listen'){if(stations.length)mode='aim'}
+ else if(pin){
+  mode='done';error=dist(pin,source);points=Math.round(1000*Math.exp(-Math.max(0,error-8)/120));total+=points;
+  $('fix').insertAdjacentHTML('afterbegin',`<path d="M${pin.x} ${pin.y}L${source.x} ${source.y}" stroke="#f5d490" stroke-width="3" stroke-dasharray="6 6"/>`);
+  $('fix').insertAdjacentHTML('beforeend',group(source,'<circle r="50" fill="url(#flare)"/><circle r="24" fill="none" stroke="#ffde90" stroke-width="2"/><use href="#star" transform="scale(1.45)"/>','pulse'));
+ }
+ refresh();
+}
+function pointer(e){
+ const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(sky.getScreenCTM().inverse());
+ return {x:Math.min(978,Math.max(22,q.x)),y:Math.min(738,Math.max(22,q.y))};
+}
+function cursor(){
+ $('cursor').setAttribute('transform',`translate(${pos.x} ${pos.y})`);
+ $('cursor').setAttribute('visibility',mode==='done'?'hidden':'visible');
+}
+sky.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){pos=pointer(e);cursor()}});
+sky.addEventListener('pointerleave',()=>$('cursor').setAttribute('visibility','hidden'));
+sky.addEventListener('click',e=>{pos=pointer(e);place(pos);$('cursor').setAttribute('visibility','hidden')});
+sky.addEventListener('focus',cursor);
+sky.addEventListener('blur',()=>$('cursor').setAttribute('visibility','hidden'));
+action.onclick=()=>{advance();if(mode!=='done')sky.focus({preventScroll:true})};
+back.onclick=()=>{mode='listen';pin=null;$('fix').replaceChildren();refresh();sky.focus({preventScroll:true})};
+$('reset').onclick=()=>start(true);
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return;
+ const step=e.shiftKey?30:4,dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(dir&&mode!=='done'){
+  e.preventDefault();sky.focus({preventScroll:true});
+  pos.x=Math.min(978,Math.max(22,pos.x+dir[0]*step));pos.y=Math.min(738,Math.max(22,pos.y+dir[1]*step));cursor();
+  if(pin){mark(pos);refresh()}
+ }else if(e.key.toLowerCase()==='p'&&mode==='listen'&&stations.length){advance();sky.focus({preventScroll:true});cursor()}
+ else if(e.key==='Escape'&&!back.hidden)back.click();
+ else if((e.key==='Enter'||e.key===' ')&&e.target.tagName!=='BUTTON'){
+  e.preventDefault();if(e.repeat)return;
+  if(mode==='done'||pin)advance();else place(pos);
+  sky.focus({preventScroll:true});cursor();
+ }
+});
+start(true);
+</script>
+</body>
+</html>

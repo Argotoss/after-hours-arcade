@@ -1,0 +1,46 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Rain Harp</title><meta name=description content="Sweep nine glowing strings to play a soft pentatonic rain harp. Choose your scale and sustain, online or offline.">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#d9fff6;background:radial-gradient(ellipse at 50% 80%,#164451,#080e21 78%);min-height:100svh;display:grid;place-items:center;font:15px system-ui;text-align:center}main{width:min(94%,760px)}h1{font:normal clamp(40px,7vw,72px) Georgia;letter-spacing:-.04em;margin:0}p{color:#a1bfcd}button{color:inherit;background:#ffffff09;border:1px solid #aceedd44;border-radius:30px;padding:10px 18px;font:inherit;cursor:pointer}button:hover,button:focus-visible{background:#ffffff20}section{display:flex;height:55svh;margin:3vh 0;touch-action:none;user-select:none;overflow:hidden}section button{position:relative;padding:0;flex:1;background:none;border:none;color:hsl(var(--h) 95% 78%);display:grid;align-items:end;justify-items:center}section button:before{content:'';position:absolute;top:3%;bottom:36px;width:2px;background:linear-gradient(transparent,currentColor 22% 85%,transparent);box-shadow:0 0 14px currentColor}b{position:absolute;top:var(--y);width:12px;height:12px;border:1px solid;border-radius:50%;pointer-events:none;animation:ring 1s ease-out forwards}@keyframes ring{from{transform:translateY(-50%);background:currentColor}to{transform:translateY(-50%) scale(10);opacity:0}}
+</style>
+<main><h1>Rain Harp</h1><p>Drag across the strings or play keys 1–9</p>
+<button id=scale>Major pentatonic</button> <button id=hold aria-pressed=false>Sustain off</button>
+<section aria-label="Harp strings"></section></main>
+<script>
+const harp=document.querySelector('section'),strings=[],active=new Map
+const scale=document.getElementById('scale'),hold=document.getElementById('hold')
+let ctx,output,minor=false,long=false
+scale.onclick=()=>scale.textContent=((minor=!minor)?'Minor':'Major')+' pentatonic'
+hold.onclick=()=>{hold.setAttribute('aria-pressed',long=!long);hold.textContent='Sustain '+(long?'on':'off')}
+function play(i,y=50){
+ if(document.hidden)return
+ let s=strings[i],r=document.createElement('b')
+ r.style.setProperty('--y',y+'%');s.append(r);r.onanimationend=()=>r.remove()
+ s.animate([{transform:'translateX(4px)',filter:'brightness(3)'},{transform:'translateX(-2px)'},{}],260)
+ if(!ctx){
+   ctx=new AudioContext()
+   output=ctx.createDynamicsCompressor()
+   output.threshold.value=-16;output.ratio.value=5;output.attack.value=.004
+   output.connect(ctx.destination)
+ }
+ if(ctx.state==='suspended')ctx.resume()
+ let t=ctx.currentTime,d=long?4:1.35,f=196*2**(Math.floor(i/5)+(minor?[0,3,5,7,10]:[0,2,4,7,9])[i%5]/12)
+ for(let n of [1,2,3]){
+ let o=ctx.createOscillator(),g=ctx.createGain()
+ o.frequency.value=f*n;g.gain.setValueAtTime(0,t).linearRampToValueAtTime(.12/n**2,t+.012).exponentialRampToValueAtTime(.00001,t+d/n)
+ o.connect(g).connect(output);o.start();o.stop(t+d/n)
+ }}
+for(let i=0;i<9;i++){
+ let s=document.createElement('button');strings.push(s);s.textContent=i+1;s.style.setProperty('--h',159+i*12);harp.append(s)
+ s.onclick=e=>{if(!e.detail)play(i)}
+}
+function sweep(e){
+ let a=harp.getBoundingClientRect(),k=e.pointerId,i=Math.max(0,Math.min(8,Math.floor(9*(e.clientX-a.left)/a.width))),j=active.get(k)??i-1
+ while(j!==i)play(j+=Math.sign(i-j),100*(e.clientY-a.top)/a.height)
+ active.set(k,i)
+}
+harp.onpointerdown=e=>{harp.setPointerCapture(e.pointerId);sweep(e)}
+harp.onpointermove=e=>{if(active.has(e.pointerId))sweep(e)}
+harp.onlostpointercapture=e=>active.delete(e.pointerId)
+onkeydown=e=>{if(!e.repeat&&!e.metaKey&&!e.ctrlKey&&/^[1-9]$/.test(e.key))play(e.key-1)}
+document.onvisibilitychange=()=>{if(document.hidden){active.clear();ctx?.close();ctx=null}}
+</script></html>

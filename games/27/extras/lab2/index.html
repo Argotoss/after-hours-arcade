@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pressure Works • A Tiny Foundry steam pipe puzzle</title>
+<meta name="description" content="Turn brass pipes, split the steam and bring tiny workshops to life in five handcrafted, offline puzzles from Tiny Foundry.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--cream:#fff0ce;--gold:#edbc72;--mint:#70f5cf;--mute:#a1bbb3;--line:#38605d}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 42% 34%,#164e4b66,transparent 65%),linear-gradient(90deg,#699f9910 1px,transparent 1px),linear-gradient(#699f9910 1px,transparent 1px),#091e21;background-size:auto,32px 32px,32px 32px,auto;color:var(--cream);font:15px/1.45 system-ui,sans-serif}
+button,a{color:inherit;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;border:none}
+button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:3px;z-index:5}
+button:disabled{opacity:.42;cursor:default}
+header,main{width:min(94%,940px);margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 0;border-bottom:1px solid #41646080}
+a{text-decoration:none;display:inline-flex;align-items:center;gap:10px;font-weight:750}
+a:hover{color:var(--gold)}
+.fine,.tag,small{font:bold 11px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.9px;color:var(--gold)}
+.intro{text-align:center;margin:24px 0}
+h1,h2,p{margin:0}
+h1{font:900 clamp(36px,6vw,62px)/1.07 Georgia,serif;letter-spacing:-.05em;color:#ffedc8;text-shadow:0 3px #714b2d,0 6px 12px #0006}
+h1:before,h1:after{content:'✦';font-size:.32em;color:var(--gold);vertical-align:middle;margin:0 18px}
+.intro p{color:#bbd1c9;margin-top:10px}
+.machine{display:grid;grid-template-columns:minmax(0,1fr) 294px;gap:22px;align-items:center;max-width:calc(min(66vh,600px) + 316px);margin:auto;padding-bottom:30px}
+.frame,.panel{position:relative;background:linear-gradient(130deg,#336460,#133b3b 44%,#163f3f);border:1px solid #639087;border-radius:22px;box-shadow:inset 0 2px #76a99b55,inset 0 -5px #071e21,0 7px 0 #051417,0 18px 34px #0005}
+.frame{padding:clamp(15px,2.1vw,24px)}
+.bolt{position:absolute;width:10px;height:10px;background:linear-gradient(45deg,#a16b37,#ffdc93 43%,#654629 45% 55%,#deb579 57%,#946538);border-radius:100%;box-shadow:0 1px 3px black}
+.bolt:nth-child(1){left:9px;top:9px}.bolt:nth-child(2){right:9px;top:9px}.bolt:nth-child(3){left:9px;bottom:11px}.bolt:nth-child(4){right:9px;bottom:11px}
+#board{display:grid;grid-template-columns:repeat(var(--n),1fr);background:#051b20;gap:2px;box-shadow:0 0 0 4px #071c1f,0 0 0 5px #a88750,0 1px 0 6px #ffffff20;border-radius:8px;isolation:isolate}
+.tile{position:relative;display:block;padding:0;aspect-ratio:1;min-width:0;background:linear-gradient(145deg,#24484a,#102e32);box-shadow:inset 1px 1px #ffffff16,inset -2px -2px #0003;border-radius:6px;user-select:none}
+.tile svg{display:block;width:100%;height:100%;position:absolute;inset:0;overflow:visible;pointer-events:none}
+.rotor{transition:transform .26s cubic-bezier(.26,.9,.42,1.35);filter:drop-shadow(1px 3px 2px #0009)}
+.tile.live{background:radial-gradient(#27665d,#153d3f)}
+.tile.fixed{background:radial-gradient(#275755,#0d292d)}
+.tile.blank{background:#0d282b;box-shadow:inset 0 4px 10px #0005}
+@media(hover:hover){button.tile:hover{background:#38635e;z-index:1}.key:hover:enabled,.stage:hover{filter:brightness(1.25)}}
+button.tile:active{box-shadow:inset 0 0 20px #0009}
+.tile.hint{outline:3px dashed #ffda80;outline-offset:-5px;z-index:2}
+.flow,.mist,.steam{opacity:0}
+.live .flow{opacity:1;stroke-dasharray:3 10;animation:run 1s linear infinite;filter:drop-shadow(0 0 3px #50ffd4)}
+.live .steam{opacity:.72;animation:rise 1.7s ease-out infinite}
+.mist.on{opacity:1;animation:puff .85s ease-in-out infinite alternate}
+@keyframes puff{to{opacity:.35}}
+@keyframes rise{to{transform:translateY(-9px);opacity:0}}
+@keyframes run{to{stroke-dashoffset:-26}}
+.panel{padding:22px;background:linear-gradient(135deg,#1d4746,#102e32 75%);border-color:#3e6965}
+.stages,.keys,.stat,.meter,.readings{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stages{margin:13px 0 20px}
+.stage,.key{background:linear-gradient(#2c5252,#1b3d3f);border:1px solid #4b716c;border-radius:8px;box-shadow:0 3px #061b1e,inset 0 1px #ffffff15;font-weight:700}
+.stage{flex:1;padding:8px 0;font:700 14px monospace}
+.stage.done{color:var(--mint)}
+.stage.current,.gold{background:linear-gradient(#f7d28c,#ce914a);color:#322417;border-color:#f2c578;box-shadow:0 3px #795028,inset 0 1px #fff8}
+h2{font:bold 28px/1.12 Georgia,serif;letter-spacing:-.7px;margin:4px 0 14px}
+.meter{border-block:1px solid var(--line);padding:10px 0;margin-bottom:12px}
+#dial{width:53%;display:block}
+#needle{transition:transform .45s;transform-origin:80px 78px}
+.readings{flex:1;flex-direction:column;align-items:flex-start;gap:9px}
+.readings strong{font:700 22px/1.1 monospace;display:block}
+small{display:block;font-size:10px;color:var(--mute);letter-spacing:1.25px}
+.stat{font-size:14px;font-weight:600;margin:8px 0}
+#lights{display:flex;gap:6px}
+#lights i{height:12px;width:12px;border-radius:50%;background:#092023;box-shadow:inset 0 2px 3px #0008,0 1px #ffffff20;border:1px solid #55716a}
+#lights .on{background:var(--mint);box-shadow:0 0 9px #57ffcf80;border-color:#baffea}
+#tip{min-height:59px;font-size:13px;line-height:1.45;color:#bfd6ce;margin:14px 0 8px}
+.key{flex:1;padding:10px 5px;font-size:13px}
+.key:active:enabled,.stage:active{transform:translateY(2px);box-shadow:none}
+#win{position:absolute;left:8%;right:8%;bottom:8%;padding:20px;background:#0c292bf7;border:1px solid #e8bf7c;border-radius:16px;box-shadow:0 8px 30px #000a;text-align:center;z-index:6}
+#win h2{margin:6px 0}#win p{font-size:14px;color:#c3dad3;margin-bottom:14px}
+#win .key{padding-inline:22px}
+#close{position:absolute;right:9px;top:6px;background:none;color:var(--mute);font-size:22px}
+#continue{width:100%;margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:740px){
+header,main{width:min(93%,510px)}header{padding:12px 0}.intro{margin:15px 0}.intro p{font-size:13px;margin-top:7px}.fine{font-size:10px}
+.machine{display:flex;flex-direction:column;gap:16px}.frame,.panel{width:100%}.panel{padding:15px;display:grid;grid-template-columns:1fr auto;gap:9px 10px;align-items:center}
+.panel>.tag{display:none}.stages{grid-area:1/2;margin:0;gap:5px}.stage{width:30px;padding:7px 0;flex:auto}
+h2{font-size:21px;margin:0}.meter{grid-area:2/1/3/3;margin:0;padding:4px 0;gap:16px;justify-content:space-around}#dial{width:87px}
+.readings{flex-direction:row;align-items:center;justify-content:space-around}.readings strong{font-size:19px}
+.stat,.keys,#tip,#continue{grid-column:1/3;margin:0}#tip{min-height:0}.key{padding:10px 3px}
+}
+@media(max-width:400px){.stage{width:25px}h2{font-size:18px}.panel{padding:12px}.intro p{font-size:12px}h1:before,h1:after{margin:0 10px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="brass" x2=".85" y2="1"><stop stop-color="#ffe2a0"/><stop offset=".23" stop-color="#e2aa59"/><stop offset=".47" stop-color="#f8ce81"/><stop offset=".8" stop-color="#b97536"/><stop offset="1" stop-color="#854622"/></linearGradient>
+<linearGradient id="band"><stop stop-color="#734321"/><stop offset=".16" stop-color="#d09048"/><stop offset=".35" stop-color="#ffdf94"/><stop offset=".66" stop-color="#c7873d"/><stop offset=".9" stop-color="#804822"/><stop offset="1" stop-color="#c8874b"/></linearGradient>
+<linearGradient id="iron" x2="0" y2="1"><stop stop-color="#699590"/><stop offset="1" stop-color="#254849"/></linearGradient>
+<radialGradient id="ember"><stop stop-color="#fff5a2"/><stop offset="1" stop-color="#fa6325"/></radialGradient>
+<g id="ring"><rect x="30" y="2" width="40" height="12" rx="3" fill="url(#band)" stroke="#623c22" stroke-width="2"/><path d="M32 4H68" stroke="#ffe8ac" stroke-width="2"/><path d="M33 11H67" stroke="#744124"/></g>
+<g id="nut"><circle r="5" fill="#152d30"/><circle r="4" fill="url(#brass)"/><path d="M-2 2L2 -2" stroke="#644025" stroke-width="1.5"/></g>
+<g id="factory" stroke="#10272a" stroke-linejoin="round" stroke-width="3">
+<path d="M57 56L60 17H74L78 56" fill="url(#brass)"/><rect x="57" y="15" width="20" height="8" rx="2" fill="#d58a48"/>
+<path d="M14 79V47L37 31V45L59 31V45H83V79Z" fill="url(#iron)"/>
+<path d="M12 48L38 30V44L60 30V43H86" stroke="#f4cb82" stroke-width="5" fill="none"/>
+<path d="M22 53H35V68H22ZM43 53H56V68H43ZM64 53H76V68H64Z" fill="currentColor"/>
+<path d="M18 72H79" stroke="#92b3a5" stroke-width="2"/><rect x="10" y="77" width="79" height="8" rx="3" fill="url(#brass)"/>
+</g>
+<g id="boiler" stroke="#372920" stroke-width="3">
+<rect x="16" y="20" width="68" height="62" rx="19" fill="url(#band)"/>
+<path d="M12 34H88M12 67H88" stroke="#683e26" stroke-width="10"/><path d="M12 33H88M12 66H88" stroke="#e8b368" stroke-width="6"/>
+<circle cx="50" cy="50" r="29" fill="url(#brass)"/><circle cx="50" cy="50" r="21" fill="#4a2d24"/>
+<path d="M50 68C32 67 34 52 43 43Q42 51 47 51Q54 44 49 32C73 52 65 67 50 68" fill="url(#ember)" stroke="none"/>
+<path d="M51 67Q41 64 52 51Q63 64 51 67" fill="#fff5ad" stroke="none"/>
+<use href="#nut" x="25" y="50"/><use href="#nut" x="75" y="50"/><use href="#nut" x="50" y="25"/><use href="#nut" x="50" y="75"/>
+</g>
+</defs></svg>
+<header><a href="../../index.html"><svg width="25" height="25" viewBox="0 0 28 28" aria-hidden="true"><path d="M13 6L5 14L13 22M6 14H24" stroke="#e9b86d" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Tiny Foundry</a><span class="fine">Bonus lab &nbsp; / &nbsp; 02</span></header>
+<main>
+<div class="intro"><h1>Pressure Works</h1><p>Turn the brass pipes to power every workshop without a leak.</p></div>
+<div class="machine">
+<section class="frame" aria-label="Steam network">
+<i class="bolt"></i><i class="bolt"></i><i class="bolt"></i><i class="bolt"></i>
+<div id="board"></div>
+<div id="win" role="dialog" aria-labelledby="message" hidden><button id="close" aria-label="Inspect the solved network">×</button><span class="tag">100 PSI &nbsp; ✦ &nbsp; Sealed</span><h2 id="message"></h2><p id="result"></p><button class="key gold" id="next">Next puzzle →</button></div>
+</section>
+<aside class="panel">
+<span class="tag">Select a puzzle</span>
+<nav class="stages" aria-label="Puzzles"></nav>
+<h2 id="title"></h2>
+<div class="meter">
+<svg id="dial" viewBox="0 0 160 136" aria-hidden="true">
+<circle cx="80" cy="70" r="64" fill="url(#brass)" stroke="#06191b" stroke-width="4"/><circle cx="80" cy="70" r="56" fill="#f3e5bf" stroke="#70472b" stroke-width="4"/>
+<path d="M38 92A46 46 0 1 1 122 92" fill="none" stroke="#bd9c66" stroke-width="6"/>
+<path d="M112 42Q137 63 122 92" fill="none" stroke="#239780" stroke-width="6"/>
+<g id="ticks" stroke="#443a2b" stroke-width="2"/>
+<text x="80" y="56" text-anchor="middle" fill="#6c583f" font-size="10" font-family="monospace" font-weight="bold">STEAM</text>
+<path id="needle" d="M77 84L80 25L83 84Z" fill="#b6452b"/>
+<circle cx="80" cy="78" r="7" fill="url(#brass)" stroke="#574021" stroke-width="3"/>
+<text id="psi" x="80" y="106" text-anchor="middle" fill="#283736" font-size="15" font-weight="bold" font-family="monospace">0 PSI</text>
+</svg>
+<div class="readings"><div><small>Workshops</small><strong id="count"></strong></div><div><small>Turns</small><strong id="turns"></strong></div></div>
+</div>
+<div class="stat"><span id="state"></span><span id="lights"></span></div>
+<p id="tip" aria-live="polite"></p>
+<div class="keys"><button class="key" id="undo">↶ Undo</button><button class="key" id="reset">Restart</button><button class="key gold" id="hint">Hint</button></div>
+<button hidden id="continue" class="key gold">Next puzzle →</button>
+</aside>
+</div>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const levels=[
+ ['First fire',4,['10 11 21 22 12 13 03','21 31 32 33']],
+ ['The fork',5,['20 21 11 12 02 03 04','12 13 23 24','21 31 32 42 43 44']],
+ ['High street',5,['40 30 31 21 22 23 13 14 04','21 20 10 00','22 32 42 43 44','13 12 02 01']],
+ ['Crossroads',5,['02 12 22 32 42 41 40','22 21 11 10 00','22 23 13 14 04','32 33 34 44','21 31 30 20']],
+ ['Grand works',6,['50 51 41 42 32 33 23 24 14 15 05','41 40 30 20 21 11 10 00','11 12 02 03 04','33 34 44 45 55','42 52 53 54','12 13 23','24 25 35 34']]
+];
+let level,n,cells,start,history,solved,marked=-1;
+const complete=new Set(),dirs=[0,1,2,3],names=['north','east','south','west'];
+const turn=m=>((m<<1)&15)|(m>>3),ports=m=>dirs.filter(d=>m&(1<<d));
+function adjacent(i,d){
+ const y=Math.floor(i/n)+[-1,0,1,0][d],x=i%n+[0,1,0,-1][d];
+ return y<0||x<0||x>=n||y>=n?-1:y*n+x;
+}
+function stageBar(){
+ $('.stages').innerHTML=levels.map(([name],i)=>'<button class="stage '+(i===level?'current ':'')+(complete.has(i)?'done':'')+'" aria-label="'+name+(complete.has(i)?', completed':'')+'" aria-pressed="'+(i===level)+'">'+(complete.has(i)&&i!==level?'✓':i+1)+'</button>').join('');
+ [...$('.stages').children].forEach((b,i)=>b.onclick=()=>load(i));
+}
+const rotate=(d,s)=>'<g transform="rotate('+d*90+' 50 50)">'+s+'</g>';
+const edge=['50 -1','101 50','50 101','-1 50'];
+function art(c){
+ if(!c.goal)return '<svg viewBox="0 0 100 100"><use href="#nut" x="15" y="15"/><use href="#nut" x="85" y="85"/><g stroke="#061b20" stroke-linecap="round" stroke-width="6" transform="rotate(-35 50 50)"><path d="M32 39H68M32 50H68M32 61H68"/></g></svg>';
+ const arms=ports(c.initial);
+ let path=arms.map(d=>'M50 50L'+edge[d]).join('');
+ if(arms.length===2&&(arms[1]-arms[0])!==2){
+ const a=arms[0]===0&&arms[1]===3?3:arms[0];
+ path='M'+edge[a]+' Q50 50 '+edge[(a+1)%4];
+ }
+ let lines=[['#392a20',36],['#89522d',32],['url(#brass)',28],['#ffdf95',17],['#d39b51',12],['#794521',6]].map(([color,width])=>'<path d="'+path+'" stroke="'+color+'" stroke-width="'+width+'"/>').join('');
+ const bands=arms.map(d=>rotate(d,'<use href="#ring"/>')).join('');
+ const hub=arms.length>=3?'<circle cx="50" cy="50" r="22" stroke="#754325" stroke-width="3" fill="url(#band)"/><circle cx="50" cy="50" r="14" fill="#684425" stroke="#ffd889" stroke-width="2"/><use href="#nut" x="50" y="50"/>':'';
+ const vents=arms.map(d=>rotate(d,'<g class="mist" data-d="'+d+'" stroke="#ffb562" stroke-width="3.5" stroke-linecap="round"><path d="M39 18l-7 7M61 18l7 7M50 19v10"/></g>')).join('');
+ return '<svg class="rotor" aria-hidden="true" viewBox="0 0 100 100"><g fill="none" stroke-linejoin="round">'+lines+'</g>'+bands+hub+'<path class="flow" d="'+path+'" stroke="#80ffe0" fill="none" stroke-linecap="round" stroke-width="5"/>'+(c.source?'<use href="#boiler"/>':c.shop?'<use href="#factory"/><path class="steam" d="M67 12Q58 8 68 3" stroke="#c5fff3" stroke-width="5" stroke-linecap="round" fill="none"/>':'')+vents+'</svg>';
+}
+function load(k){
+ level=k;n=levels[k][1];history=[];solved=false;marked=-1;
+ $('#win').hidden=$('#continue').hidden=true;
+ $('#title').textContent=levels[k][0];stageBar();
+ cells=Array.from({length:n*n},()=>({goal:0,r:0}));
+ levels[k][2].forEach((route,j)=>{
+ const path=route.split(' ').map(p=>Number(p[0])*n+Number(p[1]));
+ if(!j)start=path[0];
+ path.slice(1).forEach((b,t)=>{
+ const a=path[t],d=dirs.find(d=>adjacent(a,d)===b);
+ cells[a].goal|=1<<d;cells[b].goal|=1<<((d+2)%4);
+ });
+ });
+ const board=$('#board');board.style.setProperty('--n',n);board.replaceChildren();
+ cells.forEach((c,i)=>{
+ c.source=i===start;c.shop=!c.source&&ports(c.goal).length===1;
+ c.can=!!c.goal&&!c.source&&!c.shop&&c.goal!==15;
+ c.initial=c.goal;
+ if(c.can){let steps=1+(i*7+level*5+Math.floor(i/n))%3;
+ while(steps--)c.initial=turn(c.initial);
+ if(adjacent(start,ports(cells[start].goal)[0])===i&&c.initial===c.goal)c.initial=turn(c.initial);
+ }
+ c.mask=c.initial;
+ const b=c.el=document.createElement(c.can?'button':'div');
+ b.className='tile '+(c.can?'':c.goal?'fixed':'blank');
+ b.innerHTML=art(c);
+ if(c.can){
+ b.onclick=()=>move(i,1);
+ b.oncontextmenu=e=>{e.preventDefault();move(i,-1)};
+ b.onkeydown=e=>{
+ const d=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key);
+ if(d>=0){e.preventDefault();let next=adjacent(i,d);while(next>=0&&!cells[next].can)next=adjacent(next,d);if(next>=0)cells[next].el.focus()}
+ };
+ }else if(c.goal)b.setAttribute('role','img');
+ board.append(b);
+ });
+ compute();
+}
+function move(i,delta,back=false){
+ if(solved)return;
+ const c=cells[i];if(!back)history.push([i,delta]);
+ c.r+=delta;c.mask=delta===1?turn(c.mask):turn(turn(turn(c.mask)));
+ c.el.firstElementChild.style.transform='rotate('+c.r*90+'deg)';
+ marked=-1;compute();
+}
+function compute(){
+ const active=new Set([start]),leaks=new Set();
+ for(const i of active){
+ for(const d of ports(cells[i].mask)){
+ const j=adjacent(i,d);
+ if(j>=0&&(cells[j].mask&(1<<((d+2)%4))))active.add(j);
+ else leaks.add(i*4+d);
+ }}
+ let lit=0,shops=0,total=0;
+ cells.forEach((c,i)=>{
+ if(!c.goal)return;
+ total++;
+ const on=active.has(i),b=c.el;
+ if(c.shop){shops++;if(on)lit++}
+ b.style.color=on?'#86ffce':'#152b30';
+ b.classList.toggle('live',on);b.classList.toggle('hint',i===marked);
+ b.querySelectorAll('.mist').forEach(v=>v.classList.toggle('on',leaks.has(i*4+(Number(v.dataset.d)+c.r%4+4)%4)));
+ b.setAttribute('aria-label',(c.source?'Boiler':c.shop?'Workshop':c.can?'Rotate pipe':'Fixed junction')+', row '+(Math.floor(i/n)+1)+', column '+(i%n+1)+', '+ports(c.mask).map(d=>names[d]).join(' and ')+(on?', powered':''));
+ });
+ solved=active.size===total&&!leaks.size&&lit===shops;
+ const psi=solved?100:Math.max(5,Math.round(95*active.size/total)-leaks.size*4);
+ $('#needle').style.transform='rotate('+(psi*2.18-109)+'deg)';
+ $('#psi').textContent=psi+' PSI';
+ $('#count').textContent=lit+' / '+shops;$('#turns').textContent=history.length;
+ $('#lights').innerHTML=Array.from({length:shops},(_,i)=>'<i class="'+(i<lit?'on':'')+'"></i>').join('');
+ $('#state').textContent=solved?'Full pressure':leaks.size?leaks.size+' open '+(leaks.size===1?'joint':'joints'):'Isolated pipes';
+ $('#state').style.color=solved?'var(--mint)':'var(--gold)';
+ $('#tip').textContent=solved?'Every workshop is running. The network is sealed.':!history.length?'Tap a pipe to turn it clockwise. Start at the flame and follow the green steam.':leaks.size?'Amber sparks mark escaping steam. Match the open ends and use every pipe.':'Connect the remaining pipes to the boiler.';
+ $('#undo').disabled=!history.length||solved;$('#hint').disabled=solved;
+ if(solved){
+ complete.add(level);stageBar();
+ const all=complete.size===levels.length;
+ $('#message').textContent=all?'Foundry complete!':'Workshops online!';
+ $('#result').textContent=shops+' workshops powered in '+history.length+' turns. '+complete.size+' of '+levels.length+' puzzles sealed.';
+ $('#continue').textContent=$('#next').textContent=all?'Play again ↻':'Next puzzle →';
+ $('#win').hidden=false;$('#next').focus({preventScroll:true});
+ }
+}
+$('#undo').onclick=()=>{if(history.length&&!solved){const [i,d]=history.pop();move(i,-d,true)}};
+$('#reset').onclick=()=>load(level);
+$('#hint').onclick=()=>{
+ if(solved)return;
+ const seen=new Set([start]);
+ for(const i of seen){
+ const c=cells[i];
+ if(c.mask!==c.goal){
+ marked=i;compute();
+ let m=c.mask,t=0;while(m!==c.goal){m=turn(m);t++}
+ $('#tip').textContent='Turn the highlighted pipe clockwise '+(t===1?'once':t===2?'twice':'three times')+'.';
+ c.el.focus({preventScroll:true});break;
+ }
+ for(const d of ports(c.goal))seen.add(adjacent(i,d));
+ }
+};
+$('#close').onclick=()=>{$('#win').hidden=true;$('#continue').hidden=false;$('#continue').focus({preventScroll:true})};
+$('#continue').onclick=$('#next').onclick=()=>{
+ if(complete.size===levels.length){complete.clear();load(0);return}
+ let k=level;do{k=(k+1)%levels.length}while(complete.has(k));load(k);
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#win').hidden)$('#close').click()});
+$('#ticks').innerHTML=Array.from({length:21},(_,i)=>'<path transform="rotate('+(i*10.9-109)+' 80 78)" d="M80 24v'+(i%5?5:10)+'"/>').join('');
+load(0);
+</script>
+</body>
+</html>

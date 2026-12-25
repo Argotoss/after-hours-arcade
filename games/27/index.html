@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102020">
+  <meta name="description" content="Build a brass workshop, supply a city of clockwork giants, fill fifteen factory contracts and invent your own assembly lines.">
+  <title>Tiny Foundry · Clockwork Workshop</title>
+  <link rel="icon" href="foundry.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="workshop.css">
+  <link rel="stylesheet" href="art.css">
+  <link rel="stylesheet" href="city-panorama.css">
+  <link rel="stylesheet" href="city-giants.css">
+  <link rel="stylesheet" href="city.css">
+  <script defer src="contracts.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="icons.js"></script>
+  <script defer src="labs.js"></script>
+  <script defer src="city-panorama.js"></script>
+  <script defer src="city-giants.js"></script>
+  <script defer src="city-orders.js"></script>
+  <script defer src="city-works.js"></script>
+  <script defer src="city-night.js"></script>
+  <script defer src="city.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="app">
+    <header class="mast">
+      <div class="brand">
+        <img src="foundry.svg" alt="" width="68" height="62">
+        <h1>Tiny Foundry</h1>
+      </div>
+      <nav aria-label="Workshop">
+        <button id="orders" data-action="orders" aria-label="Contracts"><i data-icon="ledger"></i><span>Contracts</span></button>
+        <button id="city" data-action="city" aria-label="Clockwork City" title="Clockwork City (C)"><i data-icon="city"></i><span>City</span></button>
+        <button id="sandbox" data-action="sandbox" aria-label="Sandbox"><i data-icon="sandbox"></i><span>Sandbox</span></button>
+        <span class="divider"></span>
+        <button id="guide" data-action="guide" aria-label="Handbook" title="Handbook (?)"><i data-icon="book"></i><span>Handbook</span></button>
+        <button id="sound" class="icon-btn" data-action="sound" aria-label="Turn sound on" title="Turn sound on"><i data-icon="muted"></i></button>
+        <button class="icon-btn" data-action="settings" aria-label="Workshop settings" title="Workshop settings"><i data-icon="settings"></i></button>
+      </nav>
+    </header>
+    <main>
+      <section class="workbench" aria-label="Assembly line">
+        <div class="frame">
+          <div class="brass-trim"></div>
+          <b class="screw tl"></b><b class="screw tr"></b><b class="screw bl"></b><b class="screw br"></b>
+          <div class="grid-box">
+            <div id="grid" role="grid" aria-label="Assembly floor, 9 columns by 7 rows" aria-describedby="floorHelp" aria-rowcount="7" aria-colcount="9"></div>
+            <div class="layer" id="parcels" aria-hidden="true"></div>
+            <div class="layer" id="overlay" aria-hidden="true"></div>
+            <div class="layer" id="ghost" aria-hidden="true"></div>
+            <div class="layer" id="effects" aria-hidden="true"></div>
+          </div>
+          <p id="floorHelp" class="sr">Select a machine, move with arrow keys, press Enter to fit or rotate. Delete removes a part. Space starts or pauses. Press question mark for help.</p>
+        </div>
+        <div class="transport">
+          <button id="run" data-action="run" class="primary" title="Start or pause the line (Space)"><i data-icon="play"></i>Run line</button>
+          <button id="step" class="key" data-action="step" title="Advance one tick (.)" aria-label="Advance one tick"><i data-icon="step"></i></button>
+          <div class="speeds" role="group" aria-label="Line speed">
+            <button data-speed="1" aria-pressed="true" title="Normal speed">1×</button>
+            <button data-speed="2" aria-pressed="false" title="Double speed">2×</button>
+            <button data-speed="4" aria-pressed="false" title="Quadruple speed">4×</button>
+          </div>
+          <div class="counter" aria-label="Elapsed ticks"><span id="ticks">0000</span><small>ticks</small></div>
+          <div class="history">
+            <button class="key" id="undo" data-action="undo" aria-label="Undo edit" title="Undo edit (Z)" disabled><i data-icon="undo"></i></button>
+            <button class="key" id="redo" data-action="redo" aria-label="Redo edit" title="Redo edit (Y)" disabled><i data-icon="redo"></i></button>
+            <span class="divider"></span>
+            <button class="key" data-action="rewind" aria-label="Rewind the line, keep the layout" title="Rewind the line, keep the layout"><i data-icon="rewind"></i></button>
+          </div>
+        </div>
+      </section>
+      <aside class="side" aria-label="Order and machines">
+        <section class="paper" id="order" aria-label="Current order"></section>
+        <section class="tray" aria-label="Machine tray">
+          <div class="tray-title">
+            <h2>Machines</h2>
+            <span></span>
+            <button class="plain" data-action="extras"><i data-icon="sandbox"></i>Extras</button>
+            <button class="plain" data-action="recipes"><i data-icon="recipe"></i>Recipes</button>
+          </div>
+          <div id="machines" class="machines"></div>
+          <div class="tool-actions">
+            <button data-action="rotate" id="rotate" class="key" title="Rotate selected part clockwise (R)"><i data-icon="rotate"></i>Rotate <kbd>R</kbd></button>
+            <button data-action="erase" id="erase" class="key" title="Use eraser (X)" aria-pressed="false"><i data-icon="erase"></i>Erase <kbd>X</kbd></button>
+          </div>
+        </section>
+      </aside>
+    </main>
+    <footer>
+      <div id="line-status" role="status"><span class="lamp"></span><span id="status"></span></div>
+      <button class="plain" data-action="reset"><i data-icon="reset"></i><span id="reset-label">Reset layout</span></button>
+    </footer>
+  </div>
+  <dialog id="modal" aria-labelledby="modal-heading">
+    <div class="modal-frame">
+      <button class="icon-btn close" data-action="close" aria-label="Close dialog"><i data-icon="close"></i></button>
+      <div id="modal-body"></div>
+    </div>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <noscript>Turn on JavaScript in this browser to play Tiny Foundry offline.</noscript>
+</body>
+</html>

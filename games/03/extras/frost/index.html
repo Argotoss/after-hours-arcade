@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frost Line</title><meta name="description" content="Thaw three honeycomb radio dishes by switching linked heaters in this tiny polar puzzle.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 40%,#214256,#0a192a 75%);color:#e2f6f7;text-align:center;font:16px/1.45 system-ui;min-height:100svh;display:grid;place-items:center}
+main{width:min(94vw,480px);padding:16px 0}small,footer{font: bold 12px monospace;letter-spacing:2px;color:#88d5db}h1{font:italic 900 clamp(36px,7vh,60px)/1 Georgia;margin:7px;letter-spacing:-2px}p{margin:12px auto;max-width:360px;color:#c5dee6}svg{display:block;width:min(100%,52svh);margin:auto;overflow:visible;user-select:none;touch-action:manipulation}
+button{color:inherit;border:1px solid #64949e;border-radius:20px;background:#163345;padding:10px 19px;font:bold 15px system-ui;cursor:pointer;margin:4px}button:hover,button:focus-visible,#next{background:#ffbf76;color:#182439}button:disabled{opacity:.4;cursor:default}
+g[role]{cursor:pointer;outline:none;color:#f2ffff}.tile{fill:url(#ice);stroke:#b7ebfc;stroke-width:1.6;transition:fill .2s}.hot .tile{fill:url(#fire);stroke:#ffc487}.hot{color:#743623}g[role]:hover .tile,g[role]:focus-visible .tile,.hint .tile{stroke:#fff98a;stroke-width:4}.hint{filter:drop-shadow(0 0 7px gold)}use{pointer-events:none}#status{font:bold 14px monospace;color:#ffd69c;margin:8px 0}footer{margin-top:14px;letter-spacing:1px;font-size:10px}
+</style>
+<main><small>✦ &nbsp; POLAR RELAY &nbsp; / &nbsp; <span id="level"></span> &nbsp; ✦</small>
+<h1>Frost Line</h1>
+<p>Tap a cell to flip it and its neighbours between ice and heat. Turn the whole dish amber.</p>
+<svg viewBox="-200 -200 400 400" aria-label="Radio dish">
+<defs>
+<linearGradient id="ice" x2=".35" y2="1"><stop stop-color="#96dff1"/><stop offset="1" stop-color="#347ca6"/></linearGradient>
+<linearGradient id="fire" x2=".3" y2="1"><stop stop-color="#ffe29a"/><stop offset="1" stop-color="#f27c49"/></linearGradient>
+<path id="flake" d="M0 -16V16M-5 -12L0 -7L5 -12M-5 12L0 7L5 12"/>
+<g id="snow"><use href="#flake"/><use href="#flake" transform="rotate(60)"/><use href="#flake" transform="rotate(-60)"/></g>
+<path id="heat" d="M-9 10Q-13 6 -9 0T-9 -10M0 13Q-5 7 0 0T0 -13M9 10Q5 6 9 0T9 -10"/>
+</defs>
+<g fill="none" stroke="#719ba9">
+<path d="M-198 153L-157 105 -130 121 -78 68 45 136 120 77 199 156M-184 165L-143 134 -127 146M142 112L175 153" opacity=".6"/>
+<circle r="187" fill="#102535" stroke-dasharray="1 6" stroke-width="4"/>
+<path d="M-180 0C-181 -237 177 -242 180 0S-182 240 -180 0Z" stroke-width="2"/>
+<circle r="172"/><circle r="164" stroke-dasharray="25 9" opacity=".5"/>
+</g>
+<g id="board" stroke-linecap="round" stroke-linejoin="round"></g>
+</svg>
+<div id="status" role="status"></div>
+<button id="undo">Undo</button><button id="hint">Hint</button><button id="reset">Reset</button><button id="next" hidden></button>
+<footer>TAB + ENTER TO HEAT · Z UNDO · H HINT · R RESET</footer></main>
+<script>
+const $=id=>document.getElementById(id),seeds=[[1,4],[0,5,8,11],[1,3,7,9,12,16,18]]
+let n=0,cells,links,ice,moves,plan
+function start(){
+cells=[];moves=[];plan=new Set(seeds[n])
+for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){
+let d=x*x+x*y+y*y
+if(d<=[1,3,4][n])cells.push([x,y])}
+links=cells.map(([x,y])=>cells.flatMap(([a,b],i)=>(a-x)**2+(a-x)*(b-y)+(b-y)**2<=1?[i]:[]))
+ice=cells.map(()=>0);plan.forEach(flip)
+$('level').textContent='0'+(n+1)+' OF 03'
+$('board').innerHTML=cells.map(([x,y],i)=>'<g role="button" tabindex="0" transform="translate('+((x+y/2)*62)+' '+(54*y)+')"><path class="tile" d="M0 -33L28 -17 29 16 1 33 -28 17 -29 -16Z"/><path fill="none" stroke="#fff" opacity=".48" d="M-24 -6L-24 -14 -5 -25M12 21L23 14 23 7"/><use fill="none" stroke="currentColor" stroke-width="2.5"/></g>').join('')
+$('board').setAttribute('transform','scale('+[1.62,1.1,1][n]+')')
+tiles().forEach((el,i)=>{
+el.onclick=()=>play(i)
+el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();if(!e.repeat)play(i)}}})
+draw()}
+function tiles(){return [...$('board').children]}
+function flip(i){links[i].forEach(k=>ice[k]^=1)}
+function play(i,back=false){
+if(!back&&!ice.some(Boolean))return
+if(!back)moves.push(i)
+flip(i);if(!plan.delete(i))plan.add(i)
+draw()
+links[i].forEach(j=>tiles()[j].animate?.([{opacity:.42},{opacity:1}],300))}
+function draw(){
+let left=ice.filter(Boolean).length
+tiles().forEach((el,i)=>{
+el.setAttribute('class',ice[i]?'':'hot')
+el.setAttribute('aria-label','Cell '+(i+1)+(ice[i]?', frozen':', heated'))
+el.lastChild.setAttribute('href',ice[i]?'#snow':'#heat')})
+$('status').textContent=(left?left+' frozen':n==2?'All relays online!':'Signal restored!')+' · '+moves.length+' moves'
+$('undo').disabled=!moves.length;$('hint').disabled=!left
+$('next').hidden=!!left;$('next').textContent=n==2?'Play again':'Next dish →'}
+$('undo').onclick=()=>{if(moves.length)play(moves.pop(),true)}
+$('hint').onclick=()=>{let i=[...plan][0];tiles()[i].classList.add('hint');tiles()[i].focus();$('status').textContent='Try the outlined cell · '+(i+1)}
+$('reset').onclick=start
+$('next').onclick=()=>{n=(n+1)%3;start()}
+document.onkeydown=e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey)({z:$('undo'),h:$('hint'),r:$('reset')})[e.key]?.click()}
+start()
+</script></html>

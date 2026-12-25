@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roseglass — A museum restoration puzzle</title>
+<meta name="description" content="Restore three luminous stained-glass rose windows by turning the panes to match the museum’s original studies. A free offline puzzle with undo, touch and keyboard controls.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--brass:#e8c588;--ink:#10171e;--muted:#a9b5b7;--line:#354047}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 33% 48%,#1f3644 0%,#111d26 41%,#0c141b 78%);color:#f5eee0;font:15px/1.5 system-ui,sans-serif}
+header,main,footer{width:min(1100px,92%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:21px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font:24px Georgia,serif;letter-spacing:.03em}
+.brand svg{color:var(--brass);width:32px;height:32px}
+.label,footer,.tag{font:bold 10px/1.5 system-ui,sans-serif;letter-spacing:.19em;text-transform:uppercase;color:var(--brass)}
+main{display:grid;grid-template-columns:1.55fr 1fr;gap:clamp(28px,6vw,92px);align-items:center;padding:clamp(28px,5vh,60px) 0}
+.frame{padding:10px;background:linear-gradient(135deg,#9a7951,#453629 28%,#80623b 60%,#c9a265);box-shadow:0 24px 60px #0008,0 0 0 4px #0e161b,inset 0 0 0 2px #d0ac72;border:2px solid #111;position:relative;width:min(100%,68vh);margin:auto}
+#board{display:grid;gap:3px;background:#080e15;border:5px solid #080e15;aspect-ratio:1;position:relative;overflow:hidden}
+button{color:inherit;font:inherit;cursor:pointer;border:1px solid #52616a;background:#19262f;border-radius:4px;padding:10px 15px;touch-action:manipulation;transition:background .16s,border-color .16s}
+button:hover:enabled{background:#293e4b;border-color:var(--brass)}
+button:focus-visible{outline:3px solid #ffe4a3;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+.tile{border:none;background:none;border-radius:0;padding:0;position:relative;min-width:0;min-height:0;overflow:hidden;aspect-ratio:1;-webkit-tap-highlight-color:transparent}
+.tile svg{display:block;width:100%;height:100%;transition:transform .28s ease}
+.tile:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 12px #0008;pointer-events:none}
+.tile:focus-visible{outline:none}
+.tile:hover:enabled:after,.tile:focus-visible:after,.tile.hint:after{box-shadow:inset 0 0 0 3px #ffe2a1,inset 0 0 26px #ffcf6655}
+.tile:disabled{opacity:1}
+#board.done{gap:0}
+#board.done .tile:after{box-shadow:none}
+#board.done svg{filter:brightness(1.13)}
+h1{font:normal clamp(38px,4.7vw,65px)/1.01 Georgia,serif;letter-spacing:-.04em;margin:12px 0 16px;text-wrap:balance}
+p{margin:0;color:#beccce}
+#cases{display:flex;gap:6px}
+#cases button{width:37px;padding:7px 0;font:15px Georgia,serif}
+#cases [aria-pressed=true]{color:var(--ink);background:var(--brass);border-color:var(--brass)}
+.study{display:flex;align-items:center;gap:22px;border-block:1px solid var(--line);margin:23px 0 18px;padding:18px 0}
+#reference{width:45%;flex-shrink:0;box-shadow:0 0 0 2px #0c151c,0 0 0 3px #96754c;line-height:0}
+#reference svg{width:100%;height:auto}
+.stats{flex:1}
+strong{font:normal 30px Georgia,serif;display:block;margin:4px 0 12px}
+meter{width:100%;height:7px;display:block;margin:0 0 14px;appearance:none;background:#35444d;border:0;border-radius:3px}
+meter::-webkit-meter-bar{background:#35444d;border:none}
+meter::-webkit-meter-optimum-value{background:var(--brass)}
+meter::-moz-meter-bar{background:var(--brass)}
+.actions{display:flex;gap:8px}
+.actions button{flex:1;padding:11px 6px;font-size:14px}
+#next{width:100%;background:var(--brass);color:#18232c;border-color:var(--brass);margin-top:12px;font-weight:650}
+#next:hover{background:#f8deb2}
+#status{font:italic 16px/1.45 Georgia,serif;color:#e3c991;min-height:2.9em;margin-top:15px}
+footer{padding:17px 0 24px;border-top:1px solid var(--line);color:var(--muted);font-weight:500;letter-spacing:.08em;text-transform:none;font-size:12px}
+#art{position:absolute;width:0;height:0;overflow:hidden}
+@media(max-width:740px){
+ header{padding:13px 0}.brand{font-size:21px}.tag{font-size:9px}
+ main{display:flex;flex-direction:column;gap:17px;padding:18px 0}.side{display:contents}.intro{order:-1;width:100%}h1{font-size:37px;margin:6px 0 8px}p{font-size:14px}
+ .frame{width:min(100%,53vh);padding:6px}.controls{width:100%}.study{margin:0 0 13px;padding:0 0 13px;border-top:0;gap:17px}
+ #reference{width:31%;max-width:145px}.stats{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+ .stats>div:first-child{grid-column:1/-1;margin-bottom:8px}.stats strong{font-size:25px;margin-bottom:4px}.stats meter{display:none}
+ #status{min-height:1.5em;margin-top:10px}footer{display:block;font-size:11px}footer span{display:block;margin-bottom:5px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg id="art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs id="defs"></defs></svg>
+<header><div class="brand"><svg viewBox="-20 -20 40 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle r="18"/><ellipse rx="6" ry="16"/><ellipse rx="6" ry="16" transform="rotate(45)"/><ellipse rx="6" ry="16" transform="rotate(90)"/><ellipse rx="6" ry="16" transform="rotate(135)"/><circle r="4" fill="currentColor"/></svg>Roseglass</div><span class="tag">Museum of Light</span></header>
+<main>
+<section class="frame" aria-label="Restoration table"><div id="board" role="group" aria-label="Window panes"></div></section>
+<section class="side">
+<div class="intro"><div class="row"><span class="label" id="case"></span><nav id="cases" aria-label="Choose a case"></nav></div>
+<h1 id="title"></h1><p>Turn the panes to match the original study. Tap a pane to rotate it a quarter turn clockwise.</p></div>
+<div class="controls">
+<div class="study"><div id="reference" role="img" aria-label="Original window study"></div>
+<div class="stats"><div class="label">Original study</div><div><span class="label">Aligned</span><strong id="aligned"></strong><meter id="meter" min="0" aria-label="Aligned panes"></meter></div><div><span class="label">Moves</span><strong id="moves">0</strong></div></div></div>
+<div class="actions"><button id="undo" type="button">↶ Undo</button><button id="hint" type="button">Hint</button><button id="reset" type="button">Reset</button></div>
+<button id="next" type="button" hidden></button>
+<p id="status" role="status" aria-live="polite"></p>
+</div>
+</section>
+</main>
+<footer><span>Arrow keys move · Enter or Space turns · Shift turns left</span><span>U to undo · H for a hint</span></footer>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const cases=[
+ {name:'The Dawn Rose',n:3,petals:8,colors:['#122854','#1761af','#43d4d7','#ffbe58','#db4559','#ffeed0'],layout:[0,1,3,2,0,1,0,3,0]},
+ {name:'The Peacock Eye',n:4,petals:12,colors:['#152347','#08667d','#45e6ba','#ffc764','#8366df','#deffc9'],layout:[1,0,2,3,3,1,0,2,1,3,2,0,2,0,3,1]},
+ {name:'The Vesper Star',n:5,petals:16,colors:['#24153e','#5647b4','#67bdf7','#ffbc48','#dd376e','#ffe7b0'],layout:[3,2,1,0,2,1,0,3,1,3,2,1,2,3,1,0,2,1,0,2,3,1,3,2,1]}
+];
+const board=byId('board'),roman=['I','II','III'];
+let current=0,n=3,panes=[],history=[],tiles=[],complete=false,selected=0;
+const states=cases.map(c=>({panes:c.layout.slice(),history:[],solved:false}));
+function windowArt(c){
+ const count=c.petals,step=360/count;
+ let defs=c.colors.map((color,i)=>'<linearGradient id="glass'+i+'" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="'+color+'"/><stop offset=".43" stop-color="'+color+'" stop-opacity=".68"/><stop offset=".65" stop-color="'+color+'"/><stop offset="1" stop-color="'+color+'" stop-opacity=".55"/></linearGradient>').join('');
+ const glass=i=>'url(#glass'+i+')';
+ const circle=(r,i,w=5)=>'<circle r="'+r+'" fill="'+glass(i)+'" stroke-width="'+w+'"/>';
+ const path=(d,i,w=4)=>'<path d="'+d+'" fill="'+glass(i)+'" stroke-width="'+w+'"/>';
+ const repeat=(num,make)=>Array.from({length:num},(_,i)=>'<g transform="rotate('+360*i/num+')">'+make(i)+'</g>').join('');
+ let s='<g id="window" stroke="#101625" stroke-linejoin="round" stroke-width="4"><rect width="600" height="600" fill="#10192e"/><rect width="600" height="600" fill="'+glass(0)+'"/><g transform="translate(300 300)">';
+ s+=repeat(4,()=>'<path d="M-298 -298H298V-278H-278V278H-298Z" fill="'+glass(3)+'"/>'+Array.from({length:12},(_,i)=>'<path d="M'+(-275+50*i)+' -297l22 10 -22 10 -22 -10Z" fill="'+glass(i%2?1:4)+'" stroke-width="2"/>').join('')+'<g transform="translate(-235 -235) rotate(-45)">'+path('M0 -55 Q-65 0 0 76 Q65 0 0 -55Z',2)+path('M0 -29 Q-31 0 0 43 Q31 0 0 -29Z',1)+circle(12,3,3)+'</g>');
+ s+=circle(277,3)+circle(267,1)+circle(231,3)+circle(223,0);
+ s+=repeat(count*2,i=>'<g transform="translate(0 -249)">'+path('M0 -17L'+Math.round(750/count)+' 0 0 17 -'+Math.round(750/count)+' 0Z',i%2?2:4,3)+circle(6,i%2?5:3,2)+'</g>');
+ const a=Math.round(440/count);
+ s+=repeat(count,i=>'<g transform="rotate('+step/2+')">'+path('M0 -222 Q-'+a+' -183 0 -89 Q'+a+' -183 0 -222Z',2)+path('M0 -209 Q-'+a*.5+' -178 0 -141 Q'+a*.5+' -178 0 -209Z',1)+'<circle cy="-191" r="6" fill="'+glass(5)+'" stroke-width="2"/></g>'+path('M0 -221 C-'+a*1.6+' -183 -'+a+' -116 0 -48 C'+a+' -116 '+a*1.6+' -183 0 -221Z',i%2?4:1,5)+path('M0 -200 Q-'+a+' -158 0 -96 Q'+a+' -158 0 -200Z',i%2?3:2)+path('M0 -182 L-'+a*.28+' -157 0 -128 '+a*.28+' -157Z',i%2?4:1,3)+'<circle cy="-157" r="5" fill="'+glass(5)+'" stroke-width="2"/><path d="M0 -96V-50" fill="none"/>');
+ s+=circle(88,3)+circle(79,0)+repeat(8,i=>path('M0 -78 Q-36 -53 0 -15 Q36 -53 0 -78Z',i%2?2:4,3)+'<circle cy="-53" r="7" fill="'+glass(5)+'" stroke-width="2"/>')+circle(30,3,4)+circle(19,4,3)+circle(9,5,2);
+ s+='</g>';
+ // Each pane has a tiny asymmetric maker’s mark, including the central rosette.
+ const size=600/c.n;
+ for(let j=0;j<c.n;j++)for(let k=0;k<c.n;k++){
+   const x=(k+.5)*size,y=(j+.5)*size;
+   s+='<g transform="translate('+x+' '+y+')"><path d="M-8 -10L0 -24 8 -10 0 -5Z" fill="#ffe1a0" stroke="#352d30" stroke-width="2"/><path d="M0 -21V-8L6 -11Z" fill="#b7813f" stroke="none"/></g>';
+ }
+ let seed=873;
+ for(let i=0;i<500;i++){
+   seed=seed*16807%2147483647;const x=seed%600;
+   seed=seed*16807%2147483647;const y=seed%600;
+   s+='<path d="M'+x+' '+y+'l'+(seed%10+2)+' -'+(seed%7+1)+'" stroke="#fff" opacity=".14" stroke-width="1.2"/>';
+ }
+ byId('defs').innerHTML=defs+s+'</g>';
+ byId('reference').innerHTML='<svg viewBox="0 0 600 600"><use href="#window"/></svg>';
+}
+function clearHint(){tiles.forEach(t=>t.classList.remove('hint'))}
+function select(i){tiles[selected].tabIndex=-1;selected=i;tiles[i].tabIndex=0}
+function update(message=''){
+ const correct=panes.filter(v=>v%4===0).length;
+ complete=correct===panes.length;
+ states[current].solved=complete;
+ byId('aligned').textContent=correct+' / '+panes.length;
+ byId('meter').max=panes.length;byId('meter').value=correct;
+ byId('moves').textContent=history.length;
+ byId('undo').disabled=!history.length;
+ byId('hint').disabled=complete;
+ byId('next').hidden=!complete;
+ byId('next').textContent=current===2?'Return to the first window':'Next window  →';
+ board.classList.toggle('done',complete);
+ tiles.forEach((t,i)=>{
+   t.firstChild.style.transform='rotate('+panes[i]*90+'deg)';
+   t.disabled=complete;
+   t.setAttribute('aria-label','Row '+(Math.floor(i/n)+1)+', column '+(i%n+1)+(panes[i]%4===0?', aligned':', turn to align'));
+ });
+ byId('status').textContent=complete?(states.every(s=>s.solved)?'All three windows are restored. The gallery is open.':'Window restored in '+history.length+' moves.'):message||'Look for the gold diamonds just above each pane’s center.';
+ if(complete)byId('next').focus({preventScroll:true});
+}
+function turn(i,d){
+ if(complete)return;
+ clearHint();select(i);history.push([i,d]);panes[i]+=d;update();
+}
+function undo(){
+ if(!history.length)return;
+ const [i,d]=history.pop();panes[i]-=d;clearHint();select(i);update('Last turn undone.');tiles[i].focus({preventScroll:true});
+}
+function hint(){
+ if(complete)return;
+ const i=panes.findIndex(v=>v%4!==0);
+ clearHint();select(i);tiles[i].classList.add('hint');tiles[i].focus({preventScroll:true});
+ const turns=((4-panes[i]%4)%4);
+ byId('status').textContent='Highlighted pane · '+(turns===3?'one turn left':turns===2?'two turns right':'one turn right')+'.';
+}
+function openCase(index){
+ current=index;const c=cases[index];n=c.n;selected=0;panes=states[index].panes;history=states[index].history;
+ byId('case').textContent='Case 0'+(index+1)+' / 03';byId('title').textContent=c.name;
+ [...byId('cases').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+ board.replaceChildren();tiles=[];windowArt(c);
+ board.style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))';
+ const size=600/n;
+ panes.forEach((v,i)=>{
+   const t=document.createElement('button');t.type='button';t.className='tile';t.tabIndex=i===0?0:-1;
+   t.innerHTML='<svg aria-hidden="true" viewBox="'+(i%n*size)+' '+(Math.floor(i/n)*size)+' '+size+' '+size+'"><use href="#window"/></svg>';
+   t.addEventListener('click',e=>turn(i,e.shiftKey?-1:1));
+   t.addEventListener('contextmenu',e=>{e.preventDefault();turn(i,-1)});
+   t.addEventListener('focus',()=>select(i));
+   t.addEventListener('keydown',e=>{
+     const x=i%n,y=Math.floor(i/n),dest={ArrowRight:y*n+(x+1)%n,ArrowLeft:y*n+(x+n-1)%n,ArrowUp:((y+n-1)%n)*n+x,ArrowDown:((y+1)%n)*n+x};
+     if(Object.hasOwn(dest,e.key)){e.preventDefault();tiles[dest[e.key]].focus()}
+     else if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)turn(i,e.shiftKey?-1:1)}
+   });
+   tiles.push(t);board.append(t);
+ });
+ update();
+}
+cases.forEach((c,i)=>{
+ const b=document.createElement('button');b.textContent=roman[i];b.setAttribute('aria-label',c.name+', '+c.n+' by '+c.n);b.onclick=()=>openCase(i);byId('cases').append(b);
+});
+byId('undo').onclick=undo;byId('hint').onclick=hint;
+byId('reset').onclick=()=>{states[current]={panes:cases[current].layout.slice(),history:[],solved:false};openCase(current);tiles[0].focus({preventScroll:true})};
+byId('next').onclick=()=>{openCase((current+1)%cases.length);if(!complete)tiles[0].focus({preventScroll:true})};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+ if(e.key.toLowerCase()==='u')undo();
+ if(e.key.toLowerCase()==='h')hint();
+});
+openCase(0);
+</script>
+</body>
+</html>

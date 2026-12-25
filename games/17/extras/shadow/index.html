@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Shadow Dial — Airfield Witness Puzzle</title>
+<meta name=description content="Turn the sunlight over a hand-drawn airfield and match shadows in five witness photographs to recover the time. Play offline.">
+<style>
+*{box-sizing:border-box}body{margin:5vh auto;padding:0 5%;max-width:1050px;background:#f5efdf;color:#193e3d;font:16px/1.5 Georgia}h1{font:italic bold clamp(42px,8vw,82px)/1 Georgia;margin:16px 0}b,button,output{font:bold 14px monospace;letter-spacing:1px}section{display:grid;grid-template-columns:1.55fr 1fr;align-items:center;gap:4%}figure{margin:16px 0}figure+figure{background:white;padding:10px;transform:rotate(3deg);box-shadow:1px 5px 16px #47341436}figure+figure svg{filter:grayscale(1) sepia(.35)}svg{width:100%;display:block;background:#c4ce9f}figcaption{text-align:center;font-style:italic;padding:5px}label{display:flex;align-items:center;gap:16px;border-top:1px solid;padding:20px 0}input{flex:1;min-width:0;accent-color:#b94423}output{font-size:26px}button{background:#193e3d;color:white;border:0;padding:14px;cursor:pointer}button+button{background:#b94423}button:hover{opacity:.83}small{display:block;margin:16px 0}@media(max-width:540px){section{display:block}figure+figure{width:67%;margin:12px auto}}
+</style>
+<b id=roll></b>
+<h1>Shadow Dial</h1>
+Turn the sunlight until the shadows match the witness photograph. What time was it?
+<section>
+<figure><svg id=field viewBox="0 0 400 240"></svg><figcaption>Airfield reconstruction</figcaption></figure>
+<figure><svg id=photo viewBox="0 0 400 240"></svg><figcaption>Witness photograph</figcaption></figure>
+</section>
+<label>06 <input aria-label="Time of day" type=range min=6 max=18 step=.5 value=12 id=dial>18 <output id=time></output></label>
+<button id=reset>Reset</button> <button id=check>Check time ↵</button>
+<p role=status id=hint></p>
+<small>← / → Half an hour · Enter to confirm · R to reset</small>
+<script>
+const [roll,field,photo,dial,time,reset,check,hint]=['roll','field','photo','dial','time','reset','check','hint'].map(id=>document.getElementById(id))
+const hours=[8,15.5,10.5,17,13.5]
+let i=0,won=false
+function draw(t){
+let x=(12-t)*13,y=18+Math.abs(x)*.32
+return `<g stroke="#324940" stroke-width="2" stroke-linejoin="round">
+<path fill="#ddd19e" d="M0 10Q105 52 400 8V0H0M0 210Q160 195 400 224V240H0"/>
+<path stroke="#f8eaca" stroke-width="58" d="M-5 194L405 62"/>
+<path stroke="#787e70" stroke-width="50" d="M-5 194L405 62"/>
+<path stroke="white" stroke-dasharray="16 10" d="M-5 194L405 62"/>
+${[[105,84,1],[245,168,.8],[308,51,.55]].map(([a,b,k],j)=>`<g transform="translate(${a} ${b}) scale(${k})">
+<path stroke="#263b40" opacity=".58" stroke-width="8" d="M0 0l${x} ${y}h14h-28"/>
+<path fill="#fcf1cd" d="M-5 0L-3 -38H3L5 0Z"/>
+${j?'<path fill="#d95230" d="M0 -38l32 6v7L0 -29Z"/>':'<path fill="#649797" d="M-15 -28v-18h30v18Z"/><path fill="#c85434" d="M-19 -46L0 -58L19 -46Z"/><path d="M0 -45v16M-14 -34H14"/>'}</g>`).join('')}
+<path transform="translate(178 137) rotate(-18)" fill="#ffefcb" d="M31 0Q31 -6 8 -5L-4 -33H-11L-6 -5L-24 -3L-29 -12H-33V12H-29L-24 3L-6 5L-11 33H-4L8 5Q31 6 31 0Z"/>
+</g>`}
+function update(){
+let t=+dial.value
+field.innerHTML=draw(t)
+time.value=String(Math.floor(t)).padStart(2,0)+(t%1?':30':':00')
+hint.textContent=''
+}
+function start(){
+won=dial.disabled=false
+roll.textContent='AIRFIELD  /  FRAME 0'+(i+1)+' OF 05'
+dial.value=12
+photo.innerHTML=draw(hours[i])
+check.textContent='Check time ↵'
+update()
+}
+dial.oninput=update
+reset.onclick=start
+check.onclick=()=>{
+if(won){i=(i+1)%5;start();return}
+if(+dial.value!==hours[i]){hint.textContent='Compare the direction and length of the tower shadow.';return}
+won=dial.disabled=true
+hint.textContent='Matched at '+time.value+(i===4?' · All five photographs dated!':'')
+check.textContent=i===4?'Play again':'Next frame →'
+}
+document.onkeydown=e=>{
+if(e.altKey||e.ctrlKey||e.metaKey)return
+if(e.key==='Enter'&&e.target!==reset){e.preventDefault();check.click()}
+if(e.key.toLowerCase()==='r')start()
+if(!won&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();dial.value=+dial.value+(e.key==='ArrowLeft'?-.5:.5);update()}
+}
+start()
+</script>
+</html>

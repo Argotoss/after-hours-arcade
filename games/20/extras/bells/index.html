@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fog Bells</title><meta name="description" content="Watch four brass ferry bells flash, then ring them in order. How long a sequence can you remember?">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#41696c,#102e39 66%,#081d28);color:#fff3d4;text-align:center;font:17px system-ui}main{width:min(94%,760px)}h1{font:normal clamp(52px,10vw,94px) Georgia;margin:0}small{letter-spacing:.3em;color:#a6d8d1}p{color:#d2e8e4}section{display:flex;margin:6vh 0}button{cursor:pointer;color:inherit;background:none;border:1px solid #90b4af;padding:12px 22px;border-radius:30px;font:inherit}button:hover,button:focus-visible{background:#ffffff17}section button{width:25%;padding:0;border:none;font:24px Georgia}svg{display:block;width:100%;margin-bottom:14px;filter:drop-shadow(0 10px 7px #06182299)}.lit svg{filter:brightness(1.7) drop-shadow(0 0 18px gold);transform:rotate(9deg);transform-origin:top center}#start{background:#f5ce85;color:#152e34;border-color:transparent}button:disabled{opacity:.5;cursor:default}
+.options{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}#sound[aria-pressed=true]{background:#365e60}button{padding:11px 17px}
+@media(prefers-reduced-motion:reduce){.lit svg{transform:none}}
+</style></head>
+<body><main><small id="round">FERRY SIGNALS</small><h1>Fog Bells</h1><p>Repeat the flashes by tapping the bells or pressing 1–4.</p>
+<section></section><p id="status" role="status">Ready to listen?</p>
+<div class="options"><button id="start">Start</button> <button id="replay" disabled>Replay</button> <button id="sound" aria-pressed="false">Sound off</button></div></main>
+<script>
+const $=s=>document.querySelector(s),say=t=>$('#status').textContent=t
+let seq=[],pos=0,run=0,ready=false,ctx,audible=false
+function strike(i){
+ if(!audible||!ctx||document.hidden)return
+ const now=ctx.currentTime
+ for(const [multiple,level] of [[1,.085],[2.012,.025],[3.17,.012]]){
+  const tone=ctx.createOscillator(),gain=ctx.createGain()
+  tone.frequency.value=[392,494,587,784][i]*multiple
+  gain.gain.setValueAtTime(.0001,now)
+  gain.gain.exponentialRampToValueAtTime(level,now+.008)
+  gain.gain.exponentialRampToValueAtTime(.0001,now+.59)
+  tone.connect(gain).connect(ctx.destination);tone.start();tone.stop(now+.6)
+ }
+}
+$('#sound').onclick=()=>{
+ if(!window.AudioContext){say('Sound unavailable. Follow the flashes instead.');return}
+ if(!ctx)ctx=new AudioContext()
+ audible=!audible
+ if(audible){ctx.resume();if(!seq.length)strike(0)}else ctx.suspend()
+ $('#sound').textContent=audible?'Sound on':'Sound off'
+ $('#sound').setAttribute('aria-pressed',String(audible))
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){
+  run++;ready=false;ctx?.suspend()
+  for(const b of bells){clearTimeout(b.timer);b.classList.remove('lit')}
+  if(seq.length)say('Paused. Replay the signal when you’re ready.')
+ }else if(audible)ctx.resume()
+})
+const bells=Array.from({length:4},(_,i)=>{
+ const b=document.createElement('button')
+ b.innerHTML=`<svg viewBox="0 0 130 146" aria-hidden="true"><defs><linearGradient id="g${i}"><stop stop-color="#885021"/><stop offset=".25" stop-color="#ffdf87"/><stop offset=".4" stop-color="#fff3ba"/><stop offset=".72" stop-color="#bf792d"/><stop offset=".9" stop-color="#78401b"/><stop offset="1" stop-color="#efba61"/></linearGradient></defs>
+<g fill="url(#g${i})"><circle cx="65" cy="21" r="13"/><circle cx="65" cy="20" r="6" fill="#243f42"/><ellipse cx="65" cy="114" rx="51" ry="13" fill="#512e18"/><circle cx="65" cy="121" r="13"/><path d="M12 114Q31 96 31 63C31 10 99 10 99 63Q99 96 118 114Q65 105 12 114"/><rect x="10" y="106" width="110" height="10" rx="5"/></g><path d="M31 62H99M25 94H105" stroke="#794615" stroke-width="3"/></svg>${i+1}`
+ b.setAttribute('aria-label','Bell '+(i+1));b.onclick=()=>hit(i);return $('section').appendChild(b)
+})
+function flash(i){
+ strike(i)
+ const b=bells[i];clearTimeout(b.timer);b.classList.add('lit')
+ b.timer=setTimeout(()=>b.classList.remove('lit'),380)
+}
+function play(){
+ const id=++run;ready=false;pos=0;say('Watch the bells…')
+ $('#round').textContent='ROUND '+seq.length
+ seq.forEach((v,i)=>setTimeout(()=>id===run&&flash(v),650+i*650))
+ setTimeout(()=>{if(id===run){ready=true;say('Your turn')}},650+seq.length*650)
+}
+function next(){seq.push(Math.floor(Math.random()*4));play()}
+function hit(i){
+ if(!ready)return
+ flash(i)
+ if(i!==seq[pos++]){ready=false;say('Missed one. Replay to try again.')}
+ else if(pos===seq.length)next()
+ else say(pos+' / '+seq.length)
+}
+$('#start').onclick=()=>{seq=[];$('#start').textContent='Restart';$('#replay').disabled=false;next()}
+$('#replay').onclick=play
+onkeydown=e=>{if(!e.repeat&&/^[1-4]$/.test(e.key))hit(+e.key-1)}
+</script></body></html>

@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="One Line Left is an offline dial-up strategy game. Run a seaside switchboard through a storm in 2004 and get six neighbors online before midnight.">
+<title>One Line Left · Breakwater Bay, 2004</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#172957;--dim:#4d6083;--cobalt:#2141a4;--panel:#dbe4f3;--rim:#7990b5;--green:#006650}
+body{margin:0;color:var(--ink);font:14px Tahoma,Verdana,Arial,sans-serif;background-color:#0a1c43;background-image:radial-gradient(#9fbfff23 .8px,transparent 1px),linear-gradient(155deg,#173e74,#0c204c 55%,#111936);background-size:5px 5px,cover;min-height:100vh;padding:clamp(12px,3.8vh,44px) 16px}
+button{color:inherit;font:inherit;font-weight:bold;cursor:pointer;min-height:32px;touch-action:manipulation;border:1px solid #53688e;border-radius:3px;background:linear-gradient(#fff,#e3ebfa 60%,#c9d6ec);box-shadow:inset 1px 1px white,inset -1px -1px #98abca,0 1px 0 #fff8;padding:5px 10px}
+button:active:not(:disabled),button[aria-pressed=true]:not(.sound){transform:translateY(1px);box-shadow:inset 1px 2px #0e2b5855}
+button:focus-visible,summary:focus-visible{outline:3px solid #e46915;outline-offset:2px;z-index:3}
+button:disabled{cursor:default}
+@media(hover:hover){button:hover:not(:disabled){filter:brightness(1.055);border-color:#24397d}}
+svg{display:block}
+h1,h2,h3,p{margin:0}
+.mono,time,kbd,.tag,.meter,.clock,.brand,.logtime{font-family:"Lucida Console","Courier New",monospace;font-variant-numeric:tabular-nums}
+.window,footer{max-width:1100px;margin:auto}
+.window{padding:4px;background:var(--panel);border-radius:8px 8px 3px 3px;border:1px solid #071a42;box-shadow:inset 1px 1px white,inset -1px -1px #7588aa,0 18px 48px #020e2e88,0 0 0 1px #b4ceff60}
+.bar{display:flex;align-items:center;gap:6px;padding:5px 7px;background:linear-gradient(#5279d8,#2349ac 15%,#1d3d99 80%,#183483);border-radius:5px 5px 0 0;color:white}
+.bar strong{display:flex;align-items:center;gap:8px;flex:1;font-size:14px;letter-spacing:.1px;text-shadow:1px 1px #122861}
+.bar strong svg{width:24px;height:24px}
+.bar button{color:#1b3477;font-size:12px;padding:4px 10px;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:28px}
+.bar button svg{width:14px;height:14px}
+#sound.on #mute{display:none}
+.banner{height:clamp(128px,16vh,160px);position:relative;overflow:hidden;background:#0d1e4c;isolation:isolate;border:1px solid #0b245c}
+#bay{height:100%;width:100%;position:absolute;inset:0;z-index:-2}
+.banner:after{position:absolute;content:"";inset:0;background:linear-gradient(90deg,#08183ced,#0b215094 29%,transparent 55%);z-index:-1}
+.bannerText{padding:0 3%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;color:#eff8ff;text-shadow:1px 2px #09193e}
+.brand{font-size:12px;letter-spacing:1.55px;color:#97ecff;font-weight:bold}
+h1{font-size:clamp(26px,4.4vw,48px);font-weight:bold;letter-spacing:-.05em;line-height:1}
+h1 svg{width:clamp(245px,33vw,363px);height:auto;filter:drop-shadow(0 3px 0 #3455a0) drop-shadow(2px 3px 0 #09163c)}
+.bannerText p{font-size:13px;font-weight:bold}
+#rain{animation:sheets .51s linear infinite}
+#beam{animation:light 5s ease-in-out infinite;transform-origin:446px 28px}
+#ship{transition:transform 1.8s ease-in-out}
+#ship .bob{animation:bob 3s steps(3) infinite alternate}
+#flash{opacity:0;animation:flash 9.2s steps(1) infinite}
+@keyframes light{0%,100%{opacity:.38;transform:scaleX(.62)}50%{opacity:.99;transform:scaleX(1)}}
+@keyframes sheets{to{transform:translate(-5px,15px)}}
+@keyframes bob{to{transform:translateY(-1.3px)}}
+@keyframes flash{0%,79%,82%,85%{opacity:0}78%,83%{opacity:.16}}
+.storm #flash{animation-duration:3.4s}
+.storm #rain{animation-duration:.26s}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:9px;padding:9px}
+.panel{background:#f8fbff;border:1px solid var(--rim);box-shadow:0 1px white,inset 1px 1px #fff}
+.section{display:flex;align-items:center;justify-content:space-between;font-size:14px;padding:9px 12px;min-height:37px;background:linear-gradient(#f4f8ff,#d6e2f5);border-bottom:1px solid #8da3c6;box-shadow:inset 1px 1px white}
+.section small{font-weight:normal;color:var(--dim);font-size:12px}
+.section .icon{color:#4469aa;margin-right:5px}
+.queue{display:flex;flex-direction:column}
+.tablehead,.caller{display:grid;align-items:center;grid-template-columns:minmax(245px,1fr) 100px 72px 92px;gap:10px;padding:0 13px}
+.tablehead{min-height:26px;font-size:11px;color:#445885;font-weight:bold;background:#e8eef9;border-bottom:1px solid #bbc9df}
+.tablehead>*:not(:first-child){text-align:center}
+#list{display:grid;grid-template-rows:repeat(6,1fr);flex:1}
+.caller{background:#fbfdff;border-bottom:1px solid #ced9e9;min-height:65px;padding-top:7px;padding-bottom:7px;position:relative}
+.caller:nth-child(even){background:#f0f5fd}
+.caller:last-child{border:0}
+.caller.hooked{background:#def6f3;box-shadow:inset 4px 0 #088e80}
+.person{display:flex;align-items:center;gap:11px}
+.face{width:44px;flex:none;height:44px;border:1px solid #62789f;box-shadow:0 1px #fff;position:relative;background:#afc5e8}
+.face svg{width:100%;height:100%}
+.face kbd{position:absolute;bottom:-4px;left:-5px;color:#344a77;background:#f4f7ff;border:1px solid #8296b8;min-width:16px;text-align:center;padding:1px;border-radius:2px;font:bold 10px monospace}
+.name{font-size:15px;line-height:1.3}
+.name span{font-size:13px;color:#36548e;font-weight:normal}
+.name span:before{content:" / ";color:#8da4cb}
+.bio{font-size:12px;line-height:1.32;color:var(--dim);margin-top:3px}
+.meter{text-align:center;font-size:12px;font-weight:bold;color:#364f82}
+.blocks{display:flex;gap:3px;margin:0 auto 4px;width:86px}
+.blocks i{flex:1;height:11px;border:1px solid #9cadca;background:#e2eaf5;box-shadow:inset 0 1px 2px #718bb64f}
+.blocks .full{background:linear-gradient(#6f99fa,#4169c9);border-color:#314fab}
+.blocks .next{background:repeating-linear-gradient(120deg,#8fe1cf 0 3px,#cef7ee 3px 6px);border-color:#13957d}
+.blocks .gift{background:#ffd878;border-color:#c08320}
+.due{text-align:center;font-size:13px}
+.due time{font-weight:bold;font-size:14px}
+.due small{display:block;font-size:11px;color:#56688e;margin-top:3px}
+.urgent,.urgent small,.lost .bio,.lost .result{color:#aa3e25}
+.toggle{font-size:13px;min-height:35px;padding:4px 3px;display:flex;align-items:center;justify-content:center;gap:6px}
+.led{display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid #7487a7;background:#c4cfe4;box-shadow:inset 0 1px 1px #24396e40;vertical-align:1px}
+.toggle[aria-pressed=true]{color:white;background:#067564;border-color:#09594e}
+.toggle[aria-pressed=true] .led,.online .led{background:#94ffbd;border-color:#2bbc93;box-shadow:0 0 6px #38edaf88}
+.toggle.busy{color:#677b9c}
+.result{font-size:13px;text-align:center;font-weight:bold}
+.saved .bio,.saved .result,.saved .due,.saved .meter{color:#006750}
+.saved .full{background:#37b599;border-color:#09816c}
+.lost .face{filter:grayscale(.95)}
+.lost .name,.lost .name span{color:#697693}
+.side{display:flex;flex-direction:column;gap:9px;min-width:0}
+.deck{padding:10px;background:#edf3fd}
+.display{background:linear-gradient(#142752,#0b1c3e);color:#e6f4ff;border:2px inset #99afcc;padding:10px 12px}
+.clockbar,.line,.shift,.foot,.action,.dock{display:flex;align-items:center;justify-content:space-between}
+.clock{font-size:36px;font-weight:bold;letter-spacing:-1px;line-height:1.1;color:#e5f7ff;text-shadow:0 0 8px #5696d9a8}
+.tag{text-transform:uppercase;font-size:12px;letter-spacing:.5px;font-weight:bold}
+#phase{font:12px Tahoma,Verdana,sans-serif;color:#95c7ff;text-align:right}
+#phase b{font:bold 13px monospace;display:block;margin-bottom:3px;color:#fff}
+.timeline{display:flex;gap:3px;margin:9px 0 10px}
+.timeline i{height:6px;flex:1;background:#415a85}
+.timeline .rough{background:#a47848}
+.timeline .past{background:#64b2e8}
+.timeline .now{background:#8ff6d8;box-shadow:0 0 6px #8ff6d84a}
+.line{height:29px;font:12px "Courier New",monospace;font-weight:bold;gap:8px;color:#98b2dc;border-top:1px solid #354874}
+.line .led{background:#324769;border-color:#516a93}
+.line.online .led{background:#7affb5;border-color:#45cb9a}
+.line.online{color:#a1ffdc}
+.line b{flex:1;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line svg{width:50px;height:18px}
+.line.cut{color:#ffb58c}
+#forecast{font-size:12px;line-height:1.35;color:#465983;padding:9px 1px 0;min-height:41px}
+#forecast b{color:#945117}
+#forecast.good b{color:#006251}
+.action{margin-top:9px;gap:6px}
+.advance{width:100%;min-height:43px;background:linear-gradient(#fff0a1,#ffcf50 58%,#ffb235);border-color:#9c680c;box-shadow:inset 1px 1px #fff9db,inset -1px -1px #dc9221,0 2px #6c461e3d;color:#482f0f;font-size:15px}
+.advance span{margin-left:7px;font-size:12px}
+.logs{flex:1;display:flex;flex-direction:column;min-height:148px}
+#log{padding:0 11px;height:120px;flex:1 1 0;min-height:110px;overflow:auto;scrollbar-color:#97abce #e4ecfa;scrollbar-width:thin}
+.entry{font-size:12px;color:#32466c;line-height:1.4;padding:8px 0;border-bottom:1px dotted #b6c4df}
+.logtime{font-weight:bold;color:#4668a9;margin-right:5px}
+.entry.ok{color:#00634f}
+.entry.warn{color:#a03e1e}
+.foot{gap:10px;border:1px solid #aebdd6;background:#e6edf9;padding:5px 9px;margin:0 9px 6px;box-shadow:inset 1px 1px #a0b0cb,1px 1px #fff;color:#40567f;font-size:12px;min-height:27px}
+#status{flex:1}
+#status.warn{color:#9e371c;font-weight:bold}
+#totals{white-space:nowrap;font-weight:bold}
+footer{color:#b3caee;font-size:12px;display:flex;justify-content:center;gap:24px;padding-top:16px}
+footer kbd{border:1px solid #7691bd;border-radius:3px;padding:2px 5px;background:#1f3b69;color:#fff}
+.dock{display:none}
+dialog{background:var(--panel);max-width:min(460px,calc(100% - 24px));padding:4px;border:1px solid #1a326c;box-shadow:1px 1px white inset,0 20px 60px #03143066;color:var(--ink);border-radius:7px}
+dialog::backdrop{background:#051231aa}
+dialog .bar{padding:8px 12px}
+.copy{padding:16px 16px 12px;background:#f7faff;line-height:1.48}
+.copy h2{color:#1e419c;font-size:23px;margin-bottom:10px;line-height:1.15}
+.copy p+p{margin-top:10px}
+.copy ul{padding:0 0 0 19px;margin:9px 0}
+.copy li{margin:5px 0}
+.dialogActions{display:flex;gap:8px;justify-content:flex-end;padding:10px 6px 6px}
+.dialogActions button{min-width:94px}
+.dialogActions .advance{width:auto;min-height:36px;font-size:14px}
+.report{margin-top:12px}
+.report div{padding:6px 0;display:flex;gap:8px;border-top:1px solid #d5deeb;font-size:13px}
+.report b{min-width:60px;color:#006750}
+.report .bad b{color:#a03e1e}
+.sr{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+@media(max-width:1040px){
+.main{grid-template-columns:minmax(0,1fr) 266px}
+.tablehead,.caller{grid-template-columns:minmax(216px,1fr) 75px 56px 83px;gap:7px;padding-left:10px;padding-right:10px}
+.blocks{width:70px}
+.person{gap:8px}
+.name span{font-size:12px}
+}
+@media(max-width:865px){
+body{padding:8px 8px 80px}
+.main{display:flex;flex-direction:column;gap:7px;padding:7px}
+.queue{order:1}
+.side{display:contents}
+.deck{order:0;padding:5px}
+.display{padding:6px 10px;display:grid;grid-template-columns:1fr 1fr;gap:1px 15px}
+.clockbar{grid-column:1;grid-row:1}
+.clock{font-size:28px}
+.timeline{grid-row:2;grid-column:1;align-self:center;margin:3px 0}
+.line{grid-column:2;height:24px;border:0}
+#lines{grid-column:2;grid-row:1/3}
+#forecast{min-height:auto;padding:5px 3px 0}
+.logs{order:2}
+#log{flex:auto;height:127px}
+.action,footer{display:none}
+.dock{display:flex;gap:9px;position:fixed;bottom:0;left:0;right:0;background:#dce7fa;padding:9px 14px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -3px 10px #0b234533;border-top:1px solid #7e94bb;z-index:10}
+.dock button{width:auto;flex-shrink:0;font-size:14px}
+#mobileState{font-size:12px;font-weight:bold;line-height:1.4}
+#mobileState small{display:block;color:#54678c;font-size:11px;font-weight:normal}
+.banner{height:118px}
+.caller,.tablehead{grid-template-columns:minmax(200px,1fr) 80px 68px 90px}
+.toggle{min-height:42px}
+}
+@media(max-width:600px){
+body{padding:0 0 82px;background:#111f44}
+.window{border-radius:0;padding:3px}
+.bar{gap:4px;padding:4px}
+.bar strong{font-size:13px;gap:4px}
+.bar strong span,.bar button .optional,.tablehead,.line svg,.foot #status{display:none}
+.bar button{font-size:12px;min-height:32px;padding:4px 8px}
+.banner{height:112px}
+#bay{width:146%;left:-46%}
+.banner:after{background:linear-gradient(90deg,#071d47cc,transparent 78%)}
+.bannerText{gap:9px}
+.bannerText p{max-width:57%;font-size:11px;line-height:1.4}
+.brand{font-size:10px;letter-spacing:.6px}
+h1 svg{width:min(59vw,278px)}
+.main{padding:5px 2px}
+.section{padding:7px 9px;min-height:32px;font-size:13px}
+.section small{font-size:11px}
+.caller{grid-template-columns:minmax(0,1fr) 55px 69px;grid-template-rows:auto auto;gap:3px 6px;padding:8px 6px 8px 8px;min-height:76px}
+.person{grid-row:1/3;gap:7px}
+.name{font-size:14px}
+.name span{font-size:11px;display:block;font-weight:bold}
+.name span:before{content:""}
+.bio{font-size:11px;line-height:1.25}
+.face{width:36px;height:36px}
+.face kbd{display:none}
+.meter{align-self:end;font-size:11px}
+.blocks{width:50px;gap:2px;margin-bottom:2px}
+.blocks i{height:8px}
+.due{grid-column:2;align-self:start}
+.due time{font-size:12px}
+.due small{display:none}
+.toggle,.result{grid-column:3;grid-row:1/3;font-size:12px}
+.toggle .led{display:none}
+.display{gap:0 10px;padding:4px 7px}
+.line{font-size:11px;gap:4px;height:23px}
+.clock{font-size:24px}
+#phase,#phase b{font-size:11px}
+#forecast{font-size:11px}
+.foot{margin:0 2px 4px;justify-content:center}
+}
+@media(max-width:370px){.face{width:29px;height:29px}.caller{grid-template-columns:1fr 48px 61px;gap:3px 4px}.blocks{width:45px}.bar strong svg,.line .led{display:none}.dock{padding-left:7px;padding-right:7px}.dock button{font-size:12px}.brand{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="window">
+<header class="bar">
+<strong><svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path fill="#102968" d="M1 3h19v14h-7v2h5v3H3v-3h4v-2H1z"/><path fill="#effaff" d="M0 2h19v14h-7v2h4v2H3v-2h4v-2H0z"/><path fill="#81b7e5" d="M2 4h15v10H2z"/><path fill="#183d7d" d="M3 5h13v8H3z"/><path fill="#6fffd4" d="M4 10h3V8h2V6h2v4h4v1h-5V9H9v2H4z"/><path fill="#ffd864" d="M14 16h3v-3h3v-3h3v11h-9z"/></svg>BayLink <span>Dial-up Manager 4.0</span></strong>
+<button id="sound" class="sound" aria-label="Enable sound" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 6h3l4-4v12l-4-4H1z"/><path d="M10 5q3 3 0 6m2-8q5 5 0 10" stroke="currentColor" stroke-width="1.5" fill="none"/><path id="mute" d="M2 1l12 14" stroke="#cf373c" stroke-width="2"/></svg><span class="optional" id="soundLabel">Sound off</span></button>
+<button id="help"><b>?</b> Help</button><button id="restart">Restart</button>
+</header>
+<section class="banner" aria-label="Breakwater Bay at night">
+<svg id="bay" viewBox="0 0 540 82" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#101c4b"/><stop offset=".58" stop-color="#414f99"/><stop offset="1" stop-color="#ca81a1"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#345e98"/><stop offset="1" stop-color="#0d294f"/></linearGradient>
+<linearGradient id="ray"><stop stop-color="#ffebae" stop-opacity="0"/><stop offset="1" stop-color="#fff3a2" stop-opacity=".85"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#aee1ff" stop-opacity=".42"/><stop offset="1" stop-color="#9adfff" stop-opacity="0"/></radialGradient>
+<pattern id="rainTile" width="40" height="45" patternUnits="userSpaceOnUse"><path d="M4 1l-1 3m16 6-1 3m21 4-2 6M25 29l-1 3m-14-6-2 6m25 7-1 3" stroke="#c5eaff" stroke-width=".6"/></pattern>
+<g id="cottage"><path fill="#0b1e45" d="M0 2h2V0h2v-2h7v2h2v2h2v8H0z"/><path fill="#546897" d="M1 3h12v6H1z"/><path fill="#263563" d="M7 3h6v6H7z"/><path fill="#ffce75" d="M2 4h2v2H2zm7 0h3v2H9z"/><path fill="#192d58" d="M5 5h2v4H5z"/><path fill="#9082ad" d="M1 1h2v-2h8v1H4v2H1z"/></g>
+<g id="pine"><path fill="#0b1c3f" d="M0-15h1v3h1v3h1v2H2v1h2v2H3v1h2v2H1v3h-2v-3h-4v-2h2v-1h-1v-2h2v-1h-1v-2h1v-3h2z"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h540v60H0z"/>
+<g id="stars"></g>
+<circle fill="url(#glow)" cx="356" cy="21" r="37"/>
+<path fill="#d0eeff" d="M351 11h10v2h3v3h2v10h-2v3h-3v2h-10v-2h-3v-3h-2V16h2v-3h3z"/>
+<path fill="#9ccbe7" d="M349 22h3v3h3v2h-5zM357 13h3v2h-3zM360 17h4v3h-4z"/>
+<path fill="#243669" d="M0 15h65V9h50V5h42v5h24v4h25v3h19v-4h18V8h25v3h11v5h14v4h21v4h-79v4h-46v-3H0zM366 0h174v22h-27v-3h-18v-4h-22v2h-24v-5h-36v-2h-23V7h-24z"/>
+<path fill="#596baf" opacity=".8" d="M174 31h29v-3h18v2h17v3h32v3h-55v-2h-41zM310 26h23v-3h15v3h14v2h18v3h-71zM454 29h14v-3h12v-3h15v5h30v3h-71z"/>
+<path fill="#a397cc" d="M249 40h45v-2h23v2h15v2h-83zM377 36h27v-2h9v2h12v2h-48z"/>
+<path fill="#2b3969" d="M0 48h154v-6h36v-3h22v4h15v3h39v-2h13v-3h15v4h14v3h12v3h25v-3h17v3h15v-4h18v-3h17v-6h17v7h20v7h91v8H0z"/>
+<g id="skyline"></g>
+<path fill="url(#water)" d="M0 55h540v27H0z"/>
+<g id="waves"></g>
+<g id="ship"><g class="bob"><path fill="#101d46" d="M301 61h5v-6h14v2h5v3h6l-4 5h-22z"/><path fill="#d9e8ef" d="M307 56h12v2h4v2h-16z"/><path fill="#f3a761" d="M307 57h2v2h-2zm4 0h2v2h-2zm4 0h2v2h-2z"/><path fill="#dd6359" d="M303 61h26v2h-24zM317 50h6v2h-6z"/><path fill="#12224c" d="M316 49h1v7h-1zm-7 3h3v4h-3z"/><path fill="#9cdaf6" d="M301 65h12v1h-12zm20 0h8v1h-8z"/></g></g>
+<path fill="#17284b" d="M0 55h195v-5h18v-3h12v4h10v3h21v3h17v3h10v4h12v2H0z"/>
+<use href="#cottage" x="211" y="46"/><use href="#cottage" x="228" y="48"/><use href="#cottage" x="246" y="51"/>
+<path fill="#0c1e44" d="M0 60h221v-3h21v5h24v3h15v4h11v6h23v7H0zM376 82v-5h10v-4h12v-4h12v-6h9v-6h15v-3h27v-2h20v-4h23v-2h36v36z"/>
+<path fill="#34497b" d="M382 77h14v-4h7v-4h10v-6h7v-5h15v-3h13v3h-10v3h-13v5h-9v5h-8v4h-10v3h-16zM453 59h18v-4h17v-3h31v3h-16v3h-20v3h-30z"/>
+<path fill="#081936" d="M395 82v-3h10v-3h16v-4h8v-4h9v-4h15v2h31v-4h35v-4h21v24z"/>
+<use href="#pine" x="494" y="50"/><use href="#pine" x="507" y="47"/><use href="#pine" x="500" y="45"/><use href="#pine" x="521" y="49"/><use href="#pine" x="531" y="42"/>
+<use href="#cottage" x="461" y="46"/><use href="#cottage" x="477" y="44"/>
+<g id="townLights" fill="#ffe59a" opacity="0"><path d="M467 51h2v4h-2zm8-1h2v2h-2zm6-1h2v2h-2zm-247 4h2v4h-2zm18 3h2v4h-2z"/></g>
+<path fill="url(#ray)" id="beam" d="M446 26L274 5v38l172-14z"/>
+<g id="tower"><path fill="#122345" d="M435 57v-3h2v-9h1v-9h1v-5h-3v-2h3v-7h-2v-2h3v-2h3v-2h2v-5h2v5h2v2h3v2h3v2h-2v7h3v2h-3v5h1v9h1v9h2v3z"/>
+<path fill="#e1e9e9" d="M441 31h10v7h1v9h1v8h-14v-8h1v-9h1z"/>
+<path fill="#98a5c7" d="M448 31h3v7h1v9h1v8h-4v-9h-1z"/>
+<path fill="#dc5855" d="M441 32h10v6h-10zm-1 12h12v6h-12zm1-24h3v-2h4v2h3v1h-10z"/>
+<path fill="#943b52" d="M448 32h3v6h-3zm1 12h3v6h-3z"/>
+<path fill="#1a3055" d="M444 51h3v4h-3zm1-11h2v3h-2z"/>
+<path fill="#ffae4e" d="M441 23h10v6h-10z"/><path fill="#fffbad" d="M441 23h6v6h-6z"/><path fill="#fffef0" d="M442 24h3v4h-3z"/><path fill="#a35748" d="M448 23h1v6h-1z"/><path fill="#ff7971" d="M445 11h2v2h-2z"/></g>
+<g fill="#071833"><path d="M477 82V73h4v-3h6v-4h6v-3h9v-4h11v-4h27v27z"/><path d="M514 64V22h2v42zm-5-38h12v2h-12zm-2 4h16v2h-16zM262 76V39h2v37zm-4-34h10v2h-10z"/></g>
+<path stroke="#091b39" fill="none" d="M515 28q-26 18-51 9m51-5q23 10 38 1M263 43q-22 12-55-1"/>
+<path fill="#ffb258" id="relay" d="M514 21h2v2h-2zM262 38h2v2h-2z"/>
+<path id="rain" fill="url(#rainTile)" opacity=".42" d="M-10-25h575v110H-10z"/>
+<path id="flash" fill="#e6f5ff" d="M0 0h540v82H0z"/>
+</svg>
+<div class="bannerText">
+<div class="brand">BREAKWATER BAY · 15 OCT 2004</div>
+<h1 id="gameName">One Line Left</h1>
+<p>Keep six neighbors online before midnight.</p>
+</div>
+</section>
+<div class="main">
+<section class="queue panel">
+<h2 class="section"><span><span class="icon" aria-hidden="true">▤</span> Call queue</span><small>1 line sends 1 block per turn</small></h2>
+<div class="tablehead" aria-hidden="true"><span>Caller / Transfer</span><span>Blocks</span><span>Due by</span><span>Line</span></div>
+<div id="list"></div>
+</section>
+<aside class="side">
+<section class="deck panel" aria-label="Switchboard">
+<div class="display">
+<div class="clockbar"><time id="clock" class="clock">22:00</time><div id="phase"></div></div>
+<div id="timeline" class="timeline" aria-hidden="true"></div>
+<div id="lines"></div>
+</div>
+<div id="forecast"></div>
+<div class="action"><button class="advance" id="send">Advance 15 min <span>▶</span></button></div>
+</section>
+<section class="logs panel"><h2 class="section">Exchange log <small id="logCount"></small></h2><div id="log" role="log" aria-live="polite" tabindex="0"></div></section>
+</aside>
+</div>
+<div class="foot"><span id="status" role="status"></span><span id="totals"></span></div>
+<div class="dock"><div id="mobileState"></div><button id="mobileSend" class="advance">Advance 15 min ▶</button></div>
+</main>
+<footer><span><kbd>1</kbd> – <kbd>6</kbd> Toggle lines</span><span><kbd>Space</kbd> Advance</span><span><kbd>?</kbd> Help</span></footer>
+<dialog id="modal" aria-labelledby="modalName">
+<div class="bar"><strong id="modalName"></strong></div><div class="copy" id="copy"></div>
+<div class="dialogActions"><button id="cancel">Cancel</button><button id="confirm" class="advance">OK</button></div>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function rect(x,y,w,h,c){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>'}
+let seed=2004;
+function rand(n){seed=(seed*16807)%2147483647;return seed%n}
+function coast(){
+ let stars='',town='',waves='';
+ for(let i=0;i<78;i++)stars+=rect(125+rand(414),rand(35),1,1,['#bad5ff','#6174ad','#7ca4dc'][rand(3)]);
+ for(let x=175;x<439;){
+  let w=3+rand(8),h=2+rand(6);
+  town+=rect(x,55-h,w,h,'#192e55');
+  for(let j=1;j<w;j+=3)if(rand(4))town+=rect(x+j,56-h,1,1,rand(3)?'#f2b977':'#80bef9');
+  x+=w+rand(3)
+ }
+ for(let i=0;i<180;i++){
+  let x=224+rand(215),y=55+rand(27);
+  waves+=rect(x,y,1+rand(8),1,Math.abs(x-355)<3+rand(12)?'#8bbfdd':['#426ea0','#193e6d','#5684b4','#254874'][rand(4)])
+ }
+ $('stars').innerHTML=stars;$('skyline').innerHTML=town;$('waves').innerHTML=waves;
+ const font={O:[14,17,17,17,17,17,14],n:[0,0,30,17,17,17,17],e:[0,0,14,17,31,16,15],L:[16,16,16,16,16,16,31],i:[2,0,2,2,2,2,2],f:[3,4,15,4,4,4,4],t:[0,8,30,8,8,8,7]};
+ let pixels='',x=0;
+ for(let ch of 'One Line Left'){
+  if(ch===' '){x+=3;continue}
+  font[ch].forEach((bits,y)=>{for(let k=0;k<5;k++)if(bits&(16>>k))pixels+=rect(x+k-(ch==='i'?3:0),y,1,1,'#f4fcff')});
+  x+=ch==='i'?2:6
+ }
+ $('gameName').innerHTML='<span class="sr">One Line Left</span><svg aria-hidden="true" shape-rendering="crispEdges" viewBox="0 0 '+(x-1)+' 7">'+pixels+'</svg>'
+}
+coast();
+const people=[
+ {name:'Mo',file:'Relay patch',need:2,by:3,info:'Keeps line 2 up through the storm.',win:'Both lines are stormproof.',lose:'Line 2 goes down for three turns.',quote:'“That tin roof was a terrible ladder.”',colors:['#89bed0','#bc7751','#593949','#ffb844']},
+ {name:'Gus',file:'Radar GIF',need:2,by:4,info:'Gives June 1 free chart block.',win:'The weather map is live.',lose:'His rooftop radar spins in vain.',quote:'“A spiral! I knew it was a spiral.”',colors:['#aea7d9','#f4bd86','#ecedf5','#4a85bd']},
+ {name:'Dot',file:'Pirate radio',need:3,by:6,info:'Sends 1 free block each to Finn and Pearl.',win:'The midnight show is on air.',lose:'Dead air on 91.3 FM.',quote:'“Two files tucked in my radio stream!”',colors:['#ffc3a0','#8c513e','#312546','#e46089']},
+ {name:'June',file:'Ferry chart',need:4,by:7,info:'Guides the last ferry into the bay.',win:'The ferry docks under the light.',lose:'The ferry shelters offshore until dawn.',quote:'“Put the kettle on. We’re home.”',colors:['#91d3cc','#ffbc82','#914a38','#245385']},
+ {name:'Finn',file:'Arcade score',need:4,by:8,info:'Gets the pier arcade into the world finals.',win:'The pier qualifies for the finals.',lose:'His high score stays local.',quote:'“The whole world can see F1N!”',colors:['#a4bcee','#df925c','#452d3b','#51c9aa']},
+ {name:'Pearl',file:'Pier archive',need:4,by:8,info:'Backs up the last photos of the old pier.',win:'Every pier photo is safe.',lose:'The basement floods before backup.',quote:'“Even the one of the diving pony!”',colors:['#edacbc','#f2bb90','#e8e1de','#95579f']}
+];
+function portrait(i){
+ let [bg,skin,hair,coat]=people[i].colors,ink='#232343',s='';
+ function box(x,y,w,h,c){s+=rect(x,y,w,h,c)}
+ box(0,0,20,20,bg);box(0,16,20,4,'#556992');box(2,17,16,3,ink);box(4,16,12,4,coat);
+ box(8,14,4,3,skin);box(6,2,8,13,ink);box(4,4,12,9,ink);box(5,3,10,10,hair);
+ box(3,9,14,3,skin);box(5,7,10,6,skin);box(6,12,8,2,skin);box(7,14,6,1,skin);
+ box(5,6,10,2,hair);box(7,7,7,1,skin);box(7,9,1,2,ink);box(12,9,1,2,ink);box(9,13,3,1,'#8e443e');
+ box(6,11,2,1,'#de816c');box(13,11,2,1,'#de816c');
+ if(i===0){box(5,2,10,4,coat);box(4,4,12,3,coat);box(3,6,14,1,'#a74e30');box(7,2,2,4,'#ffe882');box(9,4,3,2,'#fffcd9');box(5,15,2,5,'#fff190');box(13,15,2,5,'#fff190')}
+ if(i===1){box(4,3,3,4,hair);box(13,3,3,4,hair);box(7,3,6,4,skin);box(6,12,8,3,hair);box(8,15,4,1,hair);box(9,13,2,1,ink);box(7,17,6,2,'#fbd463')}
+ if(i===2){box(3,3,3,5,hair);box(6,1,8,4,hair);box(14,3,3,5,hair);box(4,6,3,8,hair);box(13,5,3,3,hair);box(2,8,3,5,coat);box(15,8,3,5,coat);box(5,2,10,1,coat);box(6,5,5,1,'#9b69a5');box(9,13,3,1,'#ffb299')}
+ if(i===3){box(4,3,12,3,'#fcf5e4');box(6,2,8,2,'#fcf5e4');box(5,6,11,2,coat);box(9,4,2,2,'#eaa948');box(5,11,1,5,hair);box(14,11,1,5,hair);box(5,17,10,1,'#fff')}
+ if(i===4){box(3,4,13,2,coat);box(6,2,8,3,coat);box(3,6,6,1,ink);box(12,5,7,2,'#22716f');box(9,3,2,2,'#f9ea80');box(9,13,4,1,'#fff');box(7,17,6,3,'#244664')}
+ if(i===5){box(7,0,6,3,hair);box(4,4,12,3,hair);box(4,6,2,4,hair);box(14,6,2,4,hair);box(3,12,2,2,'#fff7c0');box(15,12,2,2,'#fff7c0');box(7,17,6,1,'#fefadf');box(9,18,2,1,'#fefadf')}
+ if(i===1||i===5){box(5,8,10,1,ink);for(let x of [5,11]){box(x,9,4,3,ink);box(x+1,9,2,2,'#c7e9f4');box(x+2,9,1,2,ink)}}
+ return '<svg viewBox="0 0 20 20" aria-hidden="true" shape-rendering="crispEdges">'+s+'</svg>'
+}
+let turn,data,picked,finished,entryCount,muted=true,audio;
+const stamp=t=>t===8?'00:00':(22+Math.floor(t/4))+':'+['00','15','30','45'][t%4];
+const rough=()=>turn>=3&&turn<6;
+const capacity=()=>rough()&&data[0].state!=='saved'?1:2;
+const free=()=>capacity()-picked.length;
+const saved=()=>data.filter(d=>d.state==='saved').length;
+function tone(freq,duration=.09,delay=0){
+ if(muted||!audio)return;
+ const t=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();
+ o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.044,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+duration+.01)
+}
+$('sound').onclick=()=>{
+ try{
+  if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+  audio.resume();muted=!muted;
+  $('sound').setAttribute('aria-pressed',String(!muted));$('sound').setAttribute('aria-label',muted?'Enable sound':'Mute sound');
+  $('soundLabel').textContent=muted?'Sound off':'Sound on';$('sound').classList.toggle('on',!muted);tone(880)
+ }catch(e){note('Sound is unavailable in this browser.',true)}
+};
+function log(message,style=''){
+ const e=document.createElement('div');e.className='entry '+style;
+ const t=document.createElement('span');t.className='logtime';t.textContent=stamp(turn);
+ e.append(t,document.createTextNode(message));$('log').prepend(e);$('log').scrollTop=0;
+ $('logCount').textContent=++entryCount+' events'
+}
+function note(message,warning=false){
+ $('status').textContent=message;$('status').className=warning?'warn':'';
+ $('mobileState').innerHTML='<span>'+stamp(turn)+' · '+(finished?saved()+'/6 sent':free()+' of '+capacity()+' free')+'</span><small></small>';
+ $('mobileState').lastChild.textContent=warning?message:(finished?'Shift ended':(picked.map(i=>people[i].name).join(' + ')||'Choose callers'));
+}
+function begin(){
+ turn=0;entryCount=0;data=people.map(()=>({n:0,state:'',at:0}));picked=[];finished=false;$('log').replaceChildren();
+ $('list').innerHTML=people.map((p,i)=>'<div id="row'+i+'" class="caller"><div class="person"><div class="face">'+portrait(i)+'<kbd>'+(i+1)+'</kbd></div><div><h3 class="name">'+p.name+'<span>'+p.file+'</span></h3><div class="bio"></div></div></div><div class="meter"></div><div class="due"></div><button class="toggle" aria-keyshortcuts="'+(i+1)+'"></button></div>').join('');
+ people.forEach((p,i)=>{$('row'+i).querySelector('button').onclick=()=>toggle(i)});
+ log('Night shift started. Six callers, eight turns. Make every block count.');
+ log('Mo needs two turns to patch the relay before 22:45.','warn');
+ render();
+}
+function toggle(i){
+ if(finished||data[i].state)return;
+ if(picked.includes(i)){picked=picked.filter(k=>k!==i);tone(392)}
+ else if(free()>0){picked.push(i);tone(650+i*32);tone(960,.09,.062)}
+ else{note('Disconnect a caller first.',true);tone(175);return}
+ render()
+}
+function incoming(i){
+ if(data[i].state)return 0;
+ let n=0;
+ for(const j of picked)if(data[j].n+1===people[j].need&&((j===1&&i===3)||(j===2&&(i===4||i===5))))n++;
+ return n
+}
+function render(){
+ let waste=false;
+ people.forEach((p,i)=>{
+  const d=data[i],r=$('row'+i),on=picked.includes(i),bonus=incoming(i),left=p.by-turn;
+  const btn=r.querySelector('button'),done=d.state==='saved';
+  r.className='caller '+(on?'hooked':d.state);
+  r.querySelector('.bio').textContent=d.state?(done?p.win:p.lose):p.info;
+  let blocks='';
+  for(let j=0;j<p.need;j++)blocks+='<i class="'+(j<d.n?'full':j<d.n+bonus?'gift':j<d.n+bonus+Number(on)?'next':'')+'"></i>';
+  if(on&&bonus+d.n>=p.need)waste=true;
+  r.querySelector('.meter').innerHTML='<div class="blocks">'+blocks+'</div>'+d.n+'/'+p.need+(bonus?' +1':'');
+  const due=r.querySelector('.due');due.className='due '+(!d.state&&left<=p.need-d.n?'urgent':'');
+  due.innerHTML='<span class="sr">'+(done?'Sent at ':'Due by ')+'</span><time>'+stamp(done?d.at:p.by)+'</time><small>'+(d.state?(done?'Sent':'Expired'):left===1?'Last turn':left+' turns')+'</small>';
+  btn.className=d.state?'result':'toggle'+(!free()&&!on?' busy':'');
+  btn.disabled=!!d.state;btn.setAttribute('aria-label',p.name+' · '+(done?'sent':d.state?'missed':on?'Disconnect':'Connect'));
+  btn.setAttribute('aria-pressed',String(on));
+  btn.innerHTML=d.state?(done?'✓ Sent':'× Missed'):'<i class="led"></i>'+(on?'On line':'Connect');
+  if(d.state)btn.style.cssText='border:0;background:none;box-shadow:none;padding:0';else btn.style.cssText='';
+ });
+ $('clock').textContent=stamp(turn);
+ $('phase').innerHTML='<b>'+(finished?'Off duty':'Turn '+(turn+1)+' / 8')+'</b>'+(finished?'Midnight':rough()?'Squall':turn>=6?'Clearing':'High tide');
+ $('timeline').innerHTML=Array.from({length:8},(_,i)=>'<i class="'+(i<turn?'past':i===turn?'now':i>=3&&i<6?'rough':'')+'"></i>').join('');
+ $('lines').innerHTML=[0,1].map(k=>{
+  const id=picked[k],on=id!==undefined,cut=k>=capacity();
+  return '<div class="line '+(cut?'cut':on?'online':'')+'"><i class="led"></i>L'+(k+1)+'<svg viewBox="0 0 50 18" aria-hidden="true"><path stroke="currentColor" fill="none" stroke-width="1.5" d="'+(on?'M0 10h6l3-6 4 11 4-9 4 4h6l4-8 4 14 4-10 3 4h8':'M0 10h50')+'"/></svg><b>'+(finished?'OFF':cut?'OFFLINE':on?people[id].name:'FREE')+'</b></div>'
+ }).join('');
+ const fixed=data[0].state==='saved';
+ $('forecast').className=fixed?'good':'';
+ $('forecast').innerHTML=finished?'<b>Shift over.</b> See the midnight report.':turn>=6?'<b>Skies clearing.</b> Both lines are available until midnight.':fixed?'<b>Relay patched.</b> Both lines will stay up through the 22:45–23:30 squall.':rough()?'<b>One line left!</b> Line 2 is down until 23:30.':'<b>Squall at 22:45.</b> Finish Mo’s patch or lose line 2 for three turns.';
+ $('totals').textContent=saved()+' of 6 sent';
+ for(const id of ['send','mobileSend'])$(id).innerHTML=finished?'View report <span>▶</span>':'Advance 15 min <span>▶</span>';
+ $('bay').classList.toggle('storm',rough());$('rain').setAttribute('opacity',finished?'0':rough()?'.95':turn>=6?'.14':'.4');
+ $('relay').setAttribute('fill',fixed?'#64ffbf':rough()?'#25395e':'#ffb258');
+ $('ship').setAttribute('transform',data[3].state==='saved'?'translate(64 4)':data[3].state==='lost'?'translate(-64 0)':'translate(0 0)');
+ $('townLights').setAttribute('opacity',saved()/6);
+ note(waste?'A free block overlaps a line.':finished?'Night shift complete.':free()===0?'All lines assigned. Advance to send, or click On line to disconnect.':'Connect up to '+capacity()+' callers, then advance. Connected calls stay on the line.',waste)
+}
+function modal(title,content,yes,fn,no){
+ $('modalName').textContent=title;$('copy').innerHTML=content;
+ $('cancel').hidden=!no;$('cancel').textContent=no||'Cancel';$('confirm').textContent=yes;
+ $('confirm').onclick=()=>{$('modal').close();if(fn)fn()};
+ $('cancel').onclick=()=>$('modal').close();
+ $('modal').showModal();(no?$('cancel'):$('confirm')).focus()
+}
+function advance(){
+ if(finished){report();return}
+ const idle=Math.min(capacity(),data.filter(d=>!d.state).length)-picked.length;
+ const overlap=picked.some(i=>data[i].n+incoming(i)>=people[i].need);
+ if(idle>0||overlap){
+  modal('BayLink · Check lines','<h2>'+(overlap?'Duplicate block':'Unused capacity')+'</h2><p>'+(overlap?'A helper is sending the last block for a connected caller. You can move that line to someone else.':'You have '+idle+' free line'+(idle===1?'':'s')+' and callers waiting.')+'</p><p>Advance to '+stamp(turn+1)+' anyway?</p>','Advance',commit,'Go back');
+ }else commit()
+}
+function commit(){
+ turn++;
+ const sent=picked.map(i=>people[i].name);
+ picked.forEach(i=>data[i].n++);
+ log(sent.length?'One block sent to '+sent.join(' and ')+'.':'Both hands off the board.');
+ let hits=0,misses=0;
+ people.forEach((p,i)=>{
+  let d=data[i];
+  if(d.state||d.n<p.need)return;
+  d.state='saved';d.at=turn;hits++;
+  log(p.name+' '+p.quote,'ok');
+  for(const k of i===1?[3]:i===2?[4,5]:[]){
+   if(!data[k].state&&data[k].n<people[k].need){
+    data[k].n++;log(p.name+' relayed a free block to '+people[k].name+'.','ok')
+   }
+  }
+ });
+ people.forEach((p,i)=>{
+  if(!data[i].state&&turn>=p.by){
+   data[i].state='lost';misses++;log(p.name+' missed the deadline. '+p.lose,'warn')
+  }
+ });
+ if(turn===3)log(data[0].state==='saved'?'Squall hits. Mo’s relay holds!':'The squall takes out line 2.',data[0].state==='saved'?'ok':'warn');
+ if(turn===6)log('The squall passes. Two lines available.');
+ picked=picked.filter(i=>!data[i].state).slice(0,capacity());
+ finished=turn===8;
+ if(hits){tone(659);tone(830,.11,.095);tone(988,.16,.19)}else if(misses)tone(196,.22);else tone(520);
+ render();
+ if(finished)report();
+ else if(misses)note(misses+' missed. Check the queue.',true);
+ else if(hits)note(hits+' transfer'+(hits===1?'':'s')+' complete. Check free lines.')
+}
+function report(){
+ const n=saved(),home=data[3].state==='saved',history=data[5].state==='saved';
+ const ending=n===6?['Every window lit','The ferry horn sounds at midnight. Dot plays a dedication to the night operator, and six windows blink back across the bay.']:home&&history?['Safe harbor','The ferry ties up beside the old pier. Tomorrow its passengers can see Pearl’s photos of the same crossing, fifty years ago.']:home?['A light in the fog','The ferry slips into port with a minute to spare. The passengers bring hot tea to the exchange.']:n>=3?['Signals across the dark','The ferry waits out at sea. From the deck, the crew can see the town’s lights come back one by one.']:['The long silence','The wind drops. Only the sound of the dial tone keeps you company until the morning shift.'];
+ const list=people.map((p,i)=>'<div class="'+(data[i].state==='saved'?'':'bad')+'"><b>'+p.name+'</b><span>'+(data[i].state==='saved'?p.win:p.lose)+'</span></div>').join('');
+ modal('Midnight report · '+n+' of 6 sent','<h2>'+ending[0]+'</h2><p>'+ending[1]+'</p><div class="report">'+list+'</div>','Play again',begin,'View board')
+}
+function help(){
+ modal('BayLink · Operator handbook','<h2>Eight turns until midnight</h2><p>Run the town’s two dial-up lines. Try to complete all six transfers before their deadlines.</p><ul><li>Connect one caller per line. Each 15-minute turn sends one block to each connected caller.</li><li>Calls stay connected. Click <b>On line</b> to switch freely between turns. Partial files keep their progress.</li><li>Finishing exactly at the deadline counts. Red times mean a caller has no spare turns without help.</li><li>Mo protects line 2 from the storm. Gus and Dot send bonus blocks as soon as they finish. Gold blocks preview bonuses, striped blocks preview your lines.</li></ul><p><b>Keys</b> &nbsp; 1–6 toggle callers. Space advances. Press ? for help or Esc to close.</p>','Got it')
+}
+$('help').onclick=help;
+$('restart').onclick=()=>modal('BayLink · Restart','<h2>Start over at 22:00?</h2><p>This will clear the current shift and its exchange log.</p>','Restart',begin,'Keep playing');
+$('send').onclick=$('mobileSend').onclick=advance;
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||$('modal').open||e.repeat)return;
+ if(e.key==='?'){e.preventDefault();help()}
+ else if(/^[1-6]$/.test(e.key)){e.preventDefault();toggle(+e.key-1)}
+ else if(e.code==='Space'){e.preventDefault();advance()}
+});
+begin();
+</script>
+</body>
+</html>

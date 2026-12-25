@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b151e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; media-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Inspect physical clues and a hangar ledger to identify an impossible departure.">
+<title>The Hangar Ledger · BLACK BOX</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230e1d29' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23ff9b50' d='M3 15 29 4 17 28l-3-10z'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--ink:#09121b;--panel:#111f2a;--line:#35414a;--paper:#f9edd7;--faint:#a5b4be;--brass:#ff9e59;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{margin:0;background:#071119;color:var(--paper);font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+button,select{font:inherit;color:inherit}
+button{border:none;background:none;cursor:pointer;padding:0;text-align:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,select:focus-visible,input:focus-visible+span{outline:3px solid #ffbd74;outline-offset:4px}
+button:disabled{opacity:.52;cursor:default}
+button svg{flex-shrink:0}
+button:active:not(:disabled){transform:translateY(1px)}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+svg{display:block}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#shell{margin:auto;min-height:100svh;display:flex;flex-direction:column;max-width:2300px;overflow:hidden}
+.topbar,.utility,.brand,.tray,.group,.cardname,.action,.eyebrow,.mark,.row,.ticket-title,.dialog-top,.dialog-foot{display:flex;align-items:center}
+.topbar{padding:0 clamp(20px,3.8vw,78px);height:68px;flex-shrink:0;gap:26px;background:#0b141d;border-bottom:1px solid #30404b;position:relative;z-index:5}
+.brand{font-size:17px;font-weight:840;letter-spacing:2.5px;gap:12px;color:#faf5eb;white-space:nowrap}
+.mark{color:var(--brass)}
+.top-pipe{width:1px;height:20px;background:#34424c}
+.edition,.eyebrow,.micro,.kicker,.ordinal,.stamp,.count{font:600 11px/1.4 var(--mono);letter-spacing:1.45px;text-transform:uppercase}
+.edition{color:#9baebc}
+.utility{margin-left:auto;gap:10px}
+.tool,.square{min-height:40px;padding:8px 11px;display:inline-flex;align-items:center;justify-content:center;gap:9px;color:#c6d1d7;border-radius:5px;font-size:14px;font-weight:520}
+.tool:hover,.square:hover,.ghost:hover{color:#fff3dd;background:#21323e}
+.tool[aria-pressed=true]{color:var(--brass)}
+.scene{isolation:isolate;position:relative;min-height:max(490px,calc(100svh - 193px));flex:1;background:#0e202d;overflow:hidden}
+.art{position:absolute;inset:0;overflow:hidden;background:#101b25}
+.world{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:100%}
+#view{width:100%;height:100%}
+.art:after{content:"";position:absolute;pointer-events:none;inset:0;background:linear-gradient(180deg,#030d1570,transparent 31%,transparent 83%,#050e17b5),radial-gradient(ellipse at 38% 40%,transparent 42%,#04101b42 100%);z-index:1}
+.scene-copy{position:absolute;z-index:2;top:clamp(30px,5.5vh,75px);left:clamp(28px,4.7vw,100px);pointer-events:none}
+.scene-copy:before{content:'';position:absolute;inset:-170px -180px -100px -200px;z-index:-1;background:radial-gradient(ellipse at 38% 40%,#04101bf7 4%,#06131fe3 35%,#05111d85 56%,transparent 73%)}
+.eyebrow{letter-spacing:2px;gap:12px;color:#ffaf70}
+.eyebrow:before{content:'';width:28px;height:2px;background:#ee9252}
+h1{font:normal clamp(48px,5.15vw,108px)/1.07 var(--serif);letter-spacing:-.043em;margin:12px 0 13px;text-shadow:0 2px 12px #02070c66}
+h1 em{font-weight:normal;color:#ffab67}
+.lede{color:#d2dde0;font-size:clamp(15px,1.15vw,20px);line-height:1.6;text-shadow:0 1px 5px #020a10}
+.pin{position:absolute;left:var(--x);top:var(--y);width:52px;height:52px;margin:-26px 0 0 -26px;display:grid;place-items:center;z-index:3;isolation:isolate;border-radius:50%}
+.pin .dot{display:grid;place-items:center;width:34px;height:34px;font:700 14px/1 var(--mono);border:1.5px solid #ffb872;background:#18232cde;color:#ffd9ad;border-radius:50%;box-shadow:0 0 0 5px #1a130d46,0 0 0 6px #ffae6445,0 3px 9px #06101b94;transition:background .15s,transform .15s}
+.pin .dot:after{content:"";position:absolute;pointer-events:none;width:44px;height:44px;border:1px solid #ffd3a0;border-radius:50%;opacity:0;animation:ripple 5s var(--delay) ease-out infinite}
+@keyframes ripple{0%,55%,100%{opacity:0;transform:scale(.9)}62%{opacity:.5}83%{opacity:0;transform:scale(1.48)}}
+.pin.found .dot{background:#0e2531;color:#c6d6dc;border-color:#acc4ce;box-shadow:0 0 0 4px #07111c7a}
+.pin.found .dot:after{display:none}
+.pin:is(:hover,:focus-visible,.linking) .dot{background:#ffad6e;color:#131c20;transform:scale(1.14)}
+.tip{position:absolute;bottom:calc(100% + 3px);background:#09141df2;padding:7px 12px;border-radius:4px;border:1px solid #536069;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 5px 16px #09151f60;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .15s}
+.pin:is(:hover,:focus-visible,.linking) .tip{visibility:visible;opacity:1}
+.pin:nth-of-type(4) .tip{right:0}
+.tray{background:linear-gradient(180deg,#101d28,#0c161f);padding:19px clamp(20px,3.8vw,78px);min-height:125px;gap:clamp(18px,2.1vw,48px);border-top:1px solid #40505a;position:relative;z-index:4}
+.inventory{flex-shrink:0}
+.inventory h2{font-size:12px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase}
+.count{color:#a7bac5;letter-spacing:.25px;text-transform:none;font-weight:400;font-size:12px;margin:6px 0 0;display:block}
+.count strong{color:var(--brass);font-weight:700}
+.group{align-items:stretch;flex:auto;justify-content:space-between;gap:5px}
+.clue{position:relative;flex:1;display:flex;gap:10px;justify-content:center;align-items:center;padding:11px 8px;min-height:77px;border:1px solid transparent;border-radius:5px}
+.clue:before{position:absolute;content:'';left:-4px;top:17%;height:66%;width:1px;background:#32404a}
+.clue:is(:hover,:focus-visible,.linking){background:#23323e;border-color:#40515e}
+.clue:is(:hover,:focus-visible,.linking):before{opacity:0}
+.clue svg.thumb{width:clamp(43px,4vw,85px);height:auto;flex-shrink:0;filter:drop-shadow(0 3px 3px #020912)}
+.clue-text{display:flex;flex-direction:column;gap:5px}
+.ordinal{letter-spacing:1px;color:#eea96c;font-size:11px;display:flex;gap:5px;align-items:center}
+.clue.found .ordinal{color:#96c9b8}
+.cardname{font-size:clamp(13px,1.03vw,17px);font-weight:550;line-height:1.25;color:#efe9dd;white-space:nowrap}
+.action{display:inline-flex;justify-content:center;gap:18px;background:linear-gradient(180deg,#ffaf68,#ff9850);color:#1d1814;min-height:48px;padding:0 22px;white-space:nowrap;font-size:15px;font-weight:680;letter-spacing:-.15px;border:1px solid #ffc38c;border-radius:5px;box-shadow:0 3px 9px #060c112b}
+.action:hover:not(:disabled){background:#ffbc80}
+.action .icon{width:18px}
+.ghost{min-height:43px;padding:9px 14px;display:inline-flex;justify-content:center;align-items:center;gap:8px;border-radius:5px;border:1px solid #46525b;color:#e8e7e1;font-weight:550;font-size:14px}
+#report{min-height:52px}
+#report.solved{background:#93d0b8;border-color:#b8e3d2}
+.rain{animation:drizzle .9s linear infinite}
+@keyframes drizzle{to{transform:translate(-19px,56px)}}
+.beacon{animation:blink 4s ease-in-out infinite}
+@keyframes blink{0%,29%,49%,100%{opacity:.25}37%,44%{opacity:1}}
+.paused .world *,.paused .world *:after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important}}
+/* Each exhibit opens on the same examination desk. */
+body:has(dialog[open]){overflow:hidden}
+dialog{background:linear-gradient(145deg,#172735,#0d1b26 75%);color:var(--paper);width:min(664px,95vw);max-width:95vw;max-height:92svh;padding:0;box-shadow:0 40px 130px #01060bd1;border:1px solid #53616b;border-radius:10px;overflow:auto;overscroll-behavior:contain}
+dialog.wide{width:min(1120px,96vw);max-width:96vw}
+dialog.form{width:min(740px,95vw)}
+dialog::backdrop{background:#010a12c9}
+dialog[open]{animation:open .18s ease-out}
+#modalName:focus{outline:none}
+@keyframes open{from{opacity:.55;transform:translateY(7px)}}
+.dialog-top,.dialog-foot{gap:12px;padding:19px 26px;justify-content:space-between}
+.dialog-top{border-bottom:1px solid #354550}
+.dialog-foot{border-top:1px solid #354550;flex-wrap:wrap}
+.dialog-top h2{font:400 33px/1.1 var(--serif);letter-spacing:-.7px;margin-top:3px}
+.dialog-top .square{align-self:flex-start;border:1px solid #404f59;width:40px;padding:0;flex-shrink:0}
+.kicker{color:var(--brass);font-size:11px;letter-spacing:1.75px}
+.dialog-scroll{padding:24px 27px 26px}
+.dialog-foot .tool,.dialog-foot .ghost{flex-shrink:0}
+.exhibits{display:grid;grid-template-columns:1fr;gap:25px;padding:24px 26px}
+.wide .exhibits{grid-template-columns:repeat(2,minmax(0,1fr))}
+.exhibit{min-width:0}
+.document{position:relative;isolation:isolate;color:#342d26;background-color:#e4d1aa;background-image:repeating-linear-gradient(0deg,#9367310e 0 1px,transparent 1px 4px),linear-gradient(101deg,#b984482a,transparent 14%,#fff5d744 46%,#72461c10 48%,#fff6d526 49%,transparent 80%,#89532124);padding:24px 26px 21px;border-radius:2px;box-shadow:0 12px 23px -14px #000d,inset 0 0 26px #6d471726;min-height:256px;font:14px/1.5 var(--mono);letter-spacing:-.18px}
+.document:before{content:'';position:absolute;inset:5px;border:1px solid #76562b35;pointer-events:none}
+.doc-head,.ticket-title{justify-content:space-between;gap:10px}
+.doc-head{display:flex;align-items:flex-start;border-bottom:3px double #6f563b;padding-bottom:13px;margin-bottom:12px}
+.doc-head h3{font:bold 23px/1.15 var(--serif);letter-spacing:-.4px;margin-top:3px}
+.document .micro{color:#69472f;font-size:10px;letter-spacing:1.2px;font-weight:bold}
+.doc-brand{display:flex;align-items:center;gap:11px}
+.doc-brand svg{width:37px;height:37px;flex-shrink:0}
+.stamp{display:inline-flex;align-items:center;justify-content:center;transform:rotate(-5deg);border:2px solid currentColor;outline:1px solid currentColor;outline-offset:2px;padding:4px 8px;letter-spacing:1px;color:#8e3927;font-size:11px;text-align:center;line-height:1.32}
+.doc-head .stamp{margin:8px 4px 0 0}
+.doc-foot{margin:14px 0 0;color:#62482e;font-size:12px;line-height:1.5}
+table{width:100%;border-collapse:collapse;font:inherit;font-variant-numeric:tabular-nums}
+td,th{padding:9px 5px;text-align:left;border-bottom:1px solid #68532e5c;white-space:nowrap;line-height:1.4}
+td:first-child,th:first-child{padding-left:0}
+td:last-child,th:last-child{padding-right:0;text-align:right}
+th{padding-top:2px;padding-bottom:6px;color:#70482e;font-size:11px;letter-spacing:.65px;text-transform:uppercase}
+td:first-child{font-weight:bold}
+td:last-child{font-weight:620}
+.note{display:flex;align-items:flex-start;gap:13px;padding:21px 2px 0;font-size:15px;line-height:1.55;color:#d4dee2;max-width:70ch}
+.note .icon{color:var(--brass);margin-top:2px;flex-shrink:0}
+.navpair{display:flex;align-items:center;gap:5px}
+.navpair button{border:1px solid var(--line);font-size:13px}
+.navpair .square{width:40px;padding:0}
+.navpair .micro{color:#c3d1d8;letter-spacing:1px;padding:0 6px}
+.slot{display:block;width:100%;margin-bottom:16px;background:#0a1823;color:#f5e8d1;font-size:15px;border:1px solid #4a5a66;padding:10px 12px;border-radius:5px}
+.compare-btn[aria-pressed=true]{color:var(--brass)}
+.plate{background:linear-gradient(116deg,#3b474b,#1c292f 28%,#2f4249 53%,#122028 90%);display:flex;align-items:center;justify-content:center;gap:22px;border:2px solid #947852;outline:1px solid #2e312d;box-shadow:0 3px 4px #543b2566;position:relative;padding:12px 27px;margin:2px 0 21px;color:#edd09d;border-radius:4px}
+.plate b{font:700 38px/1.2 var(--mono);letter-spacing:2px;text-shadow:1px 2px 0 #000}
+.plate .micro{color:#ebc68e}
+.plate:before,.plate:after{content:'';width:8px;height:8px;border-radius:50%;background:linear-gradient(45deg,#39312c,#cca46f 49%,#342b22 51%,#e0c08e);border:1px solid #192324;top:calc(50% - 5px);position:absolute}
+.plate:before{left:10px}.plate:after{right:10px}
+.tags{display:flex;gap:9px;margin:16px 0 7px}
+.tag{flex:1;background:#dcc295;box-shadow:0 2px 3px #47321b30;text-align:center;transform:rotate(-1.5deg);border:1px solid #94754e;padding:8px 0 10px}
+.tag:nth-child(2){transform:rotate(1deg)}
+.tag span,.tag b{display:block;line-height:1.4}
+.tag b{font:bold 20px/1.4 var(--serif)}
+.tag .hole{width:8px;height:8px;margin:0 auto 5px;background:#604d33;border-radius:50%;border:1px solid #cfab69;box-shadow:0 0 0 1px #8f6c43}
+.receipts{padding:20px 24px}
+.receipts .doc-head{margin:0 0 2px}
+.receipts td,.receipts th{border-bottom-style:dashed}
+.receipts th{padding-top:12px}
+.receipts td{padding-top:11px;padding-bottom:11px}
+.clock-read,.crate-read{display:flex;gap:24px;align-items:center}
+.clock-read svg{width:28%;height:auto;max-width:130px;flex:none}
+.clock-read table{flex:1}
+.clock-read th{white-space:normal;vertical-align:bottom}
+.clock-read td{font-weight:600}
+.crate-read svg{width:32%;height:auto;max-width:148px;flex:none}
+.crate-read p{margin:10px 0}
+.crate-read b{font-weight:700}
+dialog h3{font:400 25px/1.2 var(--serif);letter-spacing:-.3px}
+.intro p,.resolution p{font-size:16px;line-height:1.6;color:#d5dfe6;margin-bottom:15px}
+.intro p:last-child,.resolution p:last-child{margin-bottom:0}
+.intro .hook{font:400 24px/1.35 var(--serif);color:var(--paper)}
+.intro b,.resolution b{color:#f3d9b4}
+.keys{display:flex;align-items:center;flex-wrap:wrap;gap:10px 19px;margin:21px 0 18px;font-size:13px;color:#c3d0d5}
+.keys span{display:inline-flex;align-items:center;gap:7px}
+kbd{font:12px/1.3 var(--mono);padding:4px 6px;border-radius:3px;border:1px solid #495a66;background:#0a1720;color:#f6ead9;box-shadow:0 1px #53626b}
+.disclaimer{color:#acbdc6!important;font-size:13px!important}
+.dialog-foot.end{justify-content:flex-end}
+.dialog-foot .action{min-height:45px;padding:0 19px;gap:12px}
+fieldset{border:0;padding:0;margin:0 0 20px;min-width:0}
+legend,.fieldtitle{font-weight:600;font-size:15px;color:#eae5da;margin:0 0 10px;padding:0;display:block}
+.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.choice{cursor:pointer;position:relative;min-width:0}
+.choice input{position:absolute;width:1px;height:1px;left:45%;top:50%;opacity:0}
+.choice span{display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:56px;height:100%;padding:12px 13px;border-radius:5px;background:#0c1a25;border:1px solid #40505e;line-height:1.35;color:#d7e0e6}
+.choice b{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600}
+.choice b:before{content:'';width:12px;height:12px;flex:none;border-radius:50%;border:1.5px solid #8a9da9}
+.choice input:checked+span{background:#302821;border-color:#ef9c59;color:#ffca91;box-shadow:inset 0 0 0 1px #ef9c5935}
+.choice input:checked+span b:before{background:#ffad6e;box-shadow:inset 0 0 0 2px #302821;border-color:#ffad6e}
+.choice span:hover{border-color:#a9bac5}
+.choice small{color:#b9c9d2;font-size:13px;line-height:1.35}
+.choice time{font:600 16px/1.3 var(--mono);letter-spacing:.25px}
+.compact .choice span{padding:10px 12px;min-height:45px}
+.compact .choice b{font-size:14px;font-weight:500;line-height:1.25}
+#receipt{margin-bottom:0;max-width:100%;min-width:0}
+.lock-fields{display:grid;grid-template-columns:1fr 1.65fr;gap:18px}
+.lock-fields fieldset{margin-bottom:0}
+.lock-fields .options{gap:5px}
+.lock-fields .choice span{align-items:center;padding:9px 4px;text-align:center}
+.lock-fields .choice b:before{display:none}
+.lock-fields .choice b{font-family:var(--mono);font-size:13px}
+#alignment{margin-top:16px;padding:15px 17px;background:#0a1823;border:1px solid #334956;border-radius:4px;line-height:1.45;color:#acbec9;font-size:14px}
+.legend{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:7px;font:13px/1.5 var(--mono);color:#e4e6df}
+.legend span:before{content:'';width:16px;height:9px;background:#af7147;border:1px solid #f6a05b;border-radius:1px}
+.legend span+span:before{width:3px;height:13px;background:#ecf0ea;border:none}
+.track{height:25px;border:1px solid #344858;margin:16px 0 8px;position:relative;background:repeating-linear-gradient(to right,#45607255 0 1px,transparent 1px 10%)}
+.lockbar{position:absolute;top:4px;bottom:4px;left:var(--start);width:var(--duration);background:repeating-linear-gradient(125deg,#af7147 0 6px,#8f593b 6px 12px);border:1px solid #f6a05b}
+.departure{position:absolute;left:var(--marker);top:-5px;bottom:-5px;width:3px;background:#e8efe7;box-shadow:0 0 4px #0e1821}
+.departure:before{content:'';width:9px;height:9px;position:absolute;top:-2px;left:-3px;background:#e8efe7;transform:rotate(45deg)}
+.extents{display:flex;justify-content:space-between;font:12px/1.2 var(--mono);color:#b2c2cd}
+.feedback{margin:18px 0 0;padding:14px 16px;border-left:3px solid var(--brass);background:#2b2926;font-size:14px;line-height:1.5;color:#f0d7b8}
+.feedback b{display:block;color:#ffb779;margin-bottom:4px}
+.feedback:focus{outline:none}
+.feedback:empty{display:none}
+.report-copy{color:#bccbd4;font-size:14px;margin-bottom:18px}
+#theory .choice span{min-height:60px}
+#theory:last-child{margin-bottom:0}
+.verdict{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:18px 20px;background:#ebd4a9;color:#352b21;margin-bottom:23px;border-radius:2px}
+.verdict h3{font:700 27px/1.2 var(--serif);margin-bottom:5px}
+.verdict p{font:13px/1.4 var(--mono);color:#664c31;margin:0}
+.verdict .stamp{font-size:13px;padding:7px}
+.resolution .closing{font-style:italic;font-family:var(--serif);font-size:20px;color:#ffd2a0}
+#announce{position:fixed;left:-10000px;top:0;width:1px;height:1px;overflow:hidden}
+@media(min-width:1650px){.tray{min-height:145px}.scene{min-height:calc(100svh - 213px)}.cardname{font-size:17px}.pin .dot{width:40px;height:40px;font-size:16px}}
+@media(max-width:1250px){.tray{gap:16px;padding-left:28px;padding-right:28px}.clue{gap:7px;padding:8px 5px}.clue svg.thumb{width:39px}.cardname{font-size:13px}.inventory h2{font-size:11px}.count{font-size:11px}#report{padding:0 16px;gap:11px;font-size:14px}}
+@media(max-width:1080px){.tray{padding:12px 20px;min-height:118px;gap:11px}.scene{min-height:max(455px,calc(100svh - 186px))}.clue{flex-direction:column;gap:5px;padding:4px 3px}.clue-text{flex-direction:row;align-items:baseline;gap:5px}.clue svg.thumb{width:46px}.cardname{font-size:12px}.ordinal{font-size:10px;letter-spacing:0}.inventory h2{font-size:11px}.count{font-size:11px}.group{gap:3px}.scene-copy{top:33px}.lede{font-size:15px}#report{padding:0 15px;min-height:48px;gap:9px}}
+@media(max-width:940px){.edition,.top-pipe{display:none}.inventory{display:none}.clue .ordinal{font-size:0}.clue-text{gap:1px}.tool{padding:8px}.scene{min-height:455px;flex:auto}.pin .dot{height:31px;width:31px;font-size:12px}.art{top:auto;height:min(63vw,100%)}.scene-copy{top:clamp(25px,4.4vh,54px)}.scene-copy:before{inset:-130px -120px -100px -100px}.scene{background:#081420}.art:after{background:linear-gradient(180deg,#081420,transparent 21%,transparent 88%,#050e176b)}#shell{min-height:0}.scene{height:min(75vw,calc(100svh - 186px));min-height:490px}.scene-copy h1{font-size:clamp(43px,6.1vw,56px)}.eyebrow{font-size:10px;letter-spacing:1.5px}.lede{font-size:14px}.tray{padding:13px 15px}.cardname{font-size:13px}}
+@media(max-width:790px){.tray{flex-wrap:wrap;gap:12px 18px;padding:13px 23px 20px}.inventory{display:flex;align-items:center;gap:13px}.inventory .count{margin:0;font-size:13px}.inventory h2{font-size:12px}.group{width:100%;flex-basis:100%;order:3}#report{margin-left:auto;min-height:43px}.clue .ordinal{font-size:11px;margin-right:4px}.clue:first-child:before{display:none}.scene{height:min(83vw,calc(100svh - 237px));min-height:470px}.dialog-top,.dialog-foot{padding:15px 20px}.exhibits,.dialog-scroll{padding:20px}.wide .exhibits{grid-template-columns:1fr}.wide{max-width:660px}.dialog-foot{gap:8px}.navpair .micro{display:none}.document{padding:21px 20px}.utility{gap:4px}}
+@media(max-width:650px){.topbar{height:59px;padding:0 16px;gap:6px}.brand{font-size:15px;gap:8px;letter-spacing:1.9px}.mark{width:31px}.utility .tool span{display:none}.utility .tool{width:40px;padding:0}.scene{height:calc(145px + 66vw);min-height:0;flex-shrink:0}.scene-copy{top:23px;left:22px;right:15px}.scene-copy:before{display:none}.eyebrow{font-size:10px;letter-spacing:1.2px;gap:9px}.eyebrow:before{width:20px}.scene-copy h1{font-size:clamp(36px,9vw,54px);margin:10px 0 10px}.lede{font-size:clamp(13px,3vw,16px);line-height:1.5;max-width:100%}.lede br{display:none}.lede br:after{content:' '}.art{height:66vw}.world{width:105%}.pin{width:44px;height:44px;margin:-22px 0 0 -22px}.pin .dot{width:27px;height:27px;font-size:12px;box-shadow:0 0 0 3px #07111c80}.pin .dot:after{width:31px;height:31px}.tip{font-size:12px;padding:5px 9px}.pin:first-of-type .tip{left:3px}.pin:nth-of-type(5) .tip{right:2px}.tray{gap:15px;padding:18px 20px 22px;min-height:0;flex:1;align-content:flex-start}.group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.clue{flex-direction:row;justify-content:flex-start;gap:12px;min-height:64px;background:#14232f;border:1px solid #2a3c48;padding:7px 10px}.clue:before{display:none}.clue svg.thumb{width:44px}.clue-text{flex-direction:column;gap:3px}.clue:last-child{grid-column:span 2}.clue .ordinal{font-size:11px}.cardname{font-size:14px}.inventory h2{font-size:12px}.count{font-size:13px}.inventory{order:1}#report{width:100%;order:4;min-height:49px;justify-content:center;font-size:16px;gap:18px}.inventory{width:100%;justify-content:space-between}#shell{min-height:100svh}.dialog-top h2{font-size:27px}.dialog-top,.dialog-foot{padding:15px 16px}.dialog-scroll,.exhibits{padding:16px}.dialog-foot .tool{font-size:13px;padding:9px 5px;gap:6px}.dialog-foot .action,.dialog-foot .ghost{gap:7px;padding:8px 11px;font-size:14px}.dialog-foot .icon{width:17px}.document{font-size:13px;min-height:0;padding:19px 15px}.doc-brand svg{width:30px;height:30px}.doc-head h3{font-size:20px}.doc-head .stamp{font-size:10px;padding:4px 6px}.document .micro{font-size:9px}.document th{font-size:10px;letter-spacing:.25px}.doc-foot{font-size:12px}.clock-read,.crate-read{gap:13px}.clock-read table{font-size:12px}.note{font-size:14px;padding-top:16px;gap:9px}.plate{gap:13px;padding:11px 20px}.plate b{font-size:29px}.tag b{font-size:18px}.navpair .square{width:36px}.options{gap:7px}.choice span{padding:10px}.choice b{font-size:14px;gap:5px}.choice small{font-size:12px}.choice time{font-size:15px}.compact .choice span{padding:8px}.compact .choice b{font-size:13px}.lock-fields{grid-template-columns:1fr;gap:13px}#alignment{margin-top:12px}.intro p,.resolution p{font-size:15px}.intro .hook{font-size:22px}.verdict{padding:15px}.verdict h3{font-size:23px}.verdict .stamp{font-size:11px}.verdict p{font-size:12px}.slot{padding:9px 10px}.lock-fields .choice b{font-size:14px}}
+@media(max-width:440px){.scene-copy{left:18px;top:21px;right:14px}.scene{height:calc(152px + 67vw)}.art{height:67vw}.scene-copy h1{font-size:9.55vw}.tray{padding:16px 15px 22px}.clue{gap:7px;padding:7px}.clue svg.thumb{width:40px}.cardname{font-size:13px}.choice b{font-size:13px}.choice b:before{width:10px;height:10px}.choice span{padding:9px 7px}.compact .choice b{font-size:12px}.choice small{font-size:12px}.dialog-foot .icon{width:16px}.navpair{gap:3px}.navpair .square{width:33px}.dialog-foot .action,.dialog-foot .ghost{font-size:13px}.dialog-foot .compare-btn .icon{display:none}.dialog-foot .tool{font-size:13px}.dialog-foot{gap:6px;padding:13px 14px}.document{font-size:12px}.doc-head h3{font-size:19px}.doc-head .stamp{font-size:9px}.doc-brand{gap:7px}.doc-brand svg{width:25px}.document .micro{letter-spacing:.65px}.document td{padding:9px 3px}.doc-foot{font-size:11px}.clock-read th{font-size:9px}.crate-read{gap:10px}.dialog-top h2{font-size:26px}.navpair .square{min-height:40px}.dialog-foot .action{min-height:43px}.dialog-foot .ghost,.dialog-foot .action{padding:8px 10px}.legend span{font-size:12px}}
+@media(max-width:370px){.scene{height:calc(165px + 67vw)}.cardname{font-size:12px}.clue svg.thumb{width:34px}.tray{padding-left:12px;padding-right:12px}.clue{gap:5px}.topbar{padding:0 11px}.brand{font-size:13px}.utility{gap:0}.document{font-size:11px;padding:16px 11px}.exhibits,.dialog-scroll{padding:13px}.doc-head h3{font-size:18px}.doc-head .stamp{display:none}.document th{font-size:9px;padding-left:2px;padding-right:2px}.clock-read{gap:7px}.clock-read svg{width:24%}.clock-read td{font-size:11px}.doc-brand svg{display:none}.compact .choice b{flex-direction:column;align-items:flex-start}.dialog-foot .action,.dialog-foot .ghost{font-size:12px;padding:7px 8px}.dialog-foot .tool{font-size:12px}.dialog-foot .action .icon{display:none}.choice b{font-size:12px}.choice small{font-size:11px}.choice span{padding:7px 5px}.verdict h3{font-size:20px}.verdict .stamp{padding:4px;font-size:10px}.tag b{font-size:16px}}
+@media(min-width:941px) and (min-aspect-ratio:21/10){.scene{min-height:40vw}.topbar{height:58px}.tray{min-height:100px;padding-top:11px;padding-bottom:11px}.scene-copy{top:27px}.scene-copy h1{font-size:4.7vw}}
+@media(min-width:941px) and (max-aspect-ratio:5/4){.scene{min-height:65vw}.art{height:62vw;top:auto}.scene{background:#091521}.art:after{background:linear-gradient(180deg,#091521,transparent 23%)}.scene-copy{top:5vh}.scene-copy h1{font-size:6.5vw}.lede{font-size:1.7vw}}
+@media(min-width:941px) and (max-aspect-ratio:9/10){#shell{min-height:0}.scene{min-height:calc(62vw + 205px)}.scene-copy{top:48px}}
+@media(min-width:651px) and (max-width:940px) and (max-aspect-ratio:9/10){.scene{height:calc(63vw + 155px)}}
+@media(forced-colors:active){.choice input:checked+span{outline:2px solid Highlight}.pin .dot{background:Canvas;color:CanvasText}.clue{border-color:ButtonText}.document{border:1px solid CanvasText}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 0 1 5.55.5c0 2.7-2.85 2.55-2.85 4.1M12 17v.1"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></symbol>
+<symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2.5 7"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="i-compare" viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="1"/><rect x="14" y="4" width="8" height="16" rx="1"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M4 17v4h4L21 8l-4-4zM14 7l4 4M3 4h7M3 9h4M14 20h7"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+</defs>
+</svg>
+<div id="shell">
+<header class="topbar">
+  <div class="brand"><svg class="mark" width="36" height="32" viewBox="0 0 36 32" aria-hidden="true"><path fill="currentColor" d="M1 8 18 0l17 8-17 8zM1 11l15.5 7.3V32L1 24.7zM35 11l-15.5 7.3V32L35 24.7z"/><path d="m6 8 12-5.3L30 8l-12 5.3z" fill="#171d20"/><path d="M10 8h4l2-2 2 5 2-6 2 3h4" fill="none" stroke="#ffac69" stroke-width="1.25"/></svg>BLACK BOX</div>
+  <div class="top-pipe"></div><span class="edition">Field investigations</span>
+  <nav class="utility" aria-label="Game controls">
+    <button class="tool" id="brief" aria-label="Case brief and how to play" title="Case brief and how to play (?)"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg><span>Case brief</span></button>
+    <button class="tool" id="sound" aria-label="Sound effects" title="Sound effects (S)" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-mute"/></svg><span>Sound off</span></button>
+    <button class="tool" id="reset" aria-label="Reset investigation" title="Reset investigation"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg></button>
+  </nav>
+</header>
+<main class="scene">
+  <div class="scene-copy">
+    <div class="eyebrow">Gullport &nbsp; / &nbsp; Hangar 06 &nbsp; / &nbsp; 23:40</div>
+    <h1>The Hangar <em>Ledger</em></h1>
+    <p class="lede">Three departures were billed tonight. Only two took off. <br>Inspect the five clues and find the invented flight.</p>
+  </div>
+  <div class="art">
+    <div class="world">
+<svg id="view" viewBox="0 0 1600 840" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#122637"/><stop offset=".48" stop-color="#355467"/><stop offset=".8" stop-color="#82969c"/><stop offset="1" stop-color="#dcb08a"/></linearGradient>
+<linearGradient id="fog" x2="0" y2="1"><stop stop-color="#b3d4dc" stop-opacity="0"/><stop offset="1" stop-color="#adc4ca" stop-opacity=".6"/></linearGradient>
+<linearGradient id="outside" x2="0" y2="1"><stop stop-color="#364e5c"/><stop offset=".22" stop-color="#738a90"/><stop offset=".42" stop-color="#304958"/><stop offset="1" stop-color="#283d49"/></linearGradient>
+<linearGradient id="floor" x2=".07" y2="1"><stop stop-color="#455c67"/><stop offset=".22" stop-color="#3c555f"/><stop offset=".51" stop-color="#1b303e"/><stop offset="1" stop-color="#09141e"/></linearGradient>
+<linearGradient id="roof" x2=".1" y2="1"><stop stop-color="#07111a"/><stop offset=".65" stop-color="#182b39"/><stop offset="1" stop-color="#344854"/></linearGradient>
+<linearGradient id="wall" x2="1" y2=".1"><stop stop-color="#091721"/><stop offset=".5" stop-color="#27353d"/><stop offset="1" stop-color="#101b25"/></linearGradient>
+<linearGradient id="beam" x2=".9" y2=".2"><stop stop-color="#203540"/><stop offset=".27" stop-color="#3c525b"/><stop offset=".33" stop-color="#192b39"/><stop offset=".85" stop-color="#0d1a26"/><stop offset="1" stop-color="#43505a"/></linearGradient>
+<linearGradient id="cone" x2="0" y2="1"><stop stop-color="#ffc16e" stop-opacity=".45"/><stop offset=".72" stop-color="#ffb365" stop-opacity=".1"/><stop offset="1" stop-color="#ffb363" stop-opacity="0"/></linearGradient>
+<radialGradient id="pool"><stop stop-color="#ffce88" stop-opacity=".85"/><stop offset=".44" stop-color="#e99540" stop-opacity=".37"/><stop offset="1" stop-color="#ff9124" stop-opacity="0"/></radialGradient>
+<radialGradient id="glow"><stop stop-color="#fffdd8"/><stop offset=".19" stop-color="#ffd187" stop-opacity=".83"/><stop offset=".4" stop-color="#ff972a" stop-opacity=".35"/><stop offset="1" stop-color="#f27322" stop-opacity="0"/></radialGradient>
+<radialGradient id="coldglow"><stop stop-color="#d0edff" stop-opacity=".85"/><stop offset=".33" stop-color="#8cbcd8" stop-opacity=".34"/><stop offset="1" stop-color="#537ea2" stop-opacity="0"/></radialGradient>
+<radialGradient id="shadow"><stop stop-color="#020911" stop-opacity=".99"/><stop offset=".68" stop-color="#020911" stop-opacity=".73"/><stop offset="1" stop-color="#0a141d" stop-opacity="0"/></radialGradient>
+<linearGradient id="timber" x2="1" y2=".1"><stop stop-color="#412f28"/><stop offset=".4" stop-color="#886047"/><stop offset="1" stop-color="#51392d"/></linearGradient>
+<linearGradient id="woodside" x2=".95" y2=".4"><stop stop-color="#70513a"/><stop offset=".6" stop-color="#412f29"/><stop offset="1" stop-color="#2a2425"/></linearGradient>
+<linearGradient id="metal" x2=".18" y2="1"><stop stop-color="#d4c5a5"/><stop offset=".13" stop-color="#aeada1"/><stop offset=".29" stop-color="#8a9798"/><stop offset=".59" stop-color="#536975"/><stop offset=".8" stop-color="#233c4c"/><stop offset="1" stop-color="#112333"/></linearGradient>
+<linearGradient id="brass" x2=".52" y2="1"><stop stop-color="#f2bc74"/><stop offset=".28" stop-color="#94532b"/><stop offset=".56" stop-color="#f0b770"/><stop offset=".73" stop-color="#8b4e27"/><stop offset="1" stop-color="#432a20"/></linearGradient>
+<linearGradient id="orange" x2=".12" y2="1"><stop stop-color="#ffbc66"/><stop offset=".23" stop-color="#ee8732"/><stop offset=".64" stop-color="#c34e1b"/><stop offset="1" stop-color="#562720"/></linearGradient>
+<linearGradient id="paper" x2=".18" y2="1"><stop stop-color="#f4d293"/><stop offset="1" stop-color="#ad8153"/></linearGradient>
+<pattern id="corrugated" width="17" height="25" patternUnits="userSpaceOnUse"><path d="M1 0V25" stroke="#97b1bd" stroke-width="2" opacity=".14"/><path d="M4 0V25" stroke="#071521" stroke-width="5" opacity=".42"/></pattern>
+<pattern id="windows" width="66" height="55" patternUnits="userSpaceOnUse"><rect width="66" height="55" fill="#071624"/><path fill="#385164" d="M3 4h60v48H3z"/><path fill="#617580" opacity=".65" d="M3 4h60L3 51z"/><path d="M3 27H65M33 4v49" stroke="#132632" stroke-width="2"/></pattern>
+<pattern id="stripe" width="29" height="28" patternUnits="userSpaceOnUse" patternTransform="skewX(-31)"><path fill="#e39337" d="M0 0h14v28H0z"/><path fill="#101c28" d="M14 0h15v28H14z"/></pattern>
+<pattern id="rain" width="107" height="56" patternUnits="userSpaceOnUse"><path stroke="#d7efff" opacity=".23" stroke-width="1.3" d="m16 0-5 15m30-3-7 21m55-26-4 12M6 41 2 53m69-10-4 12m-21-9-3 9m62-35-4 12"/></pattern>
+<pattern id="rivet" width="13" height="10" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r="1" fill="#11212b"/><path d="M3 6h2" stroke="#f8dfaf" opacity=".55"/></pattern>
+<g id="truss" fill="none"><path fill="#081722" d="M0 0h270v9H0zM0 67h270v10H0zM0 8h9v60H0zM135 8h8v60h-8z"/><path stroke="#0a1722" stroke-width="8" d="m4 5 66 66L137 5l67 66 66-66"/><path stroke="#50616a" opacity=".75" stroke-width="1.2" d="M0 77h270M14 10l57 56 60-58M148 9l56 57 59-58"/></g>
+<g id="fixture"><path fill="#101b21" d="M-2-200h4V0h-4z"/><path stroke="#75543f" d="M2-150V0"/><path d="M-30 20Q-30 12-12 6l4-13H8l4 13q18 5 18 14Z" fill="#1c2a31" stroke="#895838"/><path fill="#ac6840" d="M-29 17q30-8 58 0l2 5h-62z"/><ellipse cy="21" rx="31" ry="5" fill="#ffe1a3"/><ellipse cy="22" rx="91" ry="55" fill="url(#glow)"/><ellipse cy="22" rx="23" ry="4" fill="#fff9cd"/></g>
+<g id="runway"><ellipse rx="23" ry="27" fill="url(#glow)" opacity=".75"/><rect x="-4" y="-3" width="8" height="4" rx="2" fill="#ffdb90"/><path fill="#ffc16a" d="M-2 2H2L5 35 0 34Z" opacity=".55"/></g>
+<g id="girder"><path d="M0 0h53v684H0z" fill="url(#beam)"/><path stroke="#06111c" stroke-width="7" d="M7 0v682M43 0v682"/><path stroke="#5d696b" stroke-width="2" opacity=".55" d="M12 0v682M50 0v682"/><path d="M3 460h43v124H3z" fill="url(#stripe)" opacity=".6"/><path fill="#131c24" d="M-10 581h70l11 82H-16z"/><path fill="#53616a" d="M-10 581h70v4h-70z"/></g>
+<g id="docklight"><path d="M-2 0v90h4V0z" fill="#1d3341"/><ellipse cy="1" rx="34" ry="28" fill="url(#coldglow)"/><path d="M-10-1h20v4h-20z" fill="#d2ebf0"/></g>
+<clipPath id="opening"><path d="M252 135h1114v433H252z"/></clipPath>
+</defs>
+<!-- The open bay looks across the wet island apron. -->
+<path fill="url(#sky)" d="M0 0h1600v571H0z"/>
+<g clip-path="url(#opening)">
+ <ellipse cx="898" cy="388" rx="639" ry="265" fill="url(#coldglow)" opacity=".52"/>
+ <path fill="#1e3a51" opacity=".34" d="M192 175h1278v93l-94 1-98-15-99 4-57-17-44 1-57 14-137-4-79 14-63-4-49 10-110-4-107 22-111 1-107-15-52 8z"/>
+ <path d="M260 328q49-12 147-19t168-2q74-24 220-17l80-13 100 8q-61 8-193 10l-119 23-116-4-83 12zM1042 308l76-11 60 7 86-17 170 8v22l-59-5-146 11-126-14z" fill="#c4d2cc" opacity=".12"/>
+ <path d="M200 472 421 365l94 22 107-19 60 3 47-18 83 21 117-43 64 6 112 43 112-28 68-3 113 40v110H200z" fill="#4a6374"/>
+ <path d="M210 458 383 407l133-20 71 8 113 33 63-14 40-3 69-22 150 25 216-45 75 4 163 66v62H210z" fill="#344c5c"/>
+ <path fill="url(#fog)" d="M200 330h1150v140H200z"/>
+ <g fill="#283f4d">
+  <path d="M215 470v-32h63v-17h11v-10h18v13h19v-8h8v-29h6v36h36v-14h26v12h17v18h38v-11h44v8h57v-26h19v23h28v-4h39v-7h76v14h31v-12h43v-7h43v8h45v-13h34v16h26v-21h38v13h25v-6h45v13h49v-25h53v23h66v-20h127v49z"/>
+  <path d="M1072 439v-92h37v90zm-10-89-6-26h69l-8 26zm-9-27 21-7h31l24 7z"/>
+  <path d="M1090 316v-41m7 39v-15m-19 16v-12" stroke="#213744" stroke-width="3"/>
+  <path d="M1062 327h58l-4 13h-51z" fill="#d3ae7d"/><path d="M1071 326v15m14-15v15m15-15v15m11-15v15" stroke="#293e49" stroke-width="3"/>
+  <path d="M1077 355h8v73h-8z" fill="#73848b"/><circle class="beacon" cx="1090" cy="276" r="4" fill="#ff6738"/>
+ </g>
+ <path d="M203 442h1166v33H203z" fill="#203849"/>
+ <path d="M203 459h1186v115H203z" fill="url(#outside)"/>
+ <path d="M215 476h1110M144 501h1024M526 515h800" stroke="#afc7c9" stroke-width="2" opacity=".4"/>
+ <use href="#docklight" x="350" y="370"/><use href="#docklight" x="614" y="385"/><use href="#docklight" x="1212" y="370"/><use href="#docklight" x="1324" y="372"/>
+ <use href="#runway" x="272" y="457"/><use href="#runway" x="391" y="457"/><use href="#runway" x="506" y="457"/><use href="#runway" x="622" y="457"/><use href="#runway" x="740" y="457"/><use href="#runway" x="857" y="457"/><use href="#runway" x="971" y="457"/><use href="#runway" x="1088" y="457"/><use href="#runway" x="1203" y="457"/><use href="#runway" x="1310" y="457"/>
+ <path class="rain" fill="url(#rain)" opacity=".61" d="M220 55h1240v474H220z"/>
+</g>
+<path d="M0 511h1600v329H0z" fill="url(#floor)"/>
+<path d="M0 528h1600M0 533h1600M0 540h1600" stroke="#0c2532" stroke-width="3"/>
+<path d="M0 542h1600" stroke="#cedddb" opacity=".35"/>
+<path fill="#b9c9c7" opacity=".12" d="M246 543h1140l-545 297H0z"/>
+<path fill="none" stroke="#0a1721" stroke-width="2.5" opacity=".65" d="M8 807 520 520M721 520 462 840M844 520l98 320M1054 520l535 279M0 579h1600M0 661h1600M0 804h1600"/>
+<path fill="none" stroke="#baced5" stroke-width="1.5" opacity=".12" d="M0 581h1600M0 664h1600M0 808h1600M849 520l98 320M726 520 467 840"/>
+<path fill="#f3a347" opacity=".55" d="M404 556h13L82 840H48zM1080 556h11l376 284h-28z"/>
+<path fill="#efb170" opacity=".34" d="M442 630h612l4 5H436zM736 576h11l-9 24h-13zM710 646h18l-13 50h-23zM669 758h26l-18 82h-32z"/>
+<g id="floorShimmer"></g>
+<ellipse cx="1186" cy="604" rx="240" ry="142" fill="url(#pool)" opacity=".31"/>
+<ellipse cx="198" cy="616" rx="220" ry="186" fill="url(#pool)" opacity=".36"/>
+<!-- Steelwork, shop wall, and punched time cards. -->
+<path d="M0 0h1600v116l-252 81H278L0 297Z" fill="url(#roof)"/>
+<path d="M0 0h1600v94l-254 93H265L0 295Z" fill="url(#corrugated)" opacity=".6"/>
+<path d="M194 0 522 175M625 0 773 175M1090 0l-32 174M1525 0l-234 174" fill="none" stroke="#071523" stroke-width="20"/>
+<path d="M210 0 538 175M642 0 790 175M1106 0l-32 174M1542 0l-234 174" fill="none" stroke="#556162" opacity=".6" stroke-width="3"/>
+<g transform="translate(-13 18)"><use href="#truss"/><use href="#truss" x="270"/><use href="#truss" x="540"/><use href="#truss" x="810"/><use href="#truss" x="1080"/><use href="#truss" x="1350"/></g>
+<path d="M280 122H1390V202H280z" fill="url(#windows)" opacity=".92"/>
+<path d="M275 123h1113M264 192h1105M265 200h1109" stroke="#0c1a25" stroke-width="10"/>
+<path d="M250 204h1142" stroke="#657781" stroke-width="3"/>
+<g transform="translate(270 103) scale(.8 .9)"><use href="#truss"/><use href="#truss" x="270"/><use href="#truss" x="540"/><use href="#truss" x="810"/><use href="#truss" x="1080"/></g>
+<path d="M0 50Q424 303 814 53q330 216 681-18M400 0q153 144 389 46 267 154 577 53" fill="none" stroke="#091420" stroke-width="4"/>
+<path fill="url(#wall)" d="M0 0h90l196 119v419L0 656zM1331 124 1577 0h23v629l-269-96z"/>
+<path fill="url(#corrugated)" d="M0 0h90l196 119v419L0 656zM1331 124 1577 0h23v629l-269-96z"/>
+<path d="M0 323h235v266L0 640z" fill="#152631"/>
+<path d="M0 342h221v95H0z" fill="url(#windows)" opacity=".8"/>
+<path d="M0 342h221v95H0z" fill="#c48b51" opacity=".16"/>
+<path d="M0 452h204v127H0z" fill="url(#corrugated)"/>
+<use href="#girder" transform="translate(231 -29) scale(.92)"/><use href="#girder" transform="translate(1322 -42) scale(.93)"/>
+<path d="M1358 166 1600 32m-240 318 243-74m-243 157 243-26" stroke="#081521" stroke-width="15"/>
+<path d="M1362 159 1600 31m-240 310 243-73m-243 154 243-22" stroke="#485761" stroke-width="3"/>
+<path d="M1398 0v374q0 26 18 27h130q19 0 19 23v186M1572 0v395" stroke="#07141d" fill="none" stroke-width="12"/>
+<path d="M1402 0v374q0 23 14 23h133q20 0 20 24v182" stroke="#636969" opacity=".5" stroke-width="3" fill="none"/>
+<g transform="translate(1412 130) skewY(-6)">
+ <rect x="0" y="0" width="130" height="227" rx="7" fill="#08151f" stroke="#50473d" stroke-width="4"/>
+ <rect x="6" y="7" width="116" height="211" rx="6" fill="url(#wall)" stroke="#80694e" stroke-width="2"/>
+ <circle cx="64" cy="70" r="56" fill="url(#brass)"/><circle cx="64" cy="70" r="50" fill="#171e21"/>
+ <circle cx="64" cy="70" r="44" fill="#cdb690"/>
+ <circle cx="64" cy="70" r="38" fill="none" stroke="#293235" stroke-width="5" stroke-dasharray="2.9 17"/>
+ <path d="M64 70V40m0 30 1-7" stroke="#292924" stroke-width="5" stroke-linecap="round"/>
+ <path d="M64 70V33" stroke="#292924" stroke-width="2.5"/>
+ <circle cx="64" cy="70" r="4" fill="#93432a"/>
+ <path d="M29 135h69v58H29z" fill="#d0b38a"/><path d="M40 143h44m-44 5h38m-38 7h44" stroke="#735338" stroke-width="3"/>
+ <path d="M14 163h98v17H14z" fill="#0b1318" stroke="#7d6748"/><path d="M26 179h74v14H26z" fill="url(#brass)"/>
+ <rect x="24" y="199" width="81" height="11" fill="#070e13"/>
+</g>
+<path d="M1410 465h163v161h-163z" fill="#15242c"/><path d="M1409 469h163M1409 505h163M1409 541h163M1409 577h163" stroke="#41494b" stroke-width="5"/><path d="M1489 475h29m-29 36h29m-29 36h29m-29 36h29" stroke="#86654a" stroke-width="5"/>
+<path d="M716 173h40l192 408H502zM1160 117h50l167 435H965zM1456 91h34l93 389h-274z" fill="url(#cone)" opacity=".64"/>
+<use href="#fixture" transform="translate(735 152) scale(.76)"/>
+<use href="#fixture" transform="translate(1183 90) scale(1.12)"/>
+<use href="#fixture" transform="translate(1473 69) scale(.93)"/>
+<ellipse cx="1470" cy="177" rx="139" ry="176" fill="url(#pool)" opacity=".32"/>
+<g opacity=".8"><path d="M135 0v303" stroke="#080f18" stroke-width="4"/><use href="#fixture" transform="translate(139 310) scale(.9)"/></g>
+<path d="M120 328h38l93 293H0z" fill="url(#cone)" opacity=".37"/>
+<!-- One of the three post planes, drawn in a front three-quarter view. -->
+<defs>
+<linearGradient id="bodypaint" x1=".42" y1=".05" x2=".49" y2=".98">
+ <stop stop-color="#f8d097"/><stop offset=".08" stop-color="#f0cb99"/><stop offset=".19" stop-color="#d0bb99"/><stop offset=".36" stop-color="#a8a99d"/><stop offset=".54" stop-color="#74868b"/><stop offset=".62" stop-color="#536c78"/><stop offset=".76" stop-color="#374f60"/><stop offset=".96" stop-color="#142d40"/><stop offset="1" stop-color="#102539"/>
+</linearGradient>
+<linearGradient id="nosewarm" x1="0" x2="1" y2=".1"><stop stop-color="#ee9451"/><stop offset=".1" stop-color="#e89c57" stop-opacity=".66"/><stop offset=".24" stop-color="#eac589" stop-opacity="0"/><stop offset=".48" stop-color="#ffda83" stop-opacity=".22"/><stop offset=".73" stop-color="#dfcea3" stop-opacity="0"/><stop offset="1" stop-color="#d06230" stop-opacity=".36"/></linearGradient>
+<linearGradient id="livery" x1=".05" x2=".27" y1="0" y2="1"><stop stop-color="#ed7936"/><stop offset=".44" stop-color="#f67e34"/><stop offset=".77" stop-color="#c05123"/><stop offset="1" stop-color="#813524"/></linearGradient>
+<linearGradient id="wingtop" x1=".4" y1="0" x2=".2" y2="1"><stop stop-color="#dae0d2"/><stop offset=".17" stop-color="#c4b695"/><stop offset=".45" stop-color="#aab4af"/><stop offset=".82" stop-color="#738a90"/><stop offset="1" stop-color="#455e6a"/></linearGradient>
+<linearGradient id="rim" x1=".1" y1="0" x2=".85" y2="1"><stop stop-color="#fff5c3"/><stop offset=".21" stop-color="#c69668"/><stop offset=".43" stop-color="#76422b"/><stop offset=".64" stop-color="#2c3c45"/><stop offset=".94" stop-color="#94a1a0"/><stop offset="1" stop-color="#b3aa8e"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2=".36" y2="1"><stop stop-color="#0b1c28"/><stop offset=".44" stop-color="#122d42"/><stop offset=".78" stop-color="#305569"/><stop offset="1" stop-color="#ab9673"/></linearGradient>
+<linearGradient id="glass2" x1=".35" y1="0" x2="1" y2="1"><stop stop-color="#7f9ba6"/><stop offset=".28" stop-color="#385265"/><stop offset=".57" stop-color="#1b3647"/><stop offset="1" stop-color="#0b1b2c"/></linearGradient>
+<linearGradient id="tyre" x1=".09" y1=".08" x2=".82" y2=".86"><stop stop-color="#33414a"/><stop offset=".3" stop-color="#0f1b27"/><stop offset=".7" stop-color="#050f1a"/><stop offset="1" stop-color="#0c1a28"/></linearGradient>
+<linearGradient id="spinner" x1=".2" x2=".66" y1="0" y2=".96"><stop stop-color="#fff1bc"/><stop offset=".23" stop-color="#ddb078"/><stop offset=".6" stop-color="#817264"/><stop offset=".7" stop-color="#414646"/><stop offset="1" stop-color="#162730"/></linearGradient>
+<linearGradient id="blade" x1="0" y1=".8" x2="1" y2="1"><stop stop-color="#768087"/><stop offset=".18" stop-color="#344657"/><stop offset=".42" stop-color="#0d1a26"/><stop offset="1" stop-color="#030d16"/></linearGradient>
+<radialGradient id="well"><stop stop-color="#344550"/><stop offset=".57" stop-color="#172b35"/><stop offset=".89" stop-color="#05121e"/><stop offset="1" stop-color="#09141d"/></radialGradient>
+<path id="hull" d="M398 447Q412 424 469 408L520 361Q542 343 594 337C729 319 957 353 1103 361L1281 371Q1321 374 1330 388Q1317 407 1254 421C1124 455 986 497 812 532Q683 559 546 548Q474 542 417 510Q373 486 398 447Z"/>
+<clipPath id="bodyclip"><use href="#hull"/></clipPath>
+<g id="window">
+ <rect x="0" y="0" width="36" height="34" rx="8" fill="#d2c49f" stroke="#394a4c" stroke-width="1.5"/>
+ <rect x="3" y="3" width="30" height="28" rx="6" fill="url(#glass)" stroke="#132432" stroke-width="2"/>
+ <path fill="#adc4c9" opacity=".32" d="M6 6h21L5 19z"/>
+ <path fill="#e1ae61" opacity=".47" d="M7 25h13v3H7z"/>
+ <path d="M4 35h26" stroke="#e1d2b3" stroke-width="1.6"/>
+</g>
+<g id="wheel">
+ <ellipse cx="0" cy="3" rx="80" ry="14" fill="url(#shadow)"/>
+ <path d="M-9-93c35-4 49 8 50 43Q43-8 22-4Q10 1-10-2Z" fill="#07101b"/>
+ <ellipse cx="-5" cy="-47" rx="36" ry="47" fill="url(#tyre)" stroke="#0a1720" stroke-width="3"/>
+ <ellipse cx="-10" cy="-47" rx="24" ry="36" fill="#081722" stroke="#213440" stroke-width="3"/>
+ <ellipse cx="-10" cy="-47" rx="17" ry="26" fill="url(#rim)" stroke="#020b12" stroke-width="4"/>
+ <ellipse cx="-11" cy="-46" rx="12" ry="18" fill="#192932"/>
+ <ellipse cx="-12" cy="-45" rx="8" ry="11" fill="url(#spinner)"/>
+ <path d="M28-83q18 33 0 74M17-87q21 35 2 82" stroke="#253542" fill="none" stroke-width="2" opacity=".5"/>
+</g>
+<g id="gear">
+ <path d="M-42-158h74L6-116h-27z" fill="#0c1c29"/>
+ <path d="M-39-135-13-46l36-87" stroke="#08141e" fill="none" stroke-width="13"/>
+ <path d="M-40-136-14-49l36-85M53-123-12-47" stroke="url(#metal)" fill="none" stroke-width="7"/>
+ <path d="M-8-159-12-55" stroke="#31444b" stroke-width="16"/>
+ <path d="M-10-158-13-47" stroke="#a9a58b" stroke-width="5"/>
+ <path d="M-22-114h20m-21 7h20m-21 7h20" stroke="#101c27" stroke-width="5"/>
+ <use href="#wheel"/>
+ <path d="M-36-139-20-45" stroke="#22313a" stroke-width="9"/>
+ <path d="M-39-133-22-47" stroke="#8e8d7f" stroke-width="3"/>
+ <circle cx="-19" cy="-47" r="7" fill="url(#brass)"/>
+</g>
+<g id="cylinder">
+ <path d="M-10-72H9L7-38H-8Z" fill="#344850" stroke="#050f16" stroke-width="2"/>
+ <path d="M-8-71H8M-10-65h20m-20 6h20m-20 6h20m-18 6H8" stroke="#10222a" stroke-width="3"/>
+ <path d="M-9-75H9v8H-9z" fill="url(#spinner)"/>
+ <path d="M-7-65-3-24M7-68 3-27" stroke="#637076" stroke-width="2"/>
+</g>
+<g id="bladeShape">
+ <path d="M-7-18C-7-49-22-90-12-129Q-6-160 7-168Q14-170 14-148L10-69Q8-40 6-16Z" fill="url(#blade)" stroke="#070f18" stroke-width="1.4"/>
+ <path d="M-11-129q7-33 18-39 7-2 7 20l-1 11Z" fill="#eda14d"/>
+ <path d="M-13-124l26-8" stroke="#bc6b30" stroke-width="3"/>
+ <path d="M-6-25Q-24-116 1-155" stroke="#d4b989" stroke-width="1.8" opacity=".6" fill="none"/>
+ <path d="M-7-37H7v22H-7z" fill="url(#rim)"/>
+</g>
+<g id="prop">
+ <use href="#bladeShape"/><use href="#bladeShape" transform="rotate(120)"/><use href="#bladeShape" transform="rotate(240)"/>
+ <circle r="26" fill="#0d1922" stroke="#6b706b" stroke-width="2"/>
+ <circle r="22" fill="url(#spinner)" stroke="#29343c" stroke-width="2"/>
+ <path d="M-32-9Q-14-22 0-19Q13-13 12 0Q11 17-2 19Q-20 18-34 7Q-40 0-32-9Z" fill="url(#spinner)"/>
+ <ellipse cx="-29" cy="-2" rx="9" ry="8" fill="url(#rim)"/>
+ <circle cx="-32" cy="-4" r="3" fill="#e7c493"/>
+</g>
+<g id="engine">
+ <path d="M-3-105C63-121 139-95 198-50L218-7Q179 89 57 99L1 105Z" fill="url(#metal)" stroke="#182a36" stroke-width="3"/>
+ <path d="M-2-103Q127-123 214-30L194-23Q79-65 41-47Z" fill="#ddc196" opacity=".58"/>
+ <path d="M59-102Q121-12 64 92M128-83Q176-10 130 72" fill="none" stroke="#283c45" stroke-width="2"/>
+ <path d="M62-102Q125-12 67 92M131-82Q181-10 133 72" fill="none" stroke="#e0daae" stroke-width="1.5" opacity=".52"/>
+ <path d="M38-95Q118-16 67 83" fill="none" stroke="#253b43" stroke-width="3" stroke-dasharray="2 7"/>
+ <path d="M80-62l47 11 8 14-47-10z" fill="url(#livery)"/>
+ <path d="M96-23l25 1 4 25-25 1z" fill="#344955" stroke="#172c3a" stroke-width="2"/>
+ <path d="M83 47l45-7" stroke="#091a25" stroke-width="9"/>
+ <ellipse cy="0" rx="101" ry="111" fill="url(#orange)" stroke="#342e2c" stroke-width="3"/>
+ <path d="M-98-18Q-72-126 22-104Q65-96 87-56Q33-121-41-80Q-81-59-98-18" fill="#ffb965"/>
+ <ellipse cx="-6" rx="91" ry="103" fill="url(#rim)" stroke="#793522" stroke-width="2"/>
+ <ellipse cx="-9" rx="83" ry="94" fill="url(#well)" stroke="#0a1119" stroke-width="4"/>
+ <g transform="translate(-8 0) scale(.91 1)">
+  <use href="#cylinder"/><use href="#cylinder" transform="rotate(30)"/><use href="#cylinder" transform="rotate(60)"/><use href="#cylinder" transform="rotate(90)"/><use href="#cylinder" transform="rotate(120)"/><use href="#cylinder" transform="rotate(150)"/><use href="#cylinder" transform="rotate(180)"/><use href="#cylinder" transform="rotate(210)"/><use href="#cylinder" transform="rotate(240)"/><use href="#cylinder" transform="rotate(270)"/><use href="#cylinder" transform="rotate(300)"/><use href="#cylinder" transform="rotate(330)"/>
+  <circle r="38" fill="#122636" stroke="#3b4e56" stroke-width="4"/><circle r="33" fill="#091621" stroke="#b09a78" stroke-width="2" stroke-dasharray="3 9"/>
+ </g>
+ <ellipse cx="-9" rx="85" ry="97" fill="none" stroke="#151b1f" stroke-width="3" stroke-dasharray="2 10"/>
+ <path d="M-63-78Q4-139 75-58" fill="none" stroke="#ffce88" stroke-width="4" opacity=".6"/>
+</g>
+</defs>
+<ellipse cx="795" cy="647" rx="655" ry="88" fill="url(#shadow)" opacity=".86"/>
+<ellipse cx="689" cy="690" rx="275" ry="47" fill="url(#shadow)"/>
+<path d="M164 590 408 566l184 18 153 22 482-44 152 6-196 35-214 24 445 33-46 20-448-9-194 44-94-41-218-31-125-30z" opacity=".4" fill="#07121c"/>
+<g opacity=".17" id="reflection" transform="translate(0 1277) scale(1 -.9)"><use href="#hull" fill="url(#metal)"/><ellipse cx="783" cy="514" rx="116" ry="95" fill="#df8747"/></g>
+<!-- Far wing, rear wheel and swept tail. -->
+<path d="M571 441 180 413 51 438Q30 445 54 453l421 59Z" fill="url(#wingtop)" stroke="#132534" stroke-width="3"/>
+<path d="M37 447 496 491l-17 28L56 458z" fill="#132c3b"/>
+<path d="M43 447 411 483" stroke="#faac60" stroke-width="5"/>
+<path d="m161 418-57 32 41 3 60-36z" fill="#c96532"/>
+<path d="M145 419 82 447M178 417l-59 33m136-29-43 40m72-39-39 40" stroke="#2e4756" stroke-width="2"/>
+<ellipse cx="51" cy="451" rx="31" ry="20" fill="url(#glow)" opacity=".6"/>
+<path d="M49 449h10" stroke="#ffa246" stroke-width="6" stroke-linecap="round"/>
+<use href="#gear" transform="translate(379 634) scale(.79 .86)"/>
+<use href="#engine" transform="translate(339 475) scale(.675 .698)"/>
+<use href="#prop" transform="translate(325 475) scale(.62 .74) rotate(22)"/>
+<path d="M1224 413 1264 527l-7 12-51-113" fill="#0c1d29"/>
+<path d="m1232 427 30 101-26-26" fill="none" stroke="#a19981" stroke-width="5"/>
+<use href="#wheel" transform="translate(1260 553) scale(.44 .5)"/>
+<path d="M1202 384 1030 329l51-4 180 35z" fill="url(#metal)" stroke="#222e37" stroke-width="2"/>
+<path d="M1151 367Q1206 347 1227 296L1263 230Q1275 206 1308 209Q1322 210 1324 232L1313 390Z" fill="url(#bodypaint)" stroke="#34404a" stroke-width="3"/>
+<path d="M1246 260 1263 230Q1275 206 1308 209Q1322 210 1324 232L1322 256Z" fill="url(#orange)"/>
+<path d="M1239 273 1321 266M1234 281l87-7" stroke="#293c4a" stroke-width="4"/>
+<path d="M1304 210 1294 370" stroke="#48565a" stroke-width="2.5"/><path d="M1301 217 1292 369" stroke="#c6bd99" stroke-dasharray="2 5" stroke-width="2"/>
+<path d="M1262 234q18-28 45-25" stroke="#ffcf82" fill="none" stroke-width="3"/>
+<text x="1259" y="333" font-size="49" font-weight="800" text-anchor="middle" fill="#223a47" font-family="Arial,sans-serif" transform="rotate(-4 1259 333)">04</text>
+<ellipse cx="1290" cy="209" rx="21" ry="14" fill="url(#glow)" opacity=".53"/>
+<circle cx="1290" cy="209" r="4" fill="#ffb659"/>
+<path d="M638 333 659 289l5 2-4 42z" fill="url(#metal)" stroke="#243949" stroke-width="1.5"/>
+<path d="M660 291 1279 217" stroke="#152932" stroke-width="1.6" fill="none"/>
+<path d="M707 336v-25l9 23z" fill="#243542"/>
+<use href="#hull" fill="url(#bodypaint)" stroke="#213744" stroke-width="4"/>
+<g clip-path="url(#bodyclip)">
+ <use href="#hull" fill="url(#nosewarm)"/>
+ <path d="M382 469Q515 508 713 486L1330 391 1262 468 668 582 410 515Z" fill="#122a3a" opacity=".6"/>
+ <path d="M373 440Q483 448 692 424L1333 381 1329 401 692 470Q474 493 373 468Z" fill="url(#livery)"/>
+ <path d="M379 474Q490 498 691 475L1317 405" stroke="#e4b173" fill="none" stroke-width="4"/>
+ <path d="M386 438Q486 449 692 422L1333 378" stroke="#f8e4ba" fill="none" stroke-width="5"/>
+ <path d="M391 473Q465 504 611 494L614 554 392 510Z" fill="#263949" opacity=".45"/>
+ <path d="M421 428Q399 468 423 518M486 400Q462 502 499 553M539 337Q507 405 520 485t27 74M605 334Q589 397 598 490l15 66M676 329Q665 393 674 482l22 66M772 329Q759 392 773 474l22 65M871 338Q862 397 879 464l14 53M954 345Q951 407 971 503M1040 347Q1043 405 1061 481M1121 354Q1120 403 1143 457M1190 355Q1194 403 1209 448M1261 362Q1268 402 1280 432" fill="none" stroke="#213644" stroke-width="1.5" opacity=".61"/>
+ <path d="M423 428Q401 468 425 518M489 402Q465 502 502 553M542 337Q510 405 523 485t27 74M608 334Q592 397 601 490l15 66M679 329Q668 393 677 482l22 66M775 329Q762 392 776 474l22 65M874 338Q865 397 882 464l14 53M957 345Q954 407 974 503M1043 347Q1046 405 1064 481M1124 354Q1123 403 1146 457M1193 355Q1197 403 1212 448M1264 362Q1271 402 1283 432" fill="none" stroke="#ffe0a6" stroke-width="1.6" stroke-dasharray="2 7" opacity=".58"/>
+ <path d="M466 411Q542 415 730 402L1299 375M477 507Q596 531 801 492L1200 425M552 353Q738 337 900 354L1140 365" fill="none" stroke="#314b59" opacity=".5" stroke-width="1.8" stroke-dasharray="2 7"/>
+ <path d="M483 404Q529 332 621 341Q819 330 1054 360L1305 375" stroke="#ffe1af" stroke-width="4" opacity=".74" fill="none"/>
+ <path d="M405 444Q443 418 483 416" stroke="#ffd297" stroke-width="4" opacity=".88" stroke-linecap="round"/>
+ <path d="M384 457q21-1 30-7l-4 43-34-4z" fill="#132430"/>
+ <path d="M1013 362Q1056 362 1070 365L1083 444 1027 458Z" fill="none" stroke="#30434a" stroke-width="2"/>
+ <path d="M1016 364Q1056 364 1068 366L1080 442 1030 455Z" fill="none" stroke="#ebbf7e" opacity=".6"/>
+ <path d="M1062 408h10" stroke="#34352c" stroke-width="4" stroke-linecap="round"/>
+ <path d="m689 382 21-7 19 5-18 10z" fill="#4a5252"/>
+</g>
+<!-- Faceted cockpit glazing, wing badge and passenger windows. -->
+<path d="M461 413 514 362Q531 349 568 349L657 351 678 392Q586 409 461 413Z" fill="#c1b292" stroke="#4d5a5a" stroke-width="2"/>
+<path d="M470 409 516 365 536 360 509 405Z" fill="url(#glass2)" stroke="#1b2c34" stroke-width="2"/>
+<path d="M521 404 547 358 594 357 584 399Z" fill="url(#glass)" stroke="#152c38" stroke-width="3"/>
+<path d="M598 398 605 357 648 358 655 391Z" fill="url(#glass2)" stroke="#122d3d" stroke-width="3"/>
+<path d="M507 382 520 369 530 365l-9 13M546 361h40l-47 15zm63 0h32l-33 17z" fill="#d7e3df" opacity=".4"/>
+<path d="M533 393h13v7l-15 1zM627 373q12 1 12 9v9l-14 3z" fill="#0c1c29"/>
+<path d="M553 357 532 397m53-39-19 38m79-35-5 29" stroke="#bdced0" stroke-width="2" opacity=".26"/>
+<path d="M469 414 677 395" fill="none" stroke="#e3c592" stroke-width="3"/>
+<path d="M503 406 519 384M572 401l-17-23" stroke="#0b1621" stroke-width="2"/>
+<path d="M485 405 503 389m44-11 20 1" stroke="#17242c" stroke-width="3" stroke-linecap="round"/>
+<use href="#window" transform="translate(730 369) scale(.92)"/><use href="#window" transform="translate(789 368) scale(.9)"/><use href="#window" transform="translate(845 368) scale(.85)"/><use href="#window" transform="translate(900 368) scale(.8)"/><use href="#window" transform="translate(952 369) scale(.76)"/><use href="#window" transform="translate(1031 370) scale(.68)"/><use href="#window" transform="translate(1095 370) scale(.63)"/><use href="#window" transform="translate(1139 371) scale(.6)"/>
+<g transform="translate(561 449) rotate(-5)"><path d="m0 1-55-5 7 8 37 4 4 5-32-3 7 7 28 4 5 5 6-6 28-8 7-8-31 6 3-5 39-9 6-9z" fill="#f2d198"/><circle r="19" fill="#1e3a4a" stroke="#f3d09b" stroke-width="3"/><path d="M-11 6 1-11 11 4 2-1z" fill="#efb25f"/></g>
+<g transform="translate(918 412) rotate(-5)"><rect width="63" height="26" rx="2" fill="#132938" stroke="#eec58e" stroke-width="2"/><text x="31" y="19" text-anchor="middle" font-size="18" font-family="monospace" font-weight="bold" fill="#f6d69d">04</text><circle cx="5" cy="5" r="1.4" fill="#edb866"/><circle cx="57" cy="21" r="1.4" fill="#edb866"/></g>
+<path d="M1181 400 1264 381 1506 390q27 5-1 15l-240 16z" fill="url(#wingtop)" stroke="#263846" stroke-width="3"/>
+<path d="M1247 407 1515 395l-8 10-242 16-84-21z" fill="#33444d"/>
+<path d="m1424 390 20 18 30-2-13-16z" fill="#c65d2e"/>
+<path d="M1173 411Q1193 409 1205 417" stroke="#f2b675" fill="none" stroke-width="3"/>
+<!-- Near wing. -->
+<use href="#gear" transform="translate(852 708) scale(1.09 1.06)"/>
+<path d="m673 484 296-37 539 101q44 12 23 30-27 21-104 25L762 564Z" fill="url(#wingtop)" stroke="#233d4d" stroke-width="3"/>
+<path d="M776 553 1523 568q34 0 0 18l-67 17-703-24Z" fill="#253b4c"/>
+<path d="M789 547Q1096 548 1530 566L1528 572 804 563Z" fill="#a3a698"/>
+<path d="m978 450 246 100M1115 478l167 75m-24-49 90 53m-18-43 85 48" stroke="#273d47" stroke-width="1.7" fill="none"/>
+<path d="M929 474 1492 551M968 493 1472 557" stroke="#354d57" stroke-width="1.5" fill="none" stroke-dasharray="3 6"/>
+<path d="M1171 485 1287 559 1379 562 1252 500Z" fill="url(#livery)"/>
+<path d="M1266 505 1393 565 1414 564 1299 510Z" fill="#253b49"/>
+<path d="M1481 544q58 7 57 23l-35 2z" fill="url(#orange)"/>
+<ellipse cx="1524" cy="570" rx="40" ry="26" fill="url(#glow)" opacity=".7"/><circle cx="1526" cy="572" r="5" fill="#fff1b1"/>
+<path d="m957 555 497 17" stroke="#172e3c" stroke-width="3" stroke-dasharray="2 9"/>
+<use href="#engine" transform="translate(784 509) scale(.975 .98)"/>
+<use href="#prop" transform="translate(768 509) scale(.89 1.018) rotate(-16)"/>
+<path d="m809 700 14-23h17l6 23z" fill="url(#orange)" stroke="#18212b" stroke-width="2"/><path d="M832 679h8l6 21h-9z" fill="#733728"/>
+<path d="M896 694q67 0 99 30t95 3q43-12 83 21" fill="none" stroke="#07111a" stroke-width="6"/>
+<path d="M894 691q67 0 99 30t95 3q43-12 83 21" fill="none" stroke="#38434a" stroke-width="1.6"/>
+<!-- Dispatch desk and its pool of lamplight. -->
+<defs>
+ <linearGradient id="desk" x2=".12" y2="1"><stop stop-color="#6f4a32"/><stop offset=".23" stop-color="#5a3826"/><stop offset="1" stop-color="#221d1d"/></linearGradient>
+ <linearGradient id="leftpage"><stop stop-color="#cba271"/><stop offset=".24" stop-color="#f8d69c"/><stop offset=".8" stop-color="#e3b266"/><stop offset="1" stop-color="#8f5838"/></linearGradient>
+ <linearGradient id="rightpage"><stop stop-color="#9f6946"/><stop offset=".1" stop-color="#e6bb7c"/><stop offset=".78" stop-color="#f9d493"/><stop offset="1" stop-color="#bb8953"/></linearGradient>
+ <pattern id="grainwood" width="147" height="33" patternUnits="userSpaceOnUse"><path d="M-5 4Q38 3 81 6t83-2M3 9Q51 11 124 8M90 13h59M0 16q68-3 98 0t59-1M-9 24q81 3 111-1M114 22h42M13 29h53" fill="none" stroke="#291d1a" opacity=".34" stroke-width="1.25"/></pattern>
+ <pattern id="pagegrid" width="119" height="9" patternUnits="userSpaceOnUse"><path d="M0 1h119M17 0v9m42-9v9m37-9v9" fill="none" stroke="#6b4d34" opacity=".74" stroke-width="1"/></pattern>
+ <pattern id="screws" width="76" height="44" patternUnits="userSpaceOnUse"><circle cx="7" cy="8" r="2" fill="#362924"/><circle cx="8" cy="9" r="1" fill="#a88c6d"/></pattern>
+ <g id="woodpanel"><path d="M0 0h366v161H0z" fill="url(#timber)"/><path d="M0 0h366v161H0z" fill="url(#grainwood)"/><path d="M0 0h366v161H0z" fill="url(#screws)"/><path d="M0 39h366M0 81h366M0 122h366" stroke="#392821" stroke-width="4"/><path d="M0 43h366M0 85h366M0 126h366" stroke="#c3925c" stroke-width="1.5" opacity=".7"/></g>
+</defs>
+<ellipse cx="198" cy="788" rx="475" ry="80" fill="url(#shadow)"/>
+<path d="M0 613 358 646 531 803 0 836Z" fill="url(#desk)" stroke="#191d20" stroke-width="4"/>
+<path d="M0 613 358 646 531 803 0 836Z" fill="url(#grainwood)" opacity=".7"/>
+<path d="M0 660 404 689M0 722l462 19M0 781l506-1" fill="none" stroke="#190f0c" stroke-width="3" opacity=".66"/>
+<path d="M0 661 403 691M0 724l464 19M0 783l506-1" fill="none" stroke="#cca068" stroke-width="1.6" opacity=".56"/>
+<path d="M0 824 532 802v38H0Z" fill="#19191d"/><path d="M0 820 531 800l-1 6L0 828Z" fill="#815838"/>
+<ellipse cx="179" cy="687" rx="338" ry="112" fill="url(#pool)" opacity=".72"/>
+<path d="M140 525 215 536 453 769 0 744 0 645Z" fill="url(#cone)" opacity=".87"/>
+<g transform="translate(82 656)">
+ <ellipse cy="9" rx="80" ry="18" fill="url(#shadow)"/><ellipse rx="57" ry="16" fill="#1e2526" stroke="#a8753e" stroke-width="3"/>
+ <ellipse cy="-5" rx="44" ry="11" fill="url(#brass)"/>
+ <path d="M-11-3v-34H8V0Z" fill="url(#brass)"/>
+ <path d="M0-12-47-134 53-188" fill="none" stroke="#151b1c" stroke-width="19" stroke-linejoin="round"/>
+ <path d="M5-12-39-130 55-182" fill="none" stroke="#b48141" stroke-width="4" stroke-linejoin="round"/>
+ <circle cx="-45" cy="-132" r="15" fill="url(#brass)" stroke="#1b2122" stroke-width="3"/>
+ <circle cx="-45" cy="-132" r="6" fill="#252626"/>
+ <circle cx="57" cy="-185" r="14" fill="url(#brass)" stroke="#17232b" stroke-width="3"/>
+ <g transform="translate(86 -161) rotate(24)">
+  <path d="M-13-34h30v35h-30z" fill="url(#brass)"/>
+  <path d="M-58 43Q-53 4-18-9q18-6 34-1 34 8 44 53Z" fill="#20312f" stroke="#be7b3b" stroke-width="3"/>
+  <path d="M-51 26Q-8-6 25 6Q-12-13-34 7Z" fill="#695432"/>
+  <ellipse cy="44" rx="61" ry="11" fill="#9a5c2c" stroke="#f6af5d" stroke-width="3"/>
+  <ellipse cy="45" rx="56" ry="8" fill="#ffe2a5"/>
+  <ellipse cy="51" rx="131" ry="81" fill="url(#glow)" opacity=".82"/>
+  <ellipse cy="47" rx="45" ry="6" fill="#fff5c3"/>
+ </g>
+</g>
+<g transform="matrix(.95 .065 .51 .77 88 679)">
+ <path d="M-14-12H324V142H-14z" fill="#121619" stroke="#4d2920" stroke-width="6"/>
+ <path d="M-12-7H319V130H-12z" fill="#672d1d" stroke="#ae6a33" stroke-width="3"/>
+ <path d="M-4-1Q80-12 153 2Q219-13 311-5v129l-159 6-156-6Z" fill="#a37349" stroke="#281f1e" stroke-width="3"/>
+ <path d="M0-5Q84-17 153 0V119Q79 105 0 117Z" fill="url(#leftpage)"/>
+ <path d="M153 0Q227-15 306-7V118Q243 109 153 119Z" fill="url(#rightpage)"/>
+ <path d="M10 19h133v85H10zM164 19h132v85H164z" fill="url(#pagegrid)"/>
+ <path d="M14 5h81m-81 5h56m169-6h54m-104 7h101" stroke="#895128" stroke-width="3"/>
+ <path d="M14 31q31-6 33-1t13-2m10 3 26-4M13 40l39-2m24 1 43-3M12 49q12-4 23-1t24-2m22 3 30-4M14 57l31-2m9 2 65-3M14 77q22-2 37 0M74 76l33-3m61-44h41m16 0q28-3 53 0M168 39h45m14 0 51-3m-110 9h37m26 2h41" fill="none" stroke="#59351d" stroke-width="2.3" opacity=".85"/>
+ <path d="M146-1Q142 37 151 118M155-1Q152 57 155 116" stroke="#653e2b" stroke-width="2" fill="none"/>
+ <path d="M270 118v29l-7-5-7 6v-32Z" fill="#bb4c29"/>
+ <path d="M179 106 307 44" stroke="#1d2730" stroke-width="9"/><path d="M184 102 303 45" stroke="#b1793e" stroke-width="2"/><path d="m177 103-11 10 15-3z" fill="#c08945"/>
+</g>
+<g transform="translate(317 622)">
+ <ellipse cy="38" rx="52" ry="13" fill="url(#shadow)"/>
+ <path d="M18-3q32-8 26 15t-26 16" stroke="#a19370" stroke-width="8" fill="none"/>
+ <path d="M-27-15h54l-3 46q-24 13-48 0z" fill="url(#metal)" stroke="#151c23" stroke-width="3"/>
+ <ellipse cy="-15" rx="27" ry="8" fill="#bba17b" stroke="#212a2e" stroke-width="3"/><ellipse cy="-14" rx="22" ry="5" fill="#33221b"/>
+ <path d="M-22-5v32" stroke="#c49259" stroke-width="5"/>
+</g>
+<!-- The lock office's portable receipt board. -->
+<ellipse cx="694" cy="786" rx="161" ry="28" fill="url(#shadow)"/>
+<path d="M638 631 797 636 831 762 711 778Z" fill="#1a2631" stroke="#62605a" stroke-width="4"/>
+<path d="M636 638 788 649 760 806 593 789Z" fill="#513b2d" stroke="#b56a34" stroke-width="4"/>
+<g transform="translate(650 656) rotate(7) skewX(-5)">
+ <rect width="119" height="120" fill="#8d6949" x="6" y="6"/>
+ <rect width="119" height="120" fill="url(#paper)"/>
+ <path d="M8 16h76M8 23h104M8 31h104M8 38h104M8 53h104M8 66h104M8 80h104M8 95h104M8 110h104" stroke="#6d553c" stroke-width="2" opacity=".9"/>
+ <path d="M8 12h74" stroke="#463426" stroke-width="4"/>
+ <path d="M20 30v85M72 30v85M91 30v85" stroke="#6c4533" stroke-width="1.4"/>
+ <path d="M29-9v-14h18q4-22 20-16 7 4 8 16h16v16z" fill="url(#rim)" stroke="#172534" stroke-width="3"/>
+ <circle cx="60" cy="-28" r="4" fill="#2c3b48"/>
+ <path d="M28-12h63v13H28z" fill="url(#brass)" stroke="#242523" stroke-width="2"/>
+ <circle cx="87" cy="94" r="18" fill="none" stroke="#8e452c" stroke-width="3"/>
+</g>
+<!-- The return freight on the right, with a depot ticket tucked under a strap. -->
+<ellipse cx="1412" cy="817" rx="390" ry="59" fill="url(#shadow)"/>
+<g transform="translate(1191 618) skewY(4)">
+ <path d="m0 0 152-55 327 1L366 0Z" fill="#926343" stroke="#2f251e" stroke-width="5"/>
+ <path d="m0 0 152-55 327 1L366 0Z" fill="url(#grainwood)"/>
+ <path d="m64-21 330 4M109-39l320 4" stroke="#35271f" stroke-width="3"/>
+ <use href="#woodpanel"/>
+ <path d="m364 0 126-55v167l-126 49z" fill="url(#woodside)"/>
+ <path d="M-6 1h378v22H-6zm0 145h378v22H-6zM0 0h24v157H0zM338 0h24v157h-24z" fill="url(#timber)" stroke="#3b2a22" stroke-width="3"/>
+ <path d="M0 0h367M0 143h368" stroke="#b58558" stroke-width="3"/>
+ <path d="m22 129 286-106h32v11L58 145H22Z" fill="#92623e" stroke="#4d3626" stroke-width="3"/>
+ <path d="m22 132 287-108" stroke="#d09a67" stroke-width="2"/>
+ <path d="M51 0 205-55h24L76 0v169H51zM275 0l132-53h24L300 0v169h-25z" fill="#202c32" stroke="#101c23" stroke-width="2"/>
+ <path d="M55 0v169M279 0v169" stroke="#647070" stroke-width="3"/>
+ <path d="M48 38h31v35H48zM272 39h31v35h-31z" fill="url(#brass)" stroke="#34281d" stroke-width="3"/>
+ <path d="M55 44h17v18H55zM279 45h17v18h-17z" fill="#171f22"/>
+ <g transform="translate(103 27) rotate(-8)">
+   <path d="M0 0h153v106H0z" fill="#c1a173" stroke="#68442b" stroke-width="2"/>
+   <path d="M7 7h139v92H7z" stroke="#4b3929" stroke-width="2.3" fill="none"/>
+   <text x="76" y="31" text-anchor="middle" fill="#392f24" font-size="17" font-weight="800" font-family="monospace">DRIFT KEY</text>
+   <path d="M14 39h126M14 49h92M14 58h119M14 77h45M14 85h45" stroke="#665038" stroke-width="3"/>
+   <g transform="rotate(-13 97 71)"><rect x="68" y="62" width="72" height="26" fill="none" stroke="#8b4028" stroke-width="3"/><text x="104" y="79" font-size="14" font-weight="bold" font-family="monospace" text-anchor="middle" fill="#8b4028">DEPOT</text></g>
+ </g>
+ <path d="M317 105V62m-11 13 11-13 11 13m-22 37h22" stroke="#261e1b" stroke-width="5" fill="none"/>
+</g>
+<path d="M1162 790h405l33 43v7h-470z" fill="url(#woodside)"/><path d="M1162 794h420m-425 13h439" stroke="#39251f" stroke-width="5"/>
+<g id="specks"></g>
+</svg>
+<div id="pins" role="group" aria-label="Inspect objects"></div>
+    </div>
+  </div>
+</main>
+<footer class="tray">
+  <div class="inventory"><h2>Evidence</h2><span class="count"><strong id="tally">0 / 5</strong> found</span></div>
+  <div id="clues" class="group" role="group" aria-label="Evidence shortcuts"></div>
+  <button class="action" id="report" title="File report (R)"><span>File report</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+</footer>
+</div>
+<dialog id="modal" aria-labelledby="modalName"></dialog>
+<div id="announce" role="status" aria-live="polite"></div>
+<template id="dispatch">
+<div class="document">
+  <div class="doc-head">
+    <div class="doc-brand"><svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="19" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 18h11l5-9 5 9h11l-9 6-4-1-3 10-3-10-4 1Z" fill="currentColor"/></svg><div><div class="micro">Gullport · Night shift</div><h3>Departures</h3></div></div>
+    <div class="stamp">3 fees<br>claimed</div>
+  </div>
+  <table aria-label="Recorded departures in local time">
+  <thead><tr><th>Flight</th><th>To</th><th>Aircraft</th><th>Off</th></tr></thead>
+  <tbody>
+    <tr><td>Post 17</td><td>Saltmere</td><td>Wren</td><td>21:40</td></tr>
+    <tr><td>Post 42</td><td>Low Bell</td><td>Kestrel</td><td>22:15</td></tr>
+    <tr><td>Post 86</td><td>Drift Key</td><td>Tern</td><td>23:05</td></tr>
+  </tbody></table>
+  <div class="doc-foot">Record actual takeoffs in local time. Each signed line earns one night fee.</div>
+</div>
+</template>
+<template id="fleet">
+<div class="document">
+  <div class="plate"><div class="micro">North Sound<br>Postal Air</div><b>HULL 04</b></div>
+  <div class="doc-head"><div class="doc-brand"><div><div class="micro">Tucked behind the plate</div><h3>Fleet register</h3></div></div><div class="stamp">Verified</div></div>
+  <div class="tags">
+    <div class="tag"><span class="hole"></span><b>Wren</b><span>Hull 07</span></div>
+    <div class="tag"><span class="hole"></span><b>Kestrel</b><span>Hull 04</span></div>
+    <div class="tag"><span class="hole"></span><b>Tern</b><span>Hull 09</span></div>
+  </div>
+  <div class="doc-foot">Fixed pairings for tonight’s shift. No aircraft changes.</div>
+</div>
+</template>
+<template id="receipts">
+<div class="document receipts">
+  <div class="doc-head"><div class="doc-brand"><div><div class="micro">Lock office · Punch P–6</div><h3>Wheel-lock receipts</h3></div></div><span class="stamp">Carbon<br>copy</span></div>
+  <table aria-label="Lock receipts, stamped times">
+    <thead><tr><th>Receipt</th><th>Hull</th><th>Fitted</th><th>Released</th></tr></thead>
+    <tbody>
+      <tr><td>#311</td><td>07</td><td>21:25</td><td>21:50</td></tr>
+      <tr><td>#312</td><td>04</td><td>22:30</td><td>22:55</td></tr>
+      <tr><td>#313</td><td>09</td><td>22:45</td><td>23:00</td></tr>
+    </tbody>
+  </table>
+  <div class="doc-foot">Both columns stamped by P–6. Locks remained fitted continuously until release.</div>
+</div>
+</template>
+<template id="punch">
+<div class="document">
+  <div class="doc-head"><div class="doc-brand"><div><div class="micro">Lock office · Machine P–6</div><h3>Clock comparisons</h3></div></div><div class="stamp">Service<br>due</div></div>
+  <div class="clock-read">
+    <svg viewBox="0 0 144 168" aria-hidden="true">
+      <rect x="3" y="2" width="138" height="164" rx="14" fill="#454641" stroke="#262f31" stroke-width="3"/><rect x="9" y="8" width="126" height="152" rx="12" stroke="#b48b56" stroke-width="2" fill="#303a38"/>
+      <circle cx="72" cy="70" r="55" fill="#e1cd9e" stroke="#a57742" stroke-width="5"/><circle cx="72" cy="70" r="46" fill="none" stroke="#3b3631" stroke-dasharray="3 21.08" stroke-width="8" transform="rotate(-2 72 70)"/>
+      <path d="M72 70V34" stroke="#38322d" stroke-width="4" stroke-linecap="round"/><circle cx="72" cy="70" r="5" fill="#994329"/>
+      <text x="72" y="98" font-family="monospace" font-size="12" fill="#5a4536" text-anchor="middle" font-weight="bold">P–6</text>
+      <path d="M25 136h94v10H25z" fill="#182021" stroke="#927147" stroke-width="2"/>
+    </svg>
+    <table aria-label="Simultaneous local and punch clock readings"><thead><tr><th>Local bell</th><th>P–6 stamp</th></tr></thead>
+      <tbody><tr><td>20:00</td><td>20:20</td></tr><tr><td>23:00</td><td>23:20</td></tr></tbody>
+    </table>
+  </div>
+  <div class="doc-foot">Punched at each bell. Offset constant all evening. Repair deferred until morning.</div>
+</div>
+</template>
+<template id="freight">
+<div class="document">
+  <div class="doc-head"><div class="doc-brand"><div><div class="micro">Depot ticket · D–16</div><h3>Drift Key freight</h3></div></div><div class="stamp">Return<br>empty</div></div>
+  <div class="crate-read">
+    <svg viewBox="0 0 152 134" aria-hidden="true"><path d="m9 31 39-23 95 9 2 82-41 27-93-11z" fill="#9d6c43" stroke="#473123" stroke-width="3"/>
+      <path d="m9 31 95 10 39-24-95-9Z" fill="#bf9562"/><path d="m104 41 39-24 2 82-41 27z" fill="#704d34"/>
+      <path d="m9 31 95 10 40-24M104 41v85M12 54l90 11m-91 8 93 13M11 96l93 10m1-41 38-25m-39 46 39-25m-39 46 41-25" stroke="#4b352a" stroke-width="2" fill="none"/>
+      <path d="M25 117V33L63 9M91 125V39l38-23" stroke="#3c3b33" stroke-width="8" fill="none"/>
+      <g transform="translate(36 57) rotate(-6)"><rect width="44" height="34" fill="#e1cda0" stroke="#583d2b" stroke-width="1.5"/><text x="22" y="20" text-anchor="middle" font-weight="bold" font-size="13" fill="#513828">D–16</text><path d="M5 26h34" stroke="#983f28" stroke-width="2"/></g>
+    </svg>
+    <div><p><b>22:54</b> · Mail transferred to a canvas pouch.</p><p><b>22:58</b> · Tern’s crew signed for the sealed pouch.</p></div>
+  </div>
+  <div class="doc-foot">Wooden shipping case retained at Gullport for reuse. Contents remaining · 0 bags.</div>
+</div>
+</template>
+<script>
+'use strict';
+const $ = selector => document.querySelector(selector);
+const icon = name => `<svg aria-hidden="true" class="icon"><use href="#i-${name}"/></svg>`;
+const modal = $('#modal');
+const clues = [
+  {id:'dispatch', title:'Dispatch log', x:15.5, y:85, note:'The clerk used local time. Check each takeoff against a separate record of where that aircraft was.',
+    art:`<g transform="rotate(-11 34 31)"><path d="M3 11q15-6 28 1 11-7 29-1v38q-15-5-29 1-13-5-28-1Z" fill="#76442d" stroke="#b67440" stroke-width="2"/><path d="M6 8q16-4 24 2v34q-10-6-24-2Z" fill="#e4bd81"/><path d="M32 10q8-6 25-2v34q-13-3-25 2z" fill="#f3d9aa"/><path stroke="#896e51" stroke-width="1.6" d="M10 15h15m-15 5h16m-16 5h16m-16 6h16m-16 5h14m13-21h15m-15 5h16m-16 5h16m-16 6h16m-16 5h13"/><path fill="#cf592f" d="M40 40h5v12l-3-2-2 2Z"/></g>`},
+  {id:'fleet', title:'Hull plate', x:59.8, y:50.9, note:'Each plane has a permanent hull number. The lock office uses these numbers wherever dispatch uses a name.',
+    art:`<g transform="rotate(-10 32 29)"><rect x="3" y="10" width="58" height="38" rx="4" fill="url(#rim)" stroke="#d3b88a"/><rect x="7" y="14" width="50" height="30" rx="2" fill="#293d4b"/><path d="M10 17h44v24H10z" fill="none" stroke="#bd9b6b" stroke-width=".8"/><text x="32" y="36" font-family="monospace" font-size="21" font-weight="bold" fill="#eed8ac" text-anchor="middle">04</text><circle cx="10" cy="17" r="2" fill="#f2bc78"/><circle cx="54" cy="41" r="2" fill="#f2bc78"/></g>`},
+  {id:'receipts', title:'Lock slips', x:43.1, y:86.4, note:'A wheel lock holds a plane on the ground. If a claimed takeoff falls inside its lock interval, the entry is impossible.',
+    art:`<g transform="rotate(10 31 32)"><path d="M13 6h39v46H13z" fill="#825335" stroke="#bb8a55" stroke-width="2"/><path d="M17 10h31v39l-3-2-3 2-3-2-3 2-3-2-3 2-3-2-3 2-3-2-4 2z" fill="#e7d0a6"/><path d="M20 17h25m-25 5h25m-25 5h25m-25 5h25m-25 5h25M29 17v24m7-24v24" stroke="#9e7a54" stroke-width="1.3"/><path d="M24 7h4a5 5 0 0 1 10 0h4v6H24z" fill="url(#rim)" stroke="#2e4751"/><circle cx="39" cy="37" r="6" fill="none" stroke="#ae5130" stroke-width="2"/></g>`},
+  {id:'punch', title:'Time punch', x:92.1, y:28.7, note:'The bell keeps local time. Work out how far ahead or behind the punch runs, then correct both receipt stamps.',
+    art:`<g transform="rotate(5 32 31)"><rect x="13" y="4" width="38" height="50" rx="5" fill="#372f28" stroke="#927044" stroke-width="2"/><circle cx="32" cy="24" r="16" fill="#d5b680" stroke="#9c6533" stroke-width="2"/><circle cx="32" cy="24" r="12" fill="none" stroke="#51412f" stroke-width="3" stroke-dasharray="1.3 5"/><path d="M32 24V14" stroke="#342e28" stroke-width="2.5"/><circle cx="32" cy="24" r="1.9" fill="#8d4227"/><path d="M19 44h26v5H19z" fill="#a77949"/><path d="M22 46h20" stroke="#181f20" stroke-width="2"/></g>`},
+  {id:'freight', title:'Freight crate', x:84.3, y:84, note:'The label still says Drift Key. Read the depot ticket before deciding what was left behind.',
+    art:`<g transform="rotate(-5 32 30)"><path d="M7 16 24 6l34 7v30L42 54 7 47z" fill="#835533" stroke="#b18955" stroke-width="1.7"/><path d="M7 16 24 6l34 7-16 10Z" fill="#c29460"/><path d="M42 23 58 13v30L42 54z" fill="#543c2b"/><path d="M7 16l35 7v31M7 26l35 7m-35 3 35 7m0-10 16-10M42 43l16-10" stroke="#392c23" fill="none" stroke-width="1.7"/><path d="M13 48V17L29 8m8 45V21l15-9" stroke="#24292a" stroke-width="4" fill="none"/><path d="M17 24h15v14H17z" fill="#d9be89"/><path d="M19 28h11m-11 4h8" stroke="#7d5132" stroke-width="1.5"/></g>`}
+];
+const flights = [
+  {id:'17',to:'Saltmere',craft:'Wren',time:'21:40',hull:'07'},
+  {id:'42',to:'Low Bell',craft:'Kestrel',time:'22:15',hull:'04'},
+  {id:'86',to:'Drift Key',craft:'Tern',time:'23:05',hull:'09'}
+];
+const slips = [
+  {id:'311',hull:'07',start:'21:25',end:'21:50'},
+  {id:'312',hull:'04',start:'22:30',end:'22:55'},
+  {id:'313',hull:'09',start:'22:45',end:'23:00'}
+];
+const mins = value => {const [h,m] = value.split(':').map(Number);return h*60+m};
+const format = t => String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+const ordinal = n => String(n+1).padStart(2,'0');
+const seen = new Set();
+const blankReport = () => ({flight:'',theory:'',receipt:'',correction:'0'});
+let report = blankReport(), solved=false, attemptCount=0, sound=false, audio, mode='', active=0, partner=-1, lastSource;
+const keys = new Map();
+// A deterministic scatter of reflections and dust, fixed while the case is open.
+function weather(){
+  let seed=8993;
+  const rand=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
+  let reflections='', motes='';
+  for(let i=0;i<180;i++){
+    const x=Math.floor(rand()*1520),y=545+Math.floor(rand()*290);
+    const warm=(x<265 || (x>1000&&x<1220));
+    reflections+=`<path d="M${x} ${y}l${Math.floor(4+rand()*74)} -1" stroke="${warm?'#ffc68b':'#9db6c0'}" stroke-width="${(rand()*1.8+.4).toFixed(1)}" opacity="${(.02+rand()*.16).toFixed(2)}"/>`;
+  }
+  for(const [x,y,w,h] of [[115,523,225,171],[1073,136,219,192],[666,199,167,134]]){
+    for(let i=0;i<57;i++)motes+=`<circle cx="${Math.round(x+rand()*w)}" cy="${Math.round(y+rand()*h)}" r="${(.35+rand()*1.2).toFixed(1)}" opacity="${(.08+rand()*.4).toFixed(2)}" fill="#ffe5ae"/>`;
+  }
+  $('#floorShimmer').innerHTML=reflections;
+  $('#specks').innerHTML=motes;
+}
+function buildInventory(){
+  clues.forEach((clue,i)=>{
+    const pin = document.createElement('button'), tile = document.createElement('button');
+    pin.className='pin';
+    pin.style.cssText=`--x:${clue.x}%;--y:${clue.y}%;--delay:${i*.38}s`;
+    pin.innerHTML=`<span class="dot">${i+1}</span><span class="tip">${clue.title}</span>`;
+    tile.className='clue';
+    tile.innerHTML=`<svg class="thumb" viewBox="0 0 64 58" aria-hidden="true">${clue.art}</svg><span class="clue-text"><span class="ordinal">${ordinal(i)}</span><span class="cardname">${clue.title}</span></span>`;
+    for(const [btn,other] of [[pin,tile],[tile,pin]]){
+      btn.dataset.clue=i;
+      btn.setAttribute('aria-haspopup','dialog');
+      btn.addEventListener('click',()=>inspect(i));
+      for(const type of ['pointerenter','focus'])btn.addEventListener(type,()=>other.classList.add('linking'));
+      for(const type of ['pointerleave','blur'])btn.addEventListener(type,()=>other.classList.remove('linking'));
+    }
+    $('#pins').append(pin);
+    $('#clues').append(tile);
+    keys.set(String(i+1),()=>inspect(i));
+  });
+  updateInventory();
+}
+function updateInventory(){
+  $('#tally').textContent=`${seen.size} / 5`;
+  document.querySelectorAll('[data-clue]').forEach(btn=>{
+    const i=+btn.dataset.clue, found=seen.has(i);
+    btn.classList.toggle('found',found);
+    btn.setAttribute('aria-label',`${i+1}. ${clues[i].title}${found?', inspected':''}`);
+    if(btn.classList.contains('clue'))btn.querySelector('.ordinal').textContent=ordinal(i)+(found?' ✓':'');
+    else btn.querySelector('.dot').textContent=found?'✓':i+1;
+  });
+  $('#report').classList.toggle('solved',solved);
+  $('#report span').textContent=solved?'Case closed':'File report';
+  $('#report use').setAttribute('href',solved?'#i-check':'#i-arrow');
+  $('#report').title=(solved?'Read case summary':'File report')+' (R)';
+}
+function speak(message){$('#announce').textContent=message}
+function noise(kind='paper'){
+  if(!sound||document.hidden||!audio||audio.state==='closed')return;
+  if(audio.state==='suspended')audio.resume().catch(()=>{});
+  const t=audio.currentTime;
+  const notes={paper:[440,330],tick:[510],good:[330,415,494,660],bad:[220,165]};
+  (notes[kind]||notes.paper).forEach((frequency,i)=>{
+    const osc=audio.createOscillator(),gain=audio.createGain(),start=t+i*(kind==='paper' ? .018 : .09);
+    osc.type=kind==='paper'?'triangle':'sine';
+    osc.frequency.value=frequency;
+    gain.gain.setValueAtTime(.0001,start);
+    gain.gain.exponentialRampToValueAtTime(.036,start+.01);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+(kind==='good' ? .45 : .11));
+    osc.connect(gain);gain.connect(audio.destination);
+    osc.start(start);osc.stop(start+.5);
+  });
+}
+function toggleSound(){
+  try{
+    if(!sound&&!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
+    sound=!sound;
+    $('#sound').setAttribute('aria-pressed',String(sound));
+    $('#sound span').textContent=sound?'Sound on':'Sound off';
+    $('#sound use').setAttribute('href',sound?'#i-sound':'#i-mute');
+    if(sound)noise('tick');else if(audio)audio.suspend().catch(()=>{});
+  }catch{
+    sound=false;
+    $('#sound').title='Audio unavailable on this device';
+    $('#sound span').textContent='No audio';
+    $('#sound').disabled=true;
+    speak('Sound is unavailable on this device.');
+  }
+}
+function pauseScene(){
+  document.body.classList.toggle('paused',document.hidden||modal.open);
+  if(!audio||!sound)return;
+  if(document.hidden)audio.suspend().catch(()=>{});
+  else if(audio.state==='suspended')audio.resume().catch(()=>{});
+}
+document.addEventListener('visibilitychange',pauseScene);
+function show(kind,sub,title,content,foot,size='',focus='#modalName'){
+  if(!modal.open)lastSource=document.activeElement;
+  mode=kind;
+  modal.className=size;
+  modal.innerHTML=`<div class="dialog-top"><div><div class="kicker">${sub}</div><h2 tabindex="-1" id="modalName">${title}</h2></div><button class="square" data-act="close" aria-label="Close" title="Close (Esc)">${icon('close')}</button></div>${content}<div class="dialog-foot">${foot}</div>`;
+  if(!modal.open)modal.showModal();
+  modal.scrollTop=0;
+  (modal.querySelector(focus)||$('#modalName')).focus({preventScroll:true});
+  pauseScene();
+}
+function closeDesk(){
+  if(!modal.open)return;
+  modal.close();mode='';
+  pauseScene();
+  if(lastSource?.isConnected)lastSource.focus({preventScroll:true});
+}
+modal.addEventListener('cancel',e=>{e.preventDefault();closeDesk()});
+modal.addEventListener('click',e=>{
+  if(e.target!==modal)return;
+  const r=modal.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDesk();
+});
+function caseBrief(){
+  noise();
+  show('brief','Case brief  /  Gullport','A fee for a phantom',
+    `<div class="dialog-scroll intro">
+      <p class="hook">The last ferry is gone. In the mail hangar, somebody has claimed one night fee too many.</p>
+      <p>Two planes took off. A third departure was written into the ledger. The aircraft names and times on all three lines are legible, but one takeoff was impossible.</p>
+      <p>Open the <b>numbered objects</b> around the hangar. Use <b>Compare</b> to keep two records in view. Check which clocks the records use.</p>
+      <p>Choose <b>File report</b> to test your reasoning. You can revise a report as often as you like. There’s no timer.</p>
+      <div class="keys"><span><kbd>1–5</kbd> Inspect</span><span><kbd>← →</kbd> Browse</span><span><kbd>C</kbd> Compare</span><span><kbd>R</kbd> Report</span><span><kbd>?</kbd> Brief</span><span><kbd>S</kbd> Sound</span><span><kbd>Esc</kbd> Close</span></div>
+      <p class="disclaimer">A fictional detective story. All places, flights and records are invented. Your progress lasts until reset or reload.</p>
+    </div>`,
+    `<button class="tool" data-act="close">Back to hangar</button><button class="action" data-act="first">Open dispatch log ${icon('arrow')}</button>`);
+}
+function exhibit(i,side){
+  const c=clues[i];
+  const dropdown=side===undefined?'':`<select class="slot" data-slot="${side}" aria-label="${side===0?'First':'Second'} exhibit">${clues.map((x,n)=>`<option value="${n}" ${n===i?'selected':''}>${ordinal(n)} &nbsp; ${x.title}</option>`).join('')}</select>`;
+  return `<article class="exhibit" aria-label="${c.title}">${dropdown}${$('#'+c.id).innerHTML}<div class="note">${icon('note')}<p>${c.note}</p></div></article>`;
+}
+function inspect(i,other=-1,focus){
+  active=i;partner=other;
+  const compare=partner>=0;
+  seen.add(i);
+  if(compare)seen.add(partner);
+  updateInventory();noise();
+  const next=active===4?'File report':'Next clue';
+  const actions=compare?
+    `<button class="ghost compare-btn" data-act="compare" aria-pressed="true">${icon('back')} One exhibit</button><button class="action" data-act="report">File report ${icon('arrow')}</button>`:
+    `<div class="navpair"><button class="square" data-act="prev" title="Previous clue (←)" aria-label="Previous clue">${icon('back')}</button><span class="micro">${i+1} / 5</span></div><button class="ghost compare-btn" data-act="compare" aria-pressed="false" title="Compare exhibits (C)">${icon('compare')} Compare</button><button class="action" data-act="${active===4?'report':'next'}">${next} ${icon('arrow')}</button>`;
+  show('evidence',compare?'Evidence desk · '+seen.size+' / 5 found':'Exhibit '+ordinal(i)+'  /  05',compare?'Compare evidence':clues[i].title,
+    `<div class="exhibits">${compare?exhibit(i,0)+exhibit(partner,1):exhibit(i)}</div>`,actions,compare?'wide':'',focus);
+}
+function compare(){
+  if(partner>=0)inspect(active);
+  else inspect(active,[1,2,3,2,0][active],'[data-slot="1"]');
+}
+function browse(step){
+  let next=(active+step+5)%5;
+  if(next===partner)next=(next+step+5)%5;
+  inspect(next,partner);
+}
+modal.addEventListener('change',e=>{
+  const slot=e.target.dataset.slot;
+  if(slot===undefined)return;
+  const n=+e.target.value;
+  let left=active,right=partner;
+  if(+slot===0){left=n;if(right===n)right=active}
+  else {right=n;if(left===n)left=partner}
+  inspect(left,right,`[data-slot="${slot}"]`);
+});
+
+function option(field,value,title,extra=''){
+  return `<label class="choice"><input type="radio" name="${field}" value="${value}" ${report[field]===value?'checked':''}><span><b>${title}</b>${extra}</span></label>`;
+}
+function reportDesk(){
+  if(solved){resolution();return}
+  noise();
+  show('report','Night shift  /  Investigator’s copy','File a report',
+    `<form id="reportForm" class="dialog-scroll">
+      <p class="report-copy">Identify the false entry and give the reason it could never have happened.</p>
+      <fieldset><legend>Which departure was invented?</legend>
+        <div class="options">${flights.map(f=>option('flight',f.id,'Post '+f.id,`<time>${f.time}</time><small>${f.to} · ${f.craft}</small>`)).join('')}</div>
+      </fieldset>
+      <fieldset id="theory"><legend>What proves it?</legend>
+        <div class="options compact">${option('theory','lock','Wheel lock still fitted')}${option('theory','freight','Freight left behind')}${option('theory','hull','Wrong hull assigned')}</div>
+      </fieldset>
+      <div id="lockProof" ${report.theory==='lock'?'':'hidden'}>
+        <div class="lock-fields">
+          <div><label class="fieldtitle" for="receipt">Lock receipt</label>
+            <select class="slot" id="receipt" name="receipt">
+              <option value="">Select a slip</option>
+              ${slips.map(s=>`<option value="${s.id}" ${report.receipt===s.id?'selected':''}>#${s.id} · Hull ${s.hull}</option>`).join('')}
+            </select>
+          </div>
+          <fieldset><legend>Convert stamps to local time</legend>
+            <div class="options compact">${option('correction','-20','−20 min')}${option('correction','0','As printed')}${option('correction','20','+20 min')}</div>
+          </fieldset>
+        </div>
+        <div id="alignment" aria-live="polite"></div>
+      </div>
+      <div id="feedback" class="feedback" role="alert" tabindex="-1"></div>
+    </form>`,
+    `<button type="button" class="ghost" data-act="review">${icon('compare')} Review evidence</button><button type="submit" class="action" form="reportForm">Submit report ${icon('arrow')}</button>`,'form');
+  $('#reportForm').addEventListener('change',e=>{
+    if(!['flight','theory','receipt','correction'].includes(e.target.name))return;
+    report[e.target.name]=e.target.value;
+    $('#feedback').replaceChildren();
+    $('#lockProof').hidden=report.theory!=='lock';
+    alignment();noise('tick');
+  });
+  $('#reportForm').addEventListener('submit',e=>{e.preventDefault();fileReport()});
+  alignment();
+}
+function alignment(){
+  const target=$('#alignment');
+  if(!target||report.theory!=='lock')return;
+  const f=flights.find(item=>item.id===report.flight);
+  const slip=slips.find(item=>item.id===report.receipt);
+  if(!slip||!f){
+    target.textContent='Select a flight and its receipt to compare the times.';
+    return;
+  }
+  const depart=mins(f.time);
+  const start=mins(slip.start)+Number(report.correction);
+  const end=mins(slip.end)+Number(report.correction);
+  const from=Math.min(depart,start)-10, to=Math.max(depart,end)+10;
+  const scale=t=>(t-from)/(to-from)*100;
+  target.innerHTML=`<div class="legend"><span>Locked ${format(start)}–${format(end)}</span><span>Takeoff ${f.time}</span></div>
+    <div class="track" aria-hidden="true" style="--start:${scale(start)}%;--duration:${scale(end)-scale(start)}%;--marker:${scale(depart)}%"><div class="lockbar"></div><div class="departure"></div></div>
+    <div class="extents" aria-hidden="true"><span>${format(from)}</span><span>${format(to)}</span></div>`;
+}
+function objection(text,missing=false){
+  const area=$('#feedback');
+  area.innerHTML=`<b>${missing?'More detail needed':'The evidence doesn’t hold up.'}</b>${text}`;
+  area.focus({preventScroll:true});
+  area.scrollIntoView({block:'nearest'});
+  noise('bad');
+}
+function fileReport(){
+  const f=flights.find(item=>item.id===report.flight);
+  if(!f)return objection('Choose one of the three departures.',true);
+  if(!report.theory)return objection('Choose the evidence that makes this departure impossible.',true);
+  const slip=slips.find(item=>item.id===report.receipt);
+  if(report.theory==='lock'&&!slip)return objection('Choose the receipt for the aircraft on this line of the ledger.',true);
+  attemptCount++;
+  if(report.theory==='freight'){
+    return objection(f.to==='Drift Key'?'The depot ticket accounts for the empty crate. The crew received the mail in a canvas pouch. Look for something that physically kept a plane here.':'The crate is marked Drift Key. It can’t account for the '+f.to+' departure. Look for a record tied to this aircraft.');
+  }
+  if(report.theory==='hull'){
+    return objection('The register confirms that '+f.craft+' was Hull '+f.hull+' throughout the shift. The log names the same aircraft. What does the lock office say about it?');
+  }
+  if(slip.hull!==f.hull){
+    return objection('Receipt #'+slip.id+' belongs to Hull '+slip.hull+'. Compare the name on the dispatch line with the hull number in the fleet register.');
+  }
+  if(report.correction!=='-20'){
+    return objection(report.correction==='0'?'The dispatch office used local time. The lock office used P–6. Compare the bell and stamp readings before trusting an overlap.':'At the 20:00 bell the punch already read 20:20. A receipt stamp is later than the local time of the same event. Try the other direction.');
+  }
+  const depart=mins(f.time), start=mins(slip.start)-20, end=mins(slip.end)-20;
+  if(depart<start||depart>=end){
+    return objection('The corrected lock interval is '+format(start)+'–'+format(end)+'. '+f.craft+' was free at '+f.time+'. Look for a takeoff inside a lock interval.');
+  }
+  solved=true;
+  updateInventory();
+  noise('good');resolution();
+}
+function resolution(){
+  show('solved','Report accepted  /  Case closed','The flight that stayed put',
+    `<div class="dialog-scroll resolution">
+      <div class="verdict"><div><h3>Post 42 · Low Bell</h3><p>22:15 &nbsp; / &nbsp; Kestrel &nbsp; / &nbsp; Hull 04</p></div><div class="stamp">False<br>entry</div></div>
+      <p>The punch ran <b>20 minutes fast</b>. On receipt #312, 22:30–22:55 means <b>22:10–22:35 local time</b>. Kestrel was locked to the floor when the ledger says it flew.</p>
+      <p>Wren was released at 21:30, ten minutes before Post 17. Tern was free by 22:40, with its mail safely in a pouch. The empty Drift Key crate was due back at the depot.</p>
+      <p>The night clerk strikes out the extra fee. When the morning ferry comes in, there’ll be a question waiting for the office that claimed it.</p>
+      <p class="closing">Two planes in the sky. One more in ink.</p>
+      <p class="disclaimer">${seen.size} of 5 exhibits inspected · ${attemptCount} ${attemptCount===1?'report':'reports'} filed</p>
+    </div>`,
+    `<button class="ghost" data-act="reset">${icon('reset')} Play again</button><button class="action" data-act="close">Back to hangar ${icon('arrow')}</button>`);
+}
+function askReset(){
+  noise();
+  const prior=mode==='solved'?'solved':'close';
+  show('reset','Start over','Reset this investigation?',
+    `<div class="dialog-scroll intro"><p>This clears your evidence marks, report and case result. The same five exhibits will be waiting in the hangar.</p></div>`,
+    `<button class="ghost" data-act="${prior}">Keep progress</button><button class="action" data-act="confirm">${icon('reset')} Reset case</button>`,'','.ghost');
+}
+function resetCase(){
+  seen.clear();attemptCount=0;report=blankReport();active=0;partner=-1;solved=false;
+  updateInventory();closeDesk();speak('Investigation reset. No clues inspected.');noise();
+}
+const actions={
+  close:closeDesk,first:()=>inspect(0),prev:()=>browse(-1),next:()=>browse(1),
+  compare,report:reportDesk,review:()=>inspect(active,partner>=0?partner:[1,2,3,2,0][active]),
+  reset:askReset,confirm:resetCase,solved:resolution
+};
+modal.addEventListener('click',e=>{
+  const button=e.target.closest('button[data-act]');
+  if(button)actions[button.dataset.act]?.();
+});
+$('#brief').addEventListener('click',caseBrief);
+$('#reset').addEventListener('click',askReset);
+$('#report').addEventListener('click',reportDesk);
+$('#sound').addEventListener('click',toggleSound);
+keys.set('r',reportDesk);keys.set('?',caseBrief);keys.set('s',toggleSound);
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||e.isComposing)return;
+  const key=e.key.toLowerCase();
+  if(e.target.matches('select,input,textarea') && !(mode==='evidence' && (key==='r'||key==='c')))return;
+  let action;
+  if(!modal.open)action=keys.get(key);
+  else if(mode==='evidence'){
+    if(key==='arrowleft'||key==='arrowright')action=()=>browse(key==='arrowleft'?-1:1);
+    else if(key==='c')action=compare;
+    else if(key==='r')action=reportDesk;
+    else if(/^[1-5]$/.test(key))action=keys.get(key);
+  }
+  if(action){e.preventDefault();action()}
+});
+weather();
+buildInventory();
+pauseScene();
+</script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashline — The North Spur Incident | BLACK BOX</title>
+<meta name="description" content="An offline photographic darkroom mystery. Tune the exposure, switch color filters and tag hidden details in four illustrated negatives to reconstruct a mountain courier's missing delivery.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--hot:#ff7748;--fg:#edeae2;--muted:#a1a7a5;--line:#393e40;--mint:#9ae3cb;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{margin:0;background:radial-gradient(ellipse at 38% 36%,#252a2b 0,transparent 65%),#101213;color:var(--fg);font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh}
+button{color:inherit;background:none;border:0;cursor:pointer;font:inherit;padding:0;touch-action:manipulation}
+button:hover{color:white;filter:brightness(1.17)}
+:focus-visible{outline:2px solid #ffbd89!important;outline-offset:4px}
+button:disabled{cursor:default;filter:none}
+h1,h2,p{margin:0}
+small,.mono,.tool,.filter,.primary,.label{font:600 11px/1.4 var(--mono);letter-spacing:1.35px;text-transform:uppercase}
+.wrap{width:min(94%,1460px);margin:auto}
+header{height:62px;border-bottom:1px solid var(--line);background:#121516}
+header .wrap,.row,.tools,.brand,.intro,.top,.foot,.tags{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header .wrap{height:100%}
+.brand{font-size:17px;font-weight:900;letter-spacing:2px;gap:10px}
+.logo{width:26px;height:24px;background:repeating-linear-gradient(90deg,var(--hot) 0 6px,transparent 6px 10px);transform:skew(-19deg);margin-right:3px}
+.brand small{border-left:1px solid #484e4d;margin-left:8px;padding:2px 0 2px 17px;color:var(--muted)}
+.tool{display:inline-flex;align-items:center;gap:7px;color:#c3c6c3;min-height:40px;letter-spacing:1px}
+.tool b{font:17px sans-serif}
+.tools{gap:24px}
+.intro{justify-content:flex-start;padding:clamp(17px,3vh,38px) 0;gap:30px}
+h1{font-size:clamp(45px,5.1vw,79px);letter-spacing:-.06em;line-height:1;font-weight:750}
+.intro p{max-width:470px;color:#b9bfbc;font-size:15px}
+.intro .mono{margin-left:auto;color:var(--hot);white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,26vw,375px);gap:20px;align-items:start;padding-bottom:24px}
+.table,.panel{background:linear-gradient(140deg,#282d2e,#1b1f20);border:1px solid #424748;box-shadow:0 12px 35px #0004,inset 0 1px #ffffff0f;border-radius:10px}
+.table{padding:0 14px 14px}
+.top{height:44px;padding:0 4px;color:#bec6c4}
+.top .mono:last-child{font-size:10px;color:#a6aeac}
+.dot{display:inline-block;width:6px;height:6px;background:var(--hot);border-radius:50%;box-shadow:0 0 9px #ff784650;margin-right:8px;vertical-align:1px}
+#view{position:relative;overflow:hidden;background:#101314;aspect-ratio:1000/560;cursor:crosshair;outline:5px solid #101314;outline-offset:0;isolation:isolate;touch-action:manipulation}
+#view svg,.thumb svg,#finish svg{width:100%;height:100%;display:block}
+#scene{position:absolute;inset:0}
+#view:after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 45px #06090a75;pointer-events:none;background:repeating-linear-gradient(0deg,#00000008 0 1px,transparent 1px 3px)}
+#aim{display:none;position:absolute;width:6.4%;aspect-ratio:1;border:1px solid white;box-shadow:0 0 2px #111,inset 0 0 2px #111;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:2}
+#aim:before,#aim:after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;box-shadow:0 0 1px #111;width:35%;height:1px}
+#aim:after{width:1px;height:35%}
+#view.aiming #aim,#view.marked #aim{display:block}
+#view.marked{cursor:default}
+#view.marked #aim{width:15%;border:2px solid var(--mint);box-shadow:0 0 0 999px #09121233}
+.marked #aim:after,.marked #aim:before{display:none}
+#stamp{position:absolute;bottom:4%;left:2.5%;color:white;text-shadow:0 1px 5px black;z-index:2;pointer-events:none;font-size:clamp(9px,1vw,13px)}
+.foot{padding:15px 3px 11px;color:var(--muted)}
+.foot small{font-size:10px;letter-spacing:1px}
+#strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:#0e1011;padding:10px;border-radius:5px}
+.thumb{position:relative;aspect-ratio:2.25;overflow:hidden;border:2px solid transparent;border-radius:3px;background:#000}
+.thumb svg{opacity:.62;filter:grayscale(.85);object-fit:cover}
+.thumb[aria-current=true]{border-color:var(--hot)}
+.thumb[aria-current=true] svg,.thumb:hover svg{opacity:1;filter:none}
+.thumb span{position:absolute;left:5px;bottom:5px;padding:3px 6px;background:#101415dc;color:white}
+.thumb.done span{color:var(--mint)}
+.panel{padding:22px;display:flex;flex-direction:column;gap:19px}
+.label{color:var(--muted)}
+#query{font-weight:550;font-size:clamp(19px,1.58vw,24px);letter-spacing:-.5px;line-height:1.25;margin-top:8px;min-height:2.5em}
+.section{border-top:1px solid var(--line);padding-top:16px}
+.filters{display:flex;gap:8px;margin-top:11px}
+.filter{border:1px solid #414849;flex:1;background:#171a1b;display:grid;justify-items:center;gap:7px;border-radius:5px;padding:10px 0 8px;color:#c8ccca;letter-spacing:.7px;font-size:10px}
+.filter i{width:31px;height:31px;border-radius:50%;background:radial-gradient(circle at 30% 20%,#fff9,transparent 21%),linear-gradient(145deg,#fff3,transparent 55%,#0007),var(--c);box-shadow:0 0 0 3px #090a0a,0 2px 4px 3px #0005,inset 0 0 5px #0009}
+.filter[aria-pressed=true]{border-color:var(--c);color:var(--c);background:#242829;box-shadow:inset 0 0 16px #ffffff08}
+.dialbox{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;justify-items:center}
+.step{font:23px var(--mono);width:38px;height:38px;border-radius:50%;background:#272c2e;border:1px solid #454c4e;box-shadow:0 3px 0 #111;color:#ddd}
+.step:active{transform:translateY(2px)}
+#dial{width:min(100%,165px);aspect-ratio:1;position:relative;border-radius:50%;cursor:grab;touch-action:none;user-select:none;background:repeating-conic-gradient(from -135deg,#9aa19f 0 1deg,transparent 1deg 9deg);margin:7px 0 -7px}
+#dial:before{content:'';position:absolute;inset:5%;border-radius:50%;background:#202425}
+#dial:after{content:'';position:absolute;inset:12%;border-radius:50%;border:1px solid #535859;background:radial-gradient(circle at 37% 19%,#414647,#242829 54%,#121617 79%);box-shadow:0 6px 8px #000b,0 0 0 5px #141617,inset 0 1px 3px #858887}
+#pointer{position:absolute;inset:0;z-index:1;transform:rotate(-135deg)}
+#pointer:after{content:'';position:absolute;height:19%;top:2%;left:calc(50% - 2px);width:4px;background:var(--hot);border-radius:3px;box-shadow:0 0 6px #ff784671}
+#readout{position:absolute;inset:0;display:grid;place-content:center;z-index:2;font:500 35px var(--mono);font-variant-numeric:tabular-nums}
+#signal{display:flex;gap:3px;margin:10px 0}
+#signal i{height:6px;flex:1;background:#404547;border-radius:1px}
+#signal i.lit{background:var(--hot)}
+#signal.ready i.lit{background:var(--mint)}
+#feedback{font-size:14px;color:#d4d7d4;min-height:3em;line-height:1.5}
+#state{color:var(--hot)}
+.primary{width:100%;border-radius:4px;padding:15px 10px;color:#1b1715;background:var(--hot);letter-spacing:1px}
+.primary:hover{color:#090909}
+.primary:disabled{color:#a7afad;background:#33393a}
+#next{margin-top:13px}
+dialog{background:#1e2324;color:var(--fg);border:1px solid #525b5b;border-radius:10px;width:min(92vw,540px);padding:26px;box-shadow:0 24px 80px #0009;max-height:92dvh}
+dialog::backdrop{background:#07090ad9;backdrop-filter:blur(5px)}
+dialog h2{font-size:29px;letter-spacing:-1px;margin:10px 0}
+dialog p,dialog li{color:#c3cbc8;margin:12px 0;font-size:15px}
+dialog ol{padding-left:22px}
+dialog .primary{margin-top:12px}
+.choice{background:#2b3031;border:1px solid #42494a;border-radius:5px;padding:13px;text-align:left;width:100%;display:flex;gap:12px;align-items:center;margin-top:8px}
+.choice b{color:var(--hot);font:13px var(--mono)}
+.choice:disabled{color:var(--mint);background:#1d302d}
+#finish{overflow:hidden;border-radius:5px;margin:14px 0}
+@media(min-width:1500px){.panel{gap:25px;padding:26px}#dial{width:188px}}
+@media(max-width:1020px){.intro .mono,.foot small:last-child{display:none}.panel{padding:16px;gap:14px}main{gap:14px;grid-template-columns:minmax(0,1fr) 286px}.table{padding:0 10px 10px}.intro p{font-size:14px}#dial{width:145px}}
+@media(max-width:815px){main{grid-template-columns:1fr}.intro{gap:15px}.panel{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}.evidence{grid-column:1/-1}.section{padding-top:10px}.response{grid-column:1/-1}#query{min-height:0;margin-top:4px}.foot{padding:11px 1px 8px}.top{height:38px}#strip{padding:6px;gap:5px}.brand small{display:none}.tools{gap:13px}#feedback{min-height:0}.filters{margin-top:20px}}
+@media(max-width:550px){.wrap{width:94%}header{height:50px}.brand{font-size:14px;letter-spacing:1.3px}.logo{width:21px;height:19px}.tool{font-size:10px;letter-spacing:.4px}.tools{gap:12px}.tool b{display:none}.intro{display:block;padding:13px 0}.intro h1{font-size:38px}.intro p{font-size:13px;line-height:1.35;margin-top:6px}.top .mono{font-size:9px}.top .mono:last-child{letter-spacing:.6px}.thumb span{font-size:9px;padding:1px 3px;bottom:2px;left:2px}.foot small{font-size:9px}.table{padding:0 8px 8px}.panel{padding:13px;gap:11px}.filters{gap:4px}.filter{font-size:8px}.filter i{width:24px;height:24px}#dial{width:104px}.dialbox{grid-template-columns:26px 1fr 26px}.step{width:26px;height:30px;font-size:19px}#readout{font-size:23px}.label{font-size:10px}#query{font-size:18px}.dialbox{margin-top:6px}.panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row small{font-size:9px}.dialbox #dial{max-width:100%}.filters{margin-top:13px}#signal{margin:8px 0}#next{margin-top:8px;padding:12px}.section .row .keys{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><i class="logo"></i>BLACK BOX <small>Field lab &nbsp;03</small></div><div class="tools"><button class="tool" id="sound" aria-pressed="false">Sound off</button><button class="tool" id="help"><b>?</b> Guide</button><button class="tool" id="reset"><b>↺</b> Reset</button></div></div></header>
+<div class="wrap">
+<div class="intro"><h1>Flashline</h1><p>Courier 8 reached the valley empty. Develop four damaged negatives to find out what happened to its cargo.</p><span class="mono">North Spur &nbsp;/&nbsp; Case 08</span></div>
+<main>
+<section class="table" aria-label="Photographic light table">
+<div class="top"><span class="mono"><i class="dot"></i><span id="place"></span></span><span class="mono" id="count"></span></div>
+<div id="view" tabindex="0" role="application" aria-label="Negative. Use arrow keys to move the crosshair and Enter to tag."><div id="scene"></div><div id="aim"></div><span class="mono" id="stamp"></span></div>
+<div class="foot"><small>Contact sheet</small><small>Click a detail to tag &nbsp; / &nbsp; [ ] Switch frame</small></div>
+<div id="strip"></div>
+</section>
+<aside class="panel">
+<div class="evidence"><div class="label" id="eyebrow">Detail to find</div><h2 id="query"></h2></div>
+<div class="section"><div class="row"><span class="label">Color filter</span><small class="label keys">1 / 2 / 3</small></div>
+<div class="filters"><button class="filter" style="--c:#ff7666"><i></i>Red</button><button class="filter" style="--c:#f7b762"><i></i>Amber</button><button class="filter" style="--c:#70cedd"><i></i>Cyan</button></div></div>
+<div class="section"><div class="row"><span class="label">Exposure</span><small class="label keys">Drag / scroll</small></div>
+<div class="dialbox"><button class="step" id="minus" aria-label="Lower exposure">−</button><div id="dial" role="slider" aria-label="Exposure" aria-valuemin="0" aria-valuemax="100" tabindex="0"><i id="pointer"></i><output id="readout"></output></div><button class="step" id="plus" aria-label="Raise exposure">+</button></div></div>
+<div class="section response"><div class="row"><span class="label">Image clarity</span><small id="state"></small></div><div id="signal" aria-hidden="true"></div><p id="feedback" aria-live="polite"></p><button class="primary" id="next"></button></div>
+</aside>
+</main></div>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const frames=[
+{place:'North depot',ask:'Find the case with two diagonal bands.',note:'The striped case was aboard Courier 8 when it left the depot.',short:'The case leaves the depot.',hint:'Look inside the open cargo bay on the right.',lens:2,ev:68,x:699,y:334,r:70},
+{place:'Stone refuge',ask:'Find the open case of medical supplies.',note:'The same case lies open at the refuge. Its medical supplies are still intact.',short:'The medical case is opened at the refuge.',hint:'Look in the snow beside the steps, below the window.',lens:0,ev:31,x:358,y:422,r:78},
+{place:'Broken pass',ask:'Find the stranded walker signaling for help.',note:'A walker raises both arms on a ledge cut off by a collapsed bridge.',short:'A stranded walker signals from the ledge.',hint:'Scan the crest of the left cliff, above the broken bridge.',lens:1,ev:78,x:266,y:252,r:67},
+{place:'Lower spur',ask:'Find the striped case beneath the cable car.',note:'The case is attached to a taut line. Someone lowered it from the car.',short:'The case is lowered to the ledge.',hint:'Follow the thin line down from the car toward the snow shelf.',lens:2,ev:23,x:594,y:373,r:65}
+];
+const palettes=[
+['#e99988','#f9d1b3','#e38879','#aa5052','#65383e','#3a242d','#1b1721','#ffdec1'],
+['#db9b5b','#ffe2ad','#eaba78','#ab7147','#704632','#412e27','#1f1b1d','#fff3be'],
+['#6cabb9','#f4e3bf','#b9dee0','#6c9ca8','#396473','#203e4a','#10232e','#ffcb86']
+];
+const path=(d,c,more='')=>'<path d="'+d+'" fill="'+c+'" '+more+'/>';
+const line=(d,c,w=2)=>path(d,'none','stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"');
+const rect=(x,y,w,h,c,rx=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+c+'"/>';
+const circle=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+const group=(x,y,s,art)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+art+'</g>';
+function art(n,id){
+let seed=321+n*1029;
+const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+const [a,b,c,d,e,f,g,h]=Array.from({length:8},(_,i)=>'var(--p'+i+')');
+const ref=k=>'url(#'+id+k+')';
+const grad=(key,first,last)=>'<linearGradient id="'+id+key+'" x2="0" y2="1"><stop stop-color="'+first+'"/><stop offset="1" stop-color="'+last+'"/></linearGradient>';
+let out='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>'+grad('sky',a,b)+grad('flank',d,e)+grad('fog',c,b)+'<filter id="'+id+'grain"><feTurbulence type="fractalNoise" baseFrequency=".67" numOctaves="3" stitchTiles="stitch"/></filter></defs>';
+out+=rect(0,0,1000,560,ref('sky'))+circle([349,745,672,178][n],124,54,b);
+for(let i=0;i<17;i++){let x=rnd()*1100-150,y=45+rnd()*175;out+=path('M'+x+' '+y+'l100 -6 39 3 98 -1 60 5 -155 2Z',b,'opacity=".25"')}
+function ridge(x,y,w,z,tone,shade){
+let base=y+z;
+return group(x,y,1,path('M'+(-w)+' '+z+'L'+(-w*.54)+' '+z*.51+' '+(-w*.46)+' '+z*.5+' '+(-w*.22)+' '+z*.18+' '+(-w*.15)+' '+z*.21+' 0 0 '+w*.12+' '+z*.16+' '+w*.17+' '+z*.13+' '+w*.4+' '+z*.38+' '+w+' '+z+'V610H-'+w+'Z',tone)+path('M0 0l-'+w*.08+' '+z*.34+' '+w*.09+' '+(-z*.08)+' '+(-w*.17)+' '+z*.35+' '+w*.27+' '+(-z*.18)+' '+w*.35+' '+z*.42+' '+w*.54+' '+z*.15+'L'+w*.4+' '+z*.38+' '+w*.17+' '+z*.13+' '+w*.12+' '+z*.16+'Z',shade)+path('M0 0L'+(-w*.15)+' '+z*.21+' '+(-w*.22)+' '+z*.18+' '+(-w*.46)+' '+z*.5+' '+(-w*.24)+' '+z*.34+' '+(-w*.31)+' '+z*.55+' '+(-w*.12)+' '+z*.28+' '+(-w*.11)+' '+z*.35+'Z',b,'opacity=".77"'));
+}
+for(let j=0;j<6;j++)out+=ridge(j*223-72,90+Math.floor(rnd()*124),260,246,c,d);
+out+=ridge([220,795,550,877][n],[74,62,85,89][n],425,352,c,ref('flank'));
+out+=path('M0 284Q173 357 425 312T1000 276V560H0Z',ref('fog'),'opacity=".58"');
+function pine(x,y,s,color){
+return group(x,y,s,path('M-3 0L-2 -26 -30 -19 -15 -35 -26 -32 -12 -51 -21 -47 -8 -69 -14 -66 0 -106 12 -66 8 -68 21 -49 12 -51 26 -31 17 -35 30 -18 3 -26 3 0Z',color)+path('M0 -105L-14 -66 -6 -73 -20 -47 -4 -61 -7 -53 0 -58Z',c,'opacity=".55"'));
+}
+for(let j=0;j<70;j++){let x=j*15,y=410+Math.sin(j*.1+n)*32;out+=pine(x,y,.23+rnd()*.67,e)}
+out+=path('M0 376 Q450 478 1000 339V560H0Z',e);
+const box=group(0,0,1,rect(-53,-29,106,58,g,6)+rect(-49,-25,98,49,h,3)+line('M-16 -29V-36H15V-29',g,6)+path('M-38 24L-16 -25H-4L-26 24ZM-14 24L8 -25H20L-2 24Z',f)+rect(-51,-9,102,4,g)+rect(29,-12,9,13,g));
+function car(x,y,s){
+return group(x,y,s,line('M-26 -115H26M-20 -112L-7 -67H14L0 -110',g,10)+circle(-23,-120,9,g)+circle(20,-120,9,g)+path('M-121 -51L-105 -72H94L119 -49 127 89 109 111H-109L-127 89Z',g)+path('M-112 -42H109L113 81H-113Z',e)+rect(-103,-32,145,111,g)+rect(52,-32,47,63,c,3)+path('M55 -30H98L55 7Z',b)+rect(-122,-58,236,8,c,2)+rect(-110,87,220,7,d)+line('M-97 114H92',g,5)+'<text x="75" y="71" fill="'+b+'" font-size="35" text-anchor="middle" font-weight="800" font-family="monospace">8</text>');
+}
+const snow=(d1,d2)=>path(d1,f)+path(d2,c);
+let hidden='';
+if(n===0){
+out+=line('M-20 33Q520 176 1020 152M-10 42Q520 184 1020 161',g,4);
+out+=path('M0 66L115 92 213 560H0Z',g)+path('M0 57L342 136 329 156 0 106Z',f)+line('M0 54L342 133',c,7)+line('M245 136V447M87 121L247 292',g,18);
+out+=rect(32,171,105,116,h)+line('M83 171V290M25 219H143',g,9)+rect(0,302,161,13,f);
+out+=car(731,281,1.13);
+out+=path('M0 423L1000 395V560H0Z',f)+path('M0 423L1000 395V409L0 467Z',c);
+for(let j=0;j<12;j++)out+=line('M'+j*100+' 445l-170 119',g,4);
+out+=line('M0 378L482 362M415 355V453M315 355V458M213 364V469',g,9)+rect(149,390,128,98,e)+line('M155 397L271 481M271 397L155 481',f,10);
+hidden=group(699,334,1.09,box);
+}else if(n===1){
+out+=pine(865,421,3.8,f)+pine(984,435,2.4,g)+pine(747,427,1.8,f);
+out+=path('M0 407Q399 355 1000 463V560H0Z',c)+path('M0 174L308 79 561 210V379L0 428Z',f)+rect(119,65,56,86,g)+path('M0 140L293 45 608 201 582 228 300 93 0 183Z',g)+path('M0 121L300 32 610 191 569 183 301 62 0 152Z',c);
+for(let i=0;i<10;i++)out+=line('M0 '+(224+i*19)+'l558 -19',g,3);
+out+=rect(99,212,125,193,g)+rect(309,191,148,106,g)+rect(318,199,130,91,h)+line('M382 195V296M310 243H450',g,8)+rect(302,293,160,8,c)+rect(68,401,189,22,e)+rect(40,425,242,22,f)+rect(14,449,281,22,e)+pine(612,429,1.9,g);
+out+=path('M0 505L408 472 803 498 1000 479V560H0Z',d);
+hidden=group(358,422,1.04,rect(-55,-65,110,66,g,5)+rect(-49,-60,98,54,h)+rect(-8,-53,16,40,f)+rect(-20,-41,40,16,f)+box);
+}else if(n===2){
+out+=snow('M0 251L173 269 361 285 441 314 402 371 433 396 381 560H0Z','M0 240L182 259 363 281 442 308 415 321 272 291 186 300 0 274Z');
+out+=snow('M1000 206L810 283 733 345 758 384 689 560H1000Z','M1000 197L807 270 713 346 779 337 834 294 1000 238Z');
+out+=line('M357 291L382 234 414 319M775 332L795 271 825 315M380 239Q488 281 516 409M794 274Q688 355 644 486',g,6)+line('M411 313Q472 357 499 455M765 329Q693 394 686 466',g,10);
+for(let i=0;i<6;i++)out+=line('M'+(407+i*15)+' '+(311+i*19)+'l36 1',e,7);
+out+=pine(60,300,2.2,g)+pine(147,296,1.42,f)+pine(932,293,2.1,f);
+hidden=group(266,252,1,line('M-5 5L-13 25M5 5L13 28M-7 -13L-23 -24 -34 -44M7 -13L23 -24 34 -44',g,9)+circle(0,-26,10,g)+rect(-13,-17,26,29,g,5)+rect(-10,-13,20,19,h,4)+line('M-9 -6H9',f,4));
+}else{
+out+=line('M0 74Q510 92 1000 35M0 81Q510 99 1000 42',g,4)+car(594,168,.8);
+out+=snow('M0 328L175 375 343 395 662 428 748 493 704 560H0Z','M0 307L195 361 392 393 662 413 737 470 593 438 391 426 176 397 0 356Z');
+out+=pine(67,402,3.4,g)+pine(195,425,2.6,f)+pine(312,426,1.5,g)+pine(983,500,3.6,g)+pine(860,525,2.2,f);
+hidden=line('M594 255V320L559 354M594 320L629 354',g,4)+group(594,373,.87,box);
+}
+out+='<g class="latent">'+hidden+'</g>';
+for(let j=0;j<180;j++){let x=rnd()*1000,y=rnd()*560;out+=circle(x|0,y|0,.35+rnd()*1.45,b)}
+out+='<rect width="1000" height="560" filter="'+ref('grain')+'" opacity=".22" style="mix-blend-mode:soft-light"/>';
+return out+'</svg>';
+}
+const view=$('view'),scene=$('scene'),dial=$('dial'),modal=$('modal'),filters=[...document.querySelectorAll('.filter')];
+const names=['Red','Amber','Cyan'];
+let index=0,records,aimX=500,aimY=280,enabled=false,audio,drag=null,finished=false;
+const clamp=(v,max=100)=>Math.min(max,Math.max(0,Math.round(v)));
+const total=()=>records.filter(r=>r.done).length;
+const current=()=>records[index];
+const ready=()=>current().color===frames[index].lens&&Math.abs(current().value-frames[index].ev)<=7;
+function tone(freq=340,length=.05){
+ if(!enabled)return;
+ try{
+ audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+ if(audio.state==='suspended')audio.resume();
+ const wave=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
+ wave.frequency.value=freq;wave.type='sine';gain.gain.setValueAtTime(.055,now);gain.gain.exponentialRampToValueAtTime(.0001,now+length);
+ wave.connect(gain);gain.connect(audio.destination);wave.start();wave.stop(now+length);
+ }catch(e){enabled=false;$('sound').textContent='No audio'}
+}
+function tint(node,color){palettes[color].forEach((val,k)=>node.style.setProperty('--p'+k,val))}
+function aim(x,y){
+ aimX=clamp(x,1000);aimY=clamp(y,560);
+ $('aim').style.left=aimX/10+'%';$('aim').style.top=aimY/5.6+'%';
+}
+function paint(){
+ const r=current(),p=frames[index],match=r.color===p.lens,delta=p.ev-r.value,clear=ready(),done=r.done;
+ tint(scene,r.color);
+ scene.style.filter='brightness('+(0.69+r.value*.0065)+') contrast('+(1.12-Math.abs(delta)*.002)+')';
+ scene.querySelector('.latent').style.opacity=match?Math.min(1,Math.max(0,(33-Math.abs(delta))/26)):0;
+ filters.forEach((f,i)=>{f.setAttribute('aria-pressed',String(i===r.color));f.disabled=done});
+ $('readout').textContent=String(r.value).padStart(2,'0');
+ $('pointer').style.transform='rotate('+(r.value*2.7-135)+'deg)';
+ dial.setAttribute('aria-valuenow',r.value);
+ dial.setAttribute('aria-disabled',String(done));
+ $('minus').disabled=done||r.value===0;$('plus').disabled=done||r.value===100;
+ $('query').textContent=done?p.note:p.ask;
+ $('eyebrow').textContent=done?'Evidence logged':'Detail to find';
+ $('state').textContent=done?'Tagged':clear?'Resolved':match?(delta>0?'Too dark':'Too bright'):'Color fog';
+ $('state').style.color=clear?'var(--mint)':'var(--hot)';
+ const strength=clear?14:match?Math.max(5,14-Math.ceil(Math.abs(delta)/5)):2;
+ $('signal').classList.toggle('ready',clear);
+ [...$('signal').children].forEach((v,i)=>v.classList.toggle('lit',i<strength));
+ $('feedback').textContent=done?(total()===4?'All four details recovered. Put the events in order.':'Evidence secured. Select another negative to continue.'):clear?(r.misses?p.hint:'The detail is visible. Click it in the photograph to tag it.'):match?names[r.color]+' clears the fog. '+(delta>0?'Raise':'Lower')+' the exposure until the image resolves.':'Try another color filter to clear the fog, then adjust the exposure.';
+ $('next').disabled=!done&&!clear;
+ $('next').textContent=done?(total()===4?(finished?'View case report':'Reconstruct incident →'):'Next negative →'):clear?'Aim with keyboard →':'Develop to reveal';
+ view.classList.toggle('marked',done);
+ if(done)aim(p.x,p.y);
+}
+function select(i){
+ index=(i+4)%4;
+ const p=frames[index];
+ $('place').textContent=String(index+1).padStart(2,'0')+' / '+p.place;
+ $('stamp').textContent='NS–08  /  '+['17A','02C','11D','06B'][index];
+ $('count').textContent=total()+' / 4 tagged';
+ scene.innerHTML=art(index,'active');
+ view.classList.remove('aiming');
+ aim(500,280);
+ [...$('strip').children].forEach((b,j)=>{
+ b.setAttribute('aria-current',String(index===j));
+ b.classList.toggle('done',records[j].done);
+ b.querySelector('span').textContent='0'+(j+1)+(records[j].done?' ✓':'');
+ b.querySelector('.latent').style.opacity=records[j].done?1:0;
+ b.setAttribute('aria-label','Negative '+(j+1)+', '+frames[j].place+(records[j].done?', tagged':''));
+ });
+ paint();
+}
+function reset(){
+ records=frames.map((p,i)=>({color:[1,2,0,1][i],value:[42,59,39,62][i],done:false,misses:0}));
+ finished=false;select(0);
+}
+function setColor(c){
+ if(current().done)return;
+ current().color=c;paint();tone(295+c*80,.09);
+}
+function adjust(v){
+ const r=current();if(r.done)return;
+ const old=r.value,was=ready();r.value=clamp(v);
+ if(old===r.value)return;
+ paint();
+ if(!was&&ready())tone(810,.17);else if(Math.floor(old/3)!==Math.floor(r.value/3))tone(175+r.value*2,.031);
+}
+function tag(){
+ const p=frames[index],r=current();
+ if(r.done)return;
+ if(!ready()){paint();tone(120,.12);$('feedback').textContent='Still obscured. '+$('feedback').textContent;return}
+ if(Math.hypot(aimX-p.x,aimY-p.y)>p.r){
+ r.misses++;tone(135,.11);$('feedback').textContent='Outside the detail. '+p.hint;return;
+ }
+ r.done=true;tone(880,.3);select(index);
+ if(innerWidth<=815)$('query').scrollIntoView({block:'nearest'});
+}
+function locate(ev){
+ const bounds=view.getBoundingClientRect();
+ aim((ev.clientX-bounds.left)/bounds.width*1000,(ev.clientY-bounds.top)/bounds.height*560);
+}
+view.addEventListener('pointermove',ev=>{
+ if(current().done||ev.pointerType==='touch')return;
+ locate(ev);view.classList.add('aiming');
+});
+view.addEventListener('pointerleave',()=>{if(document.activeElement!==view)view.classList.remove('aiming')});
+view.onfocus=()=>view.classList.add('aiming');
+view.onblur=()=>view.classList.remove('aiming');
+view.onclick=ev=>{if(current().done)return;if(ev.detail)locate(ev);view.classList.add('aiming');tag()};
+filters.forEach((f,i)=>f.onclick=()=>setColor(i));
+$('minus').onclick=()=>adjust(current().value-3);
+$('plus').onclick=()=>adjust(current().value+3);
+dial.onpointerdown=ev=>{
+ if(current().done||ev.button!==0)return;
+ dial.setPointerCapture(ev.pointerId);
+ drag={x:ev.clientX,y:ev.clientY,v:current().value,id:ev.pointerId,moved:false};
+ dial.style.cursor='grabbing';dial.focus({preventScroll:true});
+};
+dial.onpointermove=ev=>{
+ if(!drag||drag.id!==ev.pointerId)return;
+ const delta=ev.clientX-drag.x+drag.y-ev.clientY;
+ if(Math.abs(delta)>2)drag.moved=true;
+ if(drag.moved)adjust(drag.v+delta*.55);
+};
+dial.onpointerup=ev=>{
+ if(!drag||drag.id!==ev.pointerId)return;
+ if(!drag.moved){
+ const b=dial.getBoundingClientRect(),x=ev.clientX-b.left-b.width/2,y=ev.clientY-b.top-b.height/2;
+ if(Math.hypot(x,y)>b.width*.21)adjust((Math.atan2(x,-y)*180/Math.PI+135)/2.7);
+ }
+ drag=null;dial.style.cursor='';
+};
+dial.onlostpointercapture=()=>{drag=null;dial.style.cursor=''};
+dial.addEventListener('wheel',ev=>{if(!current().done){ev.preventDefault();adjust(current().value-2*Math.sign(ev.deltaY))}},{passive:false});
+function focusView(){
+ view.focus({preventScroll:true});view.classList.add('aiming');view.scrollIntoView({block:'nearest'});
+}
+document.addEventListener('keydown',ev=>{
+ if(modal.open||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+ const k=ev.key;
+ if(['1','2','3'].includes(k))setColor(Number(k)-1);
+ else if(k==='['||k===']')select(index+(k==='['?-1:1));
+ else if(k==='+'||k==='='||k==='-')adjust(current().value+(k==='-'?-2:2));
+ else if(k==='?'||k.toLowerCase()==='h')guide();
+ else if(k.toLowerCase()==='t')focusView();
+ else if(ev.target===view&&(k==='Enter'||k===' '))tag();
+ else if(k.startsWith('Arrow')){
+ const dir=k==='ArrowRight'||k==='ArrowUp'?1:-1;
+ if(ev.target===view){
+ if(!current().done){
+ const step=ev.shiftKey?6:23;
+ aim(aimX+(k==='ArrowLeft'||k==='ArrowRight'?dir*step:0),aimY+(k==='ArrowUp'||k==='ArrowDown'?-dir*step:0));
+ view.classList.add('aiming');
+ }
+ }else adjust(current().value+dir*(ev.shiftKey?5:1));
+ }else if(ev.target===dial&&(k==='Home'||k==='End'))adjust(k==='Home'?0:100);
+ else return;
+ ev.preventDefault();
+});
+$('sound').onclick=()=>{enabled=!enabled;$('sound').textContent=enabled?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',String(enabled));tone(530,.12)};
+function popup(title,body){
+ modal.innerHTML='<div class="row"><small style="color:var(--hot)">Black Box / North Spur</small><button class="tool" id="close" aria-label="Close dialog">Close ×</button></div><h2 id="modalTitle">'+title+'</h2>'+body;
+ $('close').onclick=()=>modal.close();
+ if(!modal.open)modal.showModal();
+ modal.scrollTop=0;
+}
+function guide(){
+ popup('Working the darkroom','<ol><li>Pick a negative from the contact sheet. Each remembers its own settings.</li><li>Switch filters with <b>1, 2, 3</b> until the color fog clears.</li><li>Drag the dial up or right to brighten, down or left to darken. You can also scroll, tap its rim, or press <b>+ / −</b>.</li><li>When clarity turns green, click the requested detail. For keyboard aiming, press <b>T</b>, move with the arrows and press <b>Enter</b>. Hold Shift for fine movement.</li><li>Switch frames with <b>[</b> and <b>]</b>. After all four tags, arrange the evidence in time order.</li></ol><p>There is no timer or penalty for a missed tag. Progress lasts until you reset or reload.</p><button class="primary" id="back">Return to light table</button>');
+ $('back').onclick=()=>modal.close();
+}
+$('help').onclick=guide;
+$('reset').onclick=()=>{
+ popup('Reset the light table?','<p>This clears all four exposures, tagged details and the reconstruction.</p><button class="primary" id="erase">Clear progress</button><button class="choice" id="cancel">Keep working</button>');
+ $('erase').onclick=()=>{modal.close();reset()};$('cancel').onclick=()=>modal.close();
+};
+const order=[0,2,3,1];
+function reconstruct(step=0){
+ if(step===4||finished){report();return}
+ const options=[...order.slice(0,step),...[3,1,0,2].filter(j=>!order.slice(0,step).includes(j))];
+ popup('Reconstruct the crossing','<p id="prompt" aria-live="polite">'+(step===0?'The film was cut apart. Which event happened first?':'Choose what happened next. '+step+' of 4 events placed.')+'</p>'+options.map((j,k)=>'<button class="choice" data-frame="'+j+'" '+(k<step?'disabled':'')+'><b>'+(k<step?'0'+(k+1):'＋')+'</b>'+frames[j].short+'</button>').join(''));
+ modal.querySelectorAll('[data-frame]').forEach(btn=>btn.onclick=()=>{
+ if(Number(btn.dataset.frame)===order[step]){tone(490+step*95,.14);reconstruct(step+1)}
+ else{tone(130,.15);$('prompt').textContent=['First establish whether the case ever left the depot.','What made the courier change the delivery?','How did the case get from the car to the ledge?','What was found after the handoff?'][step]}
+ });
+ modal.querySelector('.choice:not(:disabled)').focus();
+}
+function report(){
+ finished=true;paint();tone(970,.35);
+ popup('A delivery off the route','<small style="color:var(--mint)">Case 08 closed &nbsp; / &nbsp; 4 details verified</small><div id="finish">'+art(3,'final')+'</div><p>Courier 8 left North Depot with the striped medical case. At Broken Pass, a walker signaled from the far side of the collapsed bridge.</p><p>The crew lowered the case to the ledge. The last photograph shows it open at Stone Refuge, its supplies intact. The car reached the valley empty because the delivery had already been made.</p><button class="primary" id="review">Review the negatives</button><button class="choice" id="replay">Play again</button>');
+ tint($('finish'),1);
+ $('review').onclick=()=>modal.close();
+ $('replay').onclick=()=>{modal.close();reset()};
+}
+$('next').onclick=()=>{
+ if(!current().done){focusView();return}
+ if(total()===4){reconstruct();return}
+ for(let k=1;k<=4;k++)if(!records[(index+k)%4].done){select(index+k);break}
+ if(innerWidth<=815)view.scrollIntoView({block:'center'});
+};
+$('signal').innerHTML='<i></i>'.repeat(14);
+frames.forEach((p,i)=>{
+ const b=document.createElement('button');b.className='thumb';b.innerHTML=art(i,'thumb'+i)+'<span class="mono"></span>';tint(b,[2,0,1,2][i]);
+ b.onclick=()=>{select(i);tone(250,.06)};$('strip').appendChild(b);
+});
+reset();
+</script>
+</body>
+</html>

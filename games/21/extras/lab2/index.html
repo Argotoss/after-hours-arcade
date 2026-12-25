@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071e29">
+<meta name="description" content="Turn brass mirrors and guide lighthouse beams across eight twilight sea charts in Port Veil, 1487. A Salt &amp; Silk puzzle.">
+<title>The Lantern Strait · Salt &amp; Silk</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#e5bd79;--cream:#fff0ce;--dim:#a6c8c4;--line:#cba26555;--ink:#071c26;--serif:Georgia,'Times New Roman',serif}
+body{margin:0;min-height:100vh;background:#061924;color:var(--cream);font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{color:inherit;font:inherit;cursor:pointer;background:none;border:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:0}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible{outline:2px solid #fff3bd;outline-offset:3px}
+svg{display:block}
+button svg{width:19px;height:19px;flex-shrink:0}
+#dusk{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+header,.brand,.caps,.tools,.small,.title,.legend,.legend span,.eyebrow,.stats,.actions,.actions button,.dialogtop,.listButton,.row,.foot,.next{display:flex;align-items:center}
+header{height:clamp(58px,8vh,80px);padding:0 4%;justify-content:space-between;border-bottom:1px solid var(--line);background:#051b25a6;position:relative}
+.brand{font:small-caps 25px var(--serif);letter-spacing:1px;gap:12px}
+.brand svg{width:43px;height:43px;color:var(--gold)}
+.brand i{font-size:.82em;color:var(--gold)}
+.caps,.kicker,.statlabel,.legend,.eyebrow,.foot{font-size:11px;text-transform:uppercase;font-weight:600;letter-spacing:2px}
+.caps{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;gap:16px;color:var(--gold)}
+.caps b{font-size:9px}
+.tools{gap:12px}
+.small,.listButton{justify-content:center;gap:8px;min-height:39px;border:1px solid var(--line);border-radius:5px;padding:0 14px;background:#0b2833ab;color:#f0d7a5;font-size:13px;font-weight:500}
+.small:hover,.listButton:hover,.actions button:hover:enabled,.row:hover{background:#1b424a;border-color:var(--gold)}
+#sound,.close{width:40px;padding:0}
+.title{justify-content:center;gap:24px;padding:clamp(14px,3vh,40px) 0}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:normal;text-shadow:0 2px 6px #0006}
+h1{font-size:clamp(36px,5.7vh,65px);line-height:1.13;letter-spacing:-.02em}
+.flourish{width:clamp(70px,10vw,170px);height:22px;color:var(--gold)}
+.flourish:last-child{transform:scaleX(-1)}
+main{margin:auto;display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,26vw,366px);gap:clamp(20px,2.4vw,36px);width:min(94%,max(980px,140vh),1280px);align-items:stretch}
+#case{align-self:center;position:relative;padding:6px;border:1px solid #d5b070;border-radius:8px;background:linear-gradient(125deg,#956435,#53432f 20%,#2d2924 37%,#765332 50%,#342e29 76%,#80562d);box-shadow:0 20px 48px #0008,inset 0 0 0 2px #382819,0 0 0 3px #10181b}
+#board{position:relative;aspect-ratio:860/660;box-shadow:0 0 0 1px #bd975d;isolation:isolate;overflow:hidden}
+#sea,#handles{position:absolute;inset:0;width:100%;height:100%}
+.mirror{position:absolute;display:grid;place-items:center;outline:none!important}
+.mirror:after{content:'';position:absolute;inset:5%;border-radius:50%;transition:.18s}
+.mirror:focus-visible:after,.mirror.marked:after{border:3px solid #fff4bd;box-shadow:0 0 14px #fad682,inset 0 0 12px #fff3b1}
+.mirror.marked:after{animation:mark 1.5s ease-in-out infinite;border-style:dashed}
+@media (hover:hover){.mirror:hover:after{border:2px solid #efce90;box-shadow:0 0 10px #f4c67977}}
+@keyframes mark{50%{transform:rotate(15deg) scale(1.07)}}
+.bar{transition:transform .23s ease-in-out}
+.ray{animation:stream 1.8s linear infinite}
+@keyframes stream{to{stroke-dashoffset:-54}}
+#log{display:flex;flex-direction:column;background:linear-gradient(160deg,#163d46,#0d2b35 58%,#0a242e);border:1px solid #b68e56aa;border-radius:7px;overflow:hidden;box-shadow:0 18px 40px #0005,inset 0 0 0 4px #071e29,inset 0 0 0 5px #b992562e}
+#scene{flex:1;min-height:105px;position:relative;overflow:hidden;border-bottom:1px solid var(--line);margin:5px 5px 0}
+#scene svg{position:absolute;inset:0;width:100%;height:100%}
+#paper{padding:clamp(17px,2vw,28px);display:flex;flex-direction:column;gap:clamp(13px,2.2vh,24px)}
+.eyebrow,.dialogtop,.stats,.row{justify-content:space-between}
+.eyebrow,.kicker{color:var(--gold)}
+.listButton{font-size:12px;min-height:32px;padding:0 10px;letter-spacing:normal}
+.listButton svg{width:15px}
+h2{font-size:clamp(30px,2.5vw,39px);line-height:1.1;margin-bottom:10px}
+#objective{color:#d8e6db;line-height:1.55;font-size:15px}
+.stats{border-block:1px solid var(--line);padding:14px 0;gap:16px}
+.stats>div{flex:1;min-width:0}
+.stats>div+div{padding-left:20px;border-left:1px solid var(--line)}
+.statlabel{display:block;letter-spacing:1.5px;color:var(--dim);font-size:10px;white-space:nowrap}
+.value{font:26px var(--serif);font-variant-numeric:tabular-nums;display:flex;gap:6px;align-items:center;margin-top:3px}
+#lights{display:flex;align-items:center;gap:5px;margin-left:4px}
+#lights span{font-size:15px;color:var(--c);opacity:.66}
+#lights span.on{opacity:1;text-shadow:0 0 10px}
+.actions{gap:8px}
+.actions button,.next{justify-content:center;gap:7px;min-height:45px;padding:0 8px;flex:1;font-size:14px;border:1px solid #bd995e75;border-radius:5px;color:#f7e5c4;background:#09202a88}
+.actions button svg{width:17px}
+.actions #hint,.next{color:#30230e;background:linear-gradient(#f7da99,#d8ab65);border-color:#f5d399;font-weight:600;box-shadow:inset 0 0 0 2px #d4a65d,0 2px 4px #0003}
+.actions #hint:hover,.next:hover{background:#ffe5a7}
+#note{min-height:2.9em;color:#accdc7;font-size:13px;line-height:1.45}
+#note.hint{color:#ffe09a}
+.legend{justify-content:center;gap:clamp(16px,3.8vw,60px);padding:clamp(14px,2.7vh,32px) 0;color:#bad3ce;font-size:10px;letter-spacing:1.5px}
+.legend span{gap:8px}
+.legend svg{height:28px;width:28px}
+dialog{background:linear-gradient(145deg,#153f48,#071f2b 82%);border:1px solid #d9b677;border-radius:9px;padding:26px;color:var(--cream);width:min(430px,93vw);max-height:90dvh;box-shadow:0 28px 90px #000b,inset 0 0 0 4px #08202a,inset 0 0 0 5px #b5986444}
+dialog::backdrop{background:#031019b8;backdrop-filter:blur(4px)}
+h3{font-size:30px}
+.dialogtop{margin-bottom:18px}
+dialog p{margin:12px 0;color:#c8dfd9}
+dialog strong{color:#ffdc95;font-weight:600}
+.row{width:100%;padding:11px 9px;border-top:1px solid var(--line);gap:12px;text-align:left;font:19px var(--serif)}
+.row[aria-current=true]{background:#cfb17818;color:#ffdd97}
+.row small,.row b{color:var(--dim);font:12px sans-serif}
+.row small{margin-left:auto}
+.row b{color:var(--gold);letter-spacing:1px}
+#success{text-align:center}
+#success h3{margin-top:8px;font-size:36px}
+#success .close{position:absolute;right:17px;top:17px}
+.medal{width:82px;height:82px;margin:0 auto 15px;color:var(--gold);filter:drop-shadow(0 0 10px #ffcd7d55)}
+.next{width:100%;margin:24px 0 12px}
+#replay,#review{color:var(--gold);margin:4px 10px;font-size:14px;padding:7px}
+#replay:hover,#review:hover{text-decoration:underline}
+[hidden]{display:none!important}
+@media(min-width:901px) and (max-height:780px){
+ header{height:54px}.title{padding:14px 0}h1{font-size:38px}#paper{padding:16px 21px;gap:12px}
+ #scene{min-height:80px}h2{font-size:30px;margin-bottom:7px}#objective{font-size:14px}.stats{padding:10px 0}.legend{padding:14px 0}
+}
+@media(max-width:1000px) and (min-width:901px){#paper{padding:16px;gap:10px}#scene{min-height:70px}.stats{padding:9px 0}}
+@media(max-width:900px){
+ header{height:55px}.brand{font-size:21px;gap:8px}.brand svg{width:34px;height:34px}
+ .title{padding:16px 0;gap:14px}h1{font-size:clamp(28px,5.5vw,40px)}.flourish{width:9vw}
+ main{width:min(96%,680px);grid-template-columns:1fr;gap:12px}
+ #log,#paper{display:contents}#scene{display:none}.eyebrow{grid-row:1;padding:0 6px}
+ #brief{grid-row:2;padding:0 6px}#case{grid-row:3;padding:4px}
+ h2{font-size:24px;margin:0 0 5px}#objective{font-size:14px;line-height:1.4}
+ .stats{justify-content:space-around;gap:12px;padding:8px 0}
+ .stats>div{display:flex;justify-content:center;gap:10px;align-items:center}.stats>div+div{padding:0}
+ .value{font-size:21px;margin:0}.actions,#note{margin:0 5px}#note{text-align:center;min-height:1.45em}
+ .legend{padding:15px 0 22px;gap:18px;font-size:9px;letter-spacing:.8px}.legend span{gap:4px}
+ .legend svg{width:22px;height:22px}
+}
+@media(max-width:600px){
+ .caps{display:none}.tools{gap:8px}.small{min-height:36px;padding:0 10px}#sound{width:36px}
+ .eyebrow{font-size:10px;letter-spacing:1.5px}.listButton{min-height:32px}
+ .title{gap:9px;padding:13px 0}.flourish{width:8vw}main{gap:10px}.brand{font-size:19px}
+ #brief{margin-top:-3px}h2{font-size:22px}#objective{font-size:13px}.legend{gap:11px;letter-spacing:.3px;font-size:8px}
+ .legend svg{width:19px;height:19px}.legend span{gap:3px}.statlabel{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){*,*:after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<g id="rose" stroke="currentColor" fill="none" stroke-width="1.2">
+<circle r="35"/><circle r="31" stroke-dasharray="1 3"/>
+<path d="M-21-21 0-10 21-21 10 0 21 21 0 10-21 21-10 0Z" fill="#133b42"/>
+<path d="M0-45 8-8 43 0 8 8 0 45-8 8-43 0-8-8Z" fill="#0c2530"/>
+<path fill="currentColor" d="M0-45 8-8 0 0ZM43 0 8 8 0 0ZM0 45-8 8 0 0ZM-43 0-8-8 0 0Z"/>
+<circle r="6" fill="#fff2b7"/><circle r="3" fill="#946532"/>
+</g>
+<path id="orn" d="M0 11H128M41 8H110M125 11l9-5 9 5-9 5zM146 11l4-9 4 9-4 9z" fill="none" stroke="currentColor"/>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#081e2f"/><stop offset=".58" stop-color="#205361"/><stop offset=".7" stop-color="#437073"/><stop offset="1" stop-color="#0a343f"/></linearGradient>
+<linearGradient id="fade" x2="0" y2="1"><stop stop-color="#061c2b" stop-opacity=".2"/><stop offset="1" stop-color="#03141f" stop-opacity=".88"/></linearGradient>
+<radialGradient id="sun"><stop stop-color="#fffad2"/><stop offset=".15" stop-color="#ffdc82" stop-opacity=".8"/><stop offset=".6" stop-color="#ffc465" stop-opacity=".18"/><stop offset="1" stop-color="#ffd381" stop-opacity="0"/></radialGradient>
+<linearGradient id="brass" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#fff2bd"/><stop offset=".25" stop-color="#d3964d"/><stop offset=".45" stop-color="#986333"/><stop offset=".7" stop-color="#ffd787"/><stop offset="1" stop-color="#8f5029"/></linearGradient>
+<linearGradient id="stone"><stop stop-color="#eec58a"/><stop offset=".28" stop-color="#fff1ba"/><stop offset=".45" stop-color="#b7905e"/><stop offset="1" stop-color="#493733"/></linearGradient>
+<linearGradient id="lightcone"><stop stop-color="#ffdfa1" stop-opacity="0"/><stop offset="1" stop-color="#ffebae" stop-opacity=".7"/></linearGradient>
+<g id="ship">
+<path fill="#061e29" d="M-42-9Q-9-3 40-10L29 0H-27Z M-6-79H-4V-5H-6Z M16-53H18V-6H16Z"/>
+<path fill="#487078" stroke="#092330" d="M-8-68Q-17-36-38-16L-8-20ZM-2-65Q18-42 9-22L-2-19ZM19-47Q36-29 34-18L19-15Z"/>
+<path stroke="#b9955d" d="M-5-76l18 3-18 3z"/>
+</g>
+</defs>
+</svg>
+<svg id="dusk" viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="1600" height="960" fill="url(#sky)"/>
+<g id="stars"></g>
+<path fill="#123946" d="M0 350 65 380 160 485 245 520 285 545 730 630 1300 555 1410 500 1490 470 1600 400V680H0Z"/>
+<g id="port"></g>
+<rect y="650" width="1600" height="310" fill="#0d3a46"/>
+<g id="tides"></g>
+<use href="#ship" transform="translate(1440 716) scale(1.5)"/><use href="#ship" transform="translate(67 785) scale(2.4)"/>
+<rect width="1600" height="960" fill="url(#fade)"/>
+</svg>
+<header>
+<div class="brand"><svg viewBox="-48 -48 96 96" aria-hidden="true"><use href="#rose"/></svg><span>Salt <i>&amp;</i> Silk</span></div>
+<div class="caps">Port Veil <b>✦</b> 1487</div>
+<div class="tools"><button id="sound" class="small" aria-label="Mute sound"></button><button id="guide" class="small" data-icon="book">How to play</button></div>
+</header>
+<div class="title"><svg class="flourish" viewBox="0 0 155 22" aria-hidden="true"><use href="#orn"/></svg><h1>The Lantern Strait</h1><svg class="flourish" viewBox="0 0 155 22" aria-hidden="true"><use href="#orn"/></svg></div>
+<main>
+<section id="case" aria-label="Signal chart">
+<div id="board">
+<svg id="sea" viewBox="0 0 860 660" aria-hidden="true">
+<defs>
+<radialGradient id="ocean" cx=".47" cy=".4" r=".75"><stop stop-color="#17616a"/><stop offset=".58" stop-color="#104c57"/><stop offset="1" stop-color="#072932"/></radialGradient>
+<linearGradient id="silver" x2="0" y2="1"><stop stop-color="#528997"/><stop offset=".35" stop-color="#f8ffff"/><stop offset=".58" stop-color="#b9f4f3"/><stop offset="1" stop-color="#3d7988"/></linearGradient>
+<linearGradient id="cliff" x2=".25" y2="1"><stop stop-color="#ba9870"/><stop offset=".4" stop-color="#716754"/><stop offset="1" stop-color="#27393b"/></linearGradient>
+<clipPath id="bounds"><rect x="30" y="30" width="800" height="600"/></clipPath>
+<g id="foam" fill="none" stroke-linecap="round">
+<ellipse cy="25" rx="42" ry="12" stroke="#8fd5c8" stroke-opacity=".35" stroke-width="2"/>
+<path d="M-46 22q6-10 24-10m1 26q17 7 44 0m5-2q14-2 17-11m-81 9-5-3" stroke="#c6efdc" stroke-opacity=".65" stroke-width="2"/>
+<path d="M-38 41h12m50 3h7M-9 46H8" stroke="#93d3cb" stroke-width="1.8"/>
+</g>
+<g id="rock" stroke="#0a2931" stroke-linejoin="round">
+<path fill="#344446" stroke-width="2.5" d="M-39 24-32 6-20 1-13-19-1-25 9-12 15 0 26-5 37 15 40 25 18 32-19 31Z"/>
+<path fill="url(#cliff)" d="M-37 23-31 6-20 1-13-19-1-25-7 1-19 17-21 29ZM12 14 26-5 20 15 12 27ZM-2 26 6 3 12 1 4 27Z"/>
+<path fill="#122d35" d="M-1-24 13-1 5 5-4 25-11 24-5 1ZM26-5 39 23 25 28 31 16Z"/>
+<path fill="none" stroke="#cfb580" stroke-width="1.8" d="M-31 7-20 1-13-19-2-24M16 8 25-4M-23 13-17 5"/>
+</g>
+<g id="base"><use href="#foam"/><ellipse cy="25" rx="37" ry="9" fill="#071d27"/><path d="M-36 25-29 13-16 12-10 6 17 7 22 13 32 15 38 25 13 31-17 30Z" fill="url(#cliff)" stroke="#0b262b" stroke-width="2"/><path d="M-33 24-25 16-14 15-24 23M21 15l8 3 3 6-13 3Z" fill="#a68857"/></g>
+<g id="disc">
+<ellipse rx="39" ry="38" cy="5" fill="#04242c" opacity=".8"/>
+<circle r="36" fill="url(#brass)" stroke="#39281e" stroke-width="3"/>
+<circle r="32" fill="#102c34" stroke="#ffe0a2" stroke-width="1.6"/>
+<circle r="27" stroke="#a57e48" fill="#184450"/>
+<circle r="23" fill="none" stroke="#86afb3" stroke-dasharray="1 5" stroke-width="3"/>
+<path d="M0-34l4 4-4 4-4-4ZM0 34l4-4-4-4-4 4ZM34 0l-4 4-4-4 4-4ZM-34 0l4 4 4-4-4-4Z" fill="#ffe4a3"/>
+</g>
+<g id="blade">
+<rect x="-37" y="-8" width="74" height="16" rx="5" fill="url(#brass)" stroke="#56371d" stroke-width="2"/>
+<rect x="-31" y="-5" width="62" height="10" rx="2" fill="url(#silver)" stroke="#523922"/>
+<path fill="#fffced" d="m-23 4 7-8h8l-7 8ZM8 4l6-8h4l-6 8Z"/>
+<path stroke="#fff1ba" stroke-width="2" d="M-35-6H34"/>
+</g>
+</defs>
+<g id="water"></g><g id="land"></g><g id="bases"></g><g id="beams" clip-path="url(#bounds)"></g><g id="buildings"></g><g id="blades"></g>
+</svg>
+<div id="handles" role="group" aria-label="Brass mirrors"></div>
+</div>
+</section>
+<aside id="log" aria-label="Keeper's log">
+<div id="scene">
+<svg viewBox="0 0 360 204" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="360" height="204" fill="url(#sky)"/><g id="sceneStars"></g>
+<circle cx="78" cy="65" r="52" fill="url(#sun)" opacity=".42"/>
+<path d="M87 44A21 21 0 1 0 98 77Q68 81 87 44Z" fill="#ffebbc"/>
+<path d="M0 125 35 116 74 138 110 133 145 146 360 129V168H0Z" fill="#2b5660"/>
+<path fill="#122f40" d="M0 130 29 136 50 146 90 151H0Z"/>
+<path fill="#113c49" d="M0 151H360V204H0Z"/><g id="ripples"></g>
+<use href="#ship" transform="translate(126 160) scale(.7)"/>
+<path fill="#102932" d="M167 204 176 174 194 171 215 147 232 144 247 122 285 120 306 105 359 108V204Z"/>
+<path fill="#61716a" d="M176 174 194 171 215 147 232 144 247 122 283 121 263 132 241 135 229 152 215 155 202 175 185 178 172 195Z"/>
+<path fill="#32494b" d="M205 194 214 169 239 153 261 137 274 141 240 162 231 184ZM268 187 299 129 315 126 288 160 277 190Z"/>
+<path fill="#d2a261" d="M194 171 215 147 231 144 222 149 217 150 202 169ZM232 144 247 122 274 122 248 126Z"/>
+<path stroke="#0b2932" stroke-width="2" fill="url(#stone)" d="M250 126 259 65H278L285 125Z"/>
+<path fill="#4a3d36" d="M256 84 279 77 280 88 254 98ZM253 110 282 100 284 111 251 122Z"/>
+<path fill="#0c2833" d="M253 61H283V67H253ZM257 45 268 35 280 45ZM267 36V25H269V36Z"/>
+<path fill="#ffdb7d" stroke="#4e3726" stroke-width="2" d="M259 46H278V61H259Z"/>
+<path fill="url(#lightcone)" d="M0 54 268 51 268 56 0 124Z"/>
+<circle cx="268" cy="54" r="57" fill="url(#sun)"/><circle cx="268" cy="54" r="5" fill="#ffffdd"/>
+<path stroke="#102731" fill="none" stroke-width="2" d="M155 48q8-2 11 5 5-8 14-8m-50 26q7-2 10 3 4-6 10-6m41 1q4-1 7 4 2-5 8-6"/>
+<path d="M291 117v-17h19v14m8-3V94h23v18" fill="#b79968"/>
+<path d="M284 101 300 88 315 101ZM312 95 330 78 348 95Z" fill="#0d2730"/>
+<path d="M297 108h4m24-6h5m5 0h3" stroke="#ffd679" stroke-width="5"/>
+<path fill="#071e29" d="m291 204 14-34 15-29 8 15 10-42 6 19 10-71 6 87v55Z"/>
+</svg>
+</div>
+<div id="paper">
+<div class="eyebrow"><span id="chapter"></span><button class="listButton" data-icon="list" id="charts">Charts</button></div>
+<div id="brief"><h2 id="name"></h2><p id="objective"></p></div>
+<div class="stats"><div><span class="statlabel">Towers lit</span><div class="value"><span id="score"></span><span id="lights" aria-hidden="true"></span></div></div><div><span class="statlabel">Turns</span><span class="value" id="turns">0</span></div></div>
+<div class="actions"><button id="undo" data-icon="undo">Undo</button><button id="reset" data-icon="reset">Reset</button><button id="hint" data-icon="hint">Hint</button></div>
+<p id="note" role="status" aria-live="polite"></p>
+</div>
+</aside>
+</main>
+<footer class="legend" id="legend"></footer>
+<dialog id="help" aria-labelledby="helpTitle">
+<div class="dialogtop"><h3 id="helpTitle">How to play</h3><button class="small close" aria-label="Close" data-icon="close"></button></div>
+<div class="kicker">Port Veil · 1487</div>
+<p>Keep the strait open after dusk. Each lighthouse sends a beam toward a tower marked with the same color and symbol.</p>
+<p><strong>Select a brass mirror</strong> to turn it a quarter turn. Either face reflects light. Reefs, towers and lighthouses stop a beam.</p>
+<p>Beams can cross in open water and share mirrors. Light every matching tower at once to clear the chart.</p>
+<p><strong>Keyboard</strong> · Tab to a mirror, then use the arrow keys to move and Space or Enter to turn. U undoes, R resets and H gives a hint.</p>
+<button class="next" data-close>Return to chart</button>
+</dialog>
+<dialog id="atlas" aria-labelledby="atlasTitle"><div class="dialogtop"><h3 id="atlasTitle">Sea charts</h3><button class="small close" data-icon="close" aria-label="Close"></button></div><div id="rows"></div></dialog>
+<dialog id="success" aria-labelledby="winTitle">
+<button class="small close" data-icon="close" aria-label="View solved chart"></button>
+<svg class="medal" viewBox="-48 -48 96 96" aria-hidden="true"><use href="#rose"/></svg>
+<div class="kicker" id="winTag"></div><h3 id="winTitle"></h3><p id="winText"></p>
+<button class="next" id="next"></button><button id="replay">Replay chart</button><button id="review">View chart</button>
+</dialog>
+<noscript>Enable JavaScript to play The Lantern Strait.</noscript>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const paths = {
+  book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
+  list:'M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12',
+  undo:'M9 4 3 10l6 6M3 10h11q7 0 7 6t-7 6',
+  reset:'M4 10a8.6 8.6 0 1 1 1 7M4 3v7h7',
+  hint:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4m-2-4v-6m-2-2 2 2 2-2',
+  close:'m6 6 12 12M6 18 18 6',
+  sound:'M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8m3-11q7 7 0 14',
+  muted:'M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m0-6-6 6',
+  arrow:'M3 12h18m-7-7 7 7-7 7'
+};
+const icon = name => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
+document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
+document.querySelectorAll('.close,[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+const pad = n => String(n).padStart(2,'0');
+const use = id => `<use href="#${id}"/>`;
+const group = (x,y,content,transform='') => `<g transform="translate(${x} ${y}) ${transform}">${content}</g>`;
+const glow = (color,r=50) => [1,.75,.49,.32].map((s,i)=>`<circle r="${r*s}" fill="${color}" opacity="${.06+i*.052}"/>`).join('');
+const draw = (count,fn) => Array.from({length:count},(_,i)=>fn(i)).join('');
+let seed=1487;
+const rnd = max => {
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  return Math.floor(seed/4294967296*max);
+};
+function night(id,w,h,n){
+  $(id).innerHTML=draw(n,()=>group(rnd(w),rnd(h),rnd(13)===1 ?
+    '<path d="M-3 0H3M0-4V4" stroke="#f6db9d" opacity=".8"/>' :
+    `<circle r="${.45+rnd(12)/10}" fill="#f3e8c8" opacity="${.24+rnd(60)/100}"/>`));
+}
+night('stars',1600,540,470);
+night('sceneStars',360,126,60);
+$('port').innerHTML=draw(76,i=>{
+  let x=i*22,h=38+rnd(55)+Math.round(Math.abs(x-800)/12),tower=rnd(6)===0;
+  if(tower)h+=50;
+  return group(x,651-h,`<path fill="${rnd(2)?'#092430':'#0a2b37'}" d="M-15 ${h}V0L0 -${tower?51:20} 15 0V${h}Z"/>
+    ${draw(4,()=>`<rect x="${rnd(18)-10}" y="${rnd(h-9)}" width="3" height="6" fill="#ffcc75" opacity=".${rnd(7)+2}"/>`)}`);
+});
+function ripples(id,width,y,height,n){
+  $(id).innerHTML=draw(n,()=>{
+    const x=rnd(width),s=rnd(30)+2,lit=id==='ripples' && Math.abs(78-x)<21;
+    return `<path d="M${x} ${y+rnd(height)}h${s}" stroke="${lit?'#ffde9a':'#90d4d7'}" opacity="${lit?.46:.12+rnd(12)/100}" stroke-width="${.6+rnd(2)}"/>`;
+  });
+}
+ripples('tides',1600,651,309,840);
+ripples('ripples',360,152,52,170);
+const letters='ABCDEFGH',vx=[1,0,-1,0],vy=[0,1,0,-1];
+const xy=k=>[letters.indexOf(k[0]),Number(k[1])-1];
+const cell=(x,y)=>letters[x]+(y+1);
+const center=n=>80+n*100;
+function at(k,content,transform){
+  const [x,y]=xy(k);
+  return group(center(x),center(y),content,transform);
+}
+function water(){
+  const wave=()=>group(30+rnd(800),30+rnd(600),
+    `<path d="M-13 0q5-4 10-1t10-1m-9 5q6 1 13-1" fill="none" stroke="${rnd(4)?'#78c9c4':'#041e2a'}" stroke-linecap="round" stroke-width="1.5" opacity=".${1+rnd(3)}"/>`,
+    `scale(${.35+rnd(95)/100})`);
+  let frame=`<rect width="860" height="660" fill="#0d2730"/>
+    <rect x="4" y="4" width="852" height="652" rx="3" fill="none" stroke="#967847"/>
+    <rect x="28" y="28" width="804" height="604" fill="url(#ocean)" stroke="#d4ab69" stroke-width="2"/>
+    <g clip-path="url(#bounds)">${draw(48,i=>`<rect x="${30+100*(i%8)}" y="${30+100*Math.floor(i/8)}" width="100" height="100" fill="${rnd(2)?'#bed9c9':'#012430'}" fill-opacity="${rnd(6)/100}" stroke="#94cebf" stroke-opacity=".22" stroke-width="1.2"/>`)}
+    ${draw(445,wave)}${draw(680,()=>`<path d="M${30+rnd(800)} ${30+rnd(600)}h${1+rnd(10)}" stroke="#a4ebdc" opacity=".${rnd(3)+1}"/>`)}
+    ${draw(35,i=>group(130+i%7*100,130+Math.floor(i/7)*100,'<path stroke="#bce3cb" stroke-width="1.3" opacity=".52" d="M-5 0H5M0-5V5"/>'))}
+    </g>`;
+  const label=(x,y,txt)=>`<text x="${x}" y="${y+5}" fill="#d4b77a" font-family="Georgia,serif" font-size="16" text-anchor="middle">${txt}</text>`;
+  for(let i=0;i<8;i++){
+    frame+=label(center(i),16,letters[i])+label(center(i),644,letters[i]);
+    if(i<6)frame+=label(16,center(i),i+1)+label(844,center(i),i+1);
+  }
+  for(const x of [0,860])for(const y of [0,660])frame+=group(x,y,
+    '<path d="M5 5H66L42 11 28 28 11 42 5 66Z" fill="url(#brass)" stroke="#533a20"/><circle cx="16" cy="16" r="6" fill="#714c2a" stroke="#ffdc99"/><path d="m13 19 6-6" stroke="#f4c679"/>',
+    `scale(${x?-1:1} ${y?-1:1})`);
+  $('water').innerHTML=frame;
+}
+water();
+
+// Each complete route runs from its lighthouse through successive bends to a tower.
+// Only empty, off-route squares can receive additional mirrors or reefs.
+const charts=[
+  {name:'Gull’s Reach',routes:['A5 C5 C2 F2 F4 H4'],flip:'C2 F2',rocks:'A2 D4 E6 G1 H3',extra:'',
+   tip:'Select a brass mirror to turn it 90°. The first beam runs aground at A2.'},
+  {name:'The Narrows',routes:['A2 D2 D5 G5 G3 B3 B6'],flip:'D5 G3 B3',rocks:'F2 E4 A5 C6 H5',extra:'F1 C4',
+   tip:'Some mirrors are spare. Follow the beam from its lighthouse.'},
+  {name:'Twin Fires',routes:['A5 E5 E2 H2','C1 C4 G4 G6'],flip:'E5 E2 C4 G4',rocks:'A2 B3 F1 F6 H5',extra:'B2 G3',
+   tip:'Beams can cross in open water. Each tower bears its own signal mark.'},
+  {name:'Pilot’s Knot',routes:['A3 D3 D1 G1 G2 H2','H3 D3 D5 B5 B6'],flip:'D3 G1 D5 B5',rocks:'F4 C4 A5 H6 B2',extra:'F5 B1',
+   tip:'A mirror can steer two beams at once, one on each face.'},
+  {name:'Moonwake',routes:['A6 C6 C2 F2 F5 H5','H1 G1 G4 B4 B1'],flip:'C2 F2 F5 G1 B4',rocks:'A2 D5 E3 H3 B5 F6',extra:'E1 D3 G6',
+   tip:'Try tracing a route backward from the tower to the nearest mirror.'},
+  {name:'The Red Sail',routes:['A2 D2 D5 H5','B6 B3 G3 G1','F6 F4 C4 C1'],flip:'D2 D5 B3 G3 F4 C4',rocks:'A4 E2 H2 G6 E6',extra:'B1 H4 E1',
+   tip:'The coral signal carries a circle. Look for its twin on the north shore.'},
+  {name:'Meridian',routes:['A4 C4 C2 F2 F6','H4 E4 E1 B1 B3 A3','D6 D3 G3 G5 H5'],flip:'C4 F2 E4 B1 B3 D3 G5',rocks:'A1 A6 B5 H2 G6',extra:'B6 C5 G1 E5',
+   tip:'Keep the central crossing clear. A lit tower stays lit only while its beam reaches it.'},
+  {name:'Last Light',routes:['A3 D3 D1 G1 G5 E5 E6','H3 D3 D5 B5 B2 A2','F6 F2 C2 C4 H4'],flip:'D3 G1 G5 E5 D5 B2 F2 C2 C4',rocks:'A1 A5 C6 E1 H2 H6',extra:'B1 G6',
+   tip:'The harbor waits for all three signals. Watch both sides of the central mirror.'}
+];
+const colors=[
+  {name:'Amber',tint:'#ffba40',core:'#fff8af',mark:'◆',glyph:'M0-8 7 0 0 8-7 0Z'},
+  {name:'Azure',tint:'#45e9ff',core:'#c1ffff',mark:'✦',glyph:'M0-10 3-3 10 0 3 3 0 10-3 3-10 0-3-3Z'},
+  {name:'Coral',tint:'#ff7869',core:'#ffe1da',mark:'●',glyph:'M-6 0a6 6 0 1 0 12 0 6 6 0 1 0-12 0'}
+];
+function lighthouse(i,d=0){
+  const {tint,core,glyph}=colors[i];
+  return use('base')+`<path d="M-21 25-13 3H13L21 25Q0 32-21 25Z" fill="url(#stone)" stroke="#322c26" stroke-width="2"/>
+    <path d="M-16 13 14 8 17 16-19 22Z" fill="#8e4029"/>
+    <path d="M-5 27v-6a5 5 0 0 1 10 0v6Z" fill="#24323a"/>
+    <path d="M-17 9H17V-15H-17Z" fill="#68462a" stroke="#282726" stroke-width="3"/>
+    <path d="M-22-15Q-18-20-10-24L0-33 10-24Q18-20 22-15Z" fill="url(#brass)" stroke="#402c22" stroke-width="2"/>
+    <path d="M0-30V-42l13 3-13 3" fill="${tint}" stroke="#ffd28a" stroke-width="2"/>
+    <path d="M-22 10H22M-19-14H19" stroke="#ffdc96" stroke-width="4"/>
+    ${glow(tint,53)}
+    <rect x="-13" y="-12" width="26" height="22" rx="3" fill="${core}" stroke="${tint}" stroke-width="2"/>
+    <path d="${glyph}" fill="#48351b"/>
+    <path transform="rotate(${90*d})" d="M35-8 48 0 35 8 38 0Z" fill="${core}" stroke="${tint}" stroke-width="2"/>`;
+}
+function tower(i,on=false){
+  const {tint,core,glyph}=colors[i];
+  return use('base')+`<path d="M-25 23-19-9H19L25 23 14 29H-14Z" fill="url(#stone)" stroke="#122d35" stroke-width="3"/>
+    <path d="M-18 17H18M-21 23H21M-10 17v6m16 0v5" stroke="#6b5337" stroke-width="2"/>
+    <path d="M-25-10V-29H-15V-22H-6V-31H6V-22H15V-29H25V-10Z" fill="url(#brass)" stroke="#372b26" stroke-width="2.5"/>
+    ${glow(tint,on?60:34)}
+    <circle r="21" fill="#24313a" stroke="#392d29" stroke-width="3"/>
+    <circle r="18" fill="${on?core:'#0b2330'}" stroke="${tint}" stroke-width="3.5"/>
+    <path d="${glyph}" transform="scale(1.5)" fill="${on?'#382b1c':tint}"/>
+    ${on?'<path d="M-12-34l8 7 15-16" fill="none" stroke="#fff4ba" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>':''}`;
+}
+const sampleMirror=use('disc')+group(0,0,use('blade'),'rotate(-45)');
+$('legend').innerHTML=[[lighthouse(0),'Lighthouse'],[sampleMirror,'Mirror'],[use('rock'),'Reef'],[tower(0),'Tower']].map(([art,title])=>`<span><svg aria-hidden="true" viewBox="-48 -48 96 96">${art}</svg>${title}</span>`).join('');
+
+const words=s=>s.split(' ').filter(Boolean);
+function direction(a,b){
+  const [x,y]=xy(a),[u,v]=xy(b);
+  return u>x?0:u<x?2:v>y?1:3;
+}
+function build(data){
+  const occupied=new Set(),mirrors=new Map(),swaps=new Set(words(data.flip));
+  const signals=data.routes.map((text,i)=>{
+    const stops=words(text),start=stops[0],end=stops[stops.length-1];
+    let lastDir;
+    for(let n=0;n<stops.length-1;n++){
+      const here=stops[n],there=stops[n+1],dir=direction(here,there);
+      let [x,y]=xy(here);
+      occupied.add(here);
+      while(cell(x,y)!==there){
+        x+=vx[dir];y+=vy[dir];
+        occupied.add(cell(x,y));
+      }
+      if(n){
+        const slash=lastDir+dir===3;
+        mirrors.set(here,{goal:slash,initial:swaps.has(here)?!slash:slash,turns:0});
+      }
+      lastDir=dir;
+    }
+    return {start,end,i,dir:direction(start,stops[1]),bends:stops.slice(1,-1)};
+  });
+  const reefs=new Set(words(data.rocks).filter(k=>!occupied.has(k)));
+  words(data.extra).forEach((k,i)=>{
+    if(!occupied.has(k)&&!reefs.has(k))mirrors.set(k,{initial:i%2===0,turns:0});
+  });
+  return {signals,reefs,mirrors};
+}
+const slash=m=>m.turns%2===0?m.initial:!m.initial;
+let level=0,board,history=[],results=[],complete=false,delay=0;
+let saved={},soundOn=true,audio;
+try{
+  const raw=JSON.parse(localStorage.getItem('salt-silk-strait-v1'));
+  if(raw&&typeof raw==='object'){
+    charts.forEach((c,i)=>{if(Number.isInteger(raw[i])&&raw[i]>0)saved[i]=raw[i]});
+    soundOn=raw.sound!==false;
+  }
+}catch{}
+function save(){
+  try{localStorage.setItem('salt-silk-strait-v1',JSON.stringify({...saved,sound:soundOn}))}catch{}
+}
+function soundUI(){
+  $('sound').innerHTML=icon(soundOn?'sound':'muted');
+  $('sound').setAttribute('aria-label',soundOn?'Mute sound':'Enable sound');
+  $('sound').title=soundOn?'Mute sound':'Enable sound';
+}
+function chime(notes){
+  if(!soundOn)return;
+  try{
+    if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended')audio.resume().catch(()=>{});
+    notes.forEach((frequency,i)=>{
+      const start=audio.currentTime+i*.13,o=audio.createOscillator(),v=audio.createGain();
+      o.frequency.value=frequency;
+      v.gain.setValueAtTime(.0001,start);
+      v.gain.exponentialRampToValueAtTime(.065,start+.012);
+      v.gain.exponentialRampToValueAtTime(.0001,start+.48);
+      o.connect(v);v.connect(audio.destination);o.start(start);o.stop(start+.5);
+    });
+  }catch{}
+}
+soundUI();
+$('sound').onclick=()=>{soundOn=!soundOn;soundUI();save();chime([660])};
+function init(index,focus=false){
+  clearTimeout(delay);
+  level=index;
+  board=build(charts[index]);
+  history=[];results=[];complete=false;
+  $('chapter').textContent=`Chart ${pad(level+1)} / ${pad(charts.length)}`;
+  $('name').textContent=charts[level].name;
+  $('objective').textContent=board.signals.length===1 ?
+    'Turn the brass mirrors to guide the amber beam to the diamond tower.' :
+    'Turn the mirrors to light every tower with its matching beam at the same time.';
+  $('land').innerHTML=[...board.reefs].map((k,i)=>at(k,
+    use('foam')+group(0,-2,use('rock'),`scale(${i%2?-1:1} ${i%3===0?1.12:.94})`)+
+    `<path d="M-36 25q7 5 17 4m15 4q16 4 34-3" stroke="#bce5d2" fill="none" stroke-width="2.5" opacity=".78"/>`
+  )).join('');
+  const keys=[...board.mirrors.keys()].sort((a,b)=>a[1]-b[1]||a.localeCompare(b));
+  $('bases').innerHTML=keys.map(k=>at(k,use('disc'))).join('');
+  $('blades').innerHTML=keys.map(k=>at(k,`<g id="blade-${k}" class="bar" style="transform:rotate(${board.mirrors.get(k).initial?-45:45}deg)">${use('blade')}</g>`)).join('');
+  $('handles').innerHTML=keys.map(k=>{
+    const [x,y]=xy(k);
+    return `<button type="button" class="mirror" data-key="${k}" id="key-${k}" style="left:${(30+100*x)/8.6}%;top:${(30+100*y)/6.6}%;width:${100/8.6}%;height:${100/6.6}%"></button>`;
+  }).join('');
+  $('handles').setAttribute('aria-label',board.signals.map(s=>`${colors[s.i].name} lighthouse ${s.start} facing ${['east','south','west','north'][s.dir]}, tower ${s.end}`).join('. ')+'. Reefs '+[...board.reefs].join(', ')+'.');
+  update();
+  if(focus)$('handles').firstElementChild.focus({preventScroll:true});
+}
+function trace(signal){
+  let [x,y]=xy(signal.start),d=signal.dir;
+  let path=`M${center(x)} ${center(y)}`,hit='',reason='open sea';
+  const visited=new Set(),bends=[];
+  while(true){
+    x+=vx[d];y+=vy[d];
+    const k=cell(x,y),point=`L${center(x)} ${center(y)}`;
+    if(x<0||x>=8||y<0||y>=6){path+=point;break}
+    if(board.reefs.has(k)){
+      path+=`L${center(x)-vx[d]*24} ${center(y)-vy[d]*19}`;
+      reason='reef '+k;break;
+    }
+    if(board.signals.some(s=>s.start===k||s.end===k)){
+      path+=point;hit=k;reason='station '+k;break;
+    }
+    if(visited.has(k+d)){path+=point;reason='a loop';break}
+    visited.add(k+d);
+    if(board.mirrors.has(k)){
+      path+=point;
+      bends.push(k);
+      d=slash(board.mirrors.get(k))?3-d:d^1;
+    }
+  }
+  return {path,hit,on:hit===signal.end,reason,bends};
+}
+function ray(result,i){
+  const c=colors[i],line=`<path d="${result.path}"`;
+  return `<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="${c.tint}">
+    ${line} stroke-width="32" opacity=".07"/>${line} stroke-width="20" opacity=".15"/>
+    ${line} stroke-width="12" opacity=".32"/>${line} stroke-width="6.8"/>
+    ${line} stroke="${c.core}" stroke-width="3.4"/>
+    ${line} stroke="#fff" opacity=".85" stroke-width="3" stroke-dasharray="8 46" class="ray"/>
+    </g>${result.bends.map(k=>at(k,glow(c.tint,24))).join('')}`;
+}
+function note(text,hint=false){
+  $('note').classList.toggle('hint',hint);
+  $('note').textContent=text;
+}
+function update(){
+  clearTimeout(delay);
+  const old=results.filter(r=>r.on).length;
+  results=board.signals.map(trace);
+  const lit=results.filter(r=>r.on).length;
+  complete=lit===results.length;
+  $('beams').innerHTML=results.map(ray).join('');
+  $('buildings').innerHTML=board.signals.map(s=>at(s.start,lighthouse(s.i,s.dir))+at(s.end,tower(s.i,results[s.i].on))).join('');
+  for(const [k,m] of board.mirrors){
+    const button=$('key-'+k);
+    button.classList.remove('marked');
+    const desc=`Mirror ${k}, ${slash(m)?'rising /':'falling \\\\'}. Turn 90°`;
+    button.setAttribute('aria-label',desc);
+    button.title=desc;
+    $('blade-'+k).style.transform=`rotate(${(m.initial?-45:45)+90*m.turns}deg)`;
+  }
+  $('turns').textContent=history.length;
+  $('score').textContent=lit+' / '+results.length;
+  $('lights').innerHTML=results.map((r,i)=>`<span class="${r.on?'on':''}" style="--c:${colors[i].tint}">${colors[i].mark}</span>`).join('');
+  $('undo').disabled=$('reset').disabled=!history.length;
+  $('hint').innerHTML=complete?'Next '+icon('arrow'):icon('hint')+'Hint';
+  if(complete){
+    const best=saved[level];
+    saved[level]=Math.min(best||Infinity,history.length);save();
+    const cleared=Object.keys(saved).length===charts.length;
+    $('winTag').textContent=cleared?'All eight charts cleared':`Chart ${pad(level+1)} · Signal received`;
+    $('winTitle').textContent=cleared?'The strait is safe':'Passage clear';
+    $('winText').textContent=`${charts[level].name} lit in ${history.length} ${history.length===1?'turn':'turns'}. ${best&&history.length<best?'New best!':'Best: '+saved[level]+'.'}`;
+    $('next').innerHTML=(level<charts.length-1?'Next chart':cleared?'Play from the start':'Next unfinished chart')+icon('arrow');
+    note('Passage clear. Choose Next to continue or reset to play again.',true);
+    chime([392,493.88,587.33,783.99]);
+    delay=setTimeout(()=>{if(complete&&!document.querySelector('dialog[open]'))$('success').showModal()},580);
+  }else if(!history.length)note(charts[level].tip);
+  else{
+    const miss=results.findIndex(r=>!r.on);
+    const wrong=board.signals.some(s=>s.end===results[miss].hit);
+    note(`${lit} of ${results.length} lit. ${colors[miss].name} ${wrong?'reaches the wrong tower.':'ends at '+results[miss].reason+'.'}`);
+    chime(lit>old?[523.25,659.25]:[350+history.length%4*22]);
+  }
+}
+function turn(k,undo=false){
+  if(undo)history.pop();else history.push(k);
+  board.mirrors.get(k).turns+=undo?-1:1;
+  update();
+}
+$('handles').onclick=e=>{
+  const b=e.target.closest('.mirror');
+  if(b)turn(b.dataset.key);
+};
+$('undo').onclick=()=>{if(history.length)turn(history[history.length-1],true)};
+$('reset').onclick=()=>{init(level);chime([330])};
+function advance(){
+  const next=level+1<charts.length?level+1:charts.findIndex((c,i)=>!saved[i]);
+  init(Math.max(0,next),true);
+}
+$('hint').onclick=()=>{
+  if(complete){advance();return}
+  for(const s of board.signals){
+    if(results[s.i].on)continue;
+    const k=s.bends.find(k=>slash(board.mirrors.get(k))!==board.mirrors.get(k).goal);
+    if(k){
+      const b=$('key-'+k);
+      b.classList.add('marked');
+      note(`Turn the highlighted mirror at ${k} once to redirect the ${colors[s.i].name.toLowerCase()} beam.`,true);
+      b.focus({preventScroll:true});
+      chime([587.33]);break;
+    }
+  }
+};
+$('guide').onclick=()=>$('help').showModal();
+$('charts').onclick=()=>{
+  $('rows').innerHTML=charts.map((c,i)=>`<button class="row" data-level="${i}" aria-current="${level===i}"><b>${pad(i+1)}</b>${c.name}<small>${saved[i]?'✓ Best '+saved[i]:c.routes.length+(c.routes.length===1?' beam':' beams')}</small></button>`).join('');
+  $('atlas').showModal();
+};
+$('rows').onclick=e=>{
+  const b=e.target.closest('.row');
+  if(!b)return;
+  $('atlas').close();
+  if(+b.dataset.level!==level)init(+b.dataset.level,true);
+};
+$('next').onclick=()=>{$('success').close();advance()};
+$('replay').onclick=()=>{$('success').close();init(level,true)};
+$('review').onclick=()=>$('success').close();
+document.addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey)return;
+  const action={u:'undo',z:'undo',h:'hint',r:'reset','?':'guide'}[e.key.toLowerCase()];
+  if(action){
+    e.preventDefault();
+    if(!e.repeat&&!(action==='hint'&&complete))$(action).click();
+    return;
+  }
+  const d=['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].indexOf(e.key);
+  if(d===-1||!e.target.classList.contains('mirror'))return;
+  e.preventDefault();
+  const [x,y]=xy(e.target.dataset.key);
+  let nearest=null,best=Infinity;
+  for(const k of board.mirrors.keys()){
+    const [a,b]=xy(k),forward=(a-x)*vx[d]+(b-y)*vy[d];
+    if(forward<=0)continue;
+    const cross=Math.abs((a-x)*vy[d]-(b-y)*vx[d]);
+    const score=forward+cross*1.9+cross*cross/forward;
+    if(score<best){nearest=k;best=score}
+  }
+  if(nearest)$('key-'+nearest).focus({preventScroll:true});
+});
+init(0);
+})();
+</script>
+</body>
+</html>

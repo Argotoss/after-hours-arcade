@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Mod Garden · Dead Internet</title>
+<meta name="description" content="Tend tiny online subcultures in a moonlit pixel greenhouse. Grow four kinds of bloom, cross-pollinate in-jokes and balance your garden in three turn-based seasons or free play.">
+<style>
+:root{color-scheme:dark;--ink:#f4f2ff;--muted:#b4b8d5;--faint:#8e94b6;--line:#393956;--teal:#7df5ce;--sun:#ffda8b;--panel:#1b1b32;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#101122;color:var(--ink)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 38% 36%,#2c234a 0%,transparent 66%),#101122;padding-bottom:env(safe-area-inset-bottom)}
+button{cursor:pointer;color:inherit;font:inherit;font-weight:600;background:none;border:0;border-radius:9px;padding:0;touch-action:manipulation;transition:background .15s,box-shadow .15s,transform .15s}
+button:active:not(:disabled){transform:translateY(2px)}
+button:focus-visible{outline:2px solid #fff4ad;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+button:hover:not(:disabled){background-color:#ffffff12}
+button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+canvas{image-rendering:pixelated;display:block}
+[hidden]{display:none!important}
+.flex,header,.tools,footer,.metric,.detail,.row,.title,.hud,.logo{display:flex;align-items:center}
+.row,header,footer,.metric,.hud{justify-content:space-between}
+.flex{gap:9px}
+header,main,footer{width:min(96%,1390px);margin:auto}
+header{height:80px;gap:12px}
+.logo{gap:12px}
+.logo canvas{width:46px}
+h1{font:900 24px/1 var(--mono);letter-spacing:-1.1px;color:#eefff6}
+.brand{font:700 10px/1.6 var(--mono);color:var(--teal);letter-spacing:2.5px}
+#choose{border:1px solid #44435e;background-color:#222138;padding:10px 15px;display:flex;align-items:center;gap:12px}
+#choose:hover{border-color:var(--teal)}
+#choose svg{width:15px}
+#number{font:700 12px var(--mono);color:var(--teal)}
+.util{gap:6px}
+.icon{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:40px;height:40px;color:#e3ddf8}
+#undo{padding:0 12px}
+#guide{background:#282842;margin-left:5px;border:1px solid #42435d}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(313px,26vw,370px);gap:18px;align-items:stretch}
+.greenhouse,.side,dialog{background:var(--panel);border:1px solid #42415f;box-shadow:0 12px 40px #0509214a;border-radius:18px}
+.greenhouse{overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.view{position:relative;overflow:hidden;isolation:isolate;flex:1;display:grid;place-items:center;min-height:435px;background:#211e3a}
+.scene{position:absolute;width:100%;height:100%;min-width:650px;max-width:calc((100vh - 218px)*1.75 + 100px);left:50%;top:0;transform:translateX(-50%)}
+#art{width:100%;height:100%}
+#plots{position:absolute;left:13.125%;width:73.75%;top:25%;height:63.75%;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr)}
+#plots button{border-radius:1px;outline-offset:-4px;position:relative}
+#plots button:hover{background:#d9fffa0d;box-shadow:inset 0 0 0 2px #c5f9ff60}
+#plots button:focus-visible{outline:3px solid white}
+.hud{position:absolute;top:17px;left:18px;right:18px;pointer-events:none;align-items:flex-start}
+.pill{display:flex;align-items:center;gap:9px;background:#111429eb;border:1px solid #7676a783;box-shadow:0 3px 0 #11132a77;border-radius:11px;padding:9px 13px;font:700 14px var(--mono)}
+.pill canvas{width:24px;height:24px}
+#weather{display:block;color:var(--muted);font:500 12px/1.5 -apple-system,BlinkMacSystemFont,sans-serif}
+#dots{display:flex;gap:5px}
+#dots i{display:block;width:11px;height:14px;clip-path:polygon(35% 0,68% 0,68% 20%,85% 20%,85% 36%,100% 36%,100% 80%,79% 80%,79% 100%,20% 100%,20% 80%,0 80%,0 36%,16% 36%,16% 20%,35% 20%);background:var(--teal)}
+#dots .off{background:#474961}
+.tools{gap:9px;padding:14px;border-top:1px solid #555174;background:linear-gradient(#25243e,#1b1b31)}
+.tool{display:flex;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:2px;position:relative;min-width:0;padding:7px 0 8px;border:1px solid #444464;background:#302f4d;box-shadow:0 3px 0 #121328;font-size:14px}
+.tool:hover:not(:disabled){border-color:#a1e9db;background:#394056;box-shadow:0 2px 0 #14162a}
+.tool canvas{width:37px;height:37px;filter:drop-shadow(0 3px 0 #0e112879)}
+.tool kbd{position:absolute;top:5px;left:8px;font:11px var(--mono);color:var(--muted)}
+.side{display:flex;flex-direction:column;min-width:0}
+section,.next{padding:clamp(16px,1.55vw,24px)}
+section+section,.next{border-top:1px solid var(--line)}
+h2{font-size:19px;letter-spacing:-.4px}
+.mini{font:700 11px/1.4 var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
+#goals{display:grid;gap:15px;margin-top:16px}
+.metric{font-size:14px;font-weight:600;gap:3px}
+.metric b{font:700 14px var(--mono);white-space:nowrap}
+.metric small{font-size:12px;color:var(--muted)}
+.metric canvas{width:24px;height:24px;flex-shrink:0}
+.track{height:6px;background:#373850;border-radius:3px;margin-top:6px;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--hue);border-radius:3px;transition:width .25s}
+.track i:first-child{opacity:.4}
+#about{display:flex;flex-direction:column;flex:1;gap:12px}
+.detail{gap:14px}
+#portrait{height:66px;width:66px;flex-shrink:0;background:#11172b;border:1px solid #434463;border-radius:12px}
+#species{font-size:19px;font-weight:750;line-height:1.25}
+#level{font-size:13px;color:var(--muted);margin:4px 0 0}
+#coord{font:bold 12px var(--mono);padding:3px 7px;background:#323352;border-radius:5px}
+#prediction{font-size:14px;color:var(--muted);line-height:1.5}
+#prediction strong{color:var(--teal);display:block;margin-bottom:3px}
+#tip{font-size:14px;color:#ced1ee;min-height:41px;margin-bottom:14px}
+.cta{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--teal);color:#082f30;font-size:16px;font-weight:750;border:1px solid #a7ffe5;height:49px;box-shadow:0 4px 0 #2b997e;width:100%}
+.cta:hover:not(:disabled){background:#b4ffdf}
+.cta svg{width:22px}
+footer{padding:13px 4px 14px;font-size:12px;color:#a8acc9;gap:12px}
+#save{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#save:before{content:"";width:6px;height:6px;background:var(--teal);border-radius:50%}
+#toast{position:absolute;bottom:2.4%;left:50%;translate:-50% 0;max-width:96%;width:max-content;margin:auto;pointer-events:none;border:1px solid #7a8aa8;background:#16172cf5;color:white;padding:7px 12px;font-size:14px;font-weight:600;border-radius:8px;text-align:center;z-index:3;box-shadow:0 2px 12px #08071866}
+dialog{background:#21213b;color:var(--ink);width:min(445px,94vw);max-height:88dvh;margin:auto;padding:23px}
+dialog::backdrop{background:#07081bbf;backdrop-filter:blur(4px)}
+dialog h2{font-size:22px}
+dialog p{margin:13px 0;color:#ced0e5;font-size:14px}
+dialog b{color:#f9f8ff}
+dialog .cta{margin:18px 0 5px}
+.option{display:flex;align-items:center;width:100%;gap:13px;text-align:left;background:#2c2d4d;border:1px solid #414469;padding:12px;margin:9px 0;border-radius:10px}
+.option canvas{width:54px;flex:none}
+.option:hover{border-color:var(--teal)}
+.option small{display:block;color:#c3c6df;font-weight:400;font-size:13px;line-height:1.45}
+.option em{font:700 13px var(--mono);color:var(--teal);padding:4px}
+#dialogBody{margin-top:12px}
+@media(min-width:901px){
+ main{min-height:clamp(563px,min(calc(100vh - 131px),52vw),795px)}
+ .view{min-height:clamp(440px,min(calc(100vh - 236px),44vw),690px)}
+}
+@media(min-width:901px) and (max-height:785px){
+ header{height:64px}section,.next{padding:15px 19px}#goals{gap:10px;margin-top:12px}#about{gap:9px}.tools{padding:10px}.tool{padding:5px}.tool canvas{height:34px;width:34px}
+ .view{min-height:clamp(421px,min(calc(100vh - 199px),44vw),610px)}
+ #tip{margin-bottom:8px}footer{padding-top:10px}
+}
+@media(max-width:1100px){
+ main{gap:12px}.scene{width:112%;min-width:0}.tool kbd{display:none}.pill{font-size:13px;padding:7px 9px}.hud{inset:12px 12px auto}
+}
+@media(max-width:900px){
+ header,main,footer{width:min(96%,725px)}
+ header{height:64px;gap:6px}h1{font-size:18px}.logo{gap:7px}.logo canvas{width:35px}.brand{font-size:8px;letter-spacing:1.5px}
+ main{grid-template-columns:1fr;gap:9px}
+ .side{display:contents}section,.next{padding:13px 15px;background:#1b1b32;border:1px solid var(--line);border-radius:13px}
+ .targets{grid-row:1;padding:10px 14px}.targets>.row{display:none}
+ #goals{grid-template-columns:repeat(3,1fr);margin:0;gap:16px}
+ .metric{display:block;font-size:13px}.metric b{display:block;margin:4px 0 0}.metric .flex{gap:5px}.metric canvas{width:20px;height:20px}
+ .track{height:4px}.greenhouse{grid-row:2}.view{min-height:0;aspect-ratio:1.49;flex:none}.scene{width:118%;max-width:none}
+ #about{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px}#about>.row{display:none}#portrait{width:53px;height:53px}
+ #species{font-size:16px}.detail{gap:9px}#prediction,#tip{font-size:13px}#level{font-size:12px}
+ .next{display:flex;align-items:center;gap:12px}#tip{margin:0;flex:1;min-height:0}.next .cta{width:38%;font-size:15px;height:44px}
+ .tools{padding:9px;gap:7px}.tool{font-size:13px;padding:4px}.tool canvas{width:33px;height:33px}
+ footer{font-size:11px}.util{gap:1px}#choose{gap:6px;padding:8px 10px;font-size:14px}
+}
+@media(max-width:590px){
+ header{height:56px}h1{font-size:15px;letter-spacing:-.8px}.logo{gap:4px}.logo canvas{width:27px}.brand{font-size:7px;letter-spacing:1px}
+ #number,#undo span,footer span:first-child{display:none}#undo,.icon{min-width:33px;padding:0;height:36px}#guide{margin:0;background:transparent;border:0}
+ .util{gap:0}#choose{padding:7px;gap:2px;font-size:12px}#choose svg{width:13px}
+ #goals{gap:12px}.targets{padding:8px 10px}.metric{font-size:12px}.metric b{font-size:13px}.metric small{font-size:11px}
+ .view{aspect-ratio:1.28}.scene{width:126%}.hud{top:7px;left:7px;right:7px}.pill{padding:5px 7px;gap:6px;font-size:12px}.pill canvas{width:19px;height:19px}#weather{font-size:11px}#dots{gap:3px}#dots i{width:9px;height:12px}
+ #about,.next{padding:10px 12px}#about{grid-template-columns:1fr;gap:6px}#portrait{width:43px;height:43px}#prediction strong{display:inline;margin-right:5px}#level{margin-top:1px}.tool{font-size:12px}.tools{gap:5px;padding:8px 6px 10px}.tool canvas{width:29px;height:29px}
+ #tip,#prediction{font-size:12.5px}.next .cta{gap:4px;font-size:14px}.next svg{width:16px}footer{justify-content:center;padding:5px}
+}
+@media(max-width:365px){.logo canvas{display:none}.metric canvas{display:none}.pill{font-size:11px}#choose{font-size:11px}.tools{gap:3px}.tool{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo"><canvas data-icon="sprout" aria-hidden="true"></canvas><div><div class="brand">DEAD INTERNET</div><h1>MOD GARDEN</h1></div></div>
+ <button id="choose" aria-label="Choose season"><span id="number"></span><span id="season"></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+ <div class="flex util">
+ <button class="icon" id="undo" aria-label="Undo" title="Undo (Z)"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11q7 0 7 6v3"/></svg><span>Undo</span></button>
+ <button class="icon" id="reset" title="Restart season" aria-label="Restart season"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></svg></button>
+ <button class="icon" id="guide" title="Field guide (?)" aria-label="Field guide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9c0-4 6-4 6 0 0 2-3 2-3 5M12 17v.2"/></svg></button>
+ </div>
+</header>
+<main>
+<div class="greenhouse">
+ <div class="view">
+  <div class="scene">
+   <canvas width="480" height="320" id="art" aria-hidden="true"></canvas>
+   <div id="plots" role="group" aria-label="Garden plots. Use the arrow keys to select a plot."></div>
+  </div>
+  <div class="hud">
+   <div class="pill"><canvas data-icon="moon"></canvas><div><span id="night"></span><span id="weather"></span></div></div>
+   <div class="pill"><div id="dots"></div><span id="moves"></span></div>
+  </div>
+  <div id="toast" role="status" hidden></div>
+ </div>
+ <div class="tools" id="tools" aria-label="Tools for selected plot"></div>
+</div>
+<aside class="side">
+ <section class="targets">
+  <div class="row"><h2 id="goalTitle">Season goals</h2><span class="mini">Now → Dawn</span></div>
+  <div id="goals"></div>
+ </section>
+ <section id="about" aria-live="polite">
+  <div class="row"><span class="mini">Selected plot</span><span id="coord"></span></div>
+  <div class="detail"><canvas width="44" height="44" id="portrait" aria-hidden="true"></canvas><div><div id="species"></div><div id="level"></div></div></div>
+  <div id="prediction"></div>
+ </section>
+ <div class="next">
+  <p id="tip"></p>
+  <button id="end" class="cta"><span id="endText">End night</span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+ </div>
+</aside>
+</main>
+<footer><span>Arrow keys select a plot &nbsp; · &nbsp; 1–5 use tools &nbsp; · &nbsp; N ends the night &nbsp; · &nbsp; ? opens the guide</span><span id="save">Saved locally</span></footer>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="row"><h2 id="modalTitle"></h2><button class="icon" id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="dialogBody"></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const flowers=[
+ {name:'Meme Cap',group:'Meme Caps',line:'A tiny spore that remembers every reaction image.',hue:'#ff8ebc',colors:['#732c66','#c93e7d','#ff6692','#ffb3bb','#fff0cc'],shape:[
+ '     aaaaa     ','   aacdddcca   ','  acdeedcccca  ',' acceecccddcca ',' accccccdeedca ','abccddccceecbba','abbdeedccbbbbba',' aabbbaaaaabba ','   adeeeeeeda  ','   aeeaeaeeda  ','   adedededda  ','    aaaaaaa    ']},
+ {name:'Lore Wisp',group:'Lore Wisps',line:'Maintains a wiki for a game nobody remembers.',hue:'#7cd9ff',colors:['#244481','#3678ca','#4dc4fb','#a5f8ff','#efffff'],shape:[
+ '        aa    ','       ada    ','     aaddaa   ','   aaddddca   ','  acdeedccca  ',' acdeedccccca ',' acddccccccca ',' accaaccaaaca ',' accaaccaaaca ',' abcdccccdcba ','  abccccccba  ','   aabcbbaa   ','     aaa      ']},
+ {name:'Fan Bloom',group:'Fan Blooms',line:'Posts elaborate theories about minor characters.',hue:'#ffcf69',colors:['#883953','#da6637','#ffab36','#ffda5b','#fff7a4'],shape:[
+ '      aaa      ','     aedea     ',' aa aedddea aa ','aedaaddddaaedea','aeddcddddcddeea',' acdeeeeeeedca ','  adeaeaeaeda  ','  acdeeeeedca  ',' acddcccccddca ',' acddaadaaddca ','  aaaaacaaaaa  ','      aaa      ']},
+ {name:'Lo-fi Bud',group:'Lo-fi Buds',line:'Runs a 24-hour radio station for houseplants.',hue:'#78f7c8',colors:['#175363','#23988d','#36d3a2','#84f5b0','#d3ffbf'],shape:[
+ ' aa        aa ','aeda      adea','aedda aa addca',' acddaddaddca ','  abddddddba  ',' aedeeeeeedca ',' adedddddddca ','adddaaddaaacba','abddaaddaaacba','abcddcddcddcba',' aabccccccbaa ','   aaaaaaaa   ']}
+];
+function rect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.floor(x),Math.floor(y),w,h)}
+function sprite(c,rows,x,y,palette,s=1){
+ rows.forEach((row,j)=>{for(let i=0;i<row.length;i++){let col=palette[row.charCodeAt(i)-97];if(col)rect(c,x+i*s,y+j*s,s,s,col)}});
+}
+function glint(c,x,y,col,r=2){rect(c,x-r,y,r*2+1,1,col);rect(c,x,y-r,1,2*r+1,col);rect(c,x,y,1,1,'#fffede')}
+function glow(c,x,y,r,col){
+ let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,'transparent');rect(c,x-r,y-r,r*2,r*2,g);
+}
+function plant(c,f,x,y,t=0,bloom=false){
+ let kind=flowers[f.k],s=f.g>=2?2:1,body=kind.shape,w=body[0].length*s,h=body.length*s;
+ let sway=Math.round(Math.sin(t+f.k*2)*1.15),lift=f.g>=3?4:f.g>=2?1:0;
+ if(f.g===0)c.globalAlpha=.6;
+ if(f.g>=3)glow(c,x,y-22,27,kind.hue+(f.g===4?'82':'3a'));
+ rect(c,x-13,y-2,26,4,'#101529');rect(c,x-9,y+2,18,1,'#11172d');
+ rect(c,x-2,y-14,4,15,'#174856');rect(c,x-1,y-14,2,13,'#6beab6');
+ for(let d of [-1,1]){
+  c.save();c.translate(x,y);c.scale(d,1);
+  sprite(c,['  abbbba','  accbba','  acdcba','   acdba','    aba '],-8,-6,['#103641','#207979','#3dba8c','#96efa6'],1);
+  if(f.g>1)sprite(c,['aabb   ','bccdba ',' abccba','   aaba'],-14,-8,['#103641','#218571','#50c991','#b0fc94'],2);
+  c.restore();
+ }
+ let px=x-Math.floor(w/2)+sway,py=y-h-6-lift;
+ sprite(c,body,px,py,kind.colors,s);
+ if(f.g===4){
+  glint(c,x-16,y-26+Math.round(Math.cos(t)*2),kind.hue);
+  glint(c,x+15,y-12,kind.hue,1);
+  if(bloom){glint(c,x+12,y-35,'#ffd957',3);glint(c,x-12,y-8,'#ffe586',2)}
+ }
+ c.globalAlpha=1;
+}
+const glyphs={
+ sprout:['         abbbba','        abeeeca','  aaaa abeeecca',' abccbaaecccca ','abeddcabcbbba  ','abcedccacaa    ',' aabbbbcba     ','      aca      ','    aabbaaa    ','   addddddda   ','  aedaddadda   ','  aedaddadda   ','  acddddddca   ','   abbbbbba    '],
+ moon:['    dddd   ','  ddeed    ',' deeed     ',' deedd     ','deeed      ','deeed      ','deeed     e',' deeed   dd',' deeeedddd ','  ddeeeed  ','    dddd   '],
+ Sow:['      abbbba ','     abeecba ',' abbaaeccba  ','aeeccabbba   ',' abccacba    ','   aabca     ','    aca      ','   abbaaaa   ','  addeeddda  ',' adddeedddda ',' addddddddda ','  aaaaaaaaa  '],
+ Water:['      bb   ','     beeb  ','    beecb  ','   beeeccb ','  beeccccc b',' beedccccc b',' beddccccc b',' beddccccc b',' beccccccb ','  bbbbbbb  '],
+ Shade:['     aaa     ','  aaabbbaaa  ',' abccdddccba ','abcdddeedccba','abcccdddcccba','aaaaaaaaaaaaa','      a      ','      a      ','      a      ','    a a      ','    aaa      '],
+ Joke:[' aaaaaaaaaaa ','acdddddddddda','adeeeeeeeeeea','adeaae eeaaea'.replace(' ','e'),'adeeeeeeeeeea','adeaeeeeeaeea','adeeaaaaaeeea','acdddddddddda',' aaaaadaaaaa ','     aa      '],
+ Prune:['ee        ee','dee      eed',' dee    eed ','  dee  eed  ','   deeeed   ','    dbbd    ','  bbbaabbb  ',' bddbaabddb ',' bdb    bdb ','  b      b  '],
+ rem:['     d     ','    ded    ','    ded    ','  ddeeed d ','deeeeeeeeed','  ddeeed   ','    ded    ','    ded    ','     d     '],
+ kinds:[' bb    cc ','bbbb  cccc','bbbb  cccc',' bb    cc ','          ',' dd    ee ','dddd  eeee','dddd  eeee',' dd    ee ']
+};
+function icon(el,name){
+ el.width=el.height=18;let c=el.getContext('2d'),g=glyphs[name];
+ let p=['#193444','#1e9c88','#59dea4','#ffcb71','#c4ffac'];
+ if(name==='Water')p=['','#3e8cdb','#6fd7ff','#fff','#acfbff'];
+ if(name==='Shade')p=['#a697fb','#906bda','#b693ff','#d9beff','#fce6ff'];
+ if(name==='Joke')p=['#a74c79','','#ea6291','#ff87a2','#ffc8c2'];
+ if(name==='Prune')p=['#ffbd91','#fa7893','','#a0c4ed','#edf6fd'];
+ if(name==='moon'||name==='rem')p=['','','','#ffba62','#ffec93'];
+ if(name==='kinds')p=['','#fa8fb0','#76e5fe','#ffce75','#78ebc4'];
+ if(name==='bloom'){g=flowers[0].shape;p=flowers[0].colors}
+ sprite(c,g,Math.floor((18-g[0].length)/2),Math.floor((18-g.length)/2),p)
+}
+function icons(){document.querySelectorAll('canvas[data-icon]').forEach(e=>icon(e,e.dataset.icon))}
+const art=$('art'),ctx=art.getContext('2d'),cache=document.createElement('canvas');
+cache.width=480;cache.height=320;const bg=cache.getContext('2d');
+const pos=i=>[63+(i%6)*59,80+Math.floor(i/6)*51];
+let seed=829;
+function rnd(max){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*max)}
+function background(){
+ const c=bg,r=(x,y,w,h,col)=>rect(c,x,y,w,h,col);
+ const sky=c.createLinearGradient(0,0,0,155);
+ sky.addColorStop(0,'#1d224b');sky.addColorStop(.24,'#4a428a');sky.addColorStop(.52,'#965c9a');sky.addColorStop(.75,'#ed939d');sky.addColorStop(1,'#515289');r(0,0,480,320,sky);
+ for(let i=0;i<210;i++){
+  const x=rnd(480),y=rnd(99);
+  if(i%15===0)glint(c,x,y,'#e1cafa',1+rnd(2));else r(x,y,1+rnd(2),1,['#958dd5','#fff5dc','#aea1f9'][rnd(3)]);
+ }
+ for(let i=0;i<36;i++){
+  let x=rnd(480),y=38+rnd(55);
+  for(let n=0;n<6;n++)r(x+rnd(11)-5,y+n*2,15+rnd(55),2,['#d38bb335','#fdadb74a','#efbbbd24'][i%3]);
+ }
+ glow(c,240,37,48,'#ffc4c39f');
+ for(let y=-18;y<=18;y++){
+  let q=Math.round(Math.sqrt(337-y*y));r(240-q,37+y,2*q+1,1,y<5?'#fff5cd':y<13?'#ffe5b6':'#ffc99b');
+ }
+ for(let [x,y,w] of [[230,34,4],[234,30,3],[248,46,3],[238,50,5],[226,42,3]])r(x,y,w,2,'#ffd9a8');
+ r(194,46,43,2,'#ffc4ba');r(212,48,30,1,'#efaeb9');r(247,51,43,2,'#f8b4bc');r(253,53,24,1,'#ebaaba');
+ for(let layer=0;layer<3;layer++){
+  let y=87+layer*16;
+  for(let x=0;x<480;x+=3){
+   y=Math.max(63+layer*16,Math.min(110+layer*16,y+rnd(7)-3));
+   r(x,y,3,200,['#604987','#353667','#1c2951'][layer]);
+  }
+ }
+ for(let x=0;x<480;){
+  let w=7+rnd(14),y=90+rnd(62);r(x,y,w,200,'#252646');r(x+3,y-5,2,6,'#252646');
+  for(let j=0;j<w-3;j+=4)for(let k=0;k<8;k++)if(rnd(2))r(x+j+2,y+5+k*5,2,2,['#ffb399','#65659c','#b585b7'][rnd(3)]);
+  x+=w+2;
+ }
+ for(let x=28;x<480;x+=53){
+  r(x,0,4,233,'#19213d');r(x+4,0,1,160,'#c686b6');r(x-1,0,1,171,'#35375b');
+ }
+ for(let y of [63,129,198,231]){r(0,y,480,6,'#191d38');r(0,y,480,1,'#7b608b');r(0,y+6,480,1,'#575076')}
+ // Two arched greenhouse ribs and the diagonal roof braces.
+ for(let x=0;x<480;x+=2){
+  let y=Math.round(150-Math.sqrt(Math.max(0,250*250-(x-240)**2))*.67);
+  r(x,y,2,7,'#16233b');r(x,y+7,2,1,'#9b7299');r(x,y+1,2,1,'#4f456c');
+  let z=45-Math.round(Math.abs(x-240)*.52);
+  if(z>0&&Math.abs(x-240)>45)r(x,z-28,2,4,'#35365c');
+ }
+ r(0,230,480,90,'#18273a');
+ for(let y=231;y<320;y+=13){
+  r(0,y,480,11,'#29334b');r(0,y,480,2,'#464561');
+  for(let j=0;j<20;j++)r(rnd(480),y+3+rnd(6),rnd(13)+4,1,'#343c55');
+ }
+ function vine(x,y,n,flipped){
+  c.save();c.translate(x,y);if(flipped)c.scale(-1,1);
+  let u=0;
+  for(let i=0;i<n;i++){
+   let v=i*5,d=i%2?-1:1;
+   r(u,v,2,6,'#247064');
+   let a=['#236362','#248478','#318576','#30998e'][rnd(4)];
+   r(u+(d===-1?-5:1),v+1,6,3,a);r(u+(d===-1?-7:4),v+3,5,3,a);
+   r(u+(d===-1?-6:4),v+2,4,1,'#4bb590');
+   if(rnd(8)===0){r(u-1,v+2,4,4,'#963e75');r(u,v+2,3,2,'#ffa0b7')}
+   u+=rnd(3)-1;
+  }
+  c.restore();
+ }
+ for(let side of [0,1]){
+  c.save();if(side){c.translate(480,0);c.scale(-1,1)}
+  r(0,0,13,300,'#101c30');r(10,0,3,300,'#394666');r(13,0,1,300,'#787696');
+  for(let j=0;j<13;j++)vine(j*10,-3,Math.max(1,Math.floor(16/(j+1))+rnd(5)),!!rnd(2));
+  vine(5,54,30,false);vine(22,0,18,true);vine(45,0,10,false);
+  for(let j=0;j<3;j++){
+   let v=143+j*58;
+   r(0,v,70,7,'#131d32');r(0,v,70,2,'#936480');r(0,v+2,70,3,'#574362');
+   for(let p=0;p<2;p++){
+    let u=8+p*25+3*rnd(2);
+    r(u,v-12,16,12,'#603e57');r(u+3,v-11,10,10,'#b26261');r(u+4,v-9,3,6,'#e99375');r(u-2,v-14,20,5,'#dc8972');r(u,v-13,17,1,'#ffd09b');
+    for(let i=0;i<9;i++){
+     let len=4+rnd(13),w=rnd(5)-2;
+     for(let q=0;q<len;q++){
+      let color=['#154756','#26706e','#1c615f','#268979'][i%4];
+      r(u+6+Math.round(w*q*.6),v-16-q*2,q>len-3?3:5,3,color);
+      r(u+7+Math.round(w*q*.6),v-16-q*2,1,2,'#52be95');
+     }
+     if(i%4===0)glint(c,u+7+Math.round(w*len*.6),v-16-len*2,'#ffb577',2);
+    }
+   }
+   vine(rnd(25),v,5+rnd(4),false);
+  }
+  // Oil lamps on chains.
+  for(let [x,y] of [[39,73],[139,24]]){
+   for(let j=0;j<y;j+=5){r(x,j,1,4,'#111831');r(x+1,j+1,1,2,'#726184')}
+   r(x-5,y,11,3,'#462c46');r(x-7,y+3,15,2,'#e18564');r(x-6,y+5,13,15,'#703b52');
+   r(x-4,y+5,9,13,'#ff973b');r(x-3,y+7,7,10,'#ffea8d');r(x-1,y+8,3,7,'#fff8d5');
+   r(x-7,y+18,15,3,'#4e324d');r(x-5,y+18,11,1,'#fd9d65');r(x-2,y+21,5,3,'#d56b64');
+   glow(c,x,y+11,31,'#ff994254');
+  }
+  c.restore();
+ }
+ // Planter, copper joinery and individual earthen plots.
+ r(50,72,380,228,'#10192c');r(55,300,370,7,'#10192c');r(48,76,384,215,'#10192c');
+ r(53,76,374,221,'#694354');r(56,294,368,6,'#402e4b');r(55,292,370,2,'#98616a');
+ r(52,71,376,219,'#95606a');r(55,69,370,220,'#ab756c');r(55,69,370,2,'#ffc893');
+ r(55,73,370,215,'#69445b');r(58,75,364,211,'#263048');r(60,77,360,209,'#111d36');
+ for(let i=0;i<24;i++){
+  let [x,y]=pos(i);
+  r(x,y,58,50,'#182235');r(x+1,y+1,56,46,'#40455d');r(x+2,y,54,46,'#525572');
+  r(x+1,y+3,56,42,'#32344c');r(x+3,y+2,52,44,'#32344c');r(x+2,y+44,54,3,'#25293e');
+  for(let j=0;j<39;j++)r(x+3+rnd(49),y+3+rnd(38),2+rnd(3),1+rnd(2),['#3b3c54','#383a50','#2c3047','#45445a'][rnd(4)]);
+  for(let j=0;j<8;j++){
+   let u=x+2+rnd(52),v=y+rnd(3);
+   r(u,v,3,3,'#2c655e');r(u+1,v,2,1,'#52a885');
+  }
+ }
+ for(let x of [51,416])for(let y of [70,281]){
+  r(x,y,13,11,'#60405b');r(x+1,y+1,11,8,'#d89066');r(x+2,y+1,10,2,'#ffd399');r(x+4,y+3,4,4,'#754855');r(x+4,y+3,3,2,'#ffda88');
+ }
+ for(let i=0;i<170;i++){
+  let u=50+rnd(380),v=293+rnd(10);
+  if(rnd(2))v=67+rnd(5);
+  r(u,v,2+rnd(6),2,['#215854','#2f8771','#428d69','#23645d'][rnd(4)]);
+  if(i%7===0)glint(c,u,v,'#ffdc87',1)
+ }
+ for(let i=0;i<16;i++)vine(56+rnd(360),294,1+rnd(4),false);
+ for(let side of [0,1]){
+  c.save();if(side){c.translate(480,0);c.scale(-1,1)}
+  for(let i=0;i<54;i++){
+   let x=rnd(104)-10,n=rnd(13)+Math.floor(Math.max(0,66-x)*.35),dx=rnd(5)-2;
+   let a=['#0d2f3e','#18464c','#195b59','#28756b'][rnd(4)];
+   for(let k=0;k<n;k++){
+    let u=x+Math.round(dx*k*.5),v=320-k*2,w=Math.min(n-k,5);
+    r(u-w,v,w*2,3,a);r(u,v,1,2,'#3f997b');
+   }
+   if(i%7===0)glint(c,x+Math.round(dx*n*.5),320-n*2,'#80ffe1',2)
+  }
+  c.restore();
+ }
+}
+const seasons=[
+ {title:'First light',days:6,goals:[10,4,4],dry:[4],map:['.01.2.','.2.30.','.3.1..','..0...'],start:7,blurb:'Sow at least one new seed to bring ten plants into bloom.'},
+ {title:'Dry season',days:7,goals:[11,6,4],dry:[2,4,5,7],map:['00.#1.','..2.1.','.3.2..','.#.330'],start:8,blurb:'Four dry nights and two boulders. Use shade to protect a cluster.'},
+ {title:'Viral spring',days:8,goals:[15,9,4],dry:[2,3,5,6,8],map:['111.0.','2.#.0.','2..#..','33.122'],start:1,blurb:'Dense cliques compete for space. Prune carefully and plan for a dry finale.'},
+ {title:'Sandbox',days:0,goals:null,dry:[],map:['..01..','..23..','......','......'],start:2,blurb:'Unlimited moves and nights. Try unusual arrangements in a clear climate.'}
+];
+const key='deadInternet.modGarden.v1', labels=['Sow','Water','Shade','Joke','Prune'];
+const toolInfo=[
+ 'Choose a subculture to plant in empty soil.',
+ 'Give the selected plant +2 growth tonight.',
+ 'Shield this plot and its four neighbors from all penalties tonight.',
+ 'Share an in-joke for +1 growth to every plant of this kind tonight.',
+ 'Remove this plant and free its plot immediately.'
+];
+let book={current:0,runs:{},won:[]},writable=true;
+function valid(b){
+ return b&&Array.isArray(b.board)&&b.board.length===24&&b.board.every(f=>f===null||f==='#'||(f&&Number.isInteger(f.k)&&flowers[f.k]&&Number.isInteger(f.g)&&f.g>=0&&f.g<=4))&&
+ Number.isInteger(b.night)&&b.night>=1&&Number.isInteger(b.moves)&&b.moves>=0&&b.moves<=3&&Number.isInteger(b.sel)&&b.sel>=0&&b.sel<24&&['water','shade','joke'].every(key=>Array.isArray(b[key])&&b[key].every(Number.isInteger))&&['','won','lost'].includes(b.result);
+}
+try{
+ let raw=JSON.parse(localStorage.getItem(key));
+ if(raw&&Number.isInteger(raw.current)&&seasons[raw.current]&&Array.isArray(raw.won)&&raw.runs&&typeof raw.runs==='object'){
+  book.current=raw.current;book.won=raw.won.filter(n=>Number.isInteger(n)&&seasons[n]);
+  seasons.forEach((s,i)=>{let run=raw.runs[i];if(run&&valid(run.now)&&Array.isArray(run.history))book.runs[i]={now:run.now,history:run.history.filter(valid).slice(-50)}});
+ }
+}catch{writable=false}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(book));writable=true}catch{writable=false}
+ $('save').textContent=writable?'Saved locally':'Session only · storage unavailable';
+}
+function fresh(n){
+ let sc=seasons[n];
+ return {now:{board:sc.map.join('').split('').map((ch,i)=>ch==='.'?null:ch==='#'?'#':{k:+ch,g:n===3?2:1+(i*7%3)}),night:1,moves:3,water:[],shade:[],joke:[],sel:sc.start,result:''},history:[]};
+}
+let game,state,season,forecast,frame=0;
+const address=i=>'ABCDEF'[i%6]+(1+Math.floor(i/6));
+const neighbors=i=>[i-6,i+6,...(i%6?[i-1]:[]),...(i%6<5?[i+1]:[])].filter(n=>n>=0&&n<24);
+const living=f=>!!f&&f!=='#';
+const dry=()=>season.dry.includes(state.night);
+const sheltered=i=>[i,...neighbors(i)].some(j=>state.shade.includes(j));
+function calc(i){
+ let f=state.board[i];if(!living(f))return null;
+ let near=neighbors(i).map(j=>state.board[j]).filter(living);
+ let others=new Set(near.map(n=>n.k).filter(k=>k!==f.k)),twins=near.filter(n=>n.k===f.k).length;
+ let shade=sheltered(i),gain=0,reasons=[],penalty=twins+(near.length>=3?1:0)+(dry()?1:0);
+ if(others.size){gain++;reasons.push('Mixed neighbors +1')}
+ if(state.water.includes(i)){gain+=2;reasons.push('Water +2')}
+ if(state.joke.includes(f.k)){gain++;reasons.push('In-joke +1')}
+ if(shade)reasons.push(penalty?'Shade blocks −'+penalty:'Shaded');
+ else{
+  gain-=penalty;
+  if(twins)reasons.push('Twins −'+twins);
+  if(near.length>=3)reasons.push('Crowding −1');
+  if(dry())reasons.push('Drought −1');
+ }
+ return {next:Math.max(0,Math.min(4,f.g+gain)),cross:others.size>=2,reasons,near:near.length,diversity:others.size};
+}
+function totals(next){
+ let bloom=0,cross=0,kinds=new Set();
+ state.board.forEach((f,i)=>{
+  if(living(f)&&(next?forecast[i].next:f.g)===4){
+   bloom++;kinds.add(f.k);if(forecast[i].cross)cross++;
+  }
+ });
+ return [bloom,cross,kinds.size];
+}
+function choose(n){
+ book.current=n;season=seasons[n];game=book.runs[n]||(book.runs[n]=fresh(n));state=game.now;update();
+}
+function snapshot(){
+ game.history.push(JSON.parse(JSON.stringify(state)));
+ if(game.history.length>50)game.history.shift();
+}
+function undo(){
+ if(game.history.length){state=game.now=game.history.pop();update();toast('Last move undone')}
+}
+let timer;
+function toast(message){
+ clearTimeout(timer);$('toast').hidden=false;
+ $('toast').textContent=message;
+ timer=setTimeout(()=>$('toast').hidden=true,2100);
+}
+function draw(t){
+ const c=ctx,r=(x,y,w,h,col)=>rect(c,x,y,w,h,col);
+ c.drawImage(cache,0,0);
+ for(let i=0;i<36;i++){
+  let x=Math.floor(3+(i*1193)%473+4*Math.sin(t*.64+i)),y=Math.floor(6+(i*719)%303+5*Math.cos(t*.56+i));
+  if(x>56&&x<425&&y>65&&y<295)continue;
+  if(Math.sin(t+i)>.2){glow(c,x,y,6,'#adfff750');glint(c,x,y,i%2?'#89ffe3':'#ffe1a0',1)}
+ }
+ state.board.forEach((f,i)=>{
+  let [x,y]=pos(i),a=x+29,b=y+40,p=forecast[i];
+  if(i===state.sel){r(x+1,y+1,56,46,'#62f9c823');glow(c,a,y+21,30,'#69dfc537')}
+  if(sheltered(i)){
+   r(x+1,y+1,56,45,'#7c69da33');
+   for(let j=1;j<56;j+=5)r(x+j,y+3,3,2,'#bfacff');
+  }
+  if(f==='#'){
+   sprite(c,['    aaa   ','  aabbba  ',' abccdcba ',' abccbcba ','abccbbcbaa','abbbbaabaa',' aaaaaaaa '],a-20,b-27,['#212136','#565471','#81829c','#b2abbc'],4);
+  }else if(!f){
+   r(a-5,y+22,11,2,'#64667c');r(a-1,y+18,3,10,'#64667c');
+   r(a-3,y+33,7,1,'#292d43');
+  }else{
+   plant(c,f,a,b-1,t+i*5,p.cross);
+   for(let j=0;j<4;j++){
+    r(a-12+j*6,b+1,6,5,'#12162e');
+    r(a-11+j*6,b+2,4,3,j<f.g?flowers[f.k].hue:'#49465a');
+   }
+   if(!state.result&&p.next!==f.g){
+    let up=p.next>f.g,dy=up?1:-1,col=up?'#86f9ce':'#ff967f';
+    for(let j=0;j<3;j++)r(x+47-j,y+(up?6:10)+dy*j*2,j*2+2,2,col);
+   }
+   if(state.water.includes(i)){
+    sprite(c,[' a ','aaa','aba','aaa'],x+6,y+7,['#50bcff','#ffffff'],2);
+   }
+   if(state.joke.includes(f.k))glint(c,x+8,y+20,'#ff77ad',2);
+  }
+  if(i===state.sel){
+   for(let u of [0,1])for(let v of [0,1]){
+    let xx=x+(u?58:-1),yy=y+(v?47:0);
+    r(xx-(u?11:0),yy,12,2,'#87ffcf');r(xx,yy-(v?10:0),2,12,'#87ffcf');
+    r(xx,yy,2,2,'#ffffff');
+   }
+  }
+ });
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let lastTime=0;
+function animate(ms){
+ if(!document.hidden&&!reduced.matches&&ms-lastTime>115){
+  frame=ms*.002;draw(frame);lastTime=ms;
+ }
+ requestAnimationFrame(animate)
+}
+function describe(f){return !f?'Empty soil':f==='#'?'Boulder':flowers[f.k].name}
+function invalid(t){
+ let i=state.sel,f=state.board[i];
+ if(state.result)return 'This season has ended.';
+ if(!state.moves&&season.days)return 'End the night to recover your moves.';
+ if(f==='#')return 'Boulders cannot be cultivated.';
+ if(t===0)return f?'Select empty soil to sow.':'';
+ if(!f)return 'Select a plant first.';
+ if(t===1&&state.water.includes(i))return 'Already watered tonight.';
+ if(t===2&&state.shade.includes(i))return 'Already shaded here.';
+ if(t===3&&state.joke.includes(f.k))return 'This kind already heard the joke.';
+ return '';
+}
+function apply(t,k){
+ let err=invalid(t);
+ if(err){toast(err);return}
+ let i=state.sel,f=state.board[i],msg='';
+ if(t===0&&k===undefined){seeds();return}
+ snapshot();
+ if(season.days)state.moves--;
+ switch(t){
+  case 0:state.board[i]={k,g:1};msg=flowers[k].name+' planted at '+address(i);break;
+  case 1:state.water.push(i);msg='Watered '+address(i)+' · +2 growth';break;
+  case 2:state.shade.push(i);msg='Shaded '+address(i)+' and adjacent plots';break;
+  case 3:state.joke.push(f.k);msg=flowers[f.k].group+' heard the in-joke · +1 each';break;
+  case 4:state.board[i]=null;state.water=state.water.filter(j=>j!==i);msg='Cleared '+address(i);break;
+ }
+ update();toast(msg);
+}
+function end(){
+ if(state.result){summary();return}
+ snapshot();
+ const before=totals(false),after=totals(true);
+ state.board.forEach((f,i)=>{if(living(f))f.g=forecast[i].next});
+ state.water=[];state.shade=[];state.joke=[];state.moves=3;
+ if(season.days&&after.every((n,i)=>n>=season.goals[i])){
+  state.result='won';
+  if(!book.won.includes(book.current))book.won.push(book.current);
+ }else if(state.night===season.days)state.result='lost';
+ else state.night++;
+ update();
+ if(state.result)summary();
+ else{
+  let d=after[0]-before[0];toast('Dawn · '+(d===0?'Blooms held steady':Math.abs(d)+(d>0?' more':' fewer')+' in bloom')+(dry()?' · Drought tonight':''));
+ }
+}
+const stats=[['Blooms','bloom','#ff92b5'],['Remixes','rem','#ffd785'],['Kinds','kinds','#7deacc']];
+function goals(){
+ let now=totals(false),later=state.result?now:totals(true);
+ $('goalTitle').textContent=season.days?'Season goals':'Garden count';
+ $('goals').innerHTML=stats.map(([name,icon,color],j)=>{
+  let goal=season.days?season.goals[j]:j===2?4:24;
+  let a=now[j],b=later[j],tone=b<a?'#ffa28f':color;
+  return '<div style="--hue:'+color+'"><div class="metric"><span class="flex"><canvas data-icon="'+icon+'"></canvas>'+name+'</span><b>'+a+' <span style="color:'+tone+'">→ '+b+'</span>'+(season.days?'<small> / '+goal+'</small>':'')+'</b></div><div class="track"><i style="width:'+Math.min(100,b/goal*100)+'%"></i><i style="width:'+Math.min(100,a/goal*100)+'%"></i></div></div>';
+ }).join('');
+}
+function details(){
+ let i=state.sel,f=state.board[i],p=forecast[i],c=$('portrait').getContext('2d');
+ $('coord').textContent=address(i);
+ $('species').textContent=describe(f);
+ c.clearRect(0,0,44,44);
+ let heading,reason;
+ if(living(f)){
+  plant(c,f,22,39,0,p.cross);
+  $('species').style.color=flowers[f.k].hue;
+  $('level').textContent=['Dormant','Sprout','Growing','Budding',p.cross?'Remix':'In bloom'][f.g]+' · '+f.g+'/4 growth';
+  heading=state.result?'Final growth '+f.g+'/4':'At dawn '+p.next+'/4'+(p.next===4?p.cross?' · Remix!':' · Bloom!':'');
+  reason=(p.reasons.join(' · ')||'No growth yet')+'. '+(p.cross?'Two other kinds nearby.':p.diversity?'Add another kind nearby for a remix.':'Plant a different kind beside it.');
+ }else{
+  $('species').style.color='#f1edff';
+  $('level').textContent=address(i)+' · '+(f?'Fixed obstacle':'Ready to plant');
+  if(f)c.drawImage(cache,...pos(i),58,48,0,0,44,44);
+  if(f){let [x,y]=pos(i);c.drawImage(art,x+6,y,46,46,0,0,44,44)}
+  else sprite(c,glyphs.Sow,8,10,['#193444','#1e9c88','#59dea4','#ffcb71','#c4ffac'],2);
+  heading=f?'A very old server':'Pick a seed';
+  reason=f?'Nothing grows here. Work around its edges.':'Use Sow to plant a sprout. Neighbors above, below, left and right affect growth.';
+ }
+ $('prediction').innerHTML='<strong>'+heading+'</strong>'+reason;
+ const tips=[
+  'Each move costs one drop. Choose a plant and try Water for +2 growth.',
+  'A bloom needs 4 growth. Two other neighboring kinds turn it into a remix.',
+  'A joke gives every plant of the same kind +1 growth this night.',
+  'Three or more neighbors cost 1 growth. Shade cancels penalties nearby.',
+  'The numbers show now → dawn. Meet all three goals at the same dawn.',
+  'The Kinds goal counts distinct subcultures in bloom.'
+ ];
+ let tip=tips[(state.night-1)%tips.length];
+ if(!season.days)tip='Unlimited moves. Experiment freely and end the night to see what grows.';
+ else if(!state.moves)tip='All moves used. End the night to grow your plants and refill your drops.';
+ else if(dry())tip='Drought costs every plant 1 growth. Shade protects a plot and its neighbors.';
+ else if(season.dry.includes(state.night+1))tip='Drought next night. Grow a reserve now or plan to shade crowded beds.';
+ if(season.days&&totals(true).every((n,j)=>n>=season.goals[j]))tip='All three goals are in reach. End the night to harvest your garden!';
+ if(state.result)tip=state.result==='won'?'All goals reached. Your garden is thriving.':'The season is over. Undo to try a different last night.';
+ $('tip').textContent=tip;
+ labels.forEach((label,j)=>{
+  let btn=$('t'+j),err=invalid(j);btn.disabled=!!err;btn.title=err||toolInfo[j];btn.setAttribute('aria-label',label+'. '+btn.title)
+ });
+}
+function update(){
+ $('toast').hidden=true;
+ forecast=state.board.map((_,i)=>calc(i));
+ $('number').textContent=season.days?'0'+(book.current+1):'∞';
+ $('season').textContent=season.title;
+ $('night').textContent='Night '+state.night+(season.days?' / '+season.days:'');
+ $('weather').textContent=state.result?'Season ended':dry()?'Drought · −1 growth':'Clear skies';
+ $('weather').style.color=dry()?'#ffd18d':'#c6cbe5';
+ $('dots').innerHTML=season.days?[0,1,2].map(j=>'<i class="'+(j<state.moves?'':'off')+'"></i>').join(''):'';
+ $('moves').textContent=season.days?state.moves+(state.moves===1?' move':' moves'):'∞ moves';
+ $('undo').disabled=!game.history.length;
+ $('endText').textContent=state.result?'Results':'End night';
+ Array.from($('plots').children).forEach((el,i)=>{
+  let f=state.board[i],p=forecast[i];
+  el.tabIndex=i===state.sel?0:-1;
+  el.setAttribute('aria-pressed',String(i===state.sel));
+  el.setAttribute('aria-label',address(i)+' · '+describe(f)+(p?' · Growth '+f.g+' of 4, '+p.next+' at dawn':''));
+ });
+ goals();draw(frame);details();icons();save();
+}
+function select(i,focus){
+ state.sel=i;
+ Array.from($('plots').children).forEach((el,j)=>{
+  el.tabIndex=j===i?0:-1;el.setAttribute('aria-pressed',String(i===j));
+ });
+ if(focus)$('plots').children[i].focus({preventScroll:true});
+ draw(frame);details();$('toast').hidden=true;
+}
+const modal=$('modal'),body=$('dialogBody');
+function dialog(title,content){
+ $('modalTitle').textContent=title;body.innerHTML=content;
+ if(!modal.open)modal.showModal();else $('close').focus();
+}
+function action(text,fn,primary=false){
+ let el=document.createElement('button');el.className=primary?'cta':'option';el.textContent=text;
+ el.onclick=()=>{modal.close();fn()};body.appendChild(el);return el;
+}
+function seeds(){
+ dialog('Sow at '+address(state.sel),'<p>A seed starts at 1 growth. This preview shows its first dawn and the total blooms and remixes in your garden.</p>');
+ flowers.forEach((f,k)=>{
+  let i=state.sel,old=forecast;
+  state.board[i]={k,g:1};forecast=state.board.map((_,j)=>calc(j));
+  let next=forecast[i].next,[b,r]=totals(true);state.board[i]=null;forecast=old;
+  let el=action('',()=>apply(0,k));
+  el.innerHTML='<canvas width="44" height="44"></canvas><div style="color:'+f.hue+'">'+f.name+'<small>'+f.line+'</small><small>'+next+'/4 growth · '+b+' blooms · '+r+' remixes</small></div>';
+  plant(el.firstChild.getContext('2d'),{k,g:3},22,40);
+ });
+}
+function seasonMenu(){
+ dialog('Choose a season','<p>Each garden saves separately on this device. You can switch back at any time.</p>');
+ seasons.forEach((s,n)=>{
+  let run=book.runs[n],el=action('',()=>{choose(n);if(state.result)summary()});
+  el.innerHTML='<em>'+(s.days?'0'+(n+1):'∞')+'</em><div>'+s.title+(book.won.includes(n)?' ✓':'')+'<small>'+s.blurb+'</small><small>'+(run?'Night '+run.now.night+' · ':'')+(s.days?s.days+' nights · '+s.goals[0]+' blooms · '+s.goals[1]+' remixes':'Free play')+'</small></div>';
+  if(n===book.current)el.style.borderColor='var(--teal)';
+ });
+}
+function restart(){
+ dialog('Restart '+season.title+'?','<p>This replaces your current garden and clears its undo history. Your other seasons and earned wins will stay.</p>');
+ action('Restart garden',()=>{book.runs[book.current]=fresh(book.current);choose(book.current)},true);
+ action('Keep playing',()=>{});
+}
+function summary(){
+ let won=state.result==='won',tot=totals(false);
+ dialog(won?'The garden is alive!':'Season complete','<p>'+season.title+' · Night '+state.night+'</p><p>'+(won?'All three goals bloomed together. Your network of tiny communities made it through the season.':'Your plants made it to the last dawn. Try a different arrangement to meet all three goals together.')+'</p>');
+ stats.forEach(([s,,h],j)=>{
+  let line=document.createElement('p');line.className='row';line.style.color=h;line.textContent=s+' '+tot[j]+' / '+season.goals[j]+(tot[j]>=season.goals[j]?' ✓':'');body.appendChild(line);
+ });
+ if(won)action(book.current===2?'Open sandbox':'Next season',()=>{choose(book.current+1);if(state.result)summary()},true);
+ if(game.history.length)action('Undo last night',undo,!won);
+ action('Play again',()=>{book.runs[book.current]=fresh(book.current);choose(book.current)});
+ action('View garden',()=>{});
+}
+function guide(){
+ dialog('Field guide','<p><b>Win at dawn.</b> Meet all three goals on the same dawn by the final night. Counts show the garden now → at dawn. Kinds counts distinct subcultures in bloom. Sandbox has no deadline.</p>'+
+ '<p><b>Three moves per night.</b> Select a plot, then choose a tool. Each use costs one drop. End the night whenever you like. Unused moves expire. Undo works across nights.</p>'+
+ '<p><b>Growth runs from 0 to 4.</b> The four marks below each plant show its growth. A full plant blooms. A dormant plant can recover. Arrows mark gains and losses at dawn.</p>'+
+ '<p><b>Cross-pollination.</b> A different kind next door gives +1 growth. Only the four sides count. A bloom next to at least two other distinct kinds becomes a sparkling remix. It still counts as a bloom.</p>'+
+ '<p><b>Pressure.</b> Each same-kind neighbor costs 1 growth. Three or four neighbors cost another 1. Drought costs every plant 1.'+(season.dry.length?' Dry nights are '+season.dry.join(', ')+'.':'')+'</p>'+
+ '<p><b>Sow</b> plants a seed at 1 growth. <b>Prune</b> removes a plant. <b>Water</b> adds 2 growth. <b>Joke</b> adds 1 to every plant of the selected kind. <b>Shade</b> cancels penalties here and on all four adjacent plots.</p>'+
+ '<p>Water, shade and in-jokes last for one night and cannot be repeated on the same target. All plants grow together at dawn.</p>'+
+ '<p><b>Keyboard</b> · Arrows select a plot. 1–5 use the tools in order. N ends the night. Z undoes. Escape closes this guide.</p>');
+ action('Back to garden',()=>{},true);
+}
+for(let i=0;i<24;i++){
+ let el=document.createElement('button');el.onclick=()=>select(i,false);$('plots').appendChild(el)
+}
+labels.forEach((name,j)=>{
+ let el=document.createElement('button');el.id='t'+j;el.className='tool';
+ el.innerHTML='<kbd>'+(j+1)+'</kbd><canvas data-icon="'+name+'" aria-hidden="true"></canvas>'+name;
+ el.onclick=()=>apply(j);
+ el.onmouseenter=()=>{if(!el.disabled)$('tip').textContent=toolInfo[j]};
+ el.onmouseleave=()=>details();
+ el.onfocus=()=>{if(!el.disabled)$('tip').textContent=toolInfo[j]};
+ el.onblur=()=>details();$('tools').appendChild(el);
+});
+$('guide').onclick=guide;$('reset').onclick=restart;$('undo').onclick=undo;$('choose').onclick=seasonMenu;$('end').onclick=end;
+$('close').onclick=()=>modal.close();
+modal.addEventListener('click',e=>{
+ if(e.target!==modal)return;
+ const r=modal.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()
+});
+document.addEventListener('keydown',e=>{
+ if(modal.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ let key=e.key.toLowerCase(),i=state.sel;
+ if(key.startsWith('arrow')){
+  e.preventDefault();
+  if(key==='arrowup'&&i>=6)i-=6;
+  if(key==='arrowdown'&&i<18)i+=6;
+  if(key==='arrowleft'&&i%6)i--;
+  if(key==='arrowright'&&i%6<5)i++;
+  select(i,true);return;
+ }
+ if(e.repeat)return;
+ if(/^[1-5]$/.test(key))apply(Number(key)-1);
+ else if(key==='z')undo();
+ else if(key==='n')end();
+ else if(key==='?')guide();
+ else return;
+ e.preventDefault()
+});
+background();choose(book.current);requestAnimationFrame(animate);
+</script>
+</body>
+</html>

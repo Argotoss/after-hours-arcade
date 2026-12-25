@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prism Pier · A starlight puzzle | Everything</title>
+<meta name="description" content="Turn mirrors, light every gem and guide a telescope’s beam home in six puzzles on Prism Pier.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffda8b;--dim:#9fabc3;--line:#acbde02b;--mint:#87f4db}
+body{margin:0;background:radial-gradient(ellipse at 68% 0%,#1c2b50,transparent 58%),linear-gradient(#0c142c,#060b19);color:#fff3d9;font:16px/1.5 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center}
+.sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+main{width:min(1120px,94%);padding:30px 0}
+header,.row,footer,.actions,nav,.stats{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:26px}
+h1,h2{font:normal clamp(40px,6vw,72px)/1 Georgia,serif;letter-spacing:-.05em;margin:0}
+h1 i{font-style:normal;color:var(--gold)}
+h2{font-size:clamp(29px,3.2vw,40px);margin:10px 0 14px}
+a,.label,small{font-size:11px;font-weight:650;letter-spacing:.16em;text-transform:uppercase}
+a{color:var(--dim);text-decoration:none;padding:10px 0}
+a:hover,.label{color:var(--gold)}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 292px;align-items:center;gap:clamp(20px,4vw,54px)}
+.board{position:relative;background:radial-gradient(ellipse at center,#182844,#0a142a 80%);box-shadow:0 20px 60px #01061388,inset 0 0 30px #040819;border:1px solid #dcb8757a;border-radius:20px;overflow:hidden}
+#field{width:100%;display:block;touch-action:manipulation;user-select:none}
+aside{min-width:0}
+p{margin:0;color:#bdc8dc}
+nav{gap:7px;margin:20px 0}
+button{color:#f5e8ce;background:#18243e;border:1px solid #45516a;border-radius:10px;font:inherit;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:hover:enabled{background:#293955;border-color:var(--gold)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:3px}
+nav button{font:15px Georgia;flex:1;padding:0;min-height:39px}
+nav .done{color:var(--mint);border-color:#72dfc880}
+nav [aria-current=true]{background:var(--gold);color:#17223c;border-color:var(--gold)}
+nav [aria-current=true]:hover:enabled{background:#ffebb9}
+.stats{border-block:1px solid var(--line);padding:17px 0;justify-content:flex-start;gap:42px}
+small{display:block;color:var(--dim);letter-spacing:.12em}
+strong{font:normal 29px Georgia;display:block;margin-top:3px;font-variant-numeric:tabular-nums}
+#gems{color:var(--mint)}
+#status{font-size:14px;min-height:48px;display:flex;align-items:center;color:var(--gold);margin:6px 0}
+.actions button{flex:1;font-size:15px}
+#next{width:100%;background:var(--gold);color:#121d34;font-weight:650;margin:8px 0 12px}
+#next:hover{background:#ffeac1}
+footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);margin-top:30px;padding:17px 0 0;flex-wrap:wrap}
+footer span{display:inline-flex;align-items:center;gap:8px}
+.mirror{cursor:pointer;outline:none}
+.ring{fill:#15253e;stroke:#ad956b;stroke-width:1.6}
+.mirror:hover .ring,.mirror:focus-visible .ring{fill:#35435c;stroke:#ffe69c;stroke-width:3}
+.mirror:focus-visible .ring{stroke:white;stroke-dasharray:6 3}
+.blade{transform:rotate(-45deg);transition:transform .19s ease-out}
+.back .blade{transform:rotate(45deg)}
+.ray{fill:none;stroke:#ffd16b;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.flow{stroke:#fffde1;stroke-dasharray:3 25;animation:travel 1.2s linear infinite}
+.lit{filter:drop-shadow(0 0 7px #62ffdd)}
+.won .board{border-color:var(--mint);box-shadow:0 0 44px #61ebda22}
+.won #status{color:var(--mint)}
+@keyframes travel{to{stroke-dashoffset:-56}}
+@media(max-width:850px){
+ main{max-width:680px;padding:20px 0}header{margin-bottom:17px}
+ .game{display:flex;flex-direction:column;gap:15px}.board{width:100%}
+ aside{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;align-items:center}
+ .intro{grid-column:1/-1;display:flex;align-items:baseline;gap:15px;flex-wrap:wrap}
+ h2{margin:0;font-size:27px}.intro p{font-size:14px;flex-basis:100%;margin-top:-9px}
+ nav{margin:0;grid-column:1/-1}.stats{border:none;padding:0;gap:22px}
+ strong{font-size:22px}small{font-size:10px}.actions{gap:7px}.actions button{font-size:14px;padding:0 4px}
+ #status,#next{grid-column:1/-1;margin:0;min-height:26px}#next{min-height:44px}
+ footer{margin-top:16px;font-size:12px;padding-top:12px}
+}
+@media(max-width:500px){.board{border-radius:11px}aside{grid-template-columns: .9fr 1.1fr;gap:10px}footer span:last-child{display:none}.stats{gap:15px}a{font-size:10px;letter-spacing:.1em}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="sky" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern id="stars" width="317" height="217" patternUnits="userSpaceOnUse" fill="#e1e9ff">
+<circle cx="27" cy="50" r="1"/><circle cx="245" cy="163" r=".7"/><circle cx="136" cy="13" r="1.2"/><circle cx="241" cy="11" r=".7"/><circle cx="99" cy="179" r=".8"/><circle cx="302" cy="89" r="1"/><circle cx="186" cy="119" r=".6"/><path d="M75 100l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z" fill="#ffda8b"/>
+</pattern>
+<pattern id="waves" width="142" height="39" patternUnits="userSpaceOnUse" stroke="#7195c4" fill="none"><path d="M0 5q35 10 71 0t71 0M16 24q28 6 55 0m20 5h25"/></pattern>
+</defs>
+<rect width="100%" height="100%" fill="url(#stars)" opacity=".42"/><rect y="84%" width="100%" height="16%" fill="url(#waves)" opacity=".11"/>
+</svg>
+<main>
+<header><h1>Prism <i>Pier</i> <svg width=".54em" height=".54em" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="#c49e60"/><path fill="#ffda8b" d="M20 0l3 16 17 4-17 4-3 16-3-16L0 20l17-4Z"/></svg></h1><a href="../../">← Everything</a></header>
+<div class="game">
+<div class="board">
+<svg id="field" viewBox="0 0 720 508" role="group" aria-label="Starlight puzzle. Select a round mirror to rotate it.">
+<defs>
+<pattern id="grid" x="94" y="26" width="76" height="76" patternUnits="userSpaceOnUse">
+<path d="M76 0H0V76" fill="none" stroke="#839cc1" stroke-opacity=".33" stroke-width="1.6"/>
+<path d="M38 35v6m-3-3h6" stroke="#829fc5" opacity=".34"/>
+</pattern>
+<linearGradient id="brass" x2="0" y2="1"><stop stop-color="#fff1bc"/><stop offset=".46" stop-color="#eeb762"/><stop offset="1" stop-color="#885128"/></linearGradient>
+<linearGradient id="glass" x2="1" y2="1"><stop stop-color="#dbfff6"/><stop offset=".47" stop-color="#62ffe3"/><stop offset="1" stop-color="#1b9c9b"/></linearGradient>
+<filter id="glow" x="-60%" y="-60%" width="220%" height="220%" primitiveUnits="userSpaceOnUse" filterUnits="userSpaceOnUse" ><feGaussianBlur stdDeviation="6"/></filter>
+<g id="star"><path d="M0-15L3-3 14 0 3 3 0 15-3 3-14 0-3-3Z"/></g>
+</defs>
+<rect x="94" y="26" width="532" height="456" rx="6" fill="url(#grid)" stroke="#798caa" stroke-opacity=".55"/>
+<path d="M84 49V16h34m484 0h34v33M84 459v33h34m484 0h34v-33" stroke="#be9958" fill="none" stroke-width="2"/>
+<g id="scope" aria-hidden="true">
+<path d="M-9 5l-17 30M-9 5L8 35M-9 5v27" stroke="#be9560" stroke-width="4" stroke-linecap="round"/>
+<path d="M-37-6h13V6h-13zM-25-10L10-16v32l-35-6Z" fill="url(#brass)" stroke="#fdd486"/>
+<path d="M-17-10l20-4v28l-20-4Z" fill="#244067"/><rect x="8" y="-19" width="7" height="38" rx="3" fill="url(#brass)"/>
+<ellipse cx="16" cy="0" rx="4" ry="15" fill="#fff3c1"/><circle cx="-10" cy="9" r="5" fill="#ffdc8c"/>
+</g>
+<g id="target" aria-hidden="true">
+<circle r="26" fill="#0b172b" stroke="#f3bc63" stroke-width="2"/><circle r="20" fill="none" stroke="#d8ae6b" stroke-dasharray="2 5"/>
+<path d="M0-32v12M0 20v12M20 0h12M-20 0h-12" stroke="#eec17b" stroke-width="2"/>
+<use href="#star" fill="currentColor"/>
+</g>
+<g id="beam" class="ray"><path stroke-width="13" opacity=".58" filter="url(#glow)"/><path stroke-width="5"/><path stroke-width="2" stroke="#fff9cd"/><path stroke-width="4" class="flow"/></g>
+<g id="jewels"></g><g id="mirrors"></g>
+</svg>
+</div>
+<aside>
+<div class="intro"><div class="label" id="stage"></div><h2 id="name"></h2><p>Turn the round mirrors to light every gem and reach the gold star in one beam.</p></div>
+<nav id="levels" aria-label="Choose a stage"></nav>
+<div class="stats"><div><small>Gems lit</small><strong id="gems"></strong></div><div><small>Turns</small><strong id="moves"></strong></div></div>
+<div class="actions"><button id="undo" aria-keyshortcuts="Z">↶ Undo</button><button id="reset" aria-keyshortcuts="R">Reset</button></div>
+<p role="status" id="status"></p><button id="next" hidden></button>
+</aside>
+</div>
+<footer><span><svg width="17" height="21" viewBox="-18 -22 36 44" aria-hidden="true"><path d="M0-19L15 0 0 19-15 0Z" fill="url(#glass)" stroke="#afffea"/><path d="M-15 0H15L0 19Z" fill="#299999"/></svg>Gem</span><span><b style="color:var(--gold);font-size:20px">✧</b> Receiver</span><span>Tap a mirror to rotate</span><span>Tab or arrows · Space to turn · Z undo · R reset</span></footer>
+</main>
+<script>
+'use strict';
+// Each two-digit point is a column and row. Bends describe a complete route.
+const stages=[
+ ['First Light',4,'14 11','12 41','1',''],
+ ['High Tide',1,'11 14 54 52','13 34 62','123','31 32'],
+ ['Westward',4,'54 51 21 23','34 41 22 63','023','02 42 65'],
+ ['Undertow',2,'22 20 50 55 15 13','30 52 35 14','1345','31 44 61'],
+ ['Moonwake',0,'40 44 04 02 62 65 25 21','20 43 14 03 52 45 31','02467','11 53 33'],
+ ['Polaris',3,'63 60 10 15 55 51 31 34 04 02','23 61 30 11 25 54 32 24 42','1235689','44 21 65']
+];
+const $=id=>document.getElementById(id), X=x=>132+76*x,Y=y=>64+76*y,
+ pos=([x,y])=>'translate('+X(x)+' '+Y(y)+')',
+ points=s=>s?s.split(' ').map(p=>[+p[0],+p[1]]):[];
+let level,source,goal,stones,tiles,historyTurns,won;
+const solved=new Set();
+$('levels').innerHTML=stages.map(([title],i)=>'<button aria-label="Stage '+(i+1)+', '+title+'" title="'+title+'">'+(i+1)+'</button>').join('');
+[...$('levels').children].forEach((b,i)=>b.onclick=()=>{if(level!==i)load(i)});
+function load(i){
+ level=i;historyTurns=[];
+ const [title,row,bends,gems,wrong,extra]=stages[i], turns=points(bends);
+ source=row;goal=turns.at(-1)[1];stones=points(gems);
+ const path=[[-1,source],...turns,[7,goal]];
+ tiles=turns.concat(points(extra)).map((p,j)=>{
+  let back=j%2===0;
+  if(j<turns.length){
+   const [a,b]=path[j],[x,y]=p,[c,d]=path[j+2];
+   back=((x-a)*(d-y)+(y-b)*(c-x)>0)!==wrong.includes(String(j));
+  }
+  return {p,back};
+ }).sort((a,b)=>a.p[1]-b.p[1]||a.p[0]-b.p[0]);
+ $('stage').textContent='Stage 0'+(i+1)+' / 0'+stages.length;
+ $('name').textContent=title;
+ $('scope').setAttribute('transform',pos([-1,source]));
+ $('target').setAttribute('transform',pos([7,goal]));
+ $('mirrors').innerHTML=tiles.map(({p},k)=>`<g transform="${pos(p)}" class="mirror" role="button" tabindex="0" data-i="${k}"><rect x="-38" y="-38" width="76" height="76" fill="transparent"/><circle class="ring" r="29"/><circle r="24" fill="none" stroke="#4e6382" stroke-dasharray="2 5"/><g class="blade"><rect x="-29" y="-5" width="58" height="10" rx="4" fill="url(#brass)"/><path d="M-25-2H25" stroke="#fffdeb" stroke-width="4"/><circle cx="-27" r="4" fill="#ffd98c"/><circle cx="27" r="4" fill="#ffd98c"/></g></g>`).join('');
+ tiles.forEach((t,k)=>{t.el=$('mirrors').children[k];t.el.onclick=()=>rotate(k)});
+ draw();
+}
+function rotate(k){historyTurns.push(k);tiles[k].back=!tiles[k].back;draw()}
+function draw(){
+ let x=-1,y=source,dx=1,dy=0,d='M'+(X(x)+16)+' '+Y(y);
+ const seen=new Set(),hit=new Set();
+ for(;;){
+  x+=dx;y+=dy;
+  if(x<0||x>6||y<0||y>5)break;
+  const key=[x,y,dx,dy].join();
+  if(seen.has(key))break;
+  seen.add(key);hit.add(x+','+y);
+  d+='L'+X(x)+' '+Y(y);
+  const t=tiles.find(({p})=>p[0]===x&&p[1]===y);
+  if(t)[dx,dy]=t.back?[dy,dx]:[-dy,-dx];
+ }
+ const reached=x===7&&y===goal;
+ d+='L'+(X(x)-dx*(reached?0:38))+' '+(Y(y)-dy*38);
+ for(const line of $('beam').children)line.setAttribute('d',d);
+ tiles.forEach(({el,p,back})=>{
+  el.classList.toggle('back',back);
+  el.setAttribute('aria-label','Mirror column '+(p[0]+1)+', row '+(p[1]+1)+', '+(back?'backslash':'slash'));
+ });
+ let count=0;
+ $('jewels').innerHTML=stones.map(p=>{
+  const on=hit.has(p.join());if(on)count++;
+  return `<g transform="${pos(p)}" class="${on?'lit':''}"><path d="M0-21L16 0 0 21-16 0Z" fill="${on?'url(#glass)':'#183d51'}" stroke="${on?'#dbfff9':'#62c9c4'}" stroke-width="2"/><path d="M0-20L6 0 0 20-6 0ZM-16 0H16" fill="${on?'#e1fff6':'#307785'}" stroke="#81e6da"/></g>`;
+ }).join('');
+ won=reached&&count===stones.length;
+ if(won)solved.add(level);
+ document.querySelector('main').classList.toggle('won',won);
+ $('target').style.color=won?'#87f4db':'#ffce77';
+ $('target').classList.toggle('lit',won);
+ $('gems').textContent=count+' / '+stones.length;
+ $('moves').textContent=historyTurns.length;
+ $('undo').disabled=$('reset').disabled=!historyTurns.length;
+ [...$('levels').children].forEach((b,i)=>{
+  b.setAttribute('aria-current',String(i===level));b.classList.toggle('done',solved.has(i));
+  b.textContent=solved.has(i)?'✓':i+1;
+ });
+ $('status').textContent=won?(solved.size===stages.length?'All six stages complete!':'All gems lit. Starlight received!'):reached?'Star reached. Light the remaining gems.':count===stones.length?'Now guide the beam to the star.':'Follow the beam from the telescope.';
+ $('next').hidden=!won;
+ $('next').textContent=solved.size===stages.length?'Play again ↻':'Next stage →';
+}
+$('undo').onclick=()=>{if(historyTurns.length){let t=tiles[historyTurns.pop()];t.back=!t.back;draw()}};
+$('reset').onclick=()=>load(level);
+$('next').onclick=()=>{
+ if(solved.size===stages.length){solved.clear();load(0)}
+ else{let i=(level+1)%stages.length;while(solved.has(i))i=(i+1)%stages.length;load(i)}
+ tiles[0].el.focus();
+};
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ const key=e.key.toLowerCase(),k=tiles.findIndex(t=>t.el===e.target);
+ if(key==='z')$('undo').click();
+ else if(key==='r')$('reset').click();
+ else if(k>=0&&(key===' '||key==='enter')){if(!e.repeat)rotate(k)}
+ else if(key.startsWith('arrow')){
+  const step=key==='arrowleft'||key==='arrowup'?-1:1;
+  tiles[k<0?0:(k+step+tiles.length)%tiles.length].el.focus();
+ }else return;
+ e.preventDefault();
+});
+load(0);
+</script>
+</body>
+</html>

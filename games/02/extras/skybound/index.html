@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skybound · The Alpine Post | GODSIM</title>
+<meta name="description" content="Pilot a mail balloon across a hand-drawn alpine valley. Read shifting winds, ration fuel and ballast, and land three deliveries before dusk in this offline turn-based flight game.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#193b3c;--paper:#f8edcf;--gold:#edc783;--rust:#a7442e;--serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+body,h1,h2,p{margin:0}
+body{background:#183938}
+main{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto auto minmax(355px,1fr) auto}
+header,.manifest,.panel,.row,.brand,.links,.route,.stat,.hint,.control,.tools,.counter{display:flex;align-items:center}
+header,.manifest,.panel{padding-inline:clamp(14px,4.4vw,86px)}
+header{justify-content:space-between;background:linear-gradient(110deg,#163637,#214945 63%,#152f30);color:var(--paper);min-height:70px;border-bottom:3px double #dcaf70;gap:12px}
+.brand{gap:14px}.badge{width:63px;height:47px;color:var(--gold)}
+h1{font:normal 32px/1 var(--serif);letter-spacing:.085em;text-transform:uppercase;color:#ffe8b6}
+.small,.label,kbd{font:bold 10px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:.15em}
+.brand .small{color:#e1c994;margin-top:3px}
+button,a{color:inherit;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{border:none;background:none;cursor:pointer;padding:0}
+button:disabled{cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #e96d38;outline-offset:3px}
+button:active:enabled{transform:translateY(1px)}
+.links{gap:18px;font-size:14px}
+.links button,.tools button,.links a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px}
+.links a{text-decoration:none;color:#ebd6a5}
+.links button:hover,.links a:hover,.tools button:enabled:hover{text-decoration:underline;text-underline-offset:4px}
+svg{display:block;flex:none}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.manifest,.panel,dialog{background:radial-gradient(ellipse at 42% 60%,#fff9e9aa,transparent 71%),linear-gradient(100deg,#e9d8b4,#f8edcf 15%,#f8edcf 75%,#ecdbb6)}
+.manifest{justify-content:space-between;padding-block:13px;border-bottom:1px solid #8e794f;gap:16px}
+.route,.stat{gap:13px}
+.seal{width:44px;height:44px;border-radius:50%;border:1px solid #913b2f;outline:1px dashed #aa5139;outline-offset:3px;background:#a74834;color:#ffe7b0;display:grid;place-items:center;transform:rotate(-9deg);flex:none}
+.seal .icon{width:26px;height:26px}
+.label{color:#746044;display:block;margin-bottom:3px}
+.route strong{font:600 clamp(19px,2vw,26px)/1.1 var(--serif)}
+#distance{font-size:14px;margin-left:10px;white-space:nowrap;color:#52665a}
+.counters{display:flex;gap:clamp(20px,4vw,70px)}
+.stat{gap:9px;min-width:76px}
+.stat .icon{width:26px;height:26px;color:#99512f}
+.stat strong{font:600 23px/1 var(--serif);font-variant-numeric:tabular-nums}
+.stat small{font-size:13px;color:#66573e}
+#sky{position:relative;overflow:hidden;background:#85c3cc;min-height:0}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+.panel{display:block;border-top:4px double #7e693e;padding-bottom:max(17px,env(safe-area-inset-bottom))}
+.row{justify-content:space-between;gap:12px;min-height:51px}
+.hint{gap:9px;font-size:14px}
+#note{font-weight:550}
+.hint .icon{color:var(--rust)}
+.tools{gap:17px;font-size:13px;white-space:nowrap}
+.tools button:disabled{opacity:.42}
+#windChange{font-size:12px;color:#625b43}
+.actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1.1vw,17px)}
+.control{position:relative;justify-content:center;gap:13px;min-height:77px;padding:10px 6px;border:1px solid #9a8358;border-radius:8px;box-shadow:inset 0 0 0 3px #fff3d4,0 2px 0 #ad9669;background:linear-gradient(#fff9e8,#efe0bc);text-align:left}
+.control .icon{width:30px;height:30px;stroke-width:1.5}
+.control b{font:600 20px/1.2 var(--serif);display:block}
+.control small{display:block;font-size:12px;line-height:1.4;margin-top:3px;font-variant-numeric:tabular-nums}
+.control:enabled:hover,.control:focus-visible{background:#fffaf0;border-color:var(--ink)}
+.control:disabled{color:#877d68;box-shadow:none;background:#ddcfb1;border-color:#c8b58c}
+.control.hot:enabled{background:linear-gradient(#b65035,#9c3728);border-color:#6f3022;color:#fff4d8;box-shadow:inset 0 0 0 3px #ab482e,inset 0 0 0 4px #dd9163,0 2px 0 #703823}
+#land:enabled,.confirm{color:#fff3ce;background:#204f46;box-shadow:inset 0 0 0 3px #24564b,inset 0 0 0 4px #9fb089,0 2px 0 #213b32}
+.control.hot:enabled:hover,#land:enabled:hover,.confirm:hover{filter:brightness(1.13)}
+kbd{position:absolute;right:7px;top:6px;opacity:.8;font-size:10px;letter-spacing:0;border:1px solid;border-radius:3px;min-width:17px;text-align:center;padding:1px}
+dialog{max-width:min(460px,calc(100vw - 28px));max-height:90svh;border:1px solid #76603e;border-radius:10px;padding:30px;box-shadow:inset 0 0 0 4px #ead8af,inset 0 0 0 5px #a88753,0 14px 65px #112c3180;color:var(--ink)}
+dialog::backdrop{background:#10282791}
+h2{font:600 30px/1.1 var(--serif);margin:7px 0 15px}
+dialog p{margin-block:12px;line-height:1.53}
+dialog .label{color:#97422e}
+dialog .row{justify-content:flex-end;gap:20px;margin-top:18px}
+.confirm{border-radius:6px;padding:13px 22px;font-weight:bold}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+@media(max-width:1020px){
+ header,.manifest,.panel{padding-inline:20px}
+ .control{gap:7px}.control .icon{width:24px}.control b{font-size:18px}
+ kbd{display:none}.stat .icon{display:none}.counters{gap:18px}.stat{min-width:54px}
+ .seal{width:36px;height:36px}.row{min-height:54px}.hint{font-size:13px}
+}
+@media(max-width:740px){
+ header,.manifest,.panel{padding-inline:13px}
+ header{min-height:57px}.brand{gap:7px}h1{font-size:23px}.badge{width:40px;height:36px}
+ .brand .small{font-size:8px}.links{gap:10px}.links a,.links button{font-size:12px;gap:4px}.links button .icon{width:17px}.links a .icon{display:none}
+ .manifest{padding-block:10px;gap:8px}.seal{display:none}.label{font-size:9px;letter-spacing:.1em}
+ .route strong{font-size:19px}#distance{display:block;font-size:12px;margin:2px 0 0}
+ .stat{min-width:0}.stat strong{font-size:18px}.stat small{font-size:11px}.counters{gap:15px}
+ .actions{gap:6px}.control{flex-direction:column;text-align:center;gap:2px;padding:9px 2px;min-height:92px}
+ .control .icon{height:23px;width:23px}.control b{font-size:16px}.control small{font-size:11px;margin-top:4px}
+ .panel{padding-bottom:max(13px,env(safe-area-inset-bottom))}.row{gap:6px;padding:6px 0}
+ .tools{gap:8px}.tools button{font-size:12px;gap:3px}.tools .icon{width:16px}
+ #windChange,.hint .icon{display:none}.hint{font-size:12px}.tools button span{display:none}.tools button{min-width:35px}
+ main{grid-template-rows:auto auto minmax(350px,1fr) auto}
+}
+@media(max-width:440px){
+ .links a{display:none}.links{gap:8px}.links button{min-width:38px;flex-direction:column;gap:1px;font-size:10px}
+ .counters{gap:10px}.route strong{font-size:17px}.route .label{font-size:8px}
+ .control b{font-size:14px}.control small{font-size:10px}.actions{gap:4px}
+ .panel{padding-inline:7px}.panel .row{padding-inline:4px}
+}
+@media(max-width:355px){.stat small,.badge{display:none}.counters{gap:7px}.control b{font-size:13px}.control small{font-size:9px}}
+@media(max-height:550px) and (orientation:landscape){
+ main{grid-template-rows:auto auto minmax(305px,1fr) auto}header{min-height:46px}.brand .small,.badge{display:none}h1{font-size:22px}.manifest{padding-block:6px}.control{min-height:62px}.panel .row{min-height:38px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7M3 18l6-7m12 7-6-7"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15M5 9l4 1m6 0 4-1"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+<symbol id="flame" viewBox="0 0 24 24"><path d="M13 2c1 6-7 7-5 12-2-1-3-3-3-4-5 15 18 16 15 3-1-3-3-5-7-11Z"/><path d="M11 21c-3-3 1-5 2-8 2 3 5 6 0 8"/></symbol>
+<symbol id="wind" viewBox="0 0 24 24"><path d="M2 8h12a3 3 0 1 0-3-3M1 12h19a2.5 2.5 0 1 0-2.5-2.5M4 16h10a3 3 0 1 1-3 3"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 2v14m-6-6 6 6 6-6M4 17v4h16v-4"/></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M9 7 6 2l6 1 6-1-3 5c4 3 7 7 6 12-1 4-17 4-18 0C2 14 5 10 9 7Zm-2 0h10m-5 4v7m-3-3 3 3 3-3"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M5 22V3m0 1c5-5 10 5 16 0v10c-6 5-11-5-16 0M2 22h7"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><path d="M3 18h18M6 22h12M6 15a6 6 0 1 1 12 0M12 2v3M3 5l2 2m16-2-2 2M1 12h2m18 0h2"/></symbol>
+<symbol id="undoIcon" viewBox="0 0 24 24"><path d="m8 4-6 6 6 6M2 10h12q7 0 7 6t-7 6"/></symbol>
+<symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m17 6-3 8-8 4 4-9Z"/></symbol>
+</defs></svg>
+<main>
+<header>
+ <div class="brand">
+ <svg class="badge" viewBox="0 0 80 54" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M24 23 2 16q2 8 22 13M24 29 7 25q3 7 17 10m0 0-11-2q3 5 12 7M56 23l22-7q-2 8-22 13m0 0 17-4q-3 7-17 10m0 0 11-2q-3 5-12 7"/><path d="M23 20h34v23H23zM24 21l16 13 16-13M24 42l11-12m21 12L45 30"/><path d="m40 1 2 7 7 2-7 2-2 6-2-6-7-2 7-2Z" fill="currentColor"/><path d="M31 48h18m-14 4h10"/></g></svg>
+ <div><h1>Skybound</h1><div class="small">GODSIM &nbsp;·&nbsp; The Alpine Post</div></div></div>
+ <nav class="links" aria-label="Game"><a href="../../index.html">← GODSIM</a>
+ <button id="help"><svg class="icon" aria-hidden="true"><use href="#book"/></svg>Flight guide</button>
+ <button id="restart"><svg class="icon" aria-hidden="true"><use href="#reset"/></svg>Restart</button></nav>
+</header>
+<section class="manifest" aria-label="Mail route and supplies">
+ <div class="route"><div class="seal"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg></div>
+ <div><span class="label" id="leg"></span><strong id="village"></strong><span id="distance"></span></div></div>
+ <div class="counters">
+ <div class="stat"><svg class="icon" aria-hidden="true"><use href="#flame"/></svg><div><span class="label">Fuel</span><strong id="fuel"></strong><small> / 6</small></div></div>
+ <div class="stat"><svg class="icon" aria-hidden="true"><use href="#bag"/></svg><div><span class="label">Ballast</span><strong id="bags"></strong><small> / 3</small></div></div>
+ <div class="stat"><svg class="icon" aria-hidden="true"><use href="#sun"/></svg><div><span class="label">Turns left</span><strong id="time"></strong><small> / 28</small></div></div>
+ </div>
+</section>
+<section id="sky" aria-label="Flight chart">
+ <canvas id="view" role="img" aria-describedby="description" aria-label="Balloon above the Alpine Post route"></canvas>
+ <div class="sr" id="description"></div>
+</section>
+<section class="panel" aria-label="Flight controls">
+ <div class="row"><div class="hint"><svg class="icon" aria-hidden="true"><use href="#compass"/></svg><span id="note"></span></div>
+ <div class="tools"><span id="windChange"></span><button id="undo" title="Undo last turn (Z)" aria-label="Undo last turn"><svg class="icon" aria-hidden="true"><use href="#undoIcon"/></svg><span>Undo</span></button></div></div>
+ <div class="actions">
+ <button class="control hot" id="burn" aria-keyshortcuts="W ArrowUp"><svg class="icon" aria-hidden="true"><use href="#flame"/></svg><span><b>Burn</b><small></small></span><kbd>W</kbd></button>
+ <button class="control" id="drift" aria-keyshortcuts="D ArrowRight"><svg class="icon" aria-hidden="true"><use href="#wind"/></svg><span><b>Drift</b><small></small></span><kbd>D</kbd></button>
+ <button class="control" id="vent" aria-keyshortcuts="S ArrowDown"><svg class="icon" aria-hidden="true"><use href="#down"/></svg><span><b>Vent</b><small></small></span><kbd>S</kbd></button>
+ <button class="control" id="drop" aria-keyshortcuts="B"><svg class="icon" aria-hidden="true"><use href="#bag"/></svg><span><b>Ballast</b><small></small></span><kbd>B</kbd></button>
+ <button class="control" id="land" aria-keyshortcuts="L"><svg class="icon" aria-hidden="true"><use href="#flag"/></svg><span><b>Land</b><small></small></span><kbd>L</kbd></button>
+ </div>
+</section>
+</main>
+<div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+<dialog id="modal" aria-labelledby="modalTitle">
+ <div class="label" id="eyebrow">Alpine Post</div><h2 id="modalTitle"></h2><div id="copy"></div>
+ <div class="row"><button id="cancel">Keep flying</button><button class="confirm" id="accept" autofocus>Continue</button></div>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('view'),ctx=canvas.getContext('2d'),modal=$('modal');
+const towns=[{x:3,name:'Pinewick'},{x:9,name:'Bellmere'},{x:20,name:'Amber Tor'},{x:26,name:'Highspire'}];
+const route=[towns[2],towns[1],towns[3]],letters=['A seed parcel for the hill gardens','A letter for the bell keeper','The last map for the observatory'];
+const moves=['burn','drift','vent','drop','land'],rise=[1,0,-1,2,0];
+const initial=()=>({x:3,h:1,leg:0,turn:0,fuel:6,bags:3,storms:0});
+let state=initial(),historyStack=[],hover='',animation=null,frame=0,W=0,H=0,ratio=1;
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+const target=()=>route[Math.min(2,state.leg)];
+const distance=()=>target().x-state.x;
+const canLand=()=>Math.abs(distance())<=1&&state.h===1;
+const remaining=()=>Math.max(0,28-state.turn);
+const ended=()=>state.leg===3||(!remaining()&&!(state.leg===2&&canLand()));
+const dir=n=>n>0?'east':'west';
+const vector=n=>n===0?'0 km':(n>0?'→ ':'← ')+Math.abs(n)+' km';
+function winds(){
+ const k=Math.floor(state.turn/3)%4;
+ return [[1,[2,3,2,2][k],[-2,-2,-3,-1][k],[4,4,3,5][k]],
+ [-1,[2,1,2,3][k],[-3,-2,-3,-2][k],[-4,-4,4,-5][k]],
+ [1,[-2,-1,-2,-3][k],[3,2,3,3][k],[4,5,-4,4][k]]][Math.min(2,state.leg)];
+}
+function clouds(){
+ const t=state.turn;
+ return [{x:7+((t+state.leg*4)%12),h:2},{x:23-(t*2+state.leg*3)%14,h:3},
+ {x:12+Math.round(7*Math.sin(t*.58+state.leg)),h:4}];
+}
+function forecast(action){
+ const i=moves.indexOf(action),h=state.h+rise[i];
+ if(ended())return null;
+ if(action==='land')return canLand()?{x:target().x,h:0}:null;
+ if(!remaining()||h<1||h>4||(i===0&&!state.fuel)||(i===3&&!state.bags))return null;
+ const x=clamp(state.x+winds()[h-1],0,29);
+ const storm=clouds().some(c=>c.h===h&&Math.abs(c.x-x)<=1);
+ return {x,h,storm,cost:storm?2:1};
+}
+function openCard(title,body,ok,fn,back='',tag='Alpine Post'){
+ $('eyebrow').textContent=tag;$('modalTitle').textContent=title;
+ $('copy').replaceChildren(...body.map(line=>{const p=document.createElement('p');p.textContent=line;return p}));
+ $('accept').textContent=ok;$('cancel').hidden=!back;$('cancel').textContent=back;
+ $('accept').onclick=()=>{modal.close();if(fn)fn()};
+ $('cancel').onclick=()=>modal.close();
+ if(!modal.open)modal.showModal();
+}
+function reset(){
+ state=initial();historyStack=[];hover='';animation=null;refresh('Burn to climb into the east wind. Land at 100 m within 1 km of the flag.');
+}
+function undo(){
+ if(!historyStack.length)return;
+ state=historyStack.pop();animation=null;hover='';refresh('Last move undone. The wind and supplies are restored.');
+}
+function result(){
+ const win=state.leg===3;
+ openCard(win?'All mail delivered':'Dusk over the valley',
+ win?['Three villages served in '+state.turn+' turns. You reached Highspire with '+remaining()+' turns of daylight left.',
+ 'Storm delays • '+state.storms+'   /   Fuel left • '+state.fuel+'   /   Ballast left • '+state.bags]:
+ ['The night winds have grounded your balloon. You delivered '+state.leg+' of 3 letters.','Ride the faster upper winds and allow room for the drift as you descend.'],
+ 'Fly again',reset,'View route',win?'Postmaster’s commendation':'End of service');
+}
+function fly(action){
+ if(modal.open)return;
+ const f=forecast(action);if(!f)return;
+ historyStack.push({...state});hover='';
+ const start=position(performance.now());
+ let note='';
+ if(action==='land'){
+  const dest=target();state.x=dest.x;state.leg++;
+  if(state.leg<3){
+   state.fuel=Math.min(6,state.fuel+2);state.bags=Math.min(3,state.bags+1);
+   note='Delivered at '+dest.name+'! Supplies topped up. Fly '+dir(distance())+' to '+target().name+'.';
+  }else note='The last letter is home. All three deliveries complete!';
+ }else{
+  const delta=f.x-state.x;
+  state.x=f.x;state.h=f.h;state.turn+=f.cost;
+  if(action==='burn')state.fuel--;if(action==='drop')state.bags--;
+  if(f.storm)state.storms++;
+  note=f.storm?'Storm delay! One extra turn lost. ':delta===0?'Valley edge. Change wind layers. ':'';
+  note+=canLand()?'Within reach! Land now to deliver the mail.':
+  Math.abs(distance())<=1?'Over the village. Vent down to 100 m, allowing for drift.':
+  'Aim '+dir(distance())+' for '+target().name+'. Land at 100 m within 1 km.';
+ }
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  animation={start,time:performance.now(),action};
+ if(ended()&&state.leg!==3)note='Dusk has fallen. Undo a move or restart the route.';
+ refresh(note);
+ if(ended())result();
+}
+function refresh(note){
+ $('leg').textContent=state.leg===3?'Mail delivered · 3 / 3':'Delivery '+(state.leg+1)+' of 3';
+ $('village').textContent=target().name;
+ $('distance').textContent=state.leg===3?'Complete':distance()?Math.abs(distance())+' km '+dir(distance()):'Overhead';
+ $('fuel').textContent=state.fuel;$('bags').textContent=state.bags;$('time').textContent=remaining();
+ $('time').style.color=remaining()<6?'#a23c26':'';
+ $('note').textContent=note;$('undo').disabled=!historyStack.length;
+ $('windChange').textContent='Wind shifts in '+(3-state.turn%3)+(state.turn%3===2?' turn':' turns');
+ const summaries=[];
+ moves.forEach((a,i)=>{
+  const el=$(a),f=forecast(a);
+  el.disabled=!f;
+  let short='',long='';
+  if(a==='land'){short=f?'Deliver mail':state.h===1?'Within 1 km':'At 100 m';long='Land at 100 metres within 1 kilometre of the destination. Landing takes no turns.'}
+  else if(f){
+   short=(f.storm?'⚡ ':'')+vector(f.x-state.x);
+   long=f.h*100+' metres, '+Math.abs(f.x-state.x)+' km '+(f.x===state.x?'at the valley edge':dir(f.x-state.x))+(f.storm?', storm costs one extra turn':'')+(i===0?', costs 1 fuel':i===3?', costs 1 ballast':'');
+  }else short=ended()?'Route over':i===0&&!state.fuel?'No fuel':i===3&&!state.bags?'Empty':i===2?'Lowest layer':'Too high';
+  const detail=el.querySelector('small');
+  detail.textContent=short;
+  if(f&&i!==4){
+   const alt=document.createElement('span');
+   alt.style.display='block';
+   alt.textContent=f.h*100+' m'+(i===0?' · −1 fuel':i===3?' · −1 bag':'');
+   detail.append(alt);
+  }
+  el.title=long||short;
+  const name=el.querySelector('b').textContent;
+  el.setAttribute('aria-label',name+'. '+(long||short));
+  if(f)summaries.push(name+' '+long);
+ });
+ const report=state.h*100+' metres. '+$('village').textContent+', '+$('distance').textContent+'. '+remaining()+' turns, '+state.fuel+' fuel, '+state.bags+' ballast.';
+ $('description').textContent=report+' '+summaries.join('. ');
+ $('live').textContent=note+' '+report;
+ redraw();
+}
+$('help').onclick=()=>openCard('Flight guide',[
+ 'Carry three letters before dusk. Each move changes altitude first, then the wind at that height carries you. The arrows on the controls predict your travel.',
+ 'Burn (W) climbs 100 m for one fuel. Drift (D) holds altitude. Vent (S) descends 100 m. Drop ballast (B) to rise 200 m for one bag.',
+ 'Winds shift every three turns. A lightning mark means your move ends in a storm and takes two turns. Clouds move after each flight.',
+ 'Land (L) at 100 m within 1 km of the flag. Landing is free. The first two stops give up to two fuel and one bag each. Undo (Z) reverses any move.',
+ 'Now carrying — '+(state.leg===3?'All letters delivered':letters[state.leg])+'.'
+ ],'Got it',null,'','Pilot’s handbook');
+$('restart').onclick=()=>historyStack.length&&!ended()?openCard('Restart the route?',['Your deliveries and remaining supplies will reset.'],'Restart',reset,'Keep flying'):reset();
+$('undo').onclick=undo;
+moves.forEach(a=>{
+ const el=$(a);el.onclick=()=>fly(a);
+ el.onpointerenter=e=>{if(e.pointerType!=='touch'){hover=a;redraw()}};
+ el.onpointerleave=el.onblur=()=>{hover='';redraw()};
+ el.onfocus=()=>{if(el.matches(':focus-visible')){hover=a;redraw()}};
+});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||modal.open||e.repeat)return;
+ const a={w:'burn',arrowup:'burn',d:'drift',arrowright:'drift',s:'vent',arrowdown:'vent',b:'drop',l:'land',z:'undo','?':'help'}[e.key.toLowerCase()];
+ if(!a)return;e.preventDefault();if(a==='undo')undo();else if(a==='help')$('help').click();else fly(a);
+});
+// All measurements below are in CSS pixels. The backing store follows the display.
+const tau=Math.PI*2;
+function fill(col){ctx.fillStyle=col;ctx.fill()}
+function stroke(col,w=1){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}
+function path(points,col,line,w=1,closed=true){
+ ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));if(closed)ctx.closePath();
+ if(col)fill(col);if(line)stroke(line,w);
+}
+function line(points,col,w=1){path(points,null,col,w,false)}
+function oval(x,y,rx,ry,c){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,tau);fill(c)}
+function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function round(x,y,w,h,r,c,b){
+ ctx.beginPath();ctx.roundRect(x,y,w,h,r);fill(c);if(b)stroke(b);
+}
+function label(t,x,y,size,c,bold=false,align='center',serif=false){
+ ctx.font=(bold?'bold ':'')+size+'px '+(serif?'Georgia,serif':'-apple-system,BlinkMacSystemFont,Arial,sans-serif');
+ ctx.fillStyle=c;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(t,x,y);
+}
+function grad(y,h,stops){
+ const g=ctx.createLinearGradient(0,y,0,y+h);stops.forEach(([n,c])=>g.addColorStop(n,c));return g;
+}
+function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+const compact=()=>W<650;
+const pad=()=>compact()?57:94;
+const X=x=>pad()+x/29*(W-pad()-Math.max(compact()?18:36,size()*.38));
+const townY=()=>H*.839;
+const scale=()=>Math.min(H/515,W/720,1.42);
+const size=()=>Math.min(H*.245,W*.23,166);
+const Y=h=>h===0?townY()-5:H*.686-(h-1)*(H*.686-Math.max(size()+11,H*.235))/3;
+function puff(x,y,r,dark=false){
+ ctx.save();ctx.translate(x,y);ctx.scale(r,r);
+ const a=dark?'#62778b':'#f9f0d7',b=dark?'#455b73':'#e7e3ce',c=dark?'#a1afba':'#fff9e5';
+ oval(0,2,37,8,b);oval(-20,0,15,9,a);oval(-5,-6,16,15,a);oval(10,-4,12,11,a);oval(22,0,10,7,a);
+ oval(-7,-12,11,7,c);oval(-19,-5,9,4,c);oval(11,-8,8,4,c);
+ oval(3,4,27,5,b);oval(-9,6,16,3,b);
+ if(dark){path([[2,-6],[-7,6],[-1,6],[-4,16],[8,1],[2,1],[6,-6]],'#ffda78','#584f40',.9)}
+ ctx.restore();
+}
+function mountain(x,y,span,base,shade,light,snow,rand){
+ const p=[[x-span,base]];for(let i=-9;i<10;i++){
+  const h=Math.abs(i)/10;p.push([x+span*i/10,y+(base-y)*(h+(i?rand()*.1:0))]);
+ }p.push([x+span,base]);path(p,light);
+ const ridge=[[x,y],[x-span*.08,y+(base-y)*.15],[x+span*.07,y+(base-y)*.33],[x-span*.13,y+(base-y)*.66],[x-span*.18,base]];
+ path([...ridge,...p.slice(11).reverse()],shade);
+ if(snow){
+  const dy=base-y;
+  path([...p.slice(7,14),[x+span*.17,y+dy*.24],[x+span*.16,y+dy*.34],[x+span*.032,y+dy*.2],[x-span*.04,y+dy*.3],[x-span*.13,y+dy*.21],[x-span*.11,y+dy*.35],[x-span*.21,y+dy*.29],[x-span*.29,y+dy*.4]],snow);
+ }
+}
+function pine(x,y,s,c,side){
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+ box(-.8,-7,1.6,8,'#53472e');
+ path([[0,-24],[-4,-14],[-2,-15],[-6,-8],[-3,-9],[-8,-2],[0,-3],[7,0],[4,-7],[6,-6],[2,-14],[4,-13]],c);
+ if(side)path([[0,-24],[0,-3],[7,0],[4,-7],[6,-6],[2,-14],[4,-13]],side);
+ ctx.restore();
+}
+function house(x,y,s,roof,tower=false){
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);const h=tower?31:14;
+ box(-9,-h,18,h,'#fae3aa');box(2,-h,7,h,'#cc9869');
+ path([[-10,-h],[-4,-h-8],[3,-h]],'#fbe3af');
+ path([[-5,-h-8],[6,-h-8],[12,-h],[2,-h]],roof,'#6f4935',.7);
+ line([[-11,-h],[-4,-h-9],[3,-h]],'#713c2c',2);
+ box(-6,-8,4,8,'#514034');box(4,-h+3,3,4,'#60483a');
+ box(-5,-h-3,2.4,3,'#554737');
+ if(tower){
+  path([[-10,-h-1],[0,-h-28],[10,-h-1]],'#2f5051','#34473c');box(-.6,-h-32,1.2,6,'#604938');
+  oval(-1,-h+7,4.4,4.4,'#a16a38');oval(-1,-h+7,3.2,3.2,'#fff6d2');line([[-1,-h+4],[-1,-h+7],[1,-h+8]],'#514434',.8);
+ }else box(5,-h-11,2.5,6,'#845640');
+ ctx.restore();
+}
+function landscape(){
+ const rand=rng(317);
+ box(0,0,W,H,grad(0,H,[[0,'#4e9bb7'],[.36,'#98ced2'],[.64,'#f5dfb1'],[1,'#edb974']]));
+ const sx=W*.805,sy=H*.204,sr=Math.min(H*.1,W*.088);
+ const halo=ctx.createRadialGradient(sx,sy,sr*.4,sx,sy,sr*3.4);
+ halo.addColorStop(0,'#ffe9a7a8');halo.addColorStop(1,'#ffecb000');box(0,0,W,H,halo);
+ oval(sx,sy,sr,sr,'#fff0b9');
+ for(let i=0;i<31;i++){
+  const x=rand()*W,y=rand()*H*.48,r=rand()*W*.075+8;
+  oval(x,y,r,1+rand()*2,'#fff6d631');
+ }
+ ctx.save();ctx.globalAlpha=.68;
+ for(const [x,y,s] of [[.08,.12,1.7],[.32,.37,1.1],[.89,.32,1.9],[.97,.1,.8],[.58,.11,.8],[.67,.43,1.3],[.03,.45,1.1]])puff(x*W,y*H,s*Math.min(W/750,1.55));
+ ctx.restore();
+ for(let i=0;i<7;i++){
+  const x=W*.39+i*8,y=H*.165+Math.sin(i*.7)*8;
+  line([[x-4,y-2],[x,y],[x+3,y-3]],'#35565a',1.25);
+ }
+ for(let i=-1;i<10;i++)mountain(i*W*.13,H*(.38+rand()*.18),W*(.18+rand()*.11),H*.8,'#91afb3','#b7c7bf','#f8edd3',rand);
+ for(let i=-1;i<8;i++)mountain(i*W*.17,H*(.47+rand()*.17),W*(.18+rand()*.09),H*.88,'#668c99','#89a8aa','#e3e3d3',rand);
+ for(let i=0;i<3;i++){
+  const p=[[0,H]];
+  for(let x=0;x<W+12;x+=9)p.push([x,H*(.705+i*.061+.047*Math.sin(x*.012+i*2)+.018*Math.cos(x*.023+i*5))+rand()*5]);
+  path([...p,[W,H]],['#62888a','#486f74','#305a61'][i]);
+ }
+ const s=scale(),width=(X(1)-X(0))*3.8;
+ towns.forEach((v,i)=>{
+  const x=X(v.x),y=townY(),p=[[x-width*1.65,H+2]];
+  for(let j=-16;j<=16;j++){
+   const k=j/10,yy=y+H*.11*Math.pow(Math.max(Math.abs(k)-.28,0),1.6)+rand()*3;
+   p.push([x+k*width,yy]);
+  }
+  path([...p,[x+width*1.65,H+2]],grad(y,H*.17,[[0,'#a1a962'],[.22,'#70894e'],[1,'#254f47']]));
+  line(p.slice(1),'#d0bc72',2);
+  for(let j=0;j<20;j++){
+   const k=rand()*2.2-1.1,yy=y+H*.11*Math.pow(Math.max(Math.abs(k)-.28,0),1.6);
+   if(Math.abs(k)>.31)pine(x+k*width,yy+4,s*(.42+rand()*1.23),'#285b4a','#214537');
+  }
+  pine(x-31*s,y,s*1.65,'#355d3d','#294834');
+  house(x+13*s,y-1,s*.84,'#bd6139',true);
+  house(x-17*s,y,s*1.04,'#b65135');house(x-2*s,y+3,s*.77,'#d98143');house(x+25*s,y+4,s*.74,'#9b5039');
+  if(i===3)pine(x+34*s,y+4,s*1.85,'#355e43','#214c43');
+ });
+ for(let i=0;i<125;i++){
+  const x=rand()*W,y=H*(1.025-.044*Math.sin(x*.02)-rand()*.04);
+  pine(x,y,s*(.5+rand()*1.65),'#244f42','#1b403b');
+ }
+}
+function balloon(x,y,r,fire){
+ ctx.save();ctx.translate(x,y);ctx.scale(r/145,r/145);
+ const seam='#693c2d';
+ for(const k of [-1,1]){
+  line([[k*28,-58],[k*10,-19],[k*8,-7]],seam,1.6);
+  line([[k*12,-47],[k*5,-17]],seam,1.2);
+ }
+ if(fire)path([[-6,-16],[0,-34],[6,-16]],'#ffbd3e','#a04424');
+ round(-11,-15,22,14,2,'#9b5b2b',seam);
+ for(let i=0;i<3;i++)line([[-10,-13+4*i],[10,-13+4*i]],'#e4ae61',1.7);
+ for(let i=-6;i<8;i+=6)line([[i,-14],[i,-2]],'#673e24',1.3);
+ box(-13,-17,26,4,'#543f29');box(-10,-16,20,1.6,'#ffd582');
+ const skin=new Path2D('M0 -144 C-35 -144 -55 -122 -52 -94 C-50 -72 -30 -56 -14 -40 L14 -40 C30 -56 50 -72 52 -94 C55 -122 35 -144 0 -144 Z');
+ ctx.fillStyle='#b6412e';ctx.fill(skin);ctx.save();ctx.clip(skin);
+ function gore(n,colour){
+  ctx.beginPath();ctx.moveTo(0,-144);ctx.bezierCurveTo(-n*.68,-144,-n*1.22,-123,-n,-94);
+  ctx.bezierCurveTo(-n*.88,-71,-n*.46,-58,-n*.28,-39);
+  ctx.lineTo(n*.28,-39);ctx.bezierCurveTo(n*.46,-58,n*.88,-71,n,-94);
+  ctx.bezierCurveTo(n*1.22,-123,n*.68,-144,0,-144);fill(colour);stroke('#863e2c',1);
+ }
+ gore(43,'#ffcf76');gore(30,'#d84d32');gore(14,'#ffe6a0');
+ const shade=ctx.createLinearGradient(-53,0,53,0);
+ shade.addColorStop(0,'#54282738');shade.addColorStop(.24,'#fff5b930');shade.addColorStop(.5,'#fff6d100');shade.addColorStop(1,'#501f2966');box(-54,-145,108,110,shade);
+ ctx.beginPath();ctx.moveTo(-54,-97);ctx.quadraticCurveTo(0,-76,54,-97);ctx.lineTo(54,-88);ctx.quadraticCurveTo(0,-66,-54,-88);ctx.closePath();fill('#224e4d');stroke('#f3c878',1.8);
+ for(let j=-2;j<=2;j++){
+  const px=j*19,py=-82-j*j*1.5;
+  path([[px,py-4],[px+3,py],[px,py+4],[px-3,py]],'#ffd477');
+ }
+ for(let j=-2;j<2;j++){
+  ctx.beginPath();ctx.moveTo(j*24,-79-j*j*2);ctx.quadraticCurveTo(j*24+12,-57-j*j*3,(j+1)*24,-79-(j+1)**2*2);stroke('#f7cf80',1.8);
+ }
+ box(-23,-46,46,8,'#284b47');box(-23,-47,46,2,'#edb657');
+ ctx.restore();ctx.strokeStyle=seam;ctx.lineWidth=1.6;ctx.stroke(skin);
+ oval(0,-144,8,2,'#88442d');
+ ctx.restore();
+}
+function position(t){
+ const end={x:X(state.x),y:Y(state.leg===3?0:state.h)};
+ if(!animation)return end;
+ const u=clamp((t-animation.time)/(animation.action==='land'?680:450),0,1);
+ if(u>=1){animation=null;return end}
+ const a=u*u*(3-2*u);
+ return {x:animation.start.x+(end.x-animation.start.x)*a,y:animation.start.y+(end.y-animation.start.y)*a+(animation.action==='land'&&state.leg<3?Math.sin(Math.PI*u)*(townY()-Y(1)-5):-Math.sin(Math.PI*u)*5)};
+}
+let backdrop=document.createElement('canvas');
+function resize(){
+ const rect=canvas.getBoundingClientRect();W=rect.width;H=rect.height;if(!W||!H)return;
+ ratio=Math.min(2,window.devicePixelRatio||1.0);canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio);
+ ctx.setTransform(ratio,0,0,ratio,0,0);ctx.lineJoin='round';ctx.lineCap='round';
+ landscape();backdrop.width=canvas.width;backdrop.height=canvas.height;backdrop.getContext('2d').drawImage(canvas,0,0);
+ animation=null;redraw();
+}
+function redraw(){if(!frame)frame=requestAnimationFrame(draw)}
+function draw(t){
+ frame=0;if(!W||!H)return;ctx.drawImage(backdrop,0,0,W,H);
+ const narrow=compact(),targetX=X(target().x),y=townY(),unit=X(1)-X(0),v=winds();
+ for(let h=1;h<=4;h++){
+  const cy=Y(h),active=state.h===h;
+  if(active)box(0,cy-16,W,32,'#fff3bb25');
+  ctx.setLineDash([4,7]);line([[0,cy],[W,cy]],active?'#fff5c3cc':'#f5fbec80',1.2);ctx.setLineDash([]);
+  for(let x=pad()+23;x<W-8;x+=narrow?75:114){
+   const dx=Math.sign(v[h-1]);
+   for(let j=0;j<Math.abs(v[h-1]);j++){
+    const a=x+j*7*dx;line([[a-4*dx,cy-4],[a,cy],[a-4*dx,cy+4]],active?'#ffface':'#ffffffae',1.65);
+   }
+  }
+ }
+ if(state.leg<3){
+  const ty=Y(1);
+  round(targetX-unit*1.5,ty-13,unit*3,26,6,'#f9e89b69','#fff2b0');
+  ctx.setLineDash([3,5]);line([[targetX,ty+10],[targetX,y]],'#fff9cd',2);ctx.setLineDash([]);
+  oval(targetX,ty,5.5,5.5,'#a43624');oval(targetX,ty,2.5,2.5,'#fffac9');
+  const mast=y-Math.min(55,H*.092);
+  line([[targetX,mast],[targetX,y+2]],'#553d28',2.4);
+  path([[targetX,mast],[targetX+24,mast+2],[targetX+18,mast+9],[targetX+24,mast+16],[targetX,mast+14]],'#be3d26','#ffdeb1',1.2);
+  oval(targetX,mast,2.5,2.5,'#ffd581');
+ }
+ for(const v of towns){
+  const isGoal=v===target();
+  if(narrow&&!isGoal&&v.x!==3)continue;
+  const w=narrow?84:110,x=clamp(X(v.x),w/2+5,W-w/2-5),yy=y+Math.min(31,H*.074);
+  if(!isGoal&&Math.abs(x-clamp(targetX,w/2+5,W-w/2-5))<w+4)continue;
+  round(x-w/2,yy-13,w,26,5,isGoal?'#fff0c1':'#193d3ed9',isGoal?'#8f5a36':'#d7c58c77');
+  label(v.name,x,yy+1,narrow?13:15,isGoal?'#813528':'#fff0c8',true,'center',true);
+ }
+ for(const c of clouds())puff(X(c.x),Y(c.h)-4,clamp(unit*1.5/36,.48,1.25),true);
+ const pos=position(t),f=forecast(hover||'drift');
+ if(f&&hover&&!animation){
+  ctx.setLineDash([3,5]);line([[pos.x,pos.y],[X(f.x),Y(f.h)]],'#153b42',2.4);ctx.setLineDash([]);
+  oval(X(f.x),Y(f.h),6,6,'#fee6a2');oval(X(f.x),Y(f.h),3.7,3.7,f.storm?'#ac3b27':'#174444');
+ }
+ balloon(pos.x,pos.y,size(),animation&&animation.action==='burn');
+ for(let h=1;h<=4;h++){
+  const cy=Y(h),active=state.h===h,w=narrow?47:72,x=narrow?5:13;
+  round(x,cy-20,w,40,6,active?'#fff0be':'#193e47de',active?'#aa703c':'#d4e5cf7a');
+  label(h*100+' m',x+w/2,cy-8,narrow?10:11,active?'#814323':'#e0eadf',true);
+  label((v[h-1]>0?'→ ':'← ')+Math.abs(v[h-1]),x+w/2,cy+7,narrow?14:16,active?'#203d36':'#ffedbc',true);
+ }
+ if(narrow){
+  round(W-120,7,113,23,5,'#193e47db');
+  label($('windChange').textContent,W-63,19,10,'#fff0c8',true);
+ }else{
+  label('WIND · KM',49,Math.max(13,Y(4)-35),10,'#173e43',true);
+ }
+ if(animation)redraw();
+}
+new ResizeObserver(resize).observe($('sky'));
+reset();resize();
+</script>
+</body>
+</html>

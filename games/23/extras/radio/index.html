@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Auction · Short Wave</title>
+<meta name="description" content="Repair five rescued vintage radios on the Port Alder workbench. Rotate circuit pieces, tune the frequency and aim the aerial to uncover hidden shortwave broadcasts in this offline puzzle game.">
+<meta name="theme-color" content="#102f32">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#173837;--gold:#eec887;--paper:#f7e9c6;--rust:#a43f27;--mono:'Courier New',monospace;--body:'Avenir Next','Trebuchet MS',Arial,sans-serif}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 29% 42%,#265b56,transparent 58%),linear-gradient(145deg,#133a3a,#091f26);color:var(--paper);font:16px/1.45 var(--body)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.13;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.74' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0h170v170H0z'/%3E%3C/svg%3E");mix-blend-mode:multiply}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{border:0;background:none;padding:0}
+button:disabled{opacity:.42;cursor:default}
+a{text-decoration:none}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid #ee8b39;outline-offset:3px}
+svg{display:block;width:100%}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+.shell{width:min(1190px,93%);margin:auto}
+header,.row,.tools,.controls,.headlink,.brand,.status{display:flex;align-items:center}
+header,.row,.controls{justify-content:space-between}
+header{height:74px;border-bottom:1px solid #eac68557;gap:15px}
+.headlink,.tools,.brand{gap:10px}
+.headlink{font:italic 21px Georgia,serif}
+.headlink svg,.tools svg{width:20px;flex-shrink:0}
+.tools{gap:24px}
+.tools button{display:flex;align-items:center;gap:7px;min-height:42px}
+.tools button:hover,.headlink:hover{color:var(--gold)}
+.cap,.tools,.serial,.controls button,.primary{font:700 12px/1.4 var(--mono);letter-spacing:.085em;text-transform:uppercase}
+.place{color:var(--gold);letter-spacing:.2em}
+main{display:grid;grid-template-columns:1.75fr 1fr;gap:clamp(28px,4vw,70px);align-items:center;padding:clamp(24px,5vh,68px) 0}
+.bench{text-align:center;min-width:0}
+.brand{justify-content:center;gap:20px}
+.brand svg{width:clamp(50px,7vw,100px);color:var(--gold)}
+h1{font:italic 500 clamp(54px,6.6vw,90px)/1 Georgia,serif;letter-spacing:-.06em;text-shadow:0 3px #102e2f}
+.tag{color:#e1c991;margin:12px 0 0;letter-spacing:.19em}
+#radio{overflow:visible;user-select:none;-webkit-user-select:none;--case1:#62a79a;--case2:#28736c;--case3:#12403e}
+#radio text{pointer-events:none}
+#radio [tabindex],#scale{touch-action:none;cursor:grab}
+#radio [tabindex]:active,#scale:active{cursor:grabbing}
+#radio .nudge{cursor:pointer;touch-action:manipulation}
+.nudge:hover circle,.nudge:focus-visible circle{fill:#fff0bf}
+#radio [tabindex]:focus-visible{outline:none}
+#radio [tabindex]:focus-visible .focus{stroke:#fff1b1;stroke-width:4}
+#glassLight,#lamp{transition:opacity .4s,fill .4s}
+.on #glassLight{opacity:1}
+.on #lamp{fill:#fff874;filter:drop-shadow(0 0 6px #ffb501)}
+.status{gap:14px;justify-content:center;color:#f6e8c8;min-height:44px;font-size:15px}
+#bars{display:flex;align-items:end;gap:3px;height:20px}
+#bars i{width:4px;background:#ffffff35;border-radius:1px}
+#bars .lit{background:#ffcf74;box-shadow:0 0 6px #ffbf4477}
+#status{max-width:85%}
+.ticket,dialog{color:var(--ink);background:repeating-linear-gradient(0deg,#ad89500a 0 1px,transparent 1px 5px),radial-gradient(ellipse at 30% 20%,#fff5d8,#f2e3bf 75%,#e6ce9d);box-shadow:0 2px #b69c65,0 5px #eedbb1,0 21px 38px #03171873;border:0;border-radius:3px}
+.ticket{position:relative;padding:26px clamp(19px,2.1vw,32px) 21px;align-self:center}
+.ticket:before{content:"";display:block;width:94px;height:26px;position:absolute;top:-11px;left:calc(50% - 47px);transform:rotate(-4deg);background:#dcc898ba;box-shadow:inset 0 0 0 1px #8a682e1f;clip-path:polygon(0 0,100% 0,98% 20%,100% 40%,98% 65%,100% 100%,0 100%,2% 72%,0 52%,2% 22%)}
+.serial{color:var(--rust)}
+.order{border-bottom:1px solid #846d4460;padding-bottom:12px;margin:3px 0 16px}
+h2{font:600 clamp(28px,2.7vw,39px)/1.1 Georgia,serif;letter-spacing:-.045em}
+.steps{display:flex;gap:6px;margin:15px 0}
+.steps span{flex:1;text-align:center;border-top:3px solid #88744956;padding-top:7px;color:#766846}
+.steps .active{color:var(--rust);border-color:currentColor}
+.steps .done{color:#256b5b;border-color:currentColor}
+.instructions{font-size:15px;line-height:1.45}
+#board{display:grid;grid-template-columns:repeat(var(--size),1fr);gap:3px;position:relative;padding:10px;margin:18px auto 16px;max-width:302px;width:calc(100% - 38px);background:#092929;border:3px solid #a87d45;box-shadow:0 2px #694426,0 5px 8px #693f1938,inset 0 0 0 2px #062526;border-radius:8px;isolation:isolate}
+#board button{position:relative;display:grid;place-items:center;min-width:0;aspect-ratio:1;border-radius:5px;background:linear-gradient(140deg,#38635a,#20413c);box-shadow:inset 1px 1px #f7eaca30,1px 2px #010f12;overflow:hidden}
+#board button:hover{background:#437164}
+#board button:active{transform:translateY(2px)}
+#board button:focus-visible{z-index:2;outline-offset:0}
+#board svg{transition:transform .19s ease-out;pointer-events:none}
+#board .live{background:linear-gradient(140deg,#477a65,#254f46)}
+#board .hint{outline:3px dashed #fff6bd;outline-offset:-4px}
+.pin{position:absolute;width:27px;height:27px;transform:translateY(-50%);border-radius:50%;background:#213d37;color:#f5dc9a;display:grid;place-items:center;border:2px solid #906531;font:bold 17px Georgia}
+.pin.source,.pin.hot{background:#a44126;color:white}
+.pin.source{left:-24px}.pin.end{right:-24px}
+.controls{gap:6px;border-top:1px dashed #8b744975;padding-top:12px}
+.controls button{font-size:12px;letter-spacing:.025em;min-height:36px;padding:4px 3px}
+.controls button:last-child{color:var(--rust)}
+.controls button:hover:not(:disabled){text-decoration:underline;text-underline-offset:4px}
+.primary{display:block;width:100%;margin-top:16px;padding:14px;border-radius:3px;background:#164846;color:var(--paper);box-shadow:0 3px #092f2e}
+.primary:hover{background:#20605b}
+.primary:active{transform:translateY(2px);box-shadow:0 1px #092f2e}
+.meter{margin:18px 0;padding:16px 0;border-block:1px dashed #85643966}
+.meter .row{margin-bottom:6px}
+.track{height:13px;margin-bottom:16px;background:#cfbe93;box-shadow:inset 0 1px 3px #704a2663;position:relative}
+.track:last-child{margin:0}
+.track:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),#f7eccb calc(5% - 2px) 5%)}
+.track div{height:100%;background:#ab492e}
+.track .locked{background:#26725c}
+#direction{font:italic 22px/1.22 Georgia,serif;min-height:54px}
+.small{font-size:13px;color:#615638;margin-top:12px}
+.card{margin-top:15px;border:1px solid #81633166;padding:6px;background:#fff2cf;box-shadow:0 3px 5px #67461b23}
+.card .row{padding:10px 4px 5px;gap:5px}
+.card strong{font:700 21px/1 Georgia,serif;letter-spacing:-.03em}
+blockquote{font:italic 18px/1.4 Georgia,serif;margin:15px 0 4px}
+dialog{max-width:min(94vw,480px);width:100%;padding:25px;max-height:90dvh}
+dialog::backdrop{background:#021819bd;backdrop-filter:blur(4px)}
+#close{font-size:30px;width:40px;height:40px}
+.entry{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px;width:100%;padding:15px 2px;border-top:1px solid #886d3855}
+.entry:first-child{margin-top:16px}
+.entry:hover:enabled{color:var(--rust)}
+.entry b{font:600 19px Georgia,serif}
+#journal .card{margin-top:5px}
+@media(max-width:900px){main{grid-template-columns:1.35fr 1fr;gap:24px}.ticket{padding:22px 18px 15px}.tag{letter-spacing:.09em}.brand{gap:12px}.place{display:none}.cap,.serial{font-size:11px}}
+@media(max-width:730px){.shell{width:min(94%,510px)}header{height:55px}.tools{gap:14px;font-size:11px}.headlink{font-size:18px}.tools button,.headlink{gap:5px}main{display:block;padding:18px 0 32px}.tag{font-size:10px;margin-top:7px}h1{font-size:49px}.brand svg{width:48px}.ticket{margin:20px 4px 0;padding:23px 20px 15px}.order{margin-bottom:10px;padding-bottom:9px}.steps{margin:10px 0}.status{font-size:14px;min-height:31px}.instructions{font-size:14px}#board{margin:14px auto}.bench{scroll-margin:10px}.tools svg{width:17px}#soundLabel{display:none}}
+@media(max-width:370px){.ticket{padding-inline:13px}.tools{gap:10px}.cap,.serial{font-size:10px}.brand svg{width:34px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+<a class="headlink" href="../../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12H3m8-8-8 8 8 8"/></svg>The Auction</a>
+<span class="cap place">Port Alder &nbsp;✦&nbsp; 1979</span>
+<div class="tools">
+<button id="sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="waves" d="m16 9 6 6m0-6-6 6"/></svg><span id="soundLabel">Sound off</span></button>
+<button id="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v18m3-13h6m-6 4h4"/></svg>Logbook <span id="count">0/5</span></button>
+</div>
+</header>
+<main>
+<section class="bench" aria-label="Radio workbench">
+<div class="brand"><svg viewBox="0 0 100 44" aria-hidden="true"><path id="wave" d="M0 22h23m5-4v8m6-12v16m6-22v28m6-21v14m6-10v6m6-17v28m6-35v42m6-30v18m6-14v10m6-7v4m5-2h13" fill="none" stroke="currentColor" stroke-width="2"/></svg><h1>Short Wave</h1><svg viewBox="0 0 100 44" aria-hidden="true"><use href="#wave" transform="translate(100 0) scale(-1 1)"/></svg></div>
+<p class="tag cap">The radio repair workshop</p>
+<svg id="radio" viewBox="0 0 760 458" role="group" aria-label="Vintage shortwave receiver">
+<defs>
+<linearGradient id="bakelite" x2=".28" y2="1"><stop stop-color="var(--case1)"/><stop offset=".23" stop-color="var(--case2)"/><stop offset="1" stop-color="var(--case3)"/></linearGradient>
+<linearGradient id="brass" x2=".08" y2="1"><stop stop-color="#80522c"/><stop offset=".12" stop-color="#f8df99"/><stop offset=".28" stop-color="#ae7d46"/><stop offset=".49" stop-color="#ffebb0"/><stop offset=".8" stop-color="#c29754"/><stop offset="1" stop-color="#74512c"/></linearGradient>
+<linearGradient id="ivory" x2=".3" y2="1"><stop stop-color="#fff6d2"/><stop offset=".6" stop-color="#ebd5a5"/><stop offset="1" stop-color="#a67c4e"/></linearGradient>
+<linearGradient id="shine" x2="0" y2="1"><stop stop-color="#ffffce" stop-opacity=".48"/><stop offset=".12" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="tuner"><stop stop-color="#ffe4a0"/><stop offset=".83" stop-color="#eeb657"/><stop offset="1" stop-color="#a06025"/></radialGradient>
+<radialGradient id="shadow"><stop stop-color="#001418" stop-opacity=".95"/><stop offset="1" stop-color="#001418" stop-opacity="0"/></radialGradient>
+<pattern id="weave" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#795636"/><path d="M1 0v8M5 0v8" stroke="#d9b677" stroke-width="2"/><path d="M0 1h8M0 5h8" stroke="#352a1c" stroke-width="2"/><path d="M0 1h3m0 4h4" stroke="#efd19c" stroke-width="2"/></pattern>
+<pattern id="slots" width="9" height="7" patternUnits="userSpaceOnUse"><path d="M0 0v7" stroke="#251e13" stroke-width="3"/></pattern>
+<g id="screw"><circle r="6" fill="#102b29"/><circle cy="-1" r="5" fill="url(#brass)"/><path d="m-3 2 6-6" stroke="#634329" stroke-width="2"/></g>
+<g id="knob"><ellipse cy="7" rx="53" ry="52" fill="#082421" opacity=".8"/><circle r="53" fill="url(#brass)" stroke="#442b19" stroke-width="2"/><circle r="48" fill="#372b20"/><circle r="44" stroke="#e9cc94" stroke-dasharray="2 3" stroke-width="6" fill="#78542f"/><circle r="41" fill="url(#ivory)" stroke="#ffedc8"/><circle r="32" fill="url(#brass)"/><circle r="29" fill="url(#ivory)" stroke="#fff4cc"/><circle r="24" fill="none" stroke="#b6925a"/><circle r="3" fill="#ac8350"/></g>
+</defs>
+<ellipse cx="383" cy="429" rx="378" ry="29" fill="url(#shadow)"/>
+<path d="M82 398v27q0 8 8 8h69q8 0 8-8v-27m424 0v27q0 8 8 8h69q8 0 8-8v-27" fill="#181e1c" stroke="#0a1716" stroke-width="4"/>
+<path d="M218 93V65Q218 30 256 30H504Q542 30 542 65V93" fill="none" stroke="#0a2526" stroke-width="24"/>
+<path d="M218 93V65Q218 30 256 30H504Q542 30 542 65V93" fill="none" stroke="url(#brass)" stroke-width="18"/>
+<rect x="241" y="18" width="278" height="25" rx="12" fill="url(#bakelite)" stroke="#163b34" stroke-width="3"/>
+<path d="M253 23h254" stroke="#f8e6ab" opacity=".42" stroke-width="2"/>
+<path d="M193 86v-9q0-9 10-9h30q10 0 10 9v9m274 0v-9q0-9 10-9h30q10 0 10 9v9" fill="url(#brass)" stroke="#614423" stroke-width="2"/>
+<rect x="15" y="89" width="730" height="329" rx="52" fill="#082423" stroke="#071d1c" stroke-width="5"/>
+<rect x="15" y="79" width="730" height="332" rx="52" fill="url(#bakelite)" stroke="#0b2827" stroke-width="4"/>
+<rect x="19" y="83" width="722" height="324" rx="49" fill="none" stroke="url(#shine)" stroke-width="5"/>
+<rect x="34" y="98" width="692" height="292" rx="35" fill="none" stroke="#0a2222" stroke-width="9"/>
+<rect x="34" y="97" width="692" height="292" rx="35" fill="none" stroke="url(#brass)" stroke-width="6"/>
+<rect x="49" y="111" width="328" height="263" rx="25" fill="#211e17" stroke="url(#brass)" stroke-width="5"/>
+<rect x="56" y="118" width="314" height="249" rx="19" fill="url(#weave)"/>
+<g id="grille"></g>
+<circle cx="213" cy="242" r="61" fill="#2a231b" opacity=".6"/>
+<circle cx="213" cy="239" r="57" fill="url(#brass)" stroke="#5c3c25" stroke-width="2"/>
+<circle cx="213" cy="239" r="49" fill="url(#bakelite)" stroke="#342e1e" stroke-width="2"/>
+<circle cx="213" cy="239" r="44" fill="none" stroke="#fcdf98"/>
+<g fill="none" stroke="#ffe0a2" stroke-width="3" stroke-linecap="round"><path d="m201 255 12-29 12 29m-19-9h14m-18-11a15 15 0 0 1 0-19m22 0a15 15 0 0 1 0 19m-28 4a22 22 0 0 1 0-27m34 0a22 22 0 0 1 0 27"/><circle cx="213" cy="225" r="3"/><path d="M191 260h44m-37 5h30"/></g>
+<rect x="394" y="112" width="317" height="104" rx="19" fill="url(#brass)" stroke="#082a27" stroke-width="3"/>
+<rect x="401" y="119" width="303" height="90" rx="12" fill="#292820"/>
+<rect x="405" y="123" width="295" height="82" rx="9" fill="#c6bd92"/>
+<rect id="glassLight" x="405" y="123" width="295" height="82" rx="9" fill="url(#tuner)" opacity="0"/>
+<g id="ticks" fill="#463722" font-family="monospace" font-size="12" text-anchor="middle"></g>
+<path d="M417 169H688" stroke="#54381c"/>
+<g id="needle"><path d="M0 124v46" stroke="#ac2d1f" stroke-width="3"/><path d="M-5 124h10l-5 9z" fill="#aa2b1d"/></g>
+<text id="readout" x="552" y="192" text-anchor="middle" fill="#412e1e" font-size="19" font-family="monospace" font-weight="bold"></text>
+<path d="M406 134q0-10 10-10h273q10 0 10 10v4l-293 23z" fill="#fff" opacity=".16"/>
+<rect id="scale" x="400" y="117" width="305" height="94" fill="transparent"/>
+<g id="dials"></g>
+<circle cx="552" cy="291" r="13" fill="url(#brass)" stroke="#0a2728" stroke-width="3"/>
+<circle id="lamp" cx="552" cy="291" r="8" fill="#813527"/>
+<use href="#screw" x="56" y="97"/><use href="#screw" x="704" y="97"/><use href="#screw" x="56" y="389"/><use href="#screw" x="704" y="389"/>
+</svg>
+<div class="status"><div id="bars" aria-hidden="true"></div><span id="status" role="status">No power. Repair the circuit to begin.</span></div>
+</section>
+<section class="ticket" aria-label="Service ticket">
+<div class="row order"><span class="cap">Service ticket</span><span id="lot" class="serial"></span></div>
+<h2 id="model"></h2>
+<div class="steps cap"><span>01 Repair</span><span>02 Tune</span><span>03 Listen</span></div>
+<div id="repair">
+<p class="instructions" id="guide"></p>
+<div id="board" aria-label="Rotate the circuit pieces"></div>
+<div class="controls"><button id="undo">↶ Undo</button><button id="reset">Reset</button><button id="help">Fix one tile</button></div>
+</div>
+<div id="tune" hidden>
+<p class="instructions">Drag the tuning dial or slide the needle across the scale. Once the frequency locks, turn the aerial dial to clear the static.</p>
+<div class="meter">
+<div class="row cap"><span>Frequency</span><span id="freq"></span></div><div class="track"><div id="carrier"></div></div>
+<div class="row cap"><span>Aerial</span><span id="angle"></span></div><div class="track"><div id="bearing"></div></div>
+</div>
+<p id="direction" aria-live="polite"></p>
+<p class="small">Drag up or right to increase. Use − and + for small steps, or focus a dial and press the arrow keys.</p>
+</div>
+<div id="found" hidden><div id="post"></div><button id="next" class="primary"></button></div>
+</section>
+</main>
+</div>
+<dialog id="book" aria-labelledby="bookTitle"><div class="row"><h2 id="bookTitle">Station logbook</h2><button id="close" aria-label="Close logbook">×</button></div><div id="journal"></div></dialog>
+<noscript>Enable JavaScript to play Short Wave offline.</noscript>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const sets=[
+ {model:'Mariner 32',size:3,path:[3,0,1,2,5],extra:[],f:74,a:65,name:'Fog Bell',call:'PA–01',story:'Two bells at the headland. The fog is lifting. First boat home, leave a light in the wheelhouse.',colors:['#66ada2','#2c776f','#113e3d'],sky:'#255e61',sun:'#ffcc7b'},
+ {model:'Cardinal Deluxe',size:4,path:[4,5,1,2,6,10,11],extra:[[10,9,13]],f:118,a:135,name:'Orchard Hour',call:'PA–02',story:'A waltz for the last apple pickers. The fiddler has missed the ferry again, so we have time for one more.',colors:['#c88068','#934537','#502629'],sky:'#914937',sun:'#f6ce8c'},
+ {model:'Sandpiper 60',size:4,path:[8,4,5,9,10,6,7],extra:[[5,1,2],[10,14,13]],f:91,a:39,name:'Northbound',call:'PA–03',story:'Night mail clear of the bridge. A tin of letters for the island is riding up front beside the stove.',colors:['#e1b979','#b57f42','#6f4426'],sky:'#344e67',sun:'#ffe8bf'},
+ {model:'Tideway Portable',size:5,path:[5,10,11,6,7,12,17,18,19],extra:[[7,2,3,4],[11,16,21,22],[18,13,14]],f:136,a:162,name:'Drift Ice',call:'PA–04',story:'We lowered a microphone beneath the ice this morning. Stay with us. That low note is a whale turning south.',colors:['#80a7af','#426977','#1d3542'],sky:'#426389',sun:'#e5f1ce'},
+ {model:'Meridian V',size:5,path:[10,5,6,11,12,7,8,13,18,19,14],extra:[[6,1,2,3,4],[11,16,15,20],[18,17,22,23,24],[8,9]],f:63,a:98,name:'The Night Watch',call:'PA–05',story:'To the listener at the old auction house, your signal came through. Five voices on the water and every one accounted for. Good night, Port Alder.',colors:['#738a79','#3d5d4c','#1d3632'],sky:'#332e51',sun:'#f5ba88'}
+];
+const key='auction.shortwave.v1';
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
+let completed=Number.isInteger(saved.completed)?Math.max(0,Math.min(sets.length,saved.completed)):0;
+let level=0,set,phase=0,solution,tiles,original,targets,history=[],f=50,a=0,locked=false,drag=null;
+const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+const turn=x=>(x<<1&15)|(x>>3);
+const hz=x=>(x/10).toFixed(1)+' MHz';
+const fmt=x=>String(x).padStart(2,'0');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let ctx,master,sound=false;
+function tone(pitch,duration=.06,delay=0,volume=.05,type='sine'){
+ if(!sound||!ctx||document.hidden)return;
+ const t=ctx.currentTime+delay,osc=ctx.createOscillator(),gain=ctx.createGain();
+ osc.type=type;osc.frequency.value=pitch;
+ gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(volume,t+.008);
+ gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ osc.connect(gain);gain.connect(master);osc.start(t);osc.stop(t+duration+.01);
+}
+function melody(i){
+ const tunes=[[0,4,7,12,7,4],[7,4,5,7,12,11,7],[0,2,3,7,5,2,0],[12,7,10,5,3,2],[0,7,9,4,5,7,12,16]];
+ tunes[i].forEach((n,j)=>tone(220*Math.pow(2,n/12),.65,.21*j,.095,'triangle'));
+}
+$('sound').onclick=async()=>{
+ try{
+  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.connect(ctx.destination)}
+  await ctx.resume();sound=!sound;master.gain.value=sound?1:0;
+  $('sound').setAttribute('aria-pressed',String(sound));$('soundLabel').textContent=sound?'Sound on':'Sound off';
+  $('waves').setAttribute('d',sound?'M16 8q4 4 0 8m3-11q7 7 0 14':'m16 9 6 6m0-6-6 6');
+  if(sound&&phase===2)melody(level);else tone(525,.13);
+ }catch{$('status').textContent='Audio unavailable. All station messages appear in print.'}
+};
+for(let i=0;i<9;i++){
+ const y=137+26*i;
+ $('grille').insertAdjacentHTML('beforeend','<path d="M56 '+(y+3)+'h314" stroke="#291d14" stroke-width="10" opacity=".8"/><rect x="54" y="'+(y-5)+'" width="318" height="10" rx="4" fill="url(#brass)"/>');
+}
+for(let i=0;i<=100;i++){
+ const x=422+2.6*i;
+ $('ticks').insertAdjacentHTML('beforeend','<path d="M'+x+' 166v-'+(i%10===0?16:i%5===0?11:6)+'" stroke="#5b3e22"/>'+(i%10===0?'<text x="'+x+'" y="144">'+(5+i/10)+'</text>':''));
+}
+for(let i=0;i<9;i++)$('bars').insertAdjacentHTML('beforeend','<i style="height:'+(4+2*i)+'px"></i>');
+const limits=[[50,150],[0,180]],labels=['Tuning','Aerial'];
+for(let i=0;i<2;i++){
+ const x=i?634:470;
+ let html='<g transform="translate('+x+' 289)"><g id="dial'+i+'" role="slider" aria-label="'+labels[i]+'" aria-valuemin="'+limits[i][0]+'" aria-valuemax="'+limits[i][1]+'" tabindex="0">';
+ for(let k=0;k<=18;k++)html+='<path d="M0 -59v-'+(k%3?4:8)+'" stroke="#f8dda1" stroke-width="2" transform="rotate('+(k*15-135)+')"/>';
+ html+='<circle class="focus" r="56" fill="transparent"/><use href="#knob"/><g id="hand'+i+'"><path d="M0 -40v17" stroke="#943324" stroke-width="5" stroke-linecap="round"/><circle cy="-20" r="3" fill="#943324"/></g></g><text y="78" text-anchor="middle" fill="#ffebba" font-family="monospace" font-size="16" letter-spacing="1.5" font-weight="bold">'+labels[i].toUpperCase()+'</text>';
+ for(const sign of [-1,1])html+='<g class="nudge" tabindex="0" role="button" aria-label="'+(sign<0?'Decrease ':'Increase ')+labels[i]+'" data-dial="'+i+'" data-step="'+sign+'" transform="translate('+(sign*58)+' 64)"><circle r="22" fill="transparent"/><circle class="focus" r="14" fill="url(#ivory)" stroke="#654725" stroke-width="2"/><path d="M-7 0h14'+(sign>0?'M0 -7v14':'')+'" stroke="#402c1a" stroke-width="3" pointer-events="none"/></g>';
+ $('dials').insertAdjacentHTML('beforeend',html+'</g>');
+}
+function start(i){
+ level=i;set=sets[i];phase=0;locked=false;f=50;a=0;drag=null;history=[];
+ $('lot').textContent='Lot '+fmt(i+1)+' / 05';
+ $('model').textContent=set.model;
+ set.colors.forEach((c,j)=>$('radio').style.setProperty('--case'+(j+1),c));
+ $('guide').textContent='Tap tiles to rotate them. Connect the bolt on the left to the output on the right'+(set.extra.length?' and light '+(set.extra.length===1?'the marked bulb':'all '+set.extra.length+' marked bulbs'):'')+'.';
+ const n=set.size;
+ solution=Array(n*n).fill(0);
+ targets=set.extra.map(p=>p[p.length-1]);
+ solution[set.path[0]]=8;solution[set.path.at(-1)]=2;
+ for(const path of [set.path,...set.extra])for(let j=1;j<path.length;j++){
+  const prev=path[j-1],next=path[j],d=next-prev;
+  const bit=d===1?2:d===-1?8:d===n?4:1;
+  solution[prev]|=bit;solution[next]|=turn(turn(bit));
+ }
+ original=solution.map((m,j)=>{
+  let v=m||[3,5,9,6,12][(j*7+i)%5];
+  const count=i===0?[1,0,3,0,1,1,2,3,1][j]:(j*7+Math.floor(j/n)*3+i+1)%4;
+  for(let k=0;k<count;k++)v=turn(v);
+  return v;
+ });
+ const first=set.path[0];
+ while(original[first]&8)original[first]=turn(original[first]);
+ tiles=original.slice();
+ $('board').style.setProperty('--size',n);
+ $('board').innerHTML=tiles.map((v,j)=>'<button data-tile="'+j+'"></button>').join('')+
+  '<span class="pin source" aria-label="Power">ϟ</span><span class="pin end" aria-label="Output">◎</span>';
+ for(const [j,id] of [[first,'.source'],[set.path.at(-1),'.end']]){
+  const t=(Math.floor(j/n)+.5)/n;
+  $('board').querySelector(id).style.top='calc('+t*100+'% + '+((.5-t)*17)+'px)';
+ }
+ showStage();paint();display();
+}
+function showStage(){
+ $('repair').hidden=phase!==0;$('tune').hidden=phase!==1;$('found').hidden=phase!==2;
+ $('radio').classList.toggle('on',phase>0);
+ document.querySelectorAll('.steps span').forEach((el,i)=>el.className=i===phase?'active':i<phase?'done':'');
+ $('count').textContent=completed+'/5';
+}
+function paint(){
+ const n=set.size,source=set.path[0],end=set.path.at(-1),powered=new Set();
+ if(tiles[source]&8)powered.add(source);
+ for(const j of powered){
+  for(const [bit,d,valid] of [[1,-n,j>=n],[2,1,j%n<n-1],[4,n,j<n*(n-1)],[8,-1,j%n!==0]]){
+   if(valid&&(tiles[j]&bit)&&(tiles[j+d]&turn(turn(bit))))powered.add(j+d);
+  }
+ }
+ const ready=powered.has(end)&&Boolean(tiles[end]&2);
+ const lit=targets.filter(j=>powered.has(j)).length;
+ $('board').querySelector('.end').classList.toggle('hot',ready);
+ $('undo').disabled=!history.length;
+ const bits=[1,2,4,8];
+ $('board').querySelectorAll('button').forEach((b,j)=>{
+  const live=powered.has(j),marked=targets.includes(j);
+  const paths=bits.map((bit,k)=>tiles[j]&bit?['M40 40V0','M40 40H80','M40 40V80','M40 40H0'][k]:'').join('');
+  const brass=live?'#ffe285':'#caa46d';
+  b.className=live?'live':'';
+  b.setAttribute('aria-label','Row '+(Math.floor(j/n)+1)+', column '+(j%n+1)+', '+bits.map((bit,k)=>tiles[j]&bit?['up','right','down','left'][k]:'').filter(Boolean).join(' ')+(marked?', bulb':'')+(live?', powered':'')+'. Rotate clockwise');
+  b.innerHTML='<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M7 10h7m52 60h7" stroke="#b3bf9b" opacity=".4" stroke-width="2"/><path d="'+paths+'" stroke="#132c28" stroke-width="16"/><path d="'+paths+'" stroke="'+brass+'" stroke-width="11"/><path d="'+paths+'" stroke="'+(live?'#fffbd1':'#f1d29a')+'" stroke-width="3"/><circle cx="40" cy="40" r="'+(marked?19:12)+'" fill="#172f2c" stroke="'+brass+'" stroke-width="4"/>'+(marked?'<circle cx="40" cy="40" r="12" fill="'+(live?'#fff8a5':'#c16439')+'"/><path d="M40 32v16m-8-8h16" stroke="#653928" stroke-width="3"/>':'<circle cx="40" cy="40" r="5" fill="'+brass+'"/>')+'</svg>';
+ });
+ $('status').textContent=ready&&lit<targets.length?'Output connected. Light the remaining bulbs.':targets.length?'Bulbs lit '+lit+' / '+targets.length+'  ·  '+(ready?'Output connected':'Output disconnected'):'Connect the glowing tracks to power the radio.';
+ if(ready&&lit===targets.length){
+  phase=1;showStage();display();tone(330,.22);tone(494,.27,.11);
+  if(innerWidth<=730)$('radio').scrollIntoView({block:'start',behavior:reduce?'instant':'smooth'});
+  else $('dial0').focus({preventScroll:true});
+ }
+}
+function rotate(j,hint=false){
+ if(phase)return;
+ history.push(tiles.slice());tiles[j]=hint?solution[j]:turn(tiles[j]);
+ tone(270+j*6,.06,0,.052,'triangle');paint();
+ if(!phase){
+  const button=$('board').querySelectorAll('button')[j];
+  if(hint)button.classList.add('hint');
+  if(!reduce&&button.animate)button.firstChild.animate([{transform:'rotate(-90deg)'},{transform:'rotate(0)'}],{duration:155,easing:'ease-out'});
+ }
+}
+$('board').onclick=e=>{const b=e.target.closest('button');if(b)rotate(Number(b.dataset.tile))};
+$('help').onclick=()=>{
+ const j=[...set.path,...set.extra.flat()].find(k=>tiles[k]!==solution[k]);
+ if(j!==undefined)rotate(j,true);
+};
+$('undo').onclick=()=>{if(history.length){tiles=history.pop();paint();tone(185)}};
+$('reset').onclick=()=>{history=[];tiles=original.slice();paint();tone(155)};
+function display(){
+ const df=Math.abs(set.f-f),da=Math.abs(set.a-a);
+ if(phase===1){
+  if(!locked&&df===0){locked=true;tone(660,.25)}
+  if(locked&&da<=1){a=set.a;finish()}
+ }
+ const values=[f,a],texts=[hz(f),a+'°'];
+ for(let i=0;i<2;i++){
+  const [min,max]=limits[i];
+  $('hand'+i).setAttribute('transform','rotate('+(-135+270*(values[i]-min)/(max-min))+')');
+  $('dial'+i).setAttribute('aria-valuenow',values[i]);
+  $('dial'+i).setAttribute('aria-valuetext',texts[i]);
+  $('dial'+i).setAttribute('aria-disabled',String(phase===2||(!i&&locked)));
+ }
+ $('needle').setAttribute('transform','translate('+(422+(f-50)*2.6)+' 0)');
+ $('readout').textContent=hz(f)+'  ·  '+a+'°';
+ const carrier=locked?100:Math.max(4,100-df*1.6);
+ const bearing=phase===2?100:Math.max(2,100-da*.62);
+ const bars=phase===0?0:phase===2?9:locked?5+Math.floor(bearing/25):Math.ceil(carrier/25);
+ [...$('bars').children].forEach((b,j)=>b.classList.toggle('lit',j<bars));
+ if(phase===1){
+  $('freq').textContent=hz(f)+(locked?' ✓':'');$('angle').textContent=a+'°';
+  $('carrier').style.width=carrier+'%';$('carrier').classList.toggle('locked',locked);
+  $('bearing').style.width=(locked?bearing:0)+'%';
+  const up=locked?a<set.a:f<set.f;
+  const guide=locked?'Turn the aerial '+(up?'clockwise ↗':'back ↙')+'.':'Tune '+(up?'higher ↗':'lower ↙')+'.';
+  $('direction').textContent=(locked?'Frequency locked. ':df<6?'Almost there. ':'Carrier faint. ')+guide;
+  $('status').textContent=(locked?'Carrier locked  ·  ':'Power on  ·  ')+guide;
+ }
+}
+function change(i,v){
+ if(phase===2||(!i&&locked))return;
+ const [min,max]=limits[i],value=clamp(Math.round(v),min,max);
+ if((i?a:f)===value)return;
+ if(i)a=value;else f=value;
+ if(phase===1&&!i&&Math.abs(f-set.f)<=level*.15+.01)f=set.f;
+ display();
+ if(phase!==2)tone(phase?190+(i?180-Math.abs(a-set.a):100-Math.abs(f-set.f))*2:170,.045,0,.026,'triangle');
+}
+function move(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ if(drag.scale){
+  const r=$('radio').getBoundingClientRect();
+  change(0,50+((e.clientX-r.left)*760/r.width-422)/2.6);
+ }else{
+  const d=e.clientX-drag.x+drag.y-e.clientY;
+  change(drag.i,drag.value+d*(drag.i?.9:.48));
+ }
+}
+for(const [el,i] of [[$('dial0'),0],[$('dial1'),1],[$('scale'),0]]){
+ el.onpointerdown=e=>{
+  if(e.button!==0||phase===2||(!i&&locked))return;
+  e.preventDefault();$('dial'+i).focus({preventScroll:true});
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,value:i?a:f,i,scale:el===$('scale')};
+  el.setPointerCapture(e.pointerId);move(e);
+ };
+ el.onpointermove=move;
+ el.onlostpointercapture=e=>{if(drag&&drag.id===e.pointerId)drag=null};
+ el.onkeydown=e=>{
+  const delta={ArrowDown:-1,ArrowLeft:-1,ArrowUp:1,ArrowRight:1,PageUp:10,PageDown:-10,Home:-200,End:200}[e.key];
+  if(delta){e.preventDefault();change(i,(i?a:f)+delta)}
+ };
+ el.onwheel=e=>{if(document.activeElement===el){e.preventDefault();change(i,(i?a:f)-Math.sign(e.deltaY))}};
+}
+document.querySelectorAll('.nudge').forEach(b=>{
+ b.onclick=()=>{const i=+b.dataset.dial;change(i,(i?a:f)+Number(b.dataset.step))};
+ b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();b.dispatchEvent(new MouseEvent('click'))}};
+});
+function postcard(i){
+ const s=sets[i];
+ const landmarks=[
+ '<path d="M65 122h44L99 45H76z" fill="#faf0c8"/><path d="M72 69h31l3 16H69zM77 45V28h21v17z" fill="#a8442c"/><path d="M70 29l17-14 18 14zM69 45h37v5H69z"/><path d="M80 32h14v10H80z" fill="#ffe49b"/><path d="m93 32 205-26v61L93 42z" fill="#fff0b0" opacity=".22"/>',
+ '<path d="M45 121V84h75v37M33 84l50-36 49 36z"/><path d="M72 120V92h21v28" fill="#ffc16b"/><circle cx="169" cy="81" r="23"/><circle cx="195" cy="70" r="29"/><path d="M182 129V68" stroke="#102d32" stroke-width="8"/>',
+ '<path d="M0 94h360v9H0zM30 98h10v45H30zm93 0h10v46h-10zm93 0h10v46h-10zm93 0h10v46h-10zM15 90V65h55v25zm62 0V65h55v25zm62 0V65h55v25zm62 0V56h29v14h31v-9h9v29z"/><path d="M21 75h164" stroke="#ffda8c" stroke-dasharray="9 7" stroke-width="7"/>',
+ '<path d="M19 123 82 40l20 39 28-17 63 61zm190 0 48-40 14 9 30-42 45 73z" fill="#cee7d7"/><path d="m82 40 4 55 44-33-21 58H74zm219 10 5 69h-47z" fill="#7fa9ac"/>',
+ '<path d="m58 123 34-99 34 99M73 80h38m-45 21h53m-40-40h25m-29 19 43 21-60 22m51-43-42 21 59 22M92 26V9" fill="none" stroke="#112f33" stroke-width="5"/><circle cx="92" cy="11" r="5" fill="#ffbd72"/><path d="M164 121V84h41v37m-52-37 33-24 30 24z"/>'
+ ];
+ let stars='',water='';
+ for(let j=0;j<20;j++){
+  stars+='<circle cx="'+((j*79+14)%354)+'" cy="'+(8+(37*j)%58)+'" r="'+(j%3===0?1.5:.75)+'"/>';
+  water+='<path d="M'+((j*71+9)%340)+' '+(134+j*7%38)+'h'+(9+j*13%43)+'"/>';
+ }
+ return '<div class="card"><svg viewBox="0 0 360 176" aria-hidden="true"><rect width="360" height="176" fill="'+s.sky+'"/><g fill="#ffebad">'+stars+'</g><circle cx="254" cy="62" r="37" fill="'+s.sun+'"/><path d="M0 111 53 89l49 17 61-28 79 29 50-16 68 18v67H0z" fill="#193739" opacity=".7"/><g fill="#102d32">'+landmarks[i]+'<path d="M0 119q66-18 134 0t130-1 96 0v58H0z"/></g><g stroke="'+s.sun+'" opacity=".65">'+water+'</g></svg><div class="row"><strong>'+s.name+'</strong><span class="cap">'+hz(s.f)+'</span></div></div><blockquote>“'+s.story+'”</blockquote><div class="small cap">'+s.call+' &nbsp;·&nbsp; '+s.model+' &nbsp;·&nbsp; '+s.a+'°</div>';
+}
+function finish(){
+ phase=2;completed=Math.max(completed,level+1);
+ try{localStorage.setItem(key,JSON.stringify({completed}))}catch{}
+ showStage();$('post').innerHTML=postcard(level);
+ $('status').textContent=level===4?'All five radios restored. Port Alder is on the air.':'Signal clear. Station added to your logbook.';
+ $('next').textContent=level===4?'Play again  ↻':'Next radio  →';
+ melody(level);
+ if(innerWidth<=730)$('found').scrollIntoView({block:'nearest',behavior:reduce?'instant':'smooth'});
+ else $('next').focus({preventScroll:true});
+}
+$('next').onclick=()=>{start((level+1)%sets.length);if(innerWidth<=730)$('repair').scrollIntoView({block:'nearest'});else $('board').querySelector('button').focus({preventScroll:true})};
+function journal(selected=-1){
+ $('journal').innerHTML='<p class="small">'+completed+' of 5 stations received. Select a saved broadcast to read it again.</p>'+sets.map((s,i)=>'<button class="entry" data-id="'+i+'" '+(i>=completed?'disabled':'')+'><b>'+fmt(i+1)+' &nbsp;'+(i<completed?s.name:'Unknown station')+'</b><span class="cap">'+(i<completed?hz(s.f):'— — —')+'</span></button>'+(selected===i?postcard(i):'')).join('');
+ $('journal').querySelectorAll('button:enabled').forEach(b=>b.onclick=()=>{
+  const i=+b.dataset.id;journal(i===selected?-1:i);
+  $('journal').querySelectorAll('button')[i].focus({preventScroll:true});
+  if(selected!==i)melody(i);
+ });
+}
+$('log').onclick=()=>{journal();$('book').showModal()};
+$('close').onclick=()=>$('book').close();
+start(completed===sets.length?0:completed);
+</script>
+</body>
+</html>

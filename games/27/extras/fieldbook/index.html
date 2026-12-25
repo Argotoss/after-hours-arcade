@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d282a">
+<title>Clockwork Fieldbook · Tiny Foundry</title>
+<style>
+:root{
+  color-scheme:dark;
+  --gold:#f2c77f;
+  --milk:#fff3d4;
+  --aqua:#a6e2cf;
+  --ink:#153736;
+  --rust:#8a401f;
+  --serif:Georgia,"Iowan Old Style","Palatino Linotype",serif;
+  --type:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{min-height:100%;background:#091e20}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--milk);
+  font:16px/1.45 var(--sans);
+  background:
+    repeating-linear-gradient(117deg,#a4efcf03 0 1px,transparent 1px 5px),
+    radial-gradient(ellipse at 48% -15%,#225354 0%,transparent 68%),
+    linear-gradient(150deg,#102e30,#081b1d 90%);
+}
+button,input,a{font:inherit;color:inherit;touch-action:manipulation}
+button,a{-webkit-tap-highlight-color:transparent}
+button{border:0;background:transparent;padding:0;cursor:pointer}
+a{text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fbda86;outline-offset:3px}
+svg{display:block;max-width:100%;overflow:visible}
+p,h1,h2,h3,figure{margin:0}
+.sheet{max-width:1300px;width:94%;margin:auto;padding:0 0 24px}
+.mast,.identity,.home,.tools,.pager,.recipe,.pair,.source,.rail-title,.nav-pair,.drive,.mode,.caption,.seam,.term-title{display:flex;align-items:center}
+.mast{justify-content:space-between;padding:clamp(16px,3.2vh,36px) 2px clamp(16px,2.7vh,28px);gap:10px}
+.identity{gap:15px}
+.logo{width:53px;color:var(--gold)}
+h1{font:normal clamp(27px,3.1vw,43px)/1.07 var(--serif);letter-spacing:-.04em}
+.home{gap:9px;color:#c2dfd4;font-weight:550;font-size:14px;min-height:40px}
+.home:hover{color:var(--gold)}
+.ui{width:20px;height:20px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.eyebrow{font:600 11px/1.4 var(--type);text-transform:uppercase;letter-spacing:.13em}
+.catalog{display:grid;grid-template-columns:minmax(0,1.66fr) minmax(350px,1fr);gap:clamp(13px,1.7vw,23px)}
+.plate{
+  position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;
+  overflow:hidden;border-radius:20px;padding:17px 19px 15px;
+  background:
+    linear-gradient(90deg,transparent 98%,#9fdbc30a 98%) center/28px 28px,
+    linear-gradient(0deg,transparent 98%,#9fdbc30a 98%) center/28px 28px,
+    radial-gradient(ellipse at 46% 45%,#285d59 0,#154446 48%,#0b2d32 85%);
+  box-shadow:inset 0 0 0 1px #e6b467,inset 0 0 0 4px #55452e,inset 0 0 0 5px #ad8653,inset 0 0 0 9px #0f2929,inset 0 0 45px #061d20,0 10px 24px #020e1166;
+}
+.plate::before{content:"";position:absolute;inset:10px;border:1px solid #e8c58550;border-radius:11px;pointer-events:none;z-index:-1}
+.tools{justify-content:space-between;gap:8px;position:relative;z-index:1;margin:2px 6px 0}
+.caption{gap:9px;color:#b1d8cc}
+.caption:before{content:"";width:6px;height:6px;transform:rotate(45deg);background:var(--gold)}
+.mode{background:#071d20aa;border-radius:9px;border:1px solid #78a7a453;padding:3px;box-shadow:inset 0 2px 3px #04151799;gap:2px}
+.mode button{padding:7px 14px;font-size:13px;font-weight:600;line-height:1.25;color:#b9d6cd;border-radius:6px}
+.mode button:hover{color:white;background:#2c5553}
+.mode button[aria-pressed=true],.play{
+  background:linear-gradient(#ffe4aa,#eab769 85%,#d19b54);color:#322917;
+  box-shadow:inset 0 1px #fff3bd,0 2px 5px #031b1ebb;
+}
+.view{position:relative;width:100%;aspect-ratio:640/420;max-width:820px;margin:auto;user-select:none;-webkit-user-select:none}
+.view>svg,.pins{position:absolute;inset:0;width:100%;height:100%}
+.view>svg{pointer-events:none}
+.pins{pointer-events:none}
+.pin{
+  position:absolute;display:grid;place-items:center;pointer-events:auto;
+  transform:translate(-50%,-50%);width:30px;height:30px;
+  border-radius:50%;border:1.5px solid #edcd91;background:#143a3d;
+  color:var(--milk);box-shadow:0 0 0 4px #173a3bc9,0 4px 9px #091a1c80;
+  font:700 14px/1 var(--type);
+}
+.pin:before{content:"";position:absolute;inset:-7px}
+.pin[aria-pressed=true],.pin:hover{background:#ffdf96;border-color:#ffecc1;color:#183636;box-shadow:0 0 0 4px #15383b,0 0 0 5px #edca88a6,0 0 22px 4px #ffcf7838}
+.leader{stroke:#dbe4c4;stroke-width:1.1;fill:none;opacity:.68}
+.leader.active{stroke:#ffdd91;stroke-width:1.8;opacity:1}
+.leader circle{fill:#12383b}
+.leader.active circle{fill:#ffe9b7}
+.cover,.works{transition:opacity .28s}
+.open .cover,.view:not(.open) .works,.thumb .works,.source .works{opacity:0;pointer-events:none}
+.drive{margin:0 6px 6px;gap:15px;border-top:1px solid #92c6b53b;padding-top:14px}
+.play,.step,.nav-pair button{display:grid;place-items:center;flex:none;border-radius:50%;width:40px;height:40px}
+.play:hover{filter:brightness(1.09)}
+.step{border:1px solid #eccb895e;color:var(--gold);width:35px;height:35px}
+.step:hover{background:#f6cb7015}
+.play .ui{width:18px;height:18px}
+.turn{display:grid;grid-template-columns:auto 1fr auto;align-items:center;min-width:0;gap:14px;flex:1}
+.turn label{color:#c6ddd1;font-size:13px}
+output{font:600 14px/1 var(--type);color:var(--gold);min-width:4ch}
+input[type=range]{appearance:none;-webkit-appearance:none;margin:0;cursor:ew-resize;min-width:0;width:100%;height:36px;border-radius:4px;touch-action:pan-y;
+  background:linear-gradient(90deg,var(--gold) var(--progress,0%),#618a81 var(--progress,0%)) 0 45%/100% 2px no-repeat,
+             repeating-linear-gradient(90deg,#c7e6cc5c 0 1px,transparent 1px 5%) 0 77%/100% 5px no-repeat}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:21px;border-radius:4px;border:1px solid #805028;background:linear-gradient(90deg,#c28d4c,#ffedae 45%,#b68444);box-shadow:0 2px 3px #082024}
+input[type=range]::-moz-range-thumb{width:15px;height:21px;border-radius:4px;border:1px solid #805028;background:linear-gradient(90deg,#c28d4c,#ffedae 45%,#b68444);box-shadow:0 2px 3px #082024}
+.paper{
+  display:flex;flex-direction:column;position:relative;isolation:isolate;color:var(--ink);
+  padding:clamp(23px,2.4vw,36px) clamp(23px,2.5vw,36px);
+  border-radius:5px 15px 12px 5px;
+  background:
+    repeating-linear-gradient(9deg,#60351203 0 1px,transparent 1px 4px),
+    radial-gradient(ellipse at 70% 22%,#fff5d9,#f2e3bf 85%,#e0c596);
+  box-shadow:inset 4px 0 6px #9f60381f,inset 0 0 0 1px #fbefd1,0 3px 0 -1px #ac895c,0 6px 0 -2px #e4c28b,0 10px 20px #0005;
+}
+.paper::before{content:"";position:absolute;inset:10px;border:1px solid #99744154;border-radius:1px 9px 6px 1px;z-index:-1}
+.paper :focus-visible{outline-color:#a64521}
+.pager,.rail-title{justify-content:space-between}
+.pager .eyebrow,.recipe .eyebrow{color:var(--rust)}
+.nav-pair{gap:7px}
+.nav-pair button{width:35px;height:35px;border:1px solid #ac925d99}
+.nav-pair button:hover{background:#dfc59677;border-color:#936633}
+h2{font:normal clamp(33px,3.15vw,45px)/1.06 var(--serif);letter-spacing:-.045em;margin:10px 0}
+.story{font:italic clamp(16px,1.45vw,19px)/1.46 var(--serif);color:#525442}
+.seam{gap:10px;margin:20px 0 9px;color:#7e6740}
+.seam:after,.rail-title:after,.rail-title:before{content:"";height:1px;flex:1;background:#96723d59}
+.terms{flex:1}
+.term-title{gap:12px;width:100%;min-height:43px;text-align:left;font-size:16px;font-weight:650;line-height:1.2}
+.term+.term{border-top:1px solid #af94634d}
+.term-title:after{content:"+";font:normal 20px/1 var(--serif);color:var(--rust);margin-left:auto}
+.term-title[aria-expanded=true]:after{content:"−"}
+.terms button:hover{color:#994725}
+.number{width:25px;height:25px;flex:none;display:grid;place-items:center;border:1px solid #8a7146aa;color:#6b5431;border-radius:50%;font:600 12px var(--type)}
+[aria-expanded=true] .number{color:#fff3d6;background:#175651;border-color:#175651}
+.term p{margin:0 4px 14px 37px;font:normal clamp(15px,1.26vw,17px)/1.5 var(--serif);color:#334a40}
+.bookmark{display:inline-flex;align-items:center;gap:4px;vertical-align:baseline;white-space:nowrap;color:var(--rust);font:600 13px/1.5 var(--sans);text-decoration:underline;text-underline-offset:3px}
+.bookmark svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5}
+.bookmark:hover{text-decoration-thickness:2px}
+.recipe{border-top:1px solid #9a764969;margin-top:12px;padding-top:16px;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.pair{gap:9px;font:600 13px/1.2 var(--sans)}
+.pair b{color:#8e633b;font-weight:400;font-size:19px}
+.source{gap:5px}
+a.source span{text-decoration:underline;text-underline-offset:3px;text-decoration-style:dotted}
+a.source:hover{color:#a8491e}
+.source svg{width:32px;height:32px;flex:none}
+.rail-title{gap:18px;color:#afd5c8;margin:26px 0 15px}
+.rail-title:after,.rail-title:before{background:#cfb5794a}
+.strip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:10px}
+.thumb{
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative;
+  border-radius:10px;padding:5px 4px 10px;color:#c7e2d9;
+  background:linear-gradient(#2347478c,#112d30);border:1px solid #759b8e4a;
+  box-shadow:inset 0 1px #f4e3b00d,0 3px 5px #04131459;
+  text-align:center;font-size:13px;font-weight:500;line-height:1.2;
+}
+.thumb svg{display:block;width:100%;max-width:120px;aspect-ratio:640/420;margin:auto}
+.thumb svg,.source svg{pointer-events:none}
+.thumb:hover{background:#254c4c;border-color:#81a79a}
+.thumb[aria-current=page]{color:#ffdc95;border-color:#dfb46f;background:radial-gradient(ellipse at center,#426662,#153838);box-shadow:inset 0 0 0 3px #193535,inset 0 0 0 4px #caab6f55,0 3px 7px #061515}
+.thumb[aria-current=page]:before{content:"";position:absolute;top:-4px;width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+.hint{font:normal 13px/1.5 var(--sans);text-align:center;color:#a6c5bc;margin:19px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:950px) and (max-height:820px){
+  .sheet{max-width:1160px}
+  .mast{padding-block:14px}
+  h1{font-size:33px}
+  .logo{width:45px}
+  .paper{padding:20px 28px}
+  .seam{margin:13px 0 5px}
+  .term-title{min-height:40px}
+  .story{font-size:17px}
+  .turn{gap:10px}
+  .rail-title{margin:20px 0 12px}
+  .thumb svg{max-width:100px}
+  .view{max-width:595px}
+  .hint{margin-top:13px}
+}
+@media(max-width:1050px){
+  .strip{gap:6px}
+  .thumb{font-size:12px}
+  .turn label{position:absolute;clip-path:inset(50%)}
+  .turn{grid-template-columns:1fr auto}
+  .caption{font-size:10px}
+  .recipe{display:grid}
+  .drive{gap:10px}
+}
+@media(max-width:850px){
+  .sheet{max-width:690px}
+  .catalog{display:contents}
+  main{display:flex;flex-direction:column}
+  .mast{padding:16px 3px}
+  .index{order:-1}
+  .strip{display:flex;gap:9px;overflow-x:auto;padding:6px 5px 12px;scrollbar-width:thin;scrollbar-color:#717e64 transparent;scroll-snap-type:x proximity}
+  .thumb{min-width:105px;scroll-snap-align:center;padding:1px 3px 8px}
+  .thumb svg{max-width:88px}
+  .rail-title{position:absolute;clip-path:inset(50%)}
+  .plate{margin:4px 0 14px}
+  .paper{padding:22px 28px}
+  .story{font-size:18px}
+  .term p{font-size:17px}
+  .recipe{display:flex}
+  .identity{gap:10px}
+  .logo{width:43px}
+  .turn label{position:static;clip-path:none}
+  .turn{grid-template-columns:auto 1fr auto}
+  .keys{display:none}
+}
+@media(max-width:520px){
+  .sheet{width:calc(100% - 24px)}
+  .mast{padding:13px 0 9px}
+  h1{font-size:clamp(22px,6.1vw,31px)}
+  .identity{gap:7px}
+  .logo{width:33px}
+  .home{font-size:12px;gap:4px}
+  .home .ui{width:16px}
+  .thumb{min-width:91px;font-size:11.5px}
+  .thumb svg{max-width:75px}
+  .plate{padding:13px 8px 11px}
+  .mode button{font-size:12px;padding:8px 11px}
+  .tools{margin:2px 8px 0 12px}
+  .caption{letter-spacing:.08em}
+  .pin{width:24px;height:24px;font-size:12px}
+  .view{margin:8px 0}
+  .drive{margin:0 11px 6px;padding-top:10px;gap:10px}
+  .turn label{position:absolute;clip-path:inset(50%)}
+  .turn{grid-template-columns:1fr auto;gap:10px}
+  .paper{padding:22px}
+  .term p{margin-left:37px;font-size:16px}
+  .recipe{gap:6px}
+  .pair{font-size:12.5px;gap:7px}
+  .hint{margin:15px 8px 0}
+  .term-title{min-height:47px}
+  .bookmark{padding:3px 0}
+  .nav-pair button{width:39px;height:39px}
+  .seam{margin-top:16px}
+}
+@media(max-width:375px){
+  .logo{display:none}
+  .caption:before{display:none}
+  .mode button{padding-inline:9px}
+  .paper{padding-inline:19px}
+  .pair{gap:5px;font-size:12px}
+  .source svg{width:27px;height:27px}
+}
+@media(prefers-reduced-motion:reduce){.cover,.works{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden" xmlns="http://www.w3.org/2000/svg"><defs id="paints"></defs></svg>
+<div class="sheet">
+<div class="sr" id="announcement" role="status"></div>
+<header class="mast">
+  <div class="identity">
+    <svg class="logo" viewBox="0 0 60 49" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M30 43C24 36 11 35 3 35V9L8 10M57 9V35C47 35 36 37 30 43M52 10L57 9M30 38C24 31 16 31 8 30V5Q16 5 21 9M39 9Q44 5 52 5V30Q37 30 30 38V26"/>
+      <path d="M30 2Q32 13 40 14Q32 16 30 24Q28 16 20 14Q28 12 30 2Z" fill="#edb865"/>
+      <path d="M14 19L21 21M14 24L24 27M46 19L39 21M46 24L36 27"/>
+    </svg>
+    <h1>Clockwork Fieldbook</h1>
+  </div>
+  <a class="home" href="../../index.html"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 5L3 12L10 19"/></svg>Tiny Foundry</a>
+</header>
+<main>
+<div class="catalog">
+  <figure class="plate" aria-label="Interactive mechanical illustration">
+    <div class="tools">
+      <div class="caption eyebrow" id="figure"></div>
+      <div class="mode" role="group" aria-label="Illustration layers">
+        <button id="outside" aria-pressed="false">Case</button>
+        <button id="inside" aria-pressed="true">Cutaway</button>
+      </div>
+    </div>
+    <div class="view open" id="view">
+      <svg viewBox="0 0 640 420" role="img" aria-labelledby="description" stroke-linecap="round" stroke-linejoin="round">
+        <title id="description"></title>
+        <g id="drawing-board"></g>
+        <g id="toy"></g>
+        <g id="leaders"></g>
+      </svg>
+      <div class="pins" id="pins" role="group" aria-label="Inspect a numbered part"></div>
+    </div>
+    <div class="drive">
+      <button class="play" id="play" aria-label="Pause mechanism"></button>
+      <div class="turn">
+        <label for="crank">Turn by hand</label>
+        <input id="crank" type="range" min="0" max="360" step="1" value="0" aria-label="Turn the mechanism by hand in degrees">
+        <output for="crank" id="reading" aria-live="off">000°</output>
+      </div>
+      <button class="step" id="step" aria-label="Advance 15 degrees" title="Advance 15°"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L15 12L5 19ZM19 5V19"/></svg></button>
+    </div>
+  </figure>
+  <article class="paper" aria-labelledby="name">
+    <div class="pager">
+      <span class="eyebrow" id="folio"></span>
+      <div class="nav-pair">
+        <button id="prev" aria-label="Previous toy" title="Previous toy (←)"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 5L3 12L10 19"/></svg></button>
+        <button id="next" aria-label="Next toy" title="Next toy (→)"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M14 5L21 12L14 19"/></svg></button>
+      </div>
+    </div>
+    <h2 id="name" aria-live="polite"></h2>
+    <p class="story" id="story"></p>
+    <h3 class="seam eyebrow">Inside the mechanism</h3>
+    <div class="terms" id="terms"></div>
+    <div class="recipe"><h3 class="eyebrow">Combine</h3><div class="pair" id="pair"></div></div>
+  </article>
+</div>
+<nav class="index" aria-label="Illustrated toy index">
+  <div class="rail-title eyebrow" aria-hidden="true">Index of plates</div>
+  <div class="strip" id="strip"></div>
+</nav>
+<p class="hint">Choose a number to inspect a part. Drag the brass slider to turn the mechanism.<span class="keys"> Use ← and → to browse plates.</span></p>
+</main>
+<noscript>Enable JavaScript to turn the mechanisms in this offline fieldbook.</noscript>
+</div>
+<script>
+(() => {
+'use strict';
+const byId = id => document.getElementById(id);
+const many = (n, fn) => Array.from({length:n}, (_,i) => fn(i)).join('');
+const pad = n => String(n).padStart(2,'0');
+const rad = Math.PI / 180;
+const gold = '#ffdf91', bright = '#fff3c2', ink = '#092b30', black = '#071e24';
+const verdigris = '#91e5c4', bronze = '#874d26', umber = '#603820';
+const paints = {
+  brass: ['#ffedab','#f4bd63','#cb823a','#a45a29','#ffd37b'],
+  edge: ['#92542a','#de9240','#fce39b','#f4af53','#965025'],
+  sun: ['#fff8d2','#ffde77','#f8a544','#c96e34'],
+  pearl: ['#fff6d8','#ffe6ab','#ddad64','#a76435'],
+  aqua: ['#a4edd0','#54bbac','#188c8c','#0c5961','#11434a'],
+  deep: ['#28797a','#165659','#114249','#0a3039','#174e53'],
+  night: ['#5d8697','#2d5869','#1a394f','#112838','#255465'],
+  coral: ['#ffbe80','#f38451','#ce5436','#9f3628','#d97345'],
+  copper: ['#ffcf94','#e09159','#bd5935','#91402b','#d18252'],
+  blue: ['#b2ede4','#68b8d0','#3688a5','#285274','#193955'],
+  violet: ['#9d97c5','#6a6698','#473e70','#222e4e'],
+  iron: ['#f3edc6','#b0c2ae','#668783','#335455','#93afa4'],
+  ruby: ['#fff1c6','#f98a64','#c64136','#761d28'],
+  jade: ['#d7fdbd','#73d6a5','#289d85','#045959'],
+  glass: ['#e1fff6','#8fe9db','#3caeaf','#126271','#133f50'],
+  well: ['#2e5552','#173c41','#0a2b36','#051c22'],
+  shade: ['#01151999','#041e2180','#041e2100']
+};
+byId('paints').innerHTML = Object.entries(paints).map(([name,colors]) => {
+  const globe = ['sun','glass','well','shade','ruby','jade'].includes(name);
+  const type = globe ? 'radialGradient':'linearGradient';
+  const axis = globe ? (name === 'shade' ? 'cx=".5" cy=".5" r=".5"':'cx=".34" cy=".22" r=".82"')
+    : name === 'edge' ? 'x2="1" y2=".11"':'x2=".16" y2="1"';
+  return '<'+type+' id="p-'+name+'" '+axis+'>'+colors.map((c,i) =>
+    '<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</'+type+'>';
+}).join('');
+
+// All plates use the same local coordinates. Hardware can be mounted inside a
+// moving subassembly without losing the pivot of the subassembly itself.
+const paint = color => !color ? 'none' : color[0] === '#' ? color : 'url(#p-'+color+')';
+function style(fill,stroke,width) {
+  return ' fill="'+paint(fill)+'"'+(stroke?' stroke="'+paint(stroke)+'" stroke-width="'+width+'"':'');
+}
+const P = (d,fill,stroke=ink,w=2.6) => '<path d="'+d+'"'+style(fill,stroke,w)+'/>';
+const L = (d,stroke=gold,w=1.5) => P(d,null,stroke,w);
+const C = (x,y,r,f,s=ink,w=2) => '<circle cx="'+x+'" cy="'+y+'" r="'+r+'"'+style(f,s,w)+'/>';
+const E = (x,y,rx,ry,f,s=ink,w=2) => '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'"'+style(f,s,w)+'/>';
+const B = (x,y,w,h,r,f,s=ink,sw=2) => '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'"'+style(f,s,sw)+'/>';
+const G = (s,attr='') => '<g '+attr+'>'+s+'</g>';
+const at = (x,y,s,k=1) => G(s,'transform="translate('+x+' '+y+') scale('+k+')"');
+const tilt = (a,s,x=0,y=0) => G(s,'transform="rotate('+a+' '+x+' '+y+')"');
+const mirror = (s,x=320) => s+G(s,'transform="translate('+(x*2)+' 0) scale(-1 1)"');
+const veil = (opacity,s) => G(s,'opacity="'+opacity+'"');
+const around = (n,fn,offset=0) => many(n,i=>tilt(offset+i*360/n,fn(i)));
+const lid = s => G(s,'class="cover"');
+const inside = s => G(s,'class="works"');
+const joint = (parameters,s) => G(s,'data-drive="'+parameters.join(' ')+'"');
+const tracked = (number,motion) => G(motion,'data-pointer="'+number+'"');
+const spin = (x,y,rate,s,start=0) => joint(['spin',x,y,rate,start],s);
+const rock = (x,y,amplitude,rate,s,phase=0) => joint(['rock',x,y,amplitude,rate,phase],s);
+const slide = (x,y,rate,s,phase=0) => joint(['slide',x,y,rate,phase],s);
+const shine = (s,rate=1,phase=0) => joint(['shine',rate,phase],s);
+const shadow = (x=320,y=378,w=188) => E(x,y,w,19,'shade',null);
+function screw(x,y,r=5,a=-35){
+  return C(x,y+1,r+1,black,null)+C(x,y,r,'brass',umber,1.1)+
+    tilt(a,L('M'+(x-r*.6)+' '+y+'h'+(r*1.2),umber,r*.35),x,y);
+}
+function stone(x,y,r=9,c='glass'){
+  return C(x,y,r+3,'brass',umber,1.5)+C(x,y,r,c,ink,1.6)+C(x-r*.32,y-r*.38,r*.2,'#fffae5',null);
+}
+function star(x,y,r=8,c=bright) {
+  return at(x,y,P('M0 -12Q1 -2 9 0Q1 2 0 12Q-1 2-9 0Q-1-2 0-12Z',c,null),r/10);
+}
+function moon(x,y,r,fill='pearl'){
+  return at(x,y,P('M8-29A30 30 0 1 0 30 10A27 27 0 0 1 8-29Z',fill,umber,1.6)+
+    L('M2-24A26 26 0 0 0 -21 14',bright,1.7)+C(-15,8,2,bronze,null)+C(-4,20,1.8,bronze,null),r/30);
+}
+function eye(x,y,r=13){
+  return at(x,y,C(0,0,18,'brass',ink,2.4)+C(0,0,13,'glass',umber,1.8)+C(2,1,9,black,null)+
+    C(5,-4,3.8,'#fff8dc',null)+C(-4,5,1.8,verdigris,null),r/14);
+}
+function rim(x,y,r){
+  return C(x,y+3,r+3,black,null)+C(x,y,r+2,'brass',umber,2)+C(x,y,r-3,'well',ink,2)+
+    C(x,y,r-7,null,'#355858',1.4)+at(x,y,around(6,()=>screw(0,-r+.8,2.55)));
+}
+function teeth(n,r){
+  const pt=(i,t,k)=>{
+    const a=2*Math.PI*(i+t)/n;
+    return (Math.cos(a)*r*k).toFixed(2)+' '+(Math.sin(a)*r*k).toFixed(2);
+  };
+  return 'M'+many(n,i=>[pt(i,-.49,.855),pt(i,-.29,.855),pt(i,-.19,1),pt(i,.19,1),pt(i,.29,.855)].join(' ')+' ')+'Z';
+}
+function gear(x,y,r,n=16,rate=1,metal='brass',nSpokes=6) {
+  const contour=teeth(n,50);
+  const wheel = at(0,2,P(contour,'#724126',black,2.3))+
+    P(contour,metal,umber,1.2)+C(0,0,39,null,bright,1.1)+C(0,0,32,'well',bronze,2)+
+    around(nSpokes,()=>P('M-6 0L-3.5-29L-8-34H8L3.5-29L6 0Z',metal,umber,1.25)+
+      L('M-1.6-12L-1-30','#ffeca2',1.05)+C(0,-36,1.5,bronze,null))+
+    C(0,0,14,'edge',umber,1.5)+C(0,0,10,'brass',umber,1.8)+screw(0,0,6,36);
+  return at(x,y,spin(0,0,rate,wheel),r/50);
+}
+function spring(x,y,r,rate=1){
+  const coil='M'+many(180,i=>{
+    const a=i/180*Math.PI*9.5,t=5+i*.18;
+    return (Math.cos(a)*t).toFixed(2)+' '+(Math.sin(a)*t).toFixed(2)+' ';
+  });
+  return at(x,y,rim(0,0,46)+spin(0,0,rate,L(coil,black,6)+L(coil,'copper',4.5)+
+    L(coil,'#ffbb7a',1)+P('M-2-2L2-2L6-40H-6Z','brass',umber,1)+screw(0,-36,3))+
+    screw(0,0,8),r/48);
+}
+function wheel(x,y,r,rate=1){
+  return at(x,y,C(0,2,50,'iron',black,2.5)+C(0,0,46,'deep',ink,2)+
+    spin(0,0,rate,C(0,0,41,'well','brass',5)+around(8,()=>P('M-5-8L-2-34L-7-40H7L2-34L5-8Z','coral',umber,1)+L('M-1-15V-35','#ffb77c',1))+
+    C(0,0,16,'edge',ink,2)+screw(0,0,9,35)+screw(0,-33,4)),r/50);
+}
+function key(x,y,angle=0,k=1){
+  const shaft = B(-6,0,12,43,3,'edge')+B(-11,29,22,10,3,'brass')+
+    B(-9,12,18,6,2,'brass')+E(-14,0,16,13,'brass',umber,2)+E(14,0,16,13,'brass',umber,2)+
+    E(-14,0,9,6,'deep',bronze,1.6)+E(14,0,9,6,'deep',bronze,1.6)+screw(0,0,5);
+  return at(x,y,tilt(angle,shaft),k);
+}
+function dial(x,y,r,n=60,light=false){
+  return at(x,y,around(n,i=>L('M0 -100v'+(i%5===0?13:5),light?bronze:gold,i%5===0?2.4:1.2)),r/100);
+}
+function hub(x,y,r){
+  return C(x,y,r,'brass',umber,2)+C(x,y,r-4,'deep',ink,1.6)+screw(x,y,r*.45);
+}
+function plank(x1,y1,x2,y2,w=9){
+  const d='M'+x1+' '+y1+'L'+x2+' '+y2;
+  return L(d,ink,w+4)+L(d,'brass',w)+L(d,bright,1.4)+screw(x1,y1,w*.62)+screw(x2,y2,w*.62);
+}
+function plinth(x,y,k=1){
+  return at(x,y,B(-75,-26,150,15,7,'brass',umber,2)+B(-96,-12,192,15,6,'deep')+
+    B(-111,1,222,10,5,'brass',umber,2)+B(-85,10,28,8,3,'edge')+B(57,10,28,8,3,'edge')+
+    L('M-85-7H85',verdigris,1)+many(7,i=>C((i-3)*22,-4,2,gold,null)),k);
+}
+function rosette(x,y,n=8,r=23){
+  return at(x,y,around(n,()=>P('M0 0Q-8-12 0-25Q8-12 0 0Z','brass',umber,1.2))+
+    stone(0,0,5,'ruby'),r/25);
+}
+function sun(x,y,r){
+  return at(x,y,around(12,i=>P(i%2?'M-4-22L0-33L4-22Z':'M-5-21L0-40L5-21Z','brass',bronze,1.3))+
+    C(0,0,24,'sun',bronze,1.4)+C(0,0,19,null,'#fff2a5',1.5)+star(-6,-8,6),r/40);
+}
+function feather(x,y,angle,k=1,color='aqua'){
+  return at(x,y,tilt(angle,P('M0 0Q-24 30 4 88Q27 30 0 0Z',color,ink,2.2)+
+    L('M0 9Q-3 40 4 76M-8 39L2 50L10 34',gold,1.6)+
+    P('M-6 57Q2 68 10 54L4 79Z','brass',bronze,1)),k);
+}
+function board(){
+  const target=L('M-9 0H9M0-9V9','#a8d7bf',1)+C(0,0,4,null,'#a8d7bf',.7);
+  const dialMarks = around(72,i=>L('M0 -190v'+(i%6?3:12),'#d0deb9',i%6?1:1.5));
+  return veil(.22,at(320,210,C(0,0,185,null,'#b1d5bc',.9)+C(0,0,164,null,'#b1d5bc',.8)+
+    G(C(0,0,130,null,'#b1d5bc',1),'stroke-dasharray="2 6"')+dialMarks+
+    G(L('M-281 0H281M0-195V195','#b1d5bc',1),'stroke-dasharray="3 7"'))+
+    mirror(at(33,31,target)+at(33,390,target)+many(33,i=>L('M16 '+(72+i*8)+'h'+(i%4?4:9),'#b2d8ca',1))))+
+    veil(.51,star(320,22,5,gold)+star(320,398,5,gold));
+}
+
+// Plate I. The throat bellows follow the crank while the upper bill stays fixed.
+function bird(){
+  const tail = rock(232,250,6,2,
+    P('M244 240Q184 215 78 165Q72 193 111 221Q83 216 72 224Q95 252 130 261L108 272Q168 294 248 264Z','deep')+
+    P('M226 243Q157 213 89 179Q117 231 226 250Z','aqua',ink,2)+
+    P('M223 254Q156 257 87 231Q135 276 223 260Z','blue',ink,2)+
+    L('M90 180Q126 216 223 246M97 234Q141 257 218 257M120 273Q155 279 209 268',gold,2.1));
+  const body =
+    P('M187 235Q235 157 339 161C342 64 405 44 456 85Q491 112 469 171Q451 196 451 227C449 301 377 332 305 323Q224 315 187 235Z','aqua',ink,4)+
+    P('M333 175Q392 205 460 169Q445 215 445 243Q429 317 332 317Q373 283 333 175Z','pearl',bronze,1.8)+
+    P('M336 171Q396 200 463 163L457 183Q405 213 336 189Z','brass',bronze,2)+
+    L('M345 143C363 51 441 61 468 112M200 232Q248 167 327 169','#b3f1cd',2.4)+
+    L('M412 199Q431 226 419 254M425 194Q440 221 431 250',bronze,1.6)+
+    many(3,i=>L('M389 '+(258+12*i)+'q8 11 17 2',bronze,2));
+  const head = P('M358 94Q329 73 317 47Q356 45 381 76Q369 52 372 38Q405 55 405 73Z','coral')+
+    P('M465 123L536 145L468 150Z','brass',umber,2.3)+
+    rock(465,151,5,3,P('M461 148L526 154Q502 171 457 167Z','copper',umber,2));
+  const belly=E(289,242,87,68,'brass',bronze,2)+E(289,242,81,62,'well')+
+    gear(301,248,45,18,1)+gear(360,226,23,9,-2,'copper',4)+spring(244,239,29,-1)+
+    plank(244,239,301,248,7)+
+    tracked(2,joint(['bellows',200,3],B(381,202,25,11,3,'copper')+B(381,213,25,11,3,'copper')+
+      B(381,224,25,11,3,'copper')+B(377,234,33,7,2,'brass')))+
+    L('M360 226L382 224M394 199V188Q400 170 454 154',bronze,6)+
+    L('M360 226L382 224M394 199V188Q400 170 454 154',gold,2.4)+
+    hub(301,248,11)+screw(219,268)+screw(341,287);
+  const wing=lid(P('M371 224Q333 111 204 205L151 231Q175 247 195 244L174 260Q191 275 222 268L209 285Q280 313 345 272Q368 256 371 224Z','deep',ink,3.5)+
+    P('M348 246Q297 282 199 257Q240 255 278 229Q314 194 348 246Z','blue',ink,1.8)+
+    P('M360 230Q292 265 170 228Q221 228 269 193Q327 166 360 230Z','aqua',ink,2)+
+    L('M349 227Q289 214 197 231M349 247Q297 268 222 261M347 254Q294 299 225 282',gold,2.4)+
+    many(3,i=>at(269+21*i,210-i*3,L('M-8 0Q0 15 8 0',gold,2)))+
+    rosette(337,223,9,26)+P('M368 201L410 194L419 248L380 261Z','pearl',null)+
+    L('M381 213q5 9 13 0M389 229q5 9 13 0',bronze,1.6));
+  const warble=at(509,99,shine(slide(3,-9,3,L('M0 0V-21L12-25V-5',gold,2.5)+E(-4,1,5,3,gold,null)+E(8,-4,5,3,gold,null)),3))+
+    shine(star(550,110,8)+star(536,61,6),3,2);
+  return shadow(329,368,201)+
+    B(135,345,356,14,7,'brass',umber)+B(155,358,316,5,2,'deep')+stone(135,352,9,'jade')+stone(491,352,9,'jade')+
+    plank(311,305,282,345,8)+plank(351,307,362,345,8)+
+    many(2,i=>at(280+i*80,345,L('M-9 0Q-10-10 1-5Q11-11 13 4M2-5L1 7',umber,4)))+
+    key(247,131,-21,.97)+tracked(3,tail)+head+body+eye(431,120,16)+
+    L('M407 105Q426 88 448 104',gold,2.4)+stone(409,185,7,'ruby')+inside(belly)+wing+warble;
+}
+
+// Plate II. A balance swings across a narrow arc under the dial.
+function watch(){
+  const cx=320,cy=231;
+  const bow = C(320,48,35,null,umber,13)+C(320,48,35,null,'brass',9)+
+    B(304,51,32,31,5,'edge',umber)+B(293,50,54,24,7,'brass',umber,2.4)+
+    many(12,i=>L('M'+(298+4*i)+' 54v15',bronze,1.3))+B(300,75,40,13,4,'edge',umber);
+  const cased = C(cx,cy+5,158,'edge',umber,3)+C(cx,cy,155,'brass',umber,2)+
+    C(cx,cy,146,null,bronze,3)+C(cx,cy,142,null,bright,2)+C(cx,cy,135,'deep',umber,3)+
+    dial(cx,cy,130)+C(cx,cy,109,'brass',umber,2)+C(cx,cy,102,'well',ink,2);
+  const train =
+    gear(322,221,43,18,1,'brass')+gear(373,178,28,12,-1.5,'copper')+
+    gear(269,185,26,10,-2,'brass',5)+spring(366,264,42,-1)+
+    gear(309,301,25,10,2,'iron')+
+    plank(269,185,322,221,9)+plank(322,221,373,178,9)+
+    rock(266,264,38,5,C(266,264,41,null,'edge',7)+
+      at(266,264,around(3,()=>plank(0,0,0,-41,6)))+stone(266,264,8,'ruby'))+
+    plank(232,214,266,264,6)+plank(266,264,276,317,6)+
+    screw(322,221,9)+stone(366,264,6,'ruby')+screw(266,264,6);
+  const roman=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+  const numbers = many(12,i=>{
+    const a=2*Math.PI*i/12;
+    return '<text x="'+(cx+96*Math.sin(a))+'" y="'+(cy-96*Math.cos(a)+7)+'" text-anchor="middle" fill="#204340" font-family="Georgia,serif" font-size="21">'+roman[i]+'</text>';
+  });
+  const enamel=lid(C(cx,cy,134,'pearl',umber,2)+C(cx,cy,116,'#fff0c8',bronze,1.5)+dial(cx,cy,130,60,true)+
+    numbers+C(cx,cy,77,null,'#b89c6d',1.2)+C(cx,cy,74,null,'#c7ab73',.7)+
+    C(320,275,29,'deep',bronze,2)+dial(320,275,27,30)+
+    spin(320,275,3,L('M320 284V254',gold,2.5))+screw(320,275,4)+
+    rosette(320,185,12,25)+mirror(star(277,196,6,bronze)));
+  const minute=spin(cx,cy,1,P('M320 118L326 200L323 232L326 255L320 269L314 255L317 232L314 200Z','deep',gold,1.6)+
+    L('M320 141V216',verdigris,1.4),60);
+  const hour=spin(cx,cy,1/12,P('M320 154L330 180L323 216L326 242L320 250L314 242L317 216L310 180Z','deep',gold,1.8)+
+    L('M320 163L324 180L320 191L316 180Z',gold,1.6),-55);
+  const glass=veil(.16,P('M201 193A125 125 0 0 1 381 119L216 280Q191 245 201 193Z','#edffff',null))+
+    L('M195 198A130 130 0 0 1 266 115',bright,3)+
+    L('M378 347Q420 328 441 286',bright,1.8)+shine(star(221,148,11),2);
+  return shadow(320,397,168)+bow+cased+train+enamel+hour+minute+stone(320,231,9,'ruby')+glass;
+}
+
+// Plate III. The paired legs use opposite phases and share a single camshaft.
+function beetle(){
+  const legs=many(3,i=>{
+    const dy=[136,218,292][i],end=[59,213,352][i],bend=[103,195,329][i];
+    const leg=plank(251,dy,178,bend,13)+plank(178,bend,135,end,8)+
+      hub(178,bend,10)+L('M135 '+end+'q-14 3-23 16',gold,5);
+    const left=rock(251,dy,7,3,leg,i%2?Math.PI:0);
+    const right=rock(251,dy,7,3,leg,i%2?0:Math.PI);
+    return (i===1?tracked(2,left):left)+G(right,'transform="translate(640 0) scale(-1 1)"');
+  });
+  const shell=mirror(P('M317 137Q244 101 201 163C153 247 219 334 305 358Q324 317 317 137Z','jade',ink,3.8)+
+    L('M298 140Q208 115 191 215Q190 289 269 334',gold,2.6));
+  const wing=mirror(rock(304,148,4,2,
+    P('M315 135Q280 127 228 154Q212 214 258 289Q282 322 309 344Q319 300 315 135Z','deep',bronze,2.3)+
+    L('M248 167Q230 222 295 313M274 156Q267 212 300 260',gold,1.6)+
+    stone(256,191,13,'ruby')+stone(277,249,10,'glass')+stone(295,298,5,'ruby')+
+    P('M236 172Q242 159 280 148Q259 172 236 172Z','brass',bronze,1.2),.5));
+  const inner=E(320,239,90,113,'brass',umber,2.4)+E(320,239,83,106,'well')+
+    gear(297,201,45,18,1)+gear(360,214,24,10,-2,'copper',5)+
+    spring(335,275,50,-1)+gear(265,263,22,10,2,'iron',5)+
+    mirror(plank(243,204,258,260,8)+plank(258,260,289,304,8))+
+    rock(319,247,11,3,plank(319,183,319,308,7)+
+      B(306,210,26,13,6,'copper')+B(306,282,26,13,6,'copper'))+stone(319,247,8,'ruby');
+  const face=mirror(rock(287,102,7,2,
+    L('M287 102Q267 48 216 55Q180 56 189 26',ink,8)+
+    L('M287 102Q267 48 216 55Q180 56 189 26','brass',4)+stone(189,26,6,'jade')))+
+    P('M254 146Q244 55 320 60Q395 55 386 146Q319 178 254 146Z','deep',ink,3)+
+    mirror(eye(279,104,14)+L('M297 70L308 92M305 67L317 89',gold,2))+
+    P('M220 137Q320 95 420 137L410 174Q320 209 230 174Z','brass',umber,2.6)+
+    P('M230 143Q320 112 410 143L403 164Q320 193 237 164Z','aqua')+
+    mirror(screw(250,151)+star(277,151,7))+stone(320,149,25,'glass')+shine(star(311,137,8),3);
+  return shadow(320,375,197)+legs+shell+inside(inner)+lid(wing)+
+    mirror(P('M225 175Q192 239 265 322Q192 280 195 207Q197 184 208 162Z','aqua',ink,2.5)+
+      L('M216 181Q198 257 246 300',gold,1.6)+screw(210,211,4)+screw(225,273,4))+
+    face+hub(320,344,12);
+}
+
+// Plate IV. Two pairs of articulated paws run half a turn apart.
+function fox(){
+  const paw=(x,y,phase,direction,color)=>rock(x,y,direction*15,2,
+    at(x,y,P('M-16 0L-10 55L-23 96Q-8 108 29 99Q33 86 8 81L15 50L17 0Z',color,ink,3)+
+    L('M-10 69L10 71',gold,4)+P('M-16 75L9 77Q35 87 27 99L-22 98Z','deep')+
+    screw(2,48,6)+L('M10 89L17 98M1 89L7 98',gold,1.6)),phase);
+  const tail=rock(227,248,8,2,
+    P('M235 238C149 223 201 99 72 62C106 111 27 162 89 237Q137 297 235 262Z','coral',ink,3.4)+
+    P('M73 63Q116 76 150 122L119 115L127 146L94 136L76 163Q89 90 73 63Z','pearl',umber,1.8)+
+    L('M98 171Q94 235 185 247M113 178Q126 224 191 240',gold,2.2)+screw(174,227,6));
+  const casework=P('M198 249Q204 173 293 180Q385 196 408 142Q481 175 443 268L416 289Q325 264 233 292Q206 285 198 249Z','coral',ink,3.5)+
+    L('M204 243Q215 180 287 188L371 189','#ffd492',3)+
+    P('M321 264Q367 253 447 208Q457 242 416 283L314 274Z','pearl',bronze,1.8);
+  const drive= B(219,201,193,78,38,'brass',umber,2)+B(225,207,181,66,33,'well')+
+    gear(257,241,30,12,-2,'copper')+gear(369,241,29,12,-2,'brass')+
+    spin(313,241,1,sun(313,241,39))+hub(313,241,12)+
+    rock(313,241,15,2,plank(250,241,375,241,6))+screw(313,241,6);
+  const coat=lid(P('M212 246Q220 198 262 195L380 191Q408 201 419 242Q391 275 363 282Q289 267 234 286Z','coral',umber,2)+
+    L('M224 259Q258 208 311 207Q359 205 393 238M230 267Q257 240 284 238M341 238Q375 233 387 251',gold,2.2)+
+    rosette(310,239,12,30)+screw(244,247)+screw(382,244));
+  const scarf=rock(408,173,8,2,
+    P('M415 166Q363 141 337 150Q288 161 267 126L289 137L284 110Q308 132 345 126Q384 124 415 166Z','aqua')+
+    L('M291 127Q322 152 362 139Q382 137 408 163',gold,1.7))+
+    P('M398 144Q439 143 465 178L448 202Q406 186 384 167Z','deep')+
+    L('M394 163L452 190',gold,2.6)+stone(404,169,9,'jade');
+  const mask=P('M399 147Q381 122 382 48Q424 64 453 99L482 89Q515 49 541 47Q545 92 528 123L577 152L534 185Q507 205 451 187Q419 177 399 147Z','coral',ink,3.6)+
+    P('M394 64L433 104L405 119Z','deep',umber,2)+P('M530 62L498 101L522 112Z','deep',umber,2)+
+    P('M414 143Q446 129 475 151Q505 172 566 150L531 184Q497 207 447 182Z','pearl',umber,1.7)+
+    P('M552 144L579 148Q586 161 565 169Z','deep',ink,2.2)+
+    eye(484,128,12)+L('M464 115Q476 105 492 110M546 174Q524 187 506 178',umber,2.3)+
+    L('M528 155L547 159M527 162L543 167',bronze,1.5)+screw(432,153,5)+
+    L('M447 130Q424 113 408 135',gold,2.1);
+  return shadow(322,373,218)+paw(267,259,Math.PI,1,'copper')+paw(395,259,Math.PI,-1,'copper')+
+    tracked(3,tail)+casework+paw(235,257,0,1,'coral')+paw(428,251,0,-1,'pearl')+inside(drive)+coat+scarf+mask;
+}
+
+// Plate V. Each planet moves along a projected circular track.
+// The arm endpoint and the planet use the same eccentric phase.
+function orrery(){
+  const base=shadow(320,383,182)+plinth(320,363,1.15)+
+    P('M218 341Q254 309 254 274L386 274Q386 310 422 341Z','deep',ink,3)+
+    B(241,263,158,17,7,'brass',umber,2)+B(210,335,220,14,6,'edge',umber,2)+
+    B(248,279,144,55,14,'brass',umber)+B(253,284,134,45,10,'well')+
+    gear(284,306,25,12,2)+gear(327,306,22,10,-2,'copper',5)+gear(365,306,19,9,3)+
+    lid(B(247,276,146,59,12,'deep')+mirror(L('M265 324L272 289H299L291 325Z',gold,1.5)+
+      star(281,307,7))+rosette(320,306,12,24))+
+    mirror(screw(232,341)+screw(260,270))+B(308,132,24,131,5,'edge',umber,2)+
+    B(300,235,40,11,4,'brass',umber)+B(298,248,44,13,5,'deep');
+  const sphere=tilt(-12,E(320,164,168,122,null,umber,12)+E(320,164,168,122,null,'brass',8)+
+    E(320,164,156,111,null,'#e5bf74',1.5)+mirror(stone(152,164,7,'ruby'))+
+    B(314,29,12,266,4,'edge',umber,1.8)+sun(320,33,16),320,164);
+  const orbit=(rx,ry,angle,rate,phase,planet)=>{
+    const x=rx*Math.cos(phase),y=ry*Math.sin(phase);
+    const arm='<path d="M0 0L'+x+' '+y+'" stroke="#dfae57" stroke-width="4" fill="none"/>';
+    return at(320,163,tilt(angle,E(0,0,rx,ry,null,'#ffcb74',2)+E(0,0,rx+4,ry+4,null,'#b27b42',1)+
+      joint(['orbit',rx,ry,rate,phase],arm+G(tilt(-angle,planet),'transform="translate('+x+' '+y+')"'))));
+  };
+  return base+sphere+orbit(235,62,-8,1,.48,C(0,0,28,'blue',ink,2.5)+
+      tilt(-23,E(0,0,42,10,null,'brass',4)+L('M-38 4Q-4 18 38 4',bright,2))+
+      C(-9,-12,6,'#a4e6d8',null))+
+    orbit(179,46,16,-2,2.73,C(0,0,21,'coral',umber,2.2)+
+      L('M-20 1Q0-8 20-2M-14 14Q2 6 15 13',gold,2)+star(-8,-9,5))+
+    orbit(114,61,-28,3,3.9,moon(0,0,22)+star(12,-10,5))+
+    spin(320,163,1,sun(320,163,78))+shine(star(305,144,12),2)+
+    shine(star(462,59,11)+star(126,242,7),2,1.6)+star(511,244,6);
+}
+
+// Plate VI. A long silk vane and the shorter fins lag the tail by different amounts.
+function fish(){
+  const ribbons = rock(204,214,11,2,
+    P('M218 209C171 187 155 108 53 89Q93 146 84 171Q77 210 137 216Q74 241 88 269Q101 299 66 337Q170 324 218 222Z','blue',ink,3.8)+
+    P('M202 211C158 165 136 153 89 119Q127 190 112 192Q129 205 202 211Z','aqua',ink,2.1)+
+    P('M205 220C137 222 94 244 111 269Q124 284 96 314Q160 290 205 220Z','aqua',ink,2.1)+
+    L('M69 103Q148 139 185 198M85 324Q161 275 181 234M92 176Q126 210 172 209M115 260Q132 253 157 235',gold,2.1)+
+    L('M94 133Q71 102 53 89M93 281Q90 309 66 337','#c4f6df',2.4));
+  const fin=P('M263 139Q264 86 378 55Q375 76 404 83L432 115Z','coral',ink,3)+
+    many(5,i=>L('M'+(286+i*20)+' '+(121-i*2)+'q-4-25 '+(17-i*2)+' -32',gold,1.8))+
+    tracked(3,rock(323,279,9,2,P('M300 268Q282 327 229 340Q265 360 324 339L359 291Z','coral')+
+      L('M321 296Q304 332 252 340M333 301Q329 327 292 339',gold,1.8),-1));
+  const hull=P('M164 213C244 170 277 87 397 105C475 111 517 162 546 195L573 210L543 221Q551 229 559 235Q493 312 390 315C283 321 241 260 164 229Z','blue',ink,3.6)+
+    P('M245 257Q365 316 527 241Q497 302 386 313Q301 314 245 257Z','pearl',bronze,2)+
+    L('M206 206Q284 146 321 128Q380 94 442 127','#b2f3dc',3)+
+    L('M251 243Q311 298 403 290',gold,2);
+  const scales=many(4,i=>many(5,j=>{
+    const x=276+i*36+(j%2?17:0), y=148+j*29;
+    return at(x,y,P('M0 0Q-32 19 0 38Q24 21 0 0Z',j%2?'aqua':'blue',ink,1.5)+
+      L('M-6 10Q-17 20-3 27',gold,1.7));
+  }));
+  const works = E(336,216,104,75,'brass',umber,2)+E(336,216,97,69,'well')+
+    gear(325,209,59,24,1)+gear(396,240,26,10,-2,'copper',5)+gear(255,215,19,8,-3,'iron',4)+
+    rock(325,209,5,2,plank(199,218,325,209,7))+
+    spin(325,209,1,moon(325,209,37))+stone(325,209,7,'ruby')+
+    lid(E(336,216,104,75,'deep','brass',2)+scales+
+      rock(402,215,9,2,P('M404 209Q334 191 268 265Q325 284 378 255Q407 243 404 209Z','coral',ink,2.4)+
+        L('M290 258Q337 229 385 223M305 268Q336 254 378 236',gold,2.3)+screw(390,217),1.2));
+  const face=P('M409 115Q494 120 546 195L568 209L530 218Q539 223 550 234Q516 285 434 300Q390 273 405 213Q426 165 409 115Z','aqua',ink,2.6)+
+    L('M426 132Q455 177 431 216Q407 256 452 290',gold,4)+
+    L('M457 221Q443 250 464 268M468 223Q457 247 475 257','#0b5359',3)+
+    eye(484,180,21)+L('M462 153Q484 144 505 159',gold,2.1)+
+    P('M531 202L569 209L535 219L522 215Z','brass',umber,1.8)+
+    rock(511,223,5,3,P('M515 218L546 221L559 235Q530 241 515 218Z','coral',umber,1.8))+
+    stone(432,150,6,'ruby')+screw(436,265);
+  const bubbles=many(3,i=>slide(3,-9,2,veil(.8,C(560+i*14,154-i*36,9+i*2,null,verdigris,2)+
+    C(557+i*14,151-i*36,2,bright,null)),i*1.7));
+  return shadow(329,365,202)+tracked(2,ribbons)+fin+hull+works+face+
+    P('M184 202L215 184L212 251L183 239Z','brass',umber,2)+hub(201,218,13)+bubbles+star(183,109,8);
+}
+
+// Plate VII. An eyelid is a separate shutter over each magnifying lens.
+function owl(){
+  const branch=shadow(320,384,183)+
+    P('M131 351Q154 339 200 351H418Q472 351 497 319Q490 360 450 370H161Z','copper',umber,3)+
+    L('M160 354Q196 361 255 360H420Q454 360 481 344',gold,2)+
+    P('M450 356Q477 316 456 300Q435 327 450 356ZM475 349Q497 319 533 336Q511 362 475 349Z','jade',ink,2);
+  const wings=mirror(rock(228,199,7,2,
+    P('M230 151Q129 165 152 344Q228 314 265 230Z','night',ink,3.5)+
+    feather(203,191,18,1.57,'aqua')+feather(222,184,15,1.51,'blue')+feather(235,197,11,1.2,'aqua')+
+    P('M178 237Q170 213 193 178L244 160L247 230Q223 218 211 239Q192 219 178 237Z','deep')+
+    L('M184 213Q193 199 205 211Q214 192 233 202',gold,2.3)+screw(206,192,6),.5));
+  const body=E(320,227,115,128,'night',ink,3.6)+
+    mirror(many(3,i=>at(238+i*4,223+i*29,P('M-12 0Q-4 30 16 28Q24 12 20 1Z','blue',ink,2)+
+      L('M-4 9L10 19L13 10',gold,1.7))))+
+    rim(320,257,82)+gear(302,258,47,18,1)+gear(369,259,25,10,-2,'copper',5)+
+    gear(349,304,23,9,-2,'iron',5)+tracked(1,rock(320,203,19,2,
+      plank(320,205,320,301,7)+moon(320,302,26)+star(333,291,6)))+
+    hub(320,208,10)+lid(E(320,257,76,76,'deep',bronze,2)+
+      many(3,i=>many(3,j=>at(283+j*37,218+i*31+(j===1?10:0),
+        P('M-20 1Q-20 21 0 33Q20 21 20 1Q0 21-20 1Z',i===1?'brass':'aqua',ink,2))))+
+      moon(320,257,44)+star(338,242,14));
+  const face=mirror(P('M322 99Q276 80 239 70Q200 62 183 32Q165 83 197 132Q211 196 278 200L322 226Z','deep',ink,3.4)+
+    P('M195 55Q202 71 263 89L212 127Z','brass',umber,2)+
+    C(257,145,69,'brass',umber,2.7)+C(257,145,63,'well',ink,2.3)+dial(257,145,59,40)+
+    C(257,145,48,'pearl',umber,2)+eye(257,145,30)+
+    joint(['blink',257,101],C(257,145,44,'deep','brass',2)+
+      L('M220 141Q257 168 294 141M232 151L229 157M245 155L243 162M257 156V163M269 155L271 162M282 151L285 157',gold,2.2))+
+    P('M182 68Q276 57 321 113L312 142Q277 83 188 85Z','aqua',ink,2.4)+
+    L('M192 77Q268 70 308 117',gold,2.2)+screw(198,147,4))+
+    P('M302 162L320 151L338 162L320 202Z','brass',umber,2.5)+
+    L('M320 155V190',bright,1.8)+stone(320,102,9,'ruby');
+  const claws=mirror(many(3,i=>at(246+15*i,354,P('M-5-8Q-4-20 8-11L10 3L1 11Z','brass',umber,1.8))));
+  return branch+wings+body+face+claws+shine(star(137,95,9)+star(497,147,8),2)+star(461,67,6);
+}
+
+// Plate VIII. A rigid side rod travels on eccentric pins, one on each wheel.
+function train(){
+  const rails=shadow(320,377,247)+many(10,i=>B(61+i*52,349,38,12,3,'copper',umber))+
+    B(44,342,552,8,2,'iron')+L('M50 343H590',bright,1.5);
+  const steam=many(3,i=>joint(['steam',i],
+    E(159,72,16+4*i,9+4*i,'#c7e4d3',null)+E(171,74,14,9,'#c7e4d3',null)));
+  const chimney=P('M127 87H199L183 121V175H143V121Z','deep',ink,3)+
+    B(119,78,88,16,5,'brass',umber,2)+B(140,126,46,9,3,'brass')+
+    L('M139 97L151 117V160',verdigris,2.2);
+  const cab=B(379,113,139,145,9,'coral',ink,3.4)+
+    B(393,130,110,92,8,'brass',umber,2)+B(399,137,98,79,6,'well')+
+    P('M395 167C404 114 491 117 500 167Z','edge',umber,2)+
+    B(402,149,92,55,17,'glass',ink,2.6)+B(443,146,11,63,2,'edge')+
+    L('M412 166L427 152M413 180L434 159M463 168L478 153',bright,3)+
+    P('M351 119Q355 79 447 78Q535 82 550 119Z','deep',ink,3.2)+
+    B(349,111,203,14,4,'brass',umber,2)+L('M378 98Q437 70 519 100',verdigris,2.4)+
+    rosette(451,236,10,16)+mirror(screw(404,235,5),451);
+  const boiler=B(98,158,285,111,32,'deep',ink,3.3)+
+    B(241,134,59,32,12,'edge',umber,2)+B(237,128,67,12,5,'brass',umber)+
+    E(108,210,29,53,'brass',umber,2.4)+B(87,191,25,42,6,'edge')+stone(90,211,17,'sun')+
+    shine(star(83,203,9),2)+
+    B(131,156,20,109,6,'edge',umber)+B(359,154,22,114,5,'edge',umber)+
+    B(161,170,189,86,17,'brass',umber,2)+B(167,176,177,73,11,'well')+
+    gear(207,213,37,16,1)+gear(267,209,28,12,-2,'copper')+gear(314,218,24,10,2,'brass',5)+
+    plank(207,213,267,209,6)+plank(267,209,314,218,6)+
+    lid(B(155,164,201,96,11,'aqua')+
+      many(6,i=>B(172+11*i,186,6,47,3,'deep',ink,1.3))+
+      C(294,212,37,'night','brass',4)+dial(294,212,32,24)+
+      spin(294,212,1,L('M294 220V191',gold,3))+screw(294,212)+
+      L('M166 175H341M166 248H343',gold,1.8));
+  const frame=P('M115 262L44 330H151Z','coral',ink,3)+
+    many(4,i=>L('M'+(55+i*20)+' 326L'+(106+i*7)+' 280',gold,3.3))+
+    B(88,255,453,23,5,'brass',umber,2.4)+B(111,276,425,20,5,'deep')+
+    B(526,254,36,22,4,'copper')+B(558,248,14,34,4,'brass')+
+    wheel(147,308,34,-1)+wheel(226,307,35,-1)+wheel(337,290,52,-1)+wheel(466,290,52,-1)+
+    tracked(1,joint(['rod',16,-1],plank(226,307,337,290,11)+plank(337,290,466,290,11)+
+      many(2,i=>screw(337+i*129,290,7,38))))+
+    B(93,278,86,24,7,'edge',umber,2)+L('M102 283H163',bright,1.5);
+  return rails+steam+chimney+cab+boiler+frame;
+}
+
+// Plate IX. The chest contains an orrery. A hinged sail carries the outer spar.
+function dragon(){
+  const tail=rock(243,280,5,2,
+    P('M252 317C149 373 54 305 75 225Q81 197 112 187Q66 265 149 270Q176 271 231 233Z','deep',ink,4)+
+    P('M243 304Q151 350 99 288Q159 317 225 270Z','aqua',ink,2)+
+    L('M99 204C62 284 146 332 231 290',gold,2.6)+
+    P('M104 207Q91 180 109 137L119 161L147 137L141 175L161 172Q140 204 104 207Z','coral',ink,2.6)+
+    L('M109 197L132 166',gold,2)+
+    many(4,i=>at(114+23*i,285+[0,11,13,9][i],screw(0,0,4,i*20))));
+  const sail=rock(334,218,8,2,
+    P('M342 224Q285 118 186 63Q172 82 165 125Q206 104 225 161Q263 133 278 201Z','violet',ink,3)+
+    P('M336 226Q327 95 226 27Q229 74 185 127Q234 107 255 173Q300 150 309 213Z','coral',ink,3.6)+
+    P('M326 202Q297 110 236 48Q243 76 205 116Q239 113 257 155Z','copper',umber,1.8)+
+    L('M336 222Q297 78 227 29M334 218Q285 116 188 125M335 222L255 172',gold,4)+
+    L('M239 55Q271 96 279 119M277 155Q303 183 315 189',bright,1.7)+
+    stone(226,32,6,'ruby')+screw(255,171,5)+screw(189,126,5),1.2);
+  const feet= [219,368].map((x,i)=>rock(x,296,11,2,at(x,298,
+    P('M-23-23Q-42 9-12 30L-25 55L20 52Q35 41 13 34L14 0Z','aqua',ink,3)+
+    B(-19,22,33,12,3,'brass',umber,1.7)+screw(-2,28,5)+
+    many(3,j=>P('M'+(-20+j*15)+' 48l6-8 12 14Z','pearl',umber,1.4))),i*Math.PI)).join('');
+  const body=P('M158 267Q197 210 286 201Q349 214 381 137Q392 111 435 106L468 158Q434 190 446 246Q440 309 371 322Q289 348 221 307Q176 306 158 267Z','aqua',ink,3.4)+
+    P('M426 153Q381 186 388 237Q402 283 333 324Q421 313 436 273L444 189L467 157Z','pearl',umber,2)+
+    many(5,i=>L('M396 '+(194+i*20)+'q14 15 42 3',bronze,2))+
+    L('M179 259Q221 208 292 216Q350 222 386 164',gold,2.4);
+  const heart=E(294,267,104,66,'brass',umber,2.4)+E(294,267,97,59,'well')+
+    gear(244,269,41,18,1,'brass')+gear(313,260,34,14,-1,'copper')+
+    gear(363,279,24,10,2,'iron',5)+
+    stone(294,217,5,'ruby')+
+    spin(294,268,-1,E(294,268,43,27,null,'brass',2.2)+moon(251,268,12)+stone(337,268,8,'glass'))+
+    spin(294,268,1,sun(294,268,32))+
+    lid(E(294,267,101,64,'deep',bronze,2.2)+
+      many(3,i=>many(4,j=>at(228+40*j+(i%2?20:0),224+i*27,
+        P('M0 0Q10 19 33 8Q28 26 6 30Z',i%2?'blue':'aqua',ink,1.8)+L('M4 10Q10 21 23 16',gold,1.6))))+
+      rosette(294,268,12,33))+hub(337,209,14);
+  const head=P('M403 118Q386 72 368 37Q404 49 431 87L470 89Q478 61 506 47L495 101Q509 112 518 131L568 119Q584 139 572 163Q526 192 469 171Q423 163 403 118Z','aqua',ink,3.4)+
+    P('M420 99Q400 66 379 51L395 86L374 85Q393 108 420 110Z','brass',umber,2)+
+    P('M476 97L498 61L486 103Z','brass',umber,1.8)+
+    P('M416 111Q374 91 345 113L379 124L353 144Q383 157 417 136Z','coral',ink,2.3)+
+    L('M366 115L401 123L368 139',gold,1.8)+
+    P('M442 119Q476 85 501 112L490 119Q469 107 442 119Z','brass',bronze,2)+
+    eye(469,124,13)+stone(418,125,6,'ruby')+E(556,137,7,4,ink,bronze,1.3)+
+    P('M513 161L545 154L539 172L528 163L519 175Z','pearl',umber,1.5)+
+    tracked(3,rock(476,166,5,3,P('M473 162Q529 174 570 152Q559 186 493 182Z','pearl',umber,2)))+
+    L('M534 149Q548 173 587 183Q608 190 604 210',gold,2.6)+
+    L('M526 151Q552 187 577 204Q592 218 584 234',gold,2.1);
+  return shadow(307,366,218)+tracked(2,sail)+tail+feet+body+heart+head+
+    shine(star(587,108,10)+star(600,135,6)+star(572,78,7),3)+star(100,109,8);
+}
+
+// An observation records the part, its leader and pin, and a useful crank angle.
+// The angle is a working bookmark, so every observation is available with motion off.
+const plates = [
+  {
+    id:'bird', name:'Wind-up songbird', short:'Songbird', view:'Side view', draw:bird,
+    alt:'A teal songbird on a brass perch. Gears below the wing pump a little copper bellows under its beak.',
+    recipe:['gear','spring'],
+    story:'The first bird lived above the workshop door. Its three clear notes meant someone had come in. A fourth meant the door needed oil.',
+    parts:[
+      ['Spring barrel',244,239,100,321,90,
+        'The strip of copper curls around a square post. Winding the key tightens the coil. As it relaxes, the barrel turns the large wheel under the wing.'],
+      ['Throat bellows',395,219,548,267,30,
+        'Three bumps on the little cam squeeze a stack of leather folds. At the top of each stroke a puff of air slips across a reed in the bill.'],
+      ['Balancing tail',146,231,123,105,45,
+        'The heavy feathers lift twice per turn. They keep the bird steady while it sings. A loose tail makes the whole perch tap against the wall.']
+    ]
+  },
+  {
+    id:'watch', name:'Pocket watch', short:'Pocket watch', view:'Dial view', draw:watch,
+    alt:'A round gold watch with a milky dial, blue hands, a moving balance and a curved glass crystal.',
+    recipe:['gear','lens'],
+    story:'Small enough for a waistcoat, loud enough to find in the wash. The watchmaker always sets its hands to ten past ten before closing the case.',
+    parts:[
+      ['Balance wheel',266,264,103,299,18,
+        'The little wheel rocks through a short arc. At each end its fork frees one tooth of the escape wheel, dividing the spring’s long pull into ticks.'],
+      ['Minute train',324,221,111,113,180,
+        'Follow the two hands through half a turn of the crank. The long one sweeps across the dial while the short one travels just half an hour mark.'],
+      ['Domed crystal',420,150,524,88,45,
+        'A high lens leaves room for the hands to cross. The white crescent along its edge is a reflection from the narrow window above the polishing bench.']
+    ]
+  },
+  {
+    id:'bug', name:'Clock beetle', short:'Clock beetle', view:'Top view', draw:beetle,
+    alt:'A lacquered green beetle with six jointed legs, a large blue headlamp and a long rocking bar under its wing cases.',
+    recipe:['spring','lens'],
+    story:'A clock beetle once crossed the entire cutting table in a straight line. The foreman kept the pencil trail as proof that the table was level.',
+    parts:[
+      ['Walking beam',319,247,509,292,30,
+        'The long brass bar reaches both ends of the shell. Its upper tip leans right while the lower one leans left. A single pivot gives the legs two different commands.'],
+      ['Tripod gait',179,196,84,144,90,
+        'Watch the middle knee against its neighbours. It swings back while the front and rear knees reach ahead. Three feet can always support the shell.'],
+      ['Signal lens',320,149,473,63,15,
+        'The lens above the wing cases gathers a glint from the drive shaft. Three bright flashes mark one full turn, a handy way to count steps after dark.']
+    ]
+  },
+  {
+    id:'fox', name:'Wind-up fox', short:'Wind-up fox', view:'Side view', draw:fox,
+    alt:'A copper fox with an enamel blue scarf and a white-tipped tail. A sun-shaped disk moves two pairs of running legs.',
+    recipe:['sun','ribbon'],
+    story:'This fox was built to run the length of a mantel. The first one ran straight off the end, so the second wore felt slippers.',
+    parts:[
+      ['Sun crank',313,241,316,72,45,
+        'The bright disk has two lifting points on its back. Each one tips the crossbar, sending the front paws forwards just as the back paws stretch away.'],
+      ['Ribbon collar',404,170,556,263,120,
+        'A silk band hides the joint at the neck. Its free end floats a little behind each stride, just long enough to show which way the fox is running.'],
+      ['Counterweight',173,227,97,320,135,
+        'Most of the brush is hollow. A small weight behind the ivory tip swings down as the paws draw in, keeping the nose clear of the mantel.']
+    ]
+  },
+  {
+    id:'orrery', name:'Orrery', short:'Orrery', view:'Oblique view', draw:orrery,
+    alt:'Three planets circle a gold sun on elliptical tracks above a pedestal with a row of exposed gears.',
+    recipe:['sun','moon'],
+    story:'The foundry’s smallest sky fits beneath a glass cake dome. Its owner leaves the dome off on Sundays so the planets can have some air.',
+    parts:[
+      ['Nested spindles',320,243,493,348,90,
+        'Three tubes turn around the same post. Each carries one arm, so the little crescent can make three circuits while the ringed planet makes just one.'],
+      ['Solar hub',320,163,126,69,180,
+        'The long rays alternate with short ones. Pick one long point and follow it round. The disk turns with the outer planet while the red planet travels backwards.'],
+      ['Reversing wheel',327,306,126,332,270,
+        'A copper wheel sits between two brass wheels. Each contact reverses the motion. Look closely at the two outer screw heads and they turn the same way.']
+    ]
+  },
+  {
+    id:'fish', name:'Lunar fish', short:'Lunar fish', view:'Side view', draw:fish,
+    alt:'A sapphire and teal fish with two sweeping ribbon tails. A small crescent turns inside an oval opening in its side.',
+    recipe:['ribbon','moon'],
+    story:'In a bowl of still water the lunar fish will go nowhere at all. It was made to swim across the wallpaper in the light of a bedside lamp.',
+    parts:[
+      ['Crescent weight',325,209,305,46,180,
+        'A brass moon rides on the largest wheel. Turn it upside down and the heavy rim changes sides. A pin on the back nudges the slender tail rod.'],
+      ['Split ribbon',150,210,90,54,45,
+        'One ribbon divides into two long streamers at the hinge. Their broad tips make a great sweep from a movement of only a few degrees at the root.'],
+      ['Lower fin',311,320,480,359,75,
+        'The little red fin follows a second pin on the wheel. Its stroke starts late, so it is still fanning out when the tail has begun to turn back.']
+    ]
+  },
+  {
+    id:'owl', name:'Night owl', short:'Night owl', view:'Front view', draw:owl,
+    alt:'A round blue owl with paired shutter eyes and a brass moon pendulum, perched on a copper branch.',
+    recipe:['bird','moon'],
+    story:'The night shift asked for a quieter songbird. The reed came out, a moon went in, and now the hour is announced by a very deliberate blink.',
+    parts:[
+      ['Moon pendulum',320,302,489,348,45,
+        'The crescent hangs from the songbird’s old winding post. Its long arm carries the weight far to one side and back again twice per turn.'],
+      ['Twin shutters',383,145,535,79,270,
+        'A notch in the cam lets both lids fall at once. The blink lasts only a moment. Stop at three quarters of a turn to catch the owl asleep.'],
+      ['Wing hinges',205,192,88,227,30,
+        'The outer feathers hang from a screw at each shoulder. As the moon swings, the two wings lift together and the owl seems to take a breath.']
+    ]
+  },
+  {
+    id:'train', name:'Toy train', short:'Toy train', view:'Side view', draw:train,
+    alt:'A small red and green steam engine. A brass side rod links its wheels below three gears inside the boiler.',
+    recipe:['fox','watch'],
+    story:'A fox donated its stride and a watch supplied the timetable. The resulting local service stops at every knot in the floorboards.',
+    parts:[
+      ['Coupling rod',395,290,526,375,90,
+        'Both big wheels carry a pin the same distance from the centre. When the pins reach the top, the bar is high and level. It stays level for the whole trip.'],
+      ['Watch movement',267,209,316,53,45,
+        'The copper wheel inside the boiler comes from a pocket watch. Here its teeth pass the spring’s pull to the driving axle. The chimney is mostly for show.'],
+      ['Pilot wheels',148,307,80,375,180,
+        'A little pair of wheels supports the heavy brass lamp. The front axle can swivel slightly, giving the train a fighting chance on a wooden bend.']
+    ]
+  },
+  {
+    id:'dragon', name:'Sky dragon', short:'Sky dragon', view:'Side view', draw:dragon,
+    alt:'A long turquoise dragon with a red folding sail and a blue, gold and copper orrery inside its chest.',
+    recipe:['owl','orrery'],
+    story:'On the final page of the order book someone asked for a creature that could carry the sky. The foundry sent this dragon in a box with air holes.',
+    parts:[
+      ['Pocket sky',294,268,298,376,270,
+        'The tiny orrery sits on its side in the dragon’s chest. The sun turns one way and the moon circles the other. Once a turn the moon brushes a ruby bearing.'],
+      ['Folding sail',253,151,117,75,11,
+        'An owl’s shoulder joint now supports the long brass ribs. The far tip traces a wide arc while the screw at the shoulder barely moves.'],
+      ['Hinged jaw',523,168,541,290,30,
+        'The old shutter cam lifts the lower jaw three times per turn. A fleck of gold leaf at the muzzle catches the light and does a fine impression of fire.']
+    ]
+  }
+];
+
+const ingredients = {
+  gear:['Brass gear',gear(25,25,23,12,1)],
+  spring:['Coil spring',spring(25,25,22)],
+  lens:['Glass lens',stone(25,25,18)+star(19,17,6)],
+  sun:['Sun disk',sun(25,25,24)],
+  moon:['Crescent moon',moon(24,25,22)+star(35,15,7,bronze)],
+  ribbon:['Silk ribbon',P('M21 22L5 42L16 39L20 46L26 27L33 47L36 39L46 42L28 21Z','coral',umber,1.8)+
+    mirror(P('M25 21C9-6-4 13 8 24Q14 29 25 21ZM20 19Q8 10 10 18Q11 23 20 19Z','coral',umber,1.8),25)+
+    stone(25,21,5,'ruby')]
+};
+function icon(body,box='0 0 640 420'){
+  return '<svg viewBox="'+box+'" aria-hidden="true" focusable="false" stroke-linecap="round" stroke-linejoin="round">'+body+'</svg>';
+}
+function ingredient(id){
+  if(ingredients[id]){
+    const [label,art]=ingredients[id];
+    return '<span class="source">'+icon(art,'0 0 50 50')+'<span>'+label+'</span></span>';
+  }
+  const toy=plates.find(p=>p.id===id);
+  return '<a class="source" href="#'+id+'" title="Open the '+toy.short+' plate">'+
+    icon(toy.illustration,'60 0 520 420')+'<span>'+toy.short+'</span></a>';
+}
+
+const view=byId('view'), mainArt=byId('toy'), crank=byId('crank'), play=byId('play');
+const strip=byId('strip'), terms=byId('terms'), pins=byId('pins'), leaders=byId('leaders');
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+let current=0, selected=0, angle=0, circuit=0, moving=!reduce.matches;
+let motions=[], lastFrame=0, frame=null;
+const formatAngle=value=>String(Math.floor(value)).padStart(3,'0')+'°';
+const setAttr=(element,attr,value)=>element.setAttribute(attr,value);
+const transformed=(element,command)=>setAttr(element,'transform',command);
+const rotate=(node,a,x,y)=>transformed(node,'rotate('+a+' '+x+' '+y+')');
+const move=(node,x,y)=>transformed(node,'translate('+x+' '+y+')');
+
+// Convert the SVG's drive specifications to functions once, on a plate change.
+// Motion is a pure function of crank position, even for smoke and the blink.
+function connect(root){
+  return Array.from(root.querySelectorAll('[data-drive]'),node=>{
+    const spec=node.dataset.drive.split(' ');
+    const [a,b,c,d,e]=spec.slice(1).map(Number);
+    switch(spec[0]){
+      case 'spin': return degrees=>rotate(node,degrees*c+d,a,b);
+      case 'rock': return (_,t)=>rotate(node,c*Math.sin(t*d+e),a,b);
+      case 'slide': return (_,t)=>{
+        const lift=Math.sin(t*c+d);
+        move(node,a*lift,b*lift);
+      };
+      case 'bellows': return (_,t)=>{
+        const height=1-.23*Math.sin(t*b);
+        transformed(node,'matrix(1 0 0 '+height+' 0 '+a*(1-height)+')');
+      };
+      case 'shine': return (_,t)=>setAttr(node,'opacity',.2+.8*(.5+.5*Math.sin(t*a+b)));
+      case 'orbit': {
+        const arm=node.firstElementChild,planet=node.lastElementChild;
+        return (_,t)=>{
+          const x=a*Math.cos(t*c+d), y=b*Math.sin(t*c+d);
+          setAttr(arm,'d','M0 0L'+x+' '+y);
+          move(planet,x,y);
+        };
+      }
+      case 'blink': return (_,t)=>{
+        const shut=.035+.965*Math.pow(Math.max(0,-Math.sin(t)),100);
+        transformed(node,'translate('+a+' '+b+') scale(1 '+shut+') translate('+(-a)+' '+(-b)+')');
+      };
+      case 'rod': return (_,t)=>move(node,a*Math.cos(t*b),a*Math.sin(t*b));
+      case 'steam': return degrees=>{
+        const progress=(degrees/180+a/3)%1;
+        setAttr(node,'opacity',.63*(1-progress));
+        move(node,82*progress,-54*progress);
+      };
+    }
+  });
+}
+function applyPose(parts,degrees){
+  const t=degrees*rad;
+  parts.forEach(fn=>fn(degrees,t));
+}
+// A leader is drawn in the plate's coordinates. Follow the local transform
+// directly, without measuring the screen or duplicating the part's motion.
+function attachLeader(index,mount){
+  const [,x,y,px,py]=plates[current].parts[index];
+  const group=leaders.children[index];
+  const elbow=px-Math.sign(px-x)*Math.min(32,Math.abs(px-x)*.35);
+  const end='L'+elbow+' '+py+'H'+px;
+  const part=mount.firstElementChild;
+  return ()=>{
+    const transforms=part.transform?.baseVal;
+    if(!transforms || !transforms.numberOfItems)return;
+    const matrix=transforms.getItem(0).matrix;
+    const cx=matrix.a*x+matrix.c*y+matrix.e;
+    const cy=matrix.b*x+matrix.d*y+matrix.f;
+    setAttr(group.firstElementChild,'d','M'+cx+' '+cy+end);
+    setAttr(group.lastElementChild,'cx',cx);
+    setAttr(group.lastElementChild,'cy',cy);
+  };
+}
+function drawFrame(){
+  applyPose(motions,circuit*360+angle);
+  const position=Math.floor(angle);
+  if(Number(crank.value)!==position) crank.value=position;
+  const label=formatAngle(position);
+  if(byId('reading').textContent!==label){
+    byId('reading').textContent=label;
+    crank.style.setProperty('--progress',position/3.6+'%');
+  }
+}
+function tick(time){
+  frame=null;
+  if(!moving || document.hidden) return;
+  if(lastFrame){
+    const elapsed=Math.min(80,time-lastFrame);
+    angle+=elapsed*360/9000;
+    if(angle>=360){
+      circuit=(circuit+1)%12;
+      angle-=360;
+    }
+  }
+  lastFrame=time;
+  drawFrame();
+  frame=requestAnimationFrame(tick);
+}
+function resumeIfVisible(){
+  lastFrame=0;
+  if(frame!==null) cancelAnimationFrame(frame);
+  frame=moving&&!document.hidden ? requestAnimationFrame(tick):null;
+}
+function run(on){
+  moving=on;
+  const action=moving?'Pause mechanism':'Play mechanism';
+  play.title=action+' (Space)';
+  setAttr(play,'aria-label',action);
+  play.innerHTML='<svg class="ui" aria-hidden="true" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="'+
+    (moving?'M5 4H10V20H5ZM14 4H19V20H14Z':'M6 3L21 12L6 21Z')+'"/></svg>';
+  resumeIfVisible();
+}
+function seek(degrees){
+  run(false);
+  angle=degrees;
+  drawFrame();
+}
+function cutaway(open){
+  view.classList.toggle('open',open);
+  setAttr(byId('inside'),'aria-pressed',String(open));
+  setAttr(byId('outside'),'aria-pressed',String(!open));
+  pins.hidden=!open;
+  setAttr(leaders,'visibility',open?'visible':'hidden');
+}
+function inspect(index,show=true){
+  selected=index;
+  if(show)cutaway(true);
+  Array.from(terms.children).forEach((term,i)=>{
+    const active=i===selected;
+    setAttr(term.querySelector('.term-title'),'aria-expanded',String(active));
+    term.querySelector('.explanation').hidden=!active;
+    setAttr(pins.children[i],'aria-pressed',String(active));
+    leaders.children[i].classList.toggle('active',active);
+  });
+  const part=plates[current].parts[index];
+  byId('announcement').textContent=show && part ? part[0]+'. '+part[6] : '';
+}
+function openPlate(index){
+  current=index;
+  const p=plates[index];
+  document.title=p.name+' · Clockwork Fieldbook · Tiny Foundry';
+  byId('figure').textContent=p.view;
+  byId('folio').textContent='Plate '+pad(index+1)+' / '+pad(plates.length);
+  byId('name').textContent=p.name;
+  byId('story').textContent=p.story;
+  byId('description').textContent=p.alt;
+  byId('pair').innerHTML=p.recipe.map(ingredient).join('<b aria-label="plus">+</b>');
+  applyPose(connect(byId('pair')),0);
+  mainArt.innerHTML=p.illustration;
+  motions=connect(mainArt);
+  leaders.innerHTML=p.parts.map(([,x,y,px,py])=>{
+    const sign=px<x?-1:1;
+    const run=Math.min(32,Math.abs(px-x)*.35);
+    const line='M'+x+' '+y+'L'+(px-sign*run)+' '+py+'H'+px;
+    return G('<path d="'+line+'"/><circle cx="'+x+'" cy="'+y+'" r="4"/>','class="leader"');
+  }).join('');
+  mainArt.querySelectorAll('[data-pointer]').forEach(mount=>{
+    motions.push(attachLeader(Number(mount.dataset.pointer)-1,mount));
+  });
+  pins.innerHTML=p.parts.map(([title,,,x,y],i)=>
+    '<button class="pin" data-part="'+i+'" style="left:'+x/6.4+'%;top:'+y/4.2+'%" title="'+title+
+    '" aria-label="Inspect '+title+'" aria-controls="note-'+i+'">'+(i+1)+'</button>').join('');
+  terms.innerHTML=p.parts.map(([title,,,,,degrees,note],i)=>
+    '<div class="term"><button class="term-title" data-part="'+i+'" aria-controls="note-'+i+
+    '"><span class="number">'+(i+1)+'</span>'+title+'</button>'+
+    '<div class="explanation" id="note-'+i+'"><p>'+note+' '+
+    '<button class="bookmark" data-angle="'+degrees+'" title="Pause the mechanism at '+degrees+' degrees">'+
+    '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><path d="M8 3.5V8L11 9"/></svg>'+
+    'See at '+degrees+'°</button></p></div></div>').join('');
+  Array.from(strip.children).forEach((thumb,i)=>{
+    if(i===index) setAttr(thumb,'aria-current','page');
+    else thumb.removeAttribute('aria-current');
+  });
+  const tab=strip.children[index];
+  if(strip.scrollWidth>strip.clientWidth){
+    strip.scrollLeft+=tab.getBoundingClientRect().left-strip.getBoundingClientRect().left-
+      (strip.clientWidth-tab.offsetWidth)/2;
+  }
+  inspect(0,false);
+  angle=0;
+  circuit=0;
+  drawFrame();
+}
+function hashPlate(){
+  const hash=location.hash.slice(1);
+  const found=plates.findIndex(p=>p.id===hash);
+  return found<0?0:found;
+}
+function change(direction){
+  const i=(current+direction+plates.length)%plates.length;
+  location.hash=plates[i].id;
+}
+function handlePart(event){
+  const button=event.target.closest('button');
+  if(!button) return;
+  if(button.hasAttribute('data-angle')){
+    cutaway(true);
+    seek(Number(button.dataset.angle));
+    byId('announcement').textContent='Paused at '+angle+' degrees.';
+    if(view.getBoundingClientRect().top<0) view.scrollIntoView({block:'center'});
+  }else if(button.hasAttribute('data-part')){
+    const index=Number(button.dataset.part);
+    if(index===selected && button.classList.contains('term-title') && view.classList.contains('open')){
+      inspect(-1,false);
+      return;
+    }
+    inspect(index);
+    if(button.classList.contains('pin')){
+      const note=terms.children[selected].querySelector('.explanation');
+      if(note.getBoundingClientRect().bottom>window.innerHeight) note.scrollIntoView({block:'nearest'});
+    }
+  }
+}
+
+byId('drawing-board').innerHTML=board();
+plates.forEach(p=>{p.illustration=p.draw();});
+strip.innerHTML=plates.map(p=>'<a class="thumb" href="#'+p.id+'" title="'+p.name+'">'+
+  icon(p.illustration)+'<span>'+p.short+'</span></a>').join('');
+applyPose(connect(strip),0);
+byId('outside').addEventListener('click',()=>cutaway(false));
+byId('inside').addEventListener('click',()=>cutaway(true));
+byId('prev').addEventListener('click',()=>change(-1));
+byId('next').addEventListener('click',()=>change(1));
+play.addEventListener('click',()=>run(!moving));
+byId('step').addEventListener('click',()=>{
+  let next=angle+15;
+  if(next>360){next-=360;circuit=(circuit+1)%12;}
+  seek(next);
+});
+crank.addEventListener('pointerdown',()=>run(false));
+crank.addEventListener('input',()=>seek(Number(crank.value)));
+terms.addEventListener('click',handlePart);
+pins.addEventListener('click',handlePart);
+document.addEventListener('visibilitychange',resumeIfVisible);
+window.addEventListener('hashchange',()=>{
+  openPlate(hashPlate());
+  const plate=view.closest('figure');
+  if(view.getBoundingClientRect().top<0) plate.scrollIntoView({block:'start'});
+});
+window.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||event.target===crank) return;
+  if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
+    event.preventDefault();
+    change(event.key==='ArrowRight'?1:-1);
+  }
+  if(event.code==='Space'&&!event.target.closest('button,a,input')){
+    event.preventDefault();
+    if(!event.repeat) run(!moving);
+  }
+});
+const motionPreference=event=>{if(event.matches)run(false);};
+if(reduce.addEventListener) reduce.addEventListener('change',motionPreference);
+else if(reduce.addListener) reduce.addListener(motionPreference);
+openPlate(hashPlate());
+run(moving);
+})();
+</script>
+</body>
+</html>

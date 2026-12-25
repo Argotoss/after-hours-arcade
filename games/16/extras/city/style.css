@@ -1,0 +1,181 @@
+:root {
+  --ink: #10152e;
+  --paper: #fffaeb;
+  --sun: #ffda7b;
+  --a: #ff8677;
+  --b: #63e4d7;
+  --c: #c29aff;
+  --rim: rgba(176, 184, 232, .24);
+  --muted: #b7bfdf;
+  --safe: max(22px, env(safe-area-inset-bottom));
+  color: var(--paper);
+  background: #0c1128;
+  font: 15px/1.35 "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+body { overflow: hidden }
+main { height: 100vh; height: 100dvh; min-height: 295px; position: relative; overflow: hidden; user-select: none }
+button, summary, input { cursor: pointer; touch-action: manipulation; font: inherit; color: inherit }
+button { border: 0; background: none; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 600 }
+button, input, summary { outline-offset: 3px }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--sun) }
+button:disabled { opacity: .35; cursor: default }
+button:not(:disabled) { transition: background .16s ease, box-shadow .16s ease, color .16s ease, transform .16s ease }
+button:active:not(:disabled, .station, .tone) { transform: scale(.94) }
+svg:not(.logo) { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none }
+svg.symbols, .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+#city, canvas, #stations { position: absolute; inset: 0; width: 100%; height: 100% }
+#city { touch-action: none; cursor: default }
+#city.drawing { cursor: crosshair }
+#city.erasing { cursor: pointer }
+canvas { pointer-events: none }
+#stations { pointer-events: none }
+.station, .tone { position: absolute; pointer-events: auto; touch-action: none; border-radius: 50%; transform: translate(-50%, -50%) }
+.station { width: 44px; height: 44px; z-index: 1 }
+.station:focus-visible { outline-offset: -4px; background: #ffe59929 }
+.tone { border-radius: 6px }
+header { display: flex; align-items: center; justify-content: space-between; position: absolute; top: max(env(safe-area-inset-top), clamp(20px, 4.1vh, 48px)); left: 3.8%; right: 3.8%; pointer-events: none }
+.brand, .topTools, .pill, .dock, #hint, #controls, .transport, .tools, .editing, .colors, .voices, .voices span, .guideHead { display: flex; align-items: center }
+.brand { gap: 12px }
+.logo { color: var(--sun); width: clamp(44px, 4vw, 58px); height: auto }
+h1 { font-size: clamp(32px, 3.1vw, 48px); line-height: 1.1; font-weight: 800; letter-spacing: -.062em; font-style: italic; padding-right: .18em }
+.topTools { gap: 12px; pointer-events: auto }
+.pill { background: rgba(16, 22, 52, .66); border: 1px solid var(--rim); border-radius: 30px; height: 44px }
+#help { gap: 9px; padding: 0 17px; font-size: 14px; letter-spacing: -.02em }
+#help svg, .volume svg { width: 19px; height: 19px }
+.icon { border-radius: 12px; width: 43px; height: 43px }
+.volume { padding: 0 18px 0 2px }
+.volume button { border-radius: 50%; width: 41px; height: 41px }
+input[type=range] { --fill: var(--paper); height: 24px; padding: 0; margin: 0; appearance: none; background: transparent; width: 100%; border-radius: 6px; touch-action: none }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(90deg, var(--fill) var(--value), #414969 var(--value)); border-radius: 4px }
+input[type=range]::-webkit-slider-thumb { width: 13px; height: 13px; margin-top: -4.5px; background: var(--fill); appearance: none; border-radius: 50%; box-shadow: 0 1px 5px #090a227a }
+input[type=range]::-moz-range-track { height: 4px; background: #414969; border-radius: 4px }
+input[type=range]::-moz-range-progress { height: 4px; background: var(--fill) }
+input[type=range]::-moz-range-thumb { width: 13px; height: 13px; background: var(--fill); border: 0; border-radius: 50% }
+#volume { width: 72px; --value: 65% }
+.dock { position: absolute; bottom: var(--safe); left: 50%; transform: translateX(-50%); flex-direction: column; gap: 14px; width: 100%; pointer-events: none }
+#hint { gap: 9px; color: #e5e6f8; justify-content: center; min-height: 24px; font-size: 14px; font-weight: 500; text-align: center; text-shadow: 0 2px 6px #030823, 0 0 12px #030823; letter-spacing: -.005em }
+#hint svg { width: 30px; height: 20px; color: var(--sun); flex: none }
+#controls { gap: 22px; border-radius: 24px; border: 1px solid #444d70; background: linear-gradient(130deg, #1d2545f7, #151d39fc 72%); box-shadow: 0 12px 40px #03051a69, inset 0 1px #ffffff0f; padding: 14px 19px; pointer-events: auto }
+.transport, .tools, .editing { gap: 6px; position: relative }
+.transport, .tools { padding-right: 22px }
+.transport::after, .tools::after { content: ""; height: 38px; width: 1px; background: var(--rim); position: absolute; right: 0; top: 50%; transform: translateY(-50%) }
+#play, #original { background: var(--sun); color: #171d35; border-radius: 15px; padding: 0 17px; font-weight: 700 }
+#play { height: 54px; width: 110px; gap: 8px; font-size: 17px; letter-spacing: -.02em; box-shadow: inset 0 1px #fff3cc, 0 1px 8px #f4b04415 }
+#play svg { width: 23px; height: 23px }
+.tempo { display: flex; flex-direction: column; gap: 2px; margin: 4px 2px 0 10px; cursor: default; width: 136px }
+.tempo > span { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 500; color: var(--muted); line-height: 18px }
+.tempo strong { color: var(--paper); font-variant-numeric: tabular-nums }
+.tempo strong span { font-size: 11px; letter-spacing: .03em }
+#tempo { --value: 40%; --fill: var(--sun) }
+.colors { gap: 7px }
+.color { position: relative; width: 48px; height: 48px; border-radius: 14px; color: var(--line); border: 1.5px solid transparent }
+.color:first-child, .voices span:first-child { --line: var(--a) }
+.color:nth-child(2), .voices span:nth-child(2) { --line: var(--b) }
+.color:nth-child(3), .voices span:nth-child(3) { --line: var(--c) }
+.color::before { content: ""; height: 3px; width: 38px; background: var(--line); border-radius: 5px; position: absolute }
+.color span, .voices i { position: relative; display: grid; place-items: center; width: 26px; height: 26px; background: var(--line); border-radius: 50%; color: var(--ink); font-size: 15px; font-weight: 800; font-style: normal }
+.color[aria-pressed=true] { border-color: var(--line); background: color-mix(in srgb, var(--line) 14%, transparent) }
+#erase[aria-pressed=true] { box-shadow: inset 0 0 0 1.5px var(--sun); color: var(--sun); background: #ffda7b20 }
+#erase { margin-left: 4px }
+@media (hover: hover) {
+  .icon:hover:enabled, #help:hover, .color[aria-pressed=false]:hover { background-color: #adbfff24 }
+  #play:hover, #original:hover { background-color: #ffe6a3 }
+  #clear:hover:enabled { color: #ffb6ac }
+}
+dialog { width: min(440px, calc(100vw - 28px)); max-height: 87dvh; padding: 26px; border-radius: 24px; background: #192242; border: 1px solid #485277; color: #dce1f6; box-shadow: 0 14px 80px #04051e99; overflow: auto; line-height: 1.52 }
+dialog::backdrop { background: #06091e9c }
+.guideHead { justify-content: space-between; margin: -4px -6px 12px 0 }
+h2 { font-size: 27px; letter-spacing: -.04em; color: var(--paper) }
+dialog p + p, .voices + p, dialog details { margin-top: 12px }
+dialog b, summary { color: var(--sun); font-weight: 650 }
+.voices { gap: 15px; margin: 15px 0; flex-wrap: wrap }
+.voices span { gap: 6px; font-size: 14px }
+.voices i { width: 22px; height: 22px; font-size: 13px }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 15px; margin: 12px 0 0; font-size: 14px }
+dt { color: var(--paper); font-weight: 700 }
+dd { margin: 0 }
+#original { min-height: 44px; border-radius: 12px; width: 100%; margin-top: 20px; font-size: 14px }
+@media (max-width: 920px) {
+  #controls { gap: 12px; padding: 12px 14px }
+  .transport, .tools { padding-right: 12px }
+  .transport, .tools, .editing, .colors { gap: 3px }
+  .tempo { width: 120px; margin-left: 4px }
+  #play { width: 98px }
+  .color { width: 44px; height: 44px }
+  #erase { margin: 0 }
+}
+@media (max-width: 755px) {
+  :root { --safe: max(13px, env(safe-area-inset-bottom)) }
+  .dock { gap: 8px }
+  #controls { display: grid; grid-template-columns: minmax(0,4fr) minmax(0,3fr); width: min(430px, 94vw); gap: 8px 0; padding: 11px 12px; border-radius: 20px }
+  .transport { grid-column: 1 / -1; width: 100%; padding: 0; gap: 8px; justify-content: space-between }
+  .transport::after { display: none }
+  #play { height: 46px; border-radius: 13px; font-size: 16px; width: 108px }
+  .tempo { flex: 1; margin: 4px 4px 0 6px }
+  .tools { padding-right: 4%; flex: 1; justify-content: space-between }
+  .tools::after { height: 29px }
+  .colors { gap: 5px }
+  .editing { padding-left: 5%; justify-content: space-between }
+  .color, #controls .icon { width: clamp(35px, 10.5vw, 44px); height: clamp(36px, 10.5vw, 44px); border-radius: 11px }
+  .color::before { width: 80% }
+  .color span { width: 23px; height: 23px; font-size: 13px }
+  .topTools { gap: 7px }
+  #help { padding: 0; width: 40px }
+  #help span { display: none }
+  .pill { height: 40px }
+  .volume { padding: 0 12px 0 0 }
+  .volume button { width: 36px; height: 36px }
+  #volume { width: clamp(48px, 14vw, 70px) }
+  #hint { font-size: 13px; padding: 0 10px; gap: 6px }
+  #hint svg { width: 23px }
+  .brand { gap: 8px }
+  h1 { font-size: clamp(24px, 6.7vw, 32px) }
+  .logo { width: clamp(32px, 9.5vw, 46px) }
+}
+@media (max-width: 370px) {
+  #controls { padding: 10px 8px }
+  .tools, .colors, .editing { gap: 2px }
+  #hint { font-size: 12px }
+  .tempo > span { font-size: 13px }
+  dialog { padding: 20px }
+  .voices { gap: 9px }
+}
+@media (max-height: 545px) and (orientation: landscape) {
+  :root { --safe: max(7px, env(safe-area-inset-bottom)) }
+  header { top: max(9px, env(safe-area-inset-top)); left: 2.8%; right: 2.8% }
+  h1 { font-size: 25px }
+  .logo { width: 33px }
+  .pill { height: 35px }
+  .volume button { height: 32px; width: 36px }
+  #help { width: 35px; padding: 0 }
+  #help span, #play span { display: none }
+  .topTools { gap: 8px }
+  #volume { width: 62px }
+  #controls { display: flex; width: auto; max-width: 98vw; flex-wrap: nowrap; gap: 1.3vw; padding: 6px 10px; border-radius: 16px }
+  .transport, .editing, .tools, .colors { gap: 1px; width: auto; flex: none }
+  .transport, .tools { padding-right: 1.3vw }
+  .transport::after, .tools::after { display: block; height: 30px }
+  .editing { padding: 0 }
+  #play, #controls .icon, #controls .color { width: clamp(32px, 6.5vw, 43px); height: 38px; padding: 0; border-radius: 11px }
+  .color::before { width: 83% }
+  .color span { width: 22px; height: 22px; font-size: 13px }
+  .tempo { flex: none; width: clamp(80px, 18vw, 140px); gap: 0; margin: 2px 5px 0 }
+  .tempo > span { font-size: 12px; line-height: 14px }
+  #tempo { height: 20px }
+  #hint { font-size: 12px; min-height: 18px }
+  .dock { gap: 3px }
+  .station { width: 34px; height: 34px }
+}
+@media (max-height: 390px) and (max-width: 500px) {
+  .tempo .sub { display: none }
+  .tempo { width: 55px }
+  #controls { padding-inline: 5px; gap: 4px }
+  #play, #controls .icon, #controls .color { width: 29px; height: 33px }
+  .color::before { display: none }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lost Property · Signal Yard</title>
+<meta name="description" content="Turn over luggage tags and match six pairs of forgotten belongings in Signal Yard’s railway memory game.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:repeating-linear-gradient(45deg,#78400c06 0 1px,transparent 1px 5px),#f5ecd7;color:#183d39;font:17px Georgia,serif}
+main{width:min(94%,610px);margin:auto;text-align:center;padding:clamp(14px,4vh,44px) 5px}
+nav,footer{display:flex;align-items:center;justify-content:space-between;border-block:3px double;padding:12px 0}
+nav,footer,button{font:bold 12px/1.3 'Courier New',monospace;text-transform:uppercase;letter-spacing:1px}
+a{color:inherit;text-underline-offset:4px}
+nav span{color:#a03920}
+h1{font-size:clamp(38px,9vw,68px);letter-spacing:-.05em;margin:20px 0 4px;line-height:1}
+p{margin:10px 0 19px;font-style:italic;line-height:1.35}
+#rack{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(7px,2vw,14px);margin-bottom:20px}
+button{color:#ffefc7;background:#a03920;border:0;border-radius:4px;padding:10px;cursor:pointer;box-shadow:0 3px #612d20}
+button:focus-visible{outline:3px solid #d67421;outline-offset:3px}
+#rack button{background:#1b504b;box-shadow:0 4px #103531;outline:1px solid #d4ae69;outline-offset:-6px;padding:0;height:clamp(92px,17vh,154px);display:grid;place-content:center;justify-items:center;gap:6px;transition:transform .16s}
+#rack button:enabled:hover{transform:translateY(-3px);background:#23665e}
+#rack button:focus-visible{outline:3px solid #d67421;outline-offset:2px}
+#rack button.up{background:#fff7df;color:#77371f;box-shadow:0 4px #bc9964;cursor:default}
+#rack button.found{background:#d4dfc6;color:#184f42;box-shadow:0 2px #83997e}
+svg{width:clamp(38px,10vw,76px);height:auto;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+small{font-size:clamp(9px,2.4vw,12px);letter-spacing:.04em}
+@media(max-width:420px){footer,button,nav{font-size:11px;letter-spacing:0}}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="../../index.html">← Signal Yard</a><span>Station office · 06</span></nav>
+<h1>Lost Property</h1>
+<p id="note" role="status">Turn over two tags at a time. Find all six pairs.</p>
+<div id="rack"></div>
+<footer><span id="turns"></span><span id="pairs"></span><button id="again">↻ Replay</button></footer>
+</main>
+<script>
+const items=[
+['Case','M5 19H59V51H5Z M23 19V12H41V19 M15 19V51M49 19V51M5 30H59M29 27H35V34H29Z'],
+['Hat','M14 39L18 16Q32 21 46 16L50 39 M16 31H48 M14 39Q-5 43 10 48Q32 54 54 48Q69 43 50 39Z'],
+['Watch','M32 17a19 19 0 1 0 .1 0 M32 17V12a5 5 0 1 0-.1 0 M32 23V36L41 40 M17 36H19M45 36H47M32 49V51'],
+['Brolly','M5 32Q8 10 32 10Q56 10 59 32Q52 25 45 32Q38 25 32 32Q25 25 19 32Q12 25 5 32 M19 32Q21 15 32 10Q43 15 45 32M32 5V10M32 32V50a6 6 0 0 1-12 0'],
+['Book','M32 19Q20 11 5 14V47Q20 44 32 52Q44 44 59 47V14Q44 11 32 19V52 M12 24L24 26M12 32L24 34M52 24L40 26M52 32L40 34'],
+['Key','M26 34a14 14 0 1 1 8-8L56 48L47 57L42 52L46 48L41 43L37 47L32 42L36 38L30 32Z M17 12a5 5 0 1 0 .1 0']
+]
+const train='M14 42V17Q14 8 32 8T50 17V42Q50 47 45 47H19Q14 47 14 42ZM14 28H50M32 16V28M14 16H50M22 47L13 57M42 47L51 57M19 52H45M22 36h2M40 36h2'
+const get=id=>document.getElementById(id),rack=get('rack'),note=get('note'),intro=note.textContent
+let first,timer,moves,hits
+function count(){
+ get('turns').textContent='Turns '+moves
+ get('pairs').textContent='Pairs '+hits+'/6'
+}
+function show(b,up){
+ const [label,path]=up?items[b.value]:['No. '+b.dataset.n,train]
+ b.disabled=up
+ b.className=up?'up':''
+ b.innerHTML='<svg aria-hidden="true" viewBox="0 0 64 64"><path d="'+path+'"/></svg><small>'+label+'</small>'
+}
+function flip(b){
+ if(timer||b.disabled)return
+ show(b,true)
+ if(!first){first=b;return}
+ moves++
+ if(first.value===b.value){
+  hits++
+  first.classList.add('found')
+  b.classList.add('found')
+  first=null
+  note.textContent=hits===6?'All claimed in '+moves+' turns! The office is closed.':items[b.value][0]+' collected!'
+ }else{
+  note.textContent='Try another pair.'
+  timer=setTimeout(()=>{show(first,false);show(b,false);first=timer=null},900)
+ }
+ count()
+}
+function start(){
+ clearTimeout(timer)
+ first=timer=null
+ moves=hits=0
+ count()
+ note.textContent=intro
+ rack.replaceChildren()
+ const deck=[0,1,2,3,4,5,0,1,2,3,4,5]
+ for(let i=11;i;i--){
+  const j=Math.floor(Math.random()*(i+1))
+  ;[deck[i],deck[j]]=[deck[j],deck[i]]
+ }
+ deck.forEach((v,i)=>{
+  const b=document.createElement('button')
+  b.value=v
+  b.dataset.n=String(i+1).padStart(2,'0')
+  b.onclick=()=>flip(b)
+  show(b,false)
+  rack.append(b)
+ })
+}
+get('again').onclick=start
+start()
+</script>
+</body>
+</html>

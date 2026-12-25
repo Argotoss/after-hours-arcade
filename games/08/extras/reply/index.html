@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Reply All, a pocket-size Dead Internet puzzle. Fly a paper plane through every inbox once and deliver the last letter to the heart. Eight offline postal routes with hints and undo.">
+<title>Reply All · Dead Internet</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172f46;--pink:#ff775e;--mint:#a1e3ce;--paper:#fffdf3;--line:2px solid var(--ink)}
+body{margin:0;color:var(--ink);background:#f4efdd radial-gradient(#ded9c8 .9px,transparent 1px) 0 0/14px 14px;font:16px/1.45 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;padding:clamp(10px,3vw,34px)}
+main{width:min(100%,900px);min-width:0}
+header,.row,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{margin-bottom:16px;font:800 12px monospace;letter-spacing:1.6px}
+header span:first-child{display:flex;align-items:center;gap:9px}
+header svg{width:29px;height:29px}
+.shell{background:var(--paper);border:var(--line);border-radius:24px;box-shadow:5px 6px var(--ink);overflow:hidden}
+.stripe{height:11px;background:repeating-linear-gradient(-50deg,#ff775e 0 16px,transparent 16px 27px,#4981bd 27px 43px,transparent 43px 54px);border-bottom:var(--line)}
+.inside{display:grid;grid-template-columns:37% 1fr}
+aside{padding:clamp(16px,3vw,34px);display:flex;flex-direction:column;justify-content:center;border-right:2px dashed #c7c7b9}
+h1{font-size:clamp(39px,5.5vw,63px);letter-spacing:-.08em;line-height:1;margin:0;font-weight:950}
+h1 em{color:#dc4d3e;font-style:normal}
+p{margin:16px 0;font-weight:550;font-size:15px}
+.hero{width:100%;max-height:172px;display:block;margin:0 auto 18px}
+small,.mono{font:800 12px/1.35 ui-monospace,monospace;letter-spacing:1.2px;text-transform:uppercase}
+nav{display:grid;grid-template-columns:repeat(4,1fr);margin-top:12px}
+button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:var(--paper);border:var(--line);border-radius:12px;min-height:42px;font-weight:800;box-shadow:0 2px var(--ink);transition:transform .15s,background .15s}
+button:focus-visible{outline:3px solid #aa42bf;outline-offset:3px;z-index:5}
+button:active:enabled{transform:translateY(2px);box-shadow:none}
+button:disabled{opacity:.42;cursor:default}
+nav button{font:800 15px monospace;position:relative}
+nav .done{background:#cceddb}
+nav [aria-current=true]{background:var(--ink);color:white}
+section{padding:clamp(14px,3vw,30px);min-width:0}
+h2{font-size:clamp(20px,3vw,27px);line-height:1.1;margin:4px 0 0;letter-spacing:-.05em}
+#count{background:#ffe5a0;padding:7px 12px;border:var(--line);border-radius:30px;font:800 15px monospace;white-space:nowrap}
+#board{position:relative;width:min(100%,51vh);margin:18px auto;aspect-ratio:var(--ratio);display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-auto-rows:1fr;isolation:isolate}
+#lines{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
+.cell{align-self:center;justify-self:center;position:relative;width:78%;aspect-ratio:1;border:var(--line);border-radius:24%;min-height:0;padding:6%;line-height:0;box-shadow:0 3px var(--ink);background:#e8eff0}
+.cell svg{width:100%;height:100%;overflow:visible}
+.cell.used{background:#a9dfca;box-shadow:none;transform:translateY(2px)}
+.cell.target{background:#ffd4c8}
+.cell.open{background:#fff8ce;outline:2px dashed #c87d23;outline-offset:3px}
+.cell.target.open{background:#ffad98}
+.cell.here{background:#ffdc76;transform:rotate(-5deg);z-index:1}
+.cell.hint{background:#f4b4ff;outline:4px solid #a349b5;outline-offset:1px}
+.cell.open:hover{transform:translateY(-3px) rotate(4deg)}
+#note{min-height:44px;text-align:center;font-size:14px;font-weight:700;display:grid;align-content:center;margin:0 0 8px}
+.tools button{flex:1;font-size:14px}
+#next{width:100%;background:var(--mint);margin-bottom:12px}
+footer{text-align:center;margin-top:18px;font:600 12px monospace}
+@keyframes land{from{transform:translate(var(--dx),var(--dy)) rotate(-20deg) scale(.7)}to{transform:none}}
+.here.fly svg{animation:land .26s ease-out}
+@media(max-width:680px){
+body{padding:12px;place-items:start center}
+header{font-size:10px;margin-bottom:9px}
+.inside{display:block}
+aside{padding:14px 16px 12px;border:0;border-bottom:2px dashed #c7c7b9;position:relative}
+.hero{width:85px;position:absolute;right:9px;top:3px}
+p{margin:8px 0 10px;font-size:14px}
+aside .mono,footer{display:none}
+nav{grid-template-columns:repeat(8,1fr);gap:5px;margin:0}
+nav button{min-height:33px;padding:0;border-radius:8px;font-size:13px}
+#board{width:min(100%,44svh);margin:12px auto}
+#note{min-height:37px;font-size:13px}
+section{padding:13px 15px 16px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<g id="plane" stroke="#172f46" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+<path fill="#fffdf3" d="M3 25 61 6 43 57 29 39 18 49 17 34Z"/>
+<path fill="#99c6ec" d="M17 34 61 6 26 36 18 49Z"/>
+<path fill="#568bbf" d="m18 49 8-13 5 5Z"/>
+<path fill="none" d="m26 36 17 21"/>
+<path d="m38 32 1 1m7-7 1 1m-6 8q5 1 6-4" fill="none" stroke-width="2.6"/>
+</g>
+<g id="box" stroke="#172f46" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#82b3d6" d="M7 47V27q0-15 15-15h20q15 0 15 15v20Z"/>
+<path fill="#fffdf3" d="M7 47V27q0-15 14-15t14 15v20Z"/>
+<path d="M14 26h14M45 31V7h12v9H45" fill="#ff775e"/>
+<path d="M14 35v1m14-1v1m-10 2q3 4 6 0" fill="none"/>
+<path d="M26 48v8h10v-8" fill="#dca879"/>
+</g>
+<g id="heart" stroke="#172f46" stroke-width="3" stroke-linejoin="round">
+<rect x="5" y="16" width="54" height="36" rx="6" fill="#fffdf3"/>
+<path d="m6 20 26 19 26-19M7 50l18-16m32 16L39 34" fill="none"/>
+<path fill="#fa6659" d="M32 46 20 34c-9-10 4-19 12-10 8-9 21 0 12 10Z"/>
+</g>
+<g id="check" stroke="#172f46" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<rect x="6" y="15" width="52" height="36" rx="6" fill="#fffdf3"/>
+<path d="m7 19 25 19 25-19" fill="none"/>
+<circle cx="45" cy="43" r="14" fill="#65c99d"/>
+<path d="m39 43 4 4 8-9" fill="none"/>
+</g>
+</defs>
+</svg>
+<main>
+<header><span><svg viewBox="0 0 64 64"><use href="#plane"/></svg> DEAD INTERNET</span><span>✦ AIR MAIL ✦</span></header>
+<div class="shell"><div class="stripe"></div><div class="inside">
+<aside>
+<svg class="hero" viewBox="0 0 240 145" aria-hidden="true">
+<path fill="none" stroke="#456e92" stroke-width="2.5" stroke-dasharray="4 7" stroke-linecap="round" d="M9 99C98 155 118 26 57 53S58 151 159 58"/>
+<path d="M17 40h40c11 0 9-14-1-14-5-21-31-16-30-2-17-2-19 16-9 16Zm144 83h58c12 0 10-17-2-17 1-24-36-26-38-5-18-6-29 22-18 22Z" fill="#e1eff5" stroke="#172f46" stroke-width="2"/>
+<path fill="#ffcd5c" stroke="#172f46" stroke-width="2" d="m106 6 4 12 12 4-12 4-4 12-4-12-12-4 12-4Zm21 91 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/>
+<use href="#plane" transform="translate(134 3) scale(1.48)"/>
+</svg>
+<h1>Reply <em>All</em></h1>
+<p>Tap a neighboring inbox to forward the plane. Visit each inbox once, moving across or down the lines. Save the heart for last.</p>
+<div class="mono" id="progress"></div><nav id="levels" aria-label="Choose a route"></nav>
+</aside>
+<section>
+<div class="row"><div><small id="number"></small><h2 id="name"></h2></div><output id="count"></output></div>
+<div id="board" aria-label="Mail route"></div>
+<div id="note" role="status" aria-live="polite"></div>
+<button id="next" hidden></button>
+<div class="tools"><button id="undo" aria-keyshortcuts="U">↶ Undo</button><button id="restart" aria-keyshortcuts="R">Restart</button><button id="hint" aria-keyshortcuts="H">✦ Hint</button></div>
+</section>
+</div></div>
+<footer>Arrow keys to fly · U undo · R restart · H hint</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const routes=[
+ ['First flight',['ABC','FED','GHI']],
+ ['Around the block',['ABC','HID','GFE']],
+ ['Split shift',['ABCD','HGFE','IJKL','..NM']],
+ ['Return address',['ABCD','LKJE','M..F','NIHG']],
+ ['Inside out',['GHIJ','FOPK','ENML','DCBA']],
+ ['Night delivery',['ABCDE','JIHGF','K...S','LMNQR','..OP.']],
+ ['Rush hour',['ABCDE','PQRSF','OXWTG','N.VUH','MLKJI']],
+ ['Last post',['MNOPQ','LXWVR','KYU.S','J..AT','IHGFE']]
+];
+// Each letter records one stop in a known delivery order.
+routes[3][1]=['ABCD','L..E','K..F','JIHG'];
+routes[4][1]=['GHIJ','FOPK','ENML','DCBA'];
+routes[5][1]=['ABCDE','JIHGF','K...S','LMNQR','..OP.'];
+routes[7][1]=['MNOPQ','LXY.R','KWVUT','J...S','IHGFE'];
+routes[7][1]=['MNOPQ','LXY.R','KWV.S','J.UTT','IHGFE'];
+routes[7][1]=['ABCDE','PQRSF','OXYTG','NWVUH','MLKJI'];
+const key='dead-internet.reply-all.v1';
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
+const done=new Set(Array.isArray(saved.done)?saved.done:[]);
+let level=0,w,h,cells,order,path,goal,focusCell;
+function save(){
+ try{localStorage.setItem(key,JSON.stringify({level,path,done:[...done]}))}catch{}
+}
+function near(a,b){return Math.abs(a%w-b%w)+Math.abs(Math.floor(a/w)-Math.floor(b/w))===1}
+function choices(){return cells.filter(i=>near(path.at(-1),i)&&!path.includes(i)&&(i!==goal||path.length===cells.length-1))}
+function load(n,resume=false){
+ level=n;
+ const [name,rows]=routes[n];
+ w=rows[0].length;h=rows.length;
+ const flat=rows.join('');
+ cells=Array.from(flat.keys?flat.keys():Array.from(flat,(_,i)=>i)).filter(i=>flat[i]!=='.');
+ order=[...cells].sort((a,b)=>flat.charCodeAt(a)-flat.charCodeAt(b));
+ goal=order.at(-1);path=[order[0]];
+ if(resume&&Array.isArray(saved.path))for(const i of saved.path.slice(1)){if(!choices().includes(i))break;path.push(i)}
+ $('number').textContent='Route 0'+(n+1);
+ $('name').textContent=name;
+ $('board').style.setProperty('--cols',w);
+ $('board').style.setProperty('--ratio',w+'/'+h);
+ draw();
+}
+function draw(message='',tip=-1,fly=false){
+ const last=path.at(-1),won=path.length===cells.length,open=choices();
+ if(won)done.add(level);
+ save();
+ $('progress').textContent=done.size+' / '+routes.length+' routes delivered';
+ $('levels').innerHTML=routes.map(([name],i)=>'<button aria-label="Route '+(i+1)+', '+name+(done.has(i)?', complete':'')+'" class="'+(done.has(i)?'done':'')+'" aria-current="'+(i===level)+'" data-level="'+i+'">'+(i+1)+'</button>').join('');
+ $('count').textContent=path.length+' / '+cells.length;
+ const x=i=>i%w*100+50,y=i=>Math.floor(i/w)*100+50;
+ let lines='';
+ for(const i of cells)for(const j of [i+1,i+w])if(cells.includes(j)&&near(i,j)){
+ const used=path.includes(i)&&path.includes(j)&&Math.abs(path.indexOf(i)-path.indexOf(j))===1;
+ lines+='<path d="M'+x(i)+' '+y(i)+'L'+x(j)+' '+y(j)+'" stroke="'+(used?'#29876f':'#9baeb7')+'" stroke-width="'+(used?7:4)+'" stroke-dasharray="'+(used?'none':'6 5')+'"/>';
+ }
+ $('board').innerHTML='<svg id="lines" aria-hidden="true" viewBox="0 0 '+w*100+' '+h*100+'">'+lines+'</svg>'+cells.map(i=>{
+ const here=i===last&&!won,used=path.includes(i),end=i===goal,prev=path.at(-2)??last;
+ const kind=here?'plane':used?'check':end?'heart':'box';
+ const label=here?'Plane':used?'Delivered':end?'Heart, final delivery':'Inbox';
+ return '<button data-cell="'+i+'" aria-label="'+label+', row '+(Math.floor(i/w)+1)+', column '+(i%w+1)+(open.includes(i)?', available':'')+'" class="cell '+(here?'here'+(fly?' fly':''):used?'used':end?'target':'')+(open.includes(i)?' open':'')+(i===tip?' hint':'')+'" style="grid-area:'+(Math.floor(i/w)+1)+' / '+(i%w+1)+';--dx:'+(x(prev)-x(last))*1.55+'%;--dy:'+(y(prev)-y(last))*1.55+'%"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#'+kind+'"/></svg></button>';
+ }).join('');
+ $('undo').disabled=path.length===1;
+ $('hint').disabled=won;
+ $('next').hidden=!won;
+ $('next').textContent=done.size===routes.length?'Play again ↻':'Next route →';
+ $('note').textContent=message||(won?(done.size===routes.length?'All eight routes delivered! ♥':'Special delivery! Every inbox reached.'):open.length?'Choose a gold-outlined inbox.':'Dead end! Undo a move to reroute.');
+}
+function move(i){
+ if(path.length===cells.length)return;
+ if(!choices().includes(i)){
+ $('note').textContent=i===goal?'The heart must be your last stop.':path.includes(i)?'Already delivered. Try a fresh inbox.':'Fly one step along a line.';
+ return;
+ }
+ path.push(i);draw('',-1,true);
+}
+function undo(){if(path.length>1){path.pop();draw()}}
+function hint(){
+ if(path.length===cells.length)return;
+ let k=0;
+ while(k<path.length&&path[k]===order[k])k++;
+ if(k<path.length){const count=path.length-k;draw('Undo '+count+' move'+(count===1?'':'s')+' to rejoin the suggested route.',order[k-1]);return}
+ draw('Forward to the purple inbox.',order[k]);
+}
+$('levels').onclick=e=>{const b=e.target.closest('button');if(b){load(+b.dataset.level);$('levels').children[level].focus({preventScroll:true})}};
+$('board').onclick=e=>{const b=e.target.closest('button');if(b){move(+b.dataset.cell);if(e.detail===0)($('next').hidden?document.querySelector('[data-cell="'+b.dataset.cell+'"]'):$('next')).focus({preventScroll:true})}};
+$('undo').onclick=undo;
+$('restart').onclick=()=>load(level);
+$('hint').onclick=hint;
+$('next').onclick=()=>{let n=(level+1)%routes.length;if(done.size<routes.length)while(done.has(n))n=(n+1)%routes.length;load(n)};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-w,ArrowDown:w}[e.key];
+ if(d){e.preventDefault();move(path.at(-1)+d);return}
+ const fn={u:undo,r:()=>load(level),h:hint}[e.key.toLowerCase()];
+ if(fn)fn();
+});
+load(Number.isInteger(saved.level)&&routes[saved.level]?saved.level:0,true);
+</script>
+</body>
+</html>

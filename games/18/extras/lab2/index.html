@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seating Plan · The Afterglow Wedding Supper</title>
+<meta name="description" content="Seat eight reality-show stars at a candlelit wedding supper. Solve three rounds of changing friendships, secret crushes and very public feuds in an offline seating puzzle.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#e4bc7c;--paper:#f8e9ca;--pink:#ffb1b8;--wine:#591b32;--ink:#421d2a;--green:#226450}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 34% 35%,#7b2c3b66,transparent 65%),repeating-linear-gradient(90deg,#ffffff02 0 2px,transparent 2px 6px),linear-gradient(130deg,#340f20,#200c18 60%,#370f21);color:var(--paper);font:16px Georgia,'Times New Roman',serif}
+button{color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #f6a540;outline-offset:3px;z-index:5}
+button:disabled{cursor:default}
+svg{display:block;width:100%;height:auto}
+.wrap{width:min(1450px,96%);margin:auto;padding:0 12px 24px}
+header,.flex,.topline,.actions,.dockhead,.stagefoot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:18px 0 16px;border-bottom:1px solid #d5ab6745;margin-bottom:20px}
+.logo{display:flex;gap:13px;align-items:center}
+.logo svg{width:63px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(35px,4.2vw,64px);letter-spacing:-.055em;font-weight:400;line-height:1}
+h1 i{color:var(--pink)}
+.caps,.plain,.primary,.score small,.num,.rack .name,.tag,.status,.seat .label,.help,.mini{font-family:Arial,Helvetica,sans-serif}
+.caps,.score small,.tag{font-weight:bold;font-size:10px;letter-spacing:2.1px;text-transform:uppercase}
+.logo .caps{color:var(--gold);margin-top:7px;letter-spacing:2.8px}
+.actions{gap:18px}
+.score{text-align:right;font-size:30px;font-variant-numeric:tabular-nums;line-height:1;color:#ffe0a2}
+.score small{display:block;color:#deb995;margin-bottom:6px;letter-spacing:1.75px}
+.plain,.help{padding:11px 16px;border:1px solid #dab7816b;border-radius:30px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.plain svg,.help svg{width:17px}
+.plain:disabled{opacity:.42}
+.plain:hover:enabled,.help:hover{background:#ffdfaa15;border-color:var(--gold)}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(315px,28%,393px);gap:22px;align-items:start}
+.room{position:relative;background:radial-gradient(ellipse,#35151a66 43%,#290b17af 93%),repeating-linear-gradient(90deg,#581229,#8e293e 3%,#4a0d21 6%,#6e1730 10%);border-radius:16px;border:1px solid #aa7348;box-shadow:inset 0 0 40px #1f0715,0 12px 24px #10000845}
+.room:before{content:'';position:absolute;inset:6px;border:1px solid #ffc78347;border-radius:11px;pointer-events:none}
+.topline{padding:17px 22px 2px}
+.topline .caps{color:#f1ce95;display:flex;align-items:center;gap:10px}
+.live{width:7px;height:7px;display:inline-block;background:#ff7892;border-radius:100%;box-shadow:0 0 7px #ff8099}
+.topline .mini{font-size:12px;color:#edc8af}
+.scene{position:relative;width:100%;aspect-ratio:1000/550;isolation:isolate;user-select:none;container-type:inline-size}
+.scene>svg{position:absolute;inset:0;pointer-events:none}
+.seat{width:9.6%;position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border:1px dashed #eaca91bd;border-radius:100%;color:#ffe0a6;background:radial-gradient(circle,#732438 0,#481627 73%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #39101e,0 0 0 5px #bf8e59,0 8px 13px #10040ad1;transition:box-shadow .16s,background .16s}
+.seat.empty:before{content:'+';font:300 3.7cqw Georgia}
+.seat .num{position:absolute;bottom:2%;left:50%;transform:translate(-50%,50%);background:#411520;border:1px solid #ad794c;border-radius:20px;color:#f2d89e;font-size:clamp(9px,1.3cqw,14px);padding:1px 5px}
+.seat.filled{border-style:solid;border-color:#ffc18c}
+.seat .label{position:absolute;bottom:-6%;font-size:clamp(10px,1.58cqw,17px);background:#fce5b8;color:#431a24;font-weight:bold;border-radius:6px;padding:.18em .55em;box-shadow:0 2px 5px #30101aac}
+.seat svg,.portrait svg{border-radius:100%}
+.seat:hover,.seat.selected,.seat.over,.seat:focus-visible{box-shadow:0 0 0 4px #ffe0af,0 0 0 7px #c84766,0 2px 29px #ffc98496}
+.scene.picking .empty{color:white;background:#9f3752;border-color:#fff1b7}
+.seat.good{box-shadow:0 0 0 4px #90e2af,0 0 15px #8ee8ac}
+.seat.bad{box-shadow:0 0 0 4px #ff836f,0 0 15px #ca3a23}
+.seat.hint{box-shadow:0 0 0 5px #ffe25d,0 0 26px #ffe980}
+.stagefoot{min-height:61px;padding:7px 21px 14px;gap:9px}
+.status{color:#ffe4d5;font-size:13px;line-height:1.4;flex:1}
+.stagefoot .plain{padding:8px 12px;font-size:12px;gap:5px}
+.dockhead{margin:22px 2px 11px;color:var(--gold)}
+.dockhead:after{content:'';background:#c9906242;flex:1;height:1px;order:1}
+.dockhead .mini{order:2;font-size:12px;color:#e5b3ac}
+.rack{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.guest{background:linear-gradient(155deg,#6a2639,#471827);padding:10px 4px;border:1px solid #b67159a8;border-radius:11px;position:relative;display:grid;justify-items:center;gap:7px;transition:transform .15s,background .15s}
+.guest:hover{transform:translateY(-3px);border-color:#f6cb90}
+.guest .portrait{width:85%;max-width:84px;position:relative}
+.guest .name{font-weight:bold;font-size:clamp(12px,1.13vw,16px)}
+.guest.sat{background:#210e19ab;border-color:#d6a86e40;color:#ecbb9c}
+.sat .portrait svg{filter:saturate(.6);opacity:.69}
+.guest.selected{background:#a53a53;border-color:#ffe6a5;box-shadow:0 0 0 2px #ffe6a5;transform:translateY(-4px)}
+.guest.selected svg{opacity:1;filter:none}
+.tag{position:absolute;right:-5px;bottom:-2px;border-radius:15px;background:#ffe4b9;color:#60233a;padding:3px 6px;letter-spacing:0;font-size:11px}
+.card,dialog{background:radial-gradient(ellipse at top,#fff7df,transparent 78%),repeating-linear-gradient(35deg,#ab723108 0 1px,transparent 1px 4px),#f6e5c4;color:var(--ink);border-radius:13px;box-shadow:0 14px 31px #14081052,inset 0 0 0 6px #f7e6c6,inset 0 0 0 7px #c49a63}
+.card{padding:24px clamp(18px,1.8vw,30px) 22px;position:relative}
+.course{display:flex;justify-content:center;align-items:center;gap:9px;color:#813349;letter-spacing:1.7px}
+.course:before,.course:after{content:'◆';font-size:7px;color:#b2834b}
+h2{text-align:center;font-size:clamp(31px,2.95vw,44px);line-height:1.08;letter-spacing:-.045em;font-weight:normal;margin:9px auto}
+.story{font-size:16px;text-align:center;line-height:1.32;font-style:italic;color:#754150;max-width:320px;margin:0 auto 15px}
+.meter{display:flex;align-items:center;gap:5px;margin:12px 0 9px}
+.meter span{height:5px;border-radius:5px;background:#ddc8a9;flex:1}
+.meter .full{background:#307458}
+.meter b{font:700 12px Arial;color:#794132;margin-left:5px}
+.rule{display:flex;gap:9px;align-items:center;border-bottom:1px solid #ac774638;text-align:left;width:100%;min-height:clamp(43px,5.6vh,60px);padding:7px 0;font-size:clamp(15px,1.27vw,19px);letter-spacing:-.025em}
+.rule .symbol{width:25px;flex-shrink:0;color:#9e5e3d}
+.rule .phrase{flex:1}
+.rule i{color:#814758}
+.rule .mark{border-radius:100%;border:1px solid #b58e62;width:19px;height:19px;display:grid;place-items:center;flex-shrink:0;font:700 13px Arial}
+.rule.yes,.rule.yes i,.rule.yes .symbol{color:var(--green)}
+.rule.yes .mark{background:#267053;border-color:#267053;color:white}
+.rule.no .mark{color:white;background:#ad3d49;border-color:#ad3d49}
+.rule.no,.rule.no i,.rule.no .symbol{color:#a33644}
+.rule.active,.rule:hover{background:#eeb57542}
+.rule.active{box-shadow:-4px 0 #af5a41}
+.primary{border-radius:8px;padding:14px 12px;width:100%;margin-top:16px;background:#75213b;color:#fff4d9;font-size:15px;font-weight:bold;border:1px solid #54132c;box-shadow:0 3px 0 #491224}
+.primary:disabled{background:#e5c9a7;color:#724438;border-color:#caa47d;box-shadow:none}
+.primary:enabled:hover{background:#9b304b}
+.card .mini{text-align:center;color:#885c4c;font-size:12px;line-height:1.35;margin-top:12px}
+dialog{border:none;width:min(430px,93%);padding:32px;color-scheme:light}
+dialog::backdrop{background:#170512cb;backdrop-filter:blur(5px)}
+dialog p{line-height:1.45;margin:12px 0}
+dialog .plain{border-color:#9c735d;display:flex;margin:14px auto 0}
+dialog .caps{text-align:center;color:#80273e}
+.center{text-align:center}
+.big{font-size:62px;letter-spacing:-.04em;color:#8b2c43}
+.drag{position:fixed;z-index:100;pointer-events:none;width:72px;transform:translate(-50%,-50%) rotate(-7deg);filter:drop-shadow(0 7px 10px #12040999)}
+[draggable]{user-select:none;-webkit-user-select:none}
+@media(min-width:1000px) and (max-height:840px){.wrap{max-width:calc(147vh + 95px)}header{padding:12px 0;margin-bottom:15px}h1{font-size:44px}.logo svg{width:50px}.dockhead{margin:15px 2px 10px}.guest{padding:7px 4px}.guest .portrait{max-width:69px}.card{padding-top:21px}.rule{min-height:42px}}
+@media(max-width:980px){.wrap{width:98%;padding:0 9px 20px}main{gap:14px;grid-template-columns:minmax(0,1fr) 295px}.rack{grid-template-columns:repeat(4,1fr)}.guest{display:flex;justify-content:center;gap:5px}.guest .portrait{width:44%}.card{padding:21px 16px}.actions{gap:10px}.stagefoot{flex-wrap:wrap;padding:9px 14px 15px}.stagefoot .status{flex-basis:100%}.rule{font-size:15px}.logo .caps{letter-spacing:1.6px}}
+@media(max-width:780px){main{grid-template-columns:1fr}.wrap{max-width:680px}header{margin-bottom:12px;padding:12px 0}.logo svg{width:41px}.logo{gap:7px}.logo .caps{font-size:8px;letter-spacing:1px}.actions{gap:9px}.help{padding:8px}.help span{display:none}.score{font-size:23px}.score small{font-size:8px;letter-spacing:1px}.stagefoot{flex-wrap:nowrap}.stagefoot .status{flex-basis:auto;font-size:12px}.dockhead{margin:15px 0 9px}.guest{padding:6px 3px}.rack{gap:6px}.tag{font-size:9px;padding:1px 3px}.card{padding:19px 19px 20px}.rule{min-height:38px;gap:6px;font-size:16px}.story{max-width:95%;margin-bottom:9px}.topline{padding:15px 16px 3px}.topline .caps{font-size:9px}.card h2{margin:5px auto}#rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.rule .symbol{width:19px}.seat{width:10.4%}}
+@media(max-width:530px){h1{font-size:30px}.logo svg{width:33px}.logo .caps{font-size:7px}.score{font-size:20px}.stagefoot{flex-wrap:wrap;padding-top:6px}.stagefoot .plain{padding:6px 8px;font-size:11px}.stagefoot .status{flex:1 0 52%}.stagefoot .plain svg{display:none}.seat .label{font-size:9px}.scene{margin:8px 0}.rack .name{font-size:12px}.guest{flex-direction:column;gap:4px}.guest .portrait{width:72%;max-width:51px}.rule{font-size:14px;line-height:1.2}.rule .symbol{display:none}.rule .mark{width:15px;height:15px;font-size:11px}.card{padding:18px 15px}.card .story{font-size:15px}.dockhead .caps{letter-spacing:1px}.topline .mini{font-size:11px}}
+@media(max-width:370px){.logo svg{display:none}.stagefoot{gap:5px}.stagefoot .status{flex-basis:100%}#rules{grid-template-columns:1fr}.rule .symbol{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="logo">
+<svg viewBox="0 0 72 76" aria-hidden="true"><g fill="none" stroke="#e8bd80" stroke-linecap="round" stroke-width="2"><path d="M5 22h62L36 51 5 22Zm31 29v17m-14 3q14-6 28 0M8 13l6 4m47-12-5 9M24 3l2 8"/><path fill="#dd6278" stroke="none" d="M16 29h40L36 47Z"/><path d="m27 40 22-34"/><path fill="#ffb5b4" d="M38 14C28 4 22 17 38 25 54 17 49 4 38 14Z"/><path d="M58 39v12m-5-6h10M14 46v8m-4-4h8"/></g></svg>
+<div><h1>Seating <i>Plan</i></h1><div class="caps">The Afterglow Wedding</div></div></div>
+<div class="actions"><div class="score"><small>Score</small><span id="score">0</span></div>
+<button class="help" id="help" aria-label="How to play"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="9"/><path d="M7 7a3 3 0 1 1 5 2q-2 1-2 3m0 1.5v2"/></svg><span>How to play</span></button>
+<button class="help" id="restart" aria-label="New wedding" title="New wedding"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M3 9a7 7 0 1 1 1 5M3 3v6h6"/></svg></button></div>
+</header>
+<main>
+<section aria-label="Supper club">
+<div class="room">
+<div class="topline"><span class="caps"><span class="live"></span>On air &nbsp; / &nbsp; Table 01</span><span class="mini" id="seated"></span></div>
+<div class="scene" id="scene">
+<svg viewBox="0 0 1000 550" aria-hidden="true">
+<defs>
+<radialGradient id="cloth"><stop stop-color="#327469"/><stop offset=".76" stop-color="#15534b"/><stop offset="1" stop-color="#093832"/></radialGradient>
+<linearGradient id="metal" x2=".8" y2="1"><stop stop-color="#966332"/><stop offset=".3" stop-color="#f8d68e"/><stop offset=".55" stop-color="#ffebae"/><stop offset="1" stop-color="#a56a3e"/></linearGradient>
+<radialGradient id="china"><stop stop-color="#fff5da"/><stop offset=".69" stop-color="#ebd5af"/><stop offset=".77" stop-color="#fffae5"/><stop offset="1" stop-color="#ecd5ac"/></radialGradient>
+<radialGradient id="glow"><stop stop-color="#ffb042" stop-opacity=".55"/><stop offset="1" stop-color="#f99525" stop-opacity="0"/></radialGradient>
+<pattern id="weave" width="32" height="32" patternUnits="userSpaceOnUse"><path d="m0 16 16-16 16 16-16 16ZM11 16l5-5 5 5-5 5Z" fill="none" stroke="#ffedbc" stroke-width=".7" opacity=".085"/></pattern>
+<g id="cover">
+<circle r="49" cy="4" fill="#062522" opacity=".65"/><circle r="47" fill="url(#metal)"/><circle r="44" fill="url(#china)"/><circle r="40" fill="none" stroke="#b48143" stroke-width="1.6"/><circle r="31" fill="none" stroke="#c1985b"/>
+<path d="M-21-26h42l-8 26 8 26h-42l8-26Z" fill="#86293e"/><path d="m-20-25 16 26-15 24 11-25Zm40 0L4 1l15 24-11-25Z" fill="#c15e65"/><rect x="-16" y="-5" width="32" height="10" rx="3" fill="url(#metal)"/><path d="M0 4q-12-9 0-5 12-4 0 5" fill="#7b263e"/>
+<g fill="url(#metal)" stroke="#f7db95" stroke-linecap="round"><path d="M-58-37v22q0 4 5 7l-2 43q3 6 6 0l-2-43q5-3 5-7v-22h-1v16h-4v-16h-1v16h-4v-16Z"/><path d="M52-36q-9 5-7 36l5 4-2 32q3 5 6 0V-36Z" transform="translate(5)"/></g>
+<circle cx="77" cy="-23" r="14" fill="#b0dad455" stroke="#fff1cb" stroke-width="1.6"/><circle cx="77" cy="-23" r="10" fill="#8f203d" stroke="#f7d58f"/><path d="M70-23q1-6 7-7" fill="none" stroke="#ffb9ae" stroke-width="2"/>
+</g>
+<g id="candle"><circle r="76" fill="url(#glow)"/><circle r="19" fill="url(#metal)"/><circle r="15" fill="#9d6835"/><circle r="12" fill="#ffdfaa"/><circle r="9" fill="#fff3cd"/><path d="M0 6Q-10-2 1-17 11-1 0 6" fill="#ffab23"/><path d="M0 4Q-5-2 1-9 6 1 0 4" fill="white"/></g>
+<g id="rose"><path fill="currentColor" d="M-14-8Q-12-20 1-15 14-19 15-7 23 3 13 10 8 21-4 15-19 18-16 5-23-4-14-8"/><path d="M-12 0Q-7-15 6-10 15-5 10 6 1 16-8 7-14-2-3-6 6-9 6 0 3 6-2 2" fill="none" stroke="#7f203e" opacity=".52" stroke-width="3" stroke-linecap="round"/></g>
+</defs>
+<ellipse cx="500" cy="292" rx="410" ry="204" fill="#1d0a11" opacity=".7"/>
+<ellipse cx="500" cy="283" rx="405" ry="201" fill="#714125" stroke="#d7a563" stroke-width="3"/>
+<ellipse cx="500" cy="275" rx="405" ry="201" fill="url(#cloth)" stroke="url(#metal)" stroke-width="9"/>
+<ellipse cx="500" cy="275" rx="395" ry="191" fill="url(#weave)" stroke="#eac984" stroke-width="1.5"/>
+<ellipse cx="500" cy="275" rx="388" ry="185" fill="none" stroke="#ecd6a64f" stroke-dasharray="2 5" stroke-width="2"/>
+<use href="#cover" transform="translate(313 176) rotate(-30)"/><use href="#cover" transform="translate(500 151)"/><use href="#cover" transform="translate(687 176) rotate(30)"/><use href="#cover" transform="translate(811 275) rotate(90)"/>
+<use href="#cover" transform="translate(687 374) rotate(150)"/><use href="#cover" transform="translate(500 399) rotate(180)"/><use href="#cover" transform="translate(313 374) rotate(210)"/><use href="#cover" transform="translate(189 275) rotate(270)"/>
+<g id="flowers" transform="translate(500 275)"></g>
+<use href="#candle" x="307" y="275"/><use href="#candle" x="693" y="275"/>
+<use href="#candle" transform="translate(366 249) scale(.66)"/><use href="#candle" transform="translate(634 301) scale(.66)"/>
+<use href="#candle" transform="translate(366 301) scale(.5)"/><use href="#candle" transform="translate(634 249) scale(.5)"/>
+<g fill="none" stroke="#dea968" stroke-width="1.6"><path id="corner" d="M22 131V28h112M22 79Q78 79 78 28M31 65V37h32M40 55l-5-12 12 5Z" transform="translate(0 4)"/><use href="#corner" transform="translate(1000 0) scale(-1 1)"/><use href="#corner" transform="translate(0 550) scale(1 -1)"/><use href="#corner" transform="translate(1000 550) scale(-1 -1)"/></g>
+</svg></div>
+<div class="stagefoot"><span class="status" role="status" id="status"></span>
+<button class="plain" id="undo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3 2 9l6 6M2 9h10q6 0 6 8"/></svg>Undo</button>
+<button class="plain" id="hint">✧ Hint</button></div>
+</div>
+<div class="dockhead"><span class="caps">The cast</span><span class="mini" id="moves"></span></div>
+<div class="rack" id="rack"></div>
+</section>
+<aside class="card">
+<div class="course caps" id="course"></div>
+<h2>Table <i>talk</i></h2>
+<p class="story" id="story"></p>
+<div id="meter" class="meter"></div>
+<div id="rules"></div>
+<button class="primary" id="serve" disabled></button>
+<p class="mini">Select a request to find both guests.<br>“Far from” means at least three seats away.</p>
+</aside>
+</main></div>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const names=['Vera','Remy','Lola','Dante','Inez','Beau','Cleo','Kit'];
+const spots=[[250,88],[500,59],[750,88],[916,275],[750,462],[500,491],[250,462],[84,275]];
+const palette=[
+['#f5b8ae','#ffd3ac','#9d3e28','#fff4dc'],['#8db6a1','#9d5838','#27151d','#242231'],
+['#db8390','#f4ac81','#ffe190','#b62744'],['#ebb869','#c57c52','#40252a','#643346'],
+['#bcb7db','#f5bd94','#201c2b','#147768'],['#aed1be','#ffce9c','#be683c','#eac080'],
+['#f5bd68','#7e422d','#2b1d29','#b43954'],['#b3c9df','#e8a079','#292133','#3e4972']];
+const hair=[
+'M24 47Q19 11 48 11T78 48Q60 46 49 26 43 40 24 47',
+'M25 41Q19 12 34 15Q48 2 63 13Q83 10 75 40L68 30Q46 35 31 29Z',
+'M20 52Q13 23 31 16 59-4 76 25L81 49Q62 44 58 26 49 49 20 52',
+'M23 44Q14 31 25 20L19 17Q32 17 40 10L36 6Q84 7 75 46L67 28Q47 37 29 30Z',
+'M20 51Q15 10 50 10T80 51L72 61 68 36H53L49 25 48 36H31L27 61Z',
+'M23 44Q11 35 21 25 17 11 33 14 39 1 50 10 62 1 68 16 85 12 78 29 85 38 74 46L66 33Q59 40 48 31 34 42 30 33Z',
+'M24 44Q13 26 33 13T73 20Q83 34 74 45L63 27Q44 38 30 35Z',
+'M22 47Q12 25 28 17L22 12Q62 16 72 4L69 16Q86 21 74 47L67 27Q40 43 31 33Z'];
+function portrait(i){
+const [bg,skin,h,suit]=palette[i],f=i%2===0;
+return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="${bg}"/><path d="M0 73 100 20v80H0" fill="#fff" opacity=".12"/>
+${f?'<path fill="'+h+'" d="M18 88Q8 71 21 39 21 8 51 11 78 9 80 38L87 86Z"/>':''}
+${i===6?'<circle cx="51" cy="17" r="18" fill="'+h+'"/>':''}
+<path d="M7 105Q9 78 40 75h20q32 4 34 30" fill="${suit}"/><path d="M40 63h20v14l-10 15-10-15Z" fill="${skin}"/>
+${f?'<path d="M32 79Q50 102 68 79" fill="none" stroke="#ffe8be" stroke-width="3" stroke-dasharray="3 2"/>':'<path d="M30 77 50 103 70 77 60 73 50 81 40 73Z" fill="#fff5d9"/><path d="M39 78 60 89V78L39 89Z" fill="#401e2d"/>'}
+<g fill="${skin}"><ellipse cx="27" cy="50" rx="5" ry="8"/><ellipse cx="73" cy="50" rx="5" ry="8"/><path d="M26 41Q25 18 50 18T74 41L71 59Q63 76 50 76T29 59Z"/></g>
+<path d="${hair[i]}" fill="${h}"/><path d="M33 43q5-4 11-1m12 0q6-3 11 1" stroke="#452528" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+<g fill="#301b21"><ellipse cx="39" cy="49" rx="2.2" ry="3.1"/><ellipse cx="61" cy="49" rx="2.2" ry="3.1"/></g>
+<path d="m50 49-3 8 5 1" stroke="#753024" stroke-opacity=".5" stroke-width="1.7" fill="none"/>
+${f?'<path d="M41 63q7-4 9-1 4-3 10 0-9 12-19 1" fill="#a32443"/><g stroke="#ffe594" stroke-width="2.5" fill="none"><ellipse cx="26" cy="62" rx="4" ry="6"/><ellipse cx="74" cy="62" rx="4" ry="6"/></g>':'<path d="M42 63q8 6 16-1" stroke="#532527" stroke-width="2" fill="none" stroke-linecap="round"/>'}
+${i===0?'<path d="M24 30 32 12 37 20 47 6 54 18 68 9 72 22" fill="#ffffdd88" stroke="#fff2df" stroke-width="2"/>':''}
+${i===3?'<path d="M36 64Q41 55 50 59 59 55 64 64L50 62Z" fill="#40252a"/>':''}
+${i===5||i===7?'<g fill="'+(i===5?'#322232':'#ffffff21')+'" stroke="#422433" stroke-width="2.5"><circle cx="38" cy="49" r="9"/><circle cx="62" cy="49" r="9"/><path d="M47 48h6"/></g>':''}
+${i===1?'<path d="M29 54Q40 77 50 67 62 75 71 54 69 77 50 78 32 76 29 54" fill="#2b1923"/>':''}</svg>`;
+}
+const faces=names.map((_,i)=>portrait(i));
+$('flowers').innerHTML=Array.from({length:24},(_,j)=>`<path d="M0 0Q25-20 43 1 22 15 0 0" fill="${['#658553','#a2a257','#477344'][j%3]}" transform="translate(${Math.cos(j*2.4)*102} ${Math.sin(j*2.4)*32}) rotate(${j*137})"/>`).join('')+Array.from({length:19},(_,j)=>`<use href="#rose" transform="translate(${(j%7-3)*31+(j>13?32:0)} ${Math.floor(j/7)*28-28+(j%2?4:-3)}) rotate(${j*49}) scale(${j%3===0?1.18:.93})" color="${['#ce4261','#f9b9a2','#f68186','#aa2943','#ffdaad'][j%5]}"/>`).join('');
+const labels=['beside','opposite','far from'];
+const icons=['M3 9h6v6H3zm12 0h6v6h-6zM9 12h6','M2 12h20m-6-5 5 5-5 5M8 7l-5 5 5 5','M9 7 3 12l6 5m6-10 6 5-6 5M12 4v16'];
+const courses=['Starters','Main course','Dessert'];
+let seats,order,target,rules,round,bank,historyMoves,selected,focusPair,hints,hintSeat,plays=0;
+function reset(){
+let cast=[2,3,4,5,6,7];
+for(let j=5;j>0;j--){let k=Math.floor(Math.random()*(j+1));[cast[j],cast[k]]=[cast[k],cast[j]]}
+order=[cast[0],cast[1],cast[2],1,cast[3],cast[4],cast[5],0];
+seats=[null,null,null,1,null,null,null,0];bank=round=0;plays++;start();
+}
+function start(){
+historyMoves=[];selected=focusPair=hintSeat=null;hints=0;
+target=[[0,1,2,3,4,5,6,7],[0,2,6,3,1,5,7,4],[1,0,3,7,2,4,5,6]][round].map(j=>order[j]);
+rules=[[3,7,1],[0,1,0],[2,3,0],[5,6,0],[1,5,1],[0,4,2],[2,7,2],[6,1,2]].map(([a,b,t])=>[target[a],target[b],t]);
+$('course').textContent='0'+(round+1)+' / 03  ·  '+courses[round];
+$('story').textContent=['The newlyweds want to lock eyes across the table. Can you charm the rest of the cast?',names[order[0]]+' heard the hot mic. Keep '+names[order[1]]+' far away. The whole table is taking sides.',names[order[0]]+' and '+names[order[1]]+' made up over champagne. Now they want to sit together.'][round];
+render(round?'Alliances changed! Swap guests to fix the table.':'Choose a guest, then a seat. Tap two guests to swap.');
+}
+function check([a,b,t],s=seats){
+let x=s.indexOf(a),y=s.indexOf(b);if(x<0||y<0)return null;
+let d=Math.abs(x-y);d=Math.min(d,8-d);return [d===1,d===4,d>=3][t]
+}
+function points(){return Math.max(0,100*rules.filter(r=>check(r)).length-hints*25)}
+function render(msg){
+let active=document.activeElement?.id;
+let n=seats.filter(x=>x!==null).length,count=rules.filter(r=>check(r)).length;
+$('score').textContent=(bank+points()).toLocaleString('en-US');
+$('seated').textContent=n+' of 8 seated';$('moves').textContent=historyMoves.length+' moves · '+hints+' hints';
+$('undo').disabled=!historyMoves.length;$('hint').disabled=count===8;
+$('serve').disabled=count!==8;
+$('serve').textContent=count===8?(round===2?'Finish the supper  →':'Serve '+courses[round].toLowerCase()+'  →'):(n<8?'Seat all eight guests':'Resolve '+(8-count)+' more request'+(count===7?'':'s'));
+$('meter').innerHTML=Array.from({length:8},(_,j)=>'<span class="'+(j<count?'full':'')+'"></span>').join('')+'<b>'+count+' / 8</b>';
+$('rules').innerHTML=rules.map(([a,b,t],i)=>{
+let ok=check(rules[i]);return `<button id="rule${i}" data-rule="${i}" class="rule ${ok===null?'':ok?'yes':'no'} ${focusPair===i||[a,b].includes(selected)?'active':''}"><span class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${icons[t]}"/></svg></span><span class="phrase"><b>${names[a]}</b> <i>${labels[t]}</i> <b>${names[b]}</b></span><span class="mark" aria-label="${ok===null?'pending':ok?'met':'unmet'}">${ok===null?'':ok?'✓':'×'}</span></button>`}).join('');
+const marked=x=>x!==null&&(x===selected||focusPair!==null&&rules[focusPair].slice(0,2).includes(x));
+$('scene').classList.toggle('picking',selected!==null);
+document.querySelectorAll('.seat').forEach(e=>e.remove());
+seats.forEach((g,i)=>{
+let b=document.createElement('button');b.id='seat'+i;b.dataset.seat=i;b.className='seat '+(g===null?'empty':'filled')+(marked(g)?' selected':'')+(hintSeat===i?' hint':'');
+b.style.left=spots[i][0]/10+'%';b.style.top=spots[i][1]/5.5+'%';
+b.setAttribute('aria-label','Seat '+(i+1)+', '+(names[g]||'empty'));
+b.innerHTML=g===null?'<span class="num">'+(i+1)+'</span>':faces[g]+'<span class="label">'+names[g]+'</span>';
+$('scene').append(b);
+});
+$('rack').innerHTML=names.map((name,g)=>{let i=seats.indexOf(g);return `<button id="guest${g}" class="guest ${i>=0?'sat':''} ${marked(g)?'selected':''}" data-guest="${g}" aria-pressed="${selected===g}" aria-label="${name}, ${i<0?'waiting':'seat '+(i+1)}"><span class="portrait">${faces[g]}${i>=0?'<span class="tag">'+(i+1)+'</span>':''}</span><span class="name">${name}</span></button>`}).join('');
+$('status').textContent=msg||(count===8?'Everyone is happy! Serve the course.':selected!==null?names[selected]+' selected. Choose a seat or a cast member.':'Choose a guest, then a seat.');
+if(active&&$(active)&&document.activeElement!==$(active))$(active).focus({preventScroll:true});
+}
+function clearPick(){selected=focusPair=hintSeat=null}
+function place(i){
+let old=seats.indexOf(selected);
+if(old===i){clearPick();render();return}
+historyMoves.push([...seats]);let other=seats[i];if(old!==-1)seats[old]=other;seats[i]=selected;clearPick();
+render(other!==null&&old<0?names[other]+' is back with the cast.':undefined);
+}
+function pick(g){
+if(selected===g){clearPick();render();return}
+if(selected!==null&&seats.includes(g)){place(seats.indexOf(g));return}
+clearPick();selected=g;render()
+}
+$('scene').onclick=e=>{let b=e.target.closest('.seat');if(!b)return;let i=+b.dataset.seat;if(selected!==null)place(i);else if(seats[i]!==null)pick(seats[i]);else{$('status').textContent='Select someone from the cast first.';$('guest'+seatsMissing()).focus()}};
+function seatsMissing(){return names.findIndex((_,g)=>!seats.includes(g))}
+$('rack').onclick=e=>{let b=e.target.closest('.guest');if(b)pick(+b.dataset.guest)};
+$('rules').onclick=e=>{let b=e.target.closest('.rule');if(!b)return;let i=+b.dataset.rule,was=focusPair;clearPick();if(was!==i)focusPair=i;let [a,c,t]=rules[i];render(focusPair===null?undefined:names[a]+' and '+names[c]+' · '+['one seat apart','four seats apart','three or four seats apart'][t]+'.')};
+$('undo').onclick=()=>{if(historyMoves.length){seats=historyMoves.pop();clearPick();render('Last move undone.')}};
+$('hint').onclick=()=>{
+let best=-1,plan;
+for(let dir of [1,-1])for(let offset=0;offset<8;offset++){
+let p=seats.map((_,i)=>target[(offset+i*dir+8)%8]),v=p.filter((g,i)=>seats[i]===g).length;
+if(v>best){best=v;plan=p}}
+let i=plan.findIndex((g,j)=>g!==seats[j]);
+if(i<0)return;
+if(hintSeat!==i||selected!==plan[i])hints++;
+clearPick();selected=plan[i];hintSeat=i;render('Try '+names[selected]+' in seat '+(i+1)+', marked in gold. (−25 points)');
+};
+function popup(title,body,action,accept,cancel){
+const m=$('modal');m.innerHTML='<div class="caps">◆ &nbsp; The Afterglow Wedding &nbsp; ◆</div><h2 id="modalTitle">'+title+'</h2>'+body+'<button class="primary" id="accept">'+action+'</button>'+(cancel?'<button class="plain" id="cancel">Keep playing</button>':'');
+$('accept').onclick=()=>{m.close();if(accept)accept()};if(cancel)$('cancel').onclick=()=>m.close();m.showModal();
+}
+$('help').onclick=()=>popup('How to play','<p>Seat all eight stars and satisfy every request before serving each of three courses. The cast stays seated as new gossip changes the rules.</p><p><b>Beside</b> means neighboring seats, including 8 and 1. <b>Opposite</b> means four steps around the table. <b>Far from</b> means three or four steps.</p><p>Choose a portrait, then an empty seat or another seated guest. Replaced guests return to the cast. Even the newlyweds can move.</p><p>Use Tab and Enter, or A–H for the cast from left to right and 1–8 for seats. Escape cancels. Z undoes a move.</p><p>Each satisfied request earns 100 points. A hint costs 25 points. Moves are free.</p>','Back to dinner');
+$('restart').onclick=()=>popup('New wedding?','<p class="center">Shuffle the cast and start over at the first course. Your current score will reset.</p>','Start over',reset,true);
+$('serve').onclick=()=>{
+if(!rules.every(r=>check(r)))return;
+if(round<2){bank+=points();round++;start();return}
+let total=bank+points();
+popup('A perfect toast!','<p class="center">Three courses served. All 24 requests met.</p><div class="big center">'+total.toLocaleString('en-US')+'</div><div class="caps">of 2,400 points</div><p class="center">'+(total===2400?'Flawless hosting, without a single hint.':'The cameras are off. Everyone leaves smiling.')+'</p>','Play another wedding',reset,true)
+};
+document.addEventListener('keydown',e=>{
+if($('modal').open||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+let key=e.key.toLowerCase();
+if(/^[1-8]$/.test(key))$('seat'+(+key-1)).click();
+else if(/^[a-h]$/.test(key))pick(key.charCodeAt(0)-97);
+else if(key==='escape'){clearPick();render()}
+else if(key==='z')$('undo').click();
+else if(key.startsWith('arrow')&&e.target.matches('.seat,.guest')){
+e.preventDefault();let s=e.target.matches('.seat');let i=+(s?e.target.dataset.seat:e.target.dataset.guest);$((s?'seat':'guest')+((i+(['arrowleft','arrowup'].includes(key)?7:1))%8)).focus()
+}
+});
+reset();
+</script>
+</body>
+</html>

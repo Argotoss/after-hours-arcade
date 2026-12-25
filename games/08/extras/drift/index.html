@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word Drift — Dead Internet</title>
+<meta name="description" content="Help Midge deliver eight scrambled messages. Change one letter per reply in this offline word ladder game from Dead Internet.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lime:#c1fc69;--iris:#c2aaff;--edge:#333444;--dim:#b1b2c7;--mono:ui-monospace,Menlo,Consolas,monospace;font:15px/1.45 system-ui,sans-serif;color:#f6f5ff;background:#0d0e16}
+body{margin:0;background:radial-gradient(ellipse at 50% 20%,#29233f66,transparent 70%);min-height:100vh;padding:clamp(12px,5vh,60px) 16px}
+main{max-width:860px;margin:auto}
+header,.row,button,.tools{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+header{margin-bottom:20px}
+h1{font-size:clamp(22px,5vw,30px);letter-spacing:-1.3px;margin:0;display:flex;align-items:center;gap:10px}
+a{font:12px var(--mono);color:var(--dim);text-decoration:none}
+a:hover{color:white}
+.shell{display:grid;grid-template-columns:220px 1fr;border:1px solid var(--edge);background:#161720;border-radius:20px;overflow:hidden;box-shadow:0 20px 70px #0004}
+aside{padding:22px 14px;border-right:1px solid var(--edge)}
+small,.tag{font:600 11px/1.5 var(--mono);letter-spacing:1px;color:var(--dim);text-transform:uppercase}
+aside .row{padding:0 7px 16px}
+nav{display:grid;gap:6px}
+button{color:inherit;background:#262834;border:1px solid #393c4c;cursor:pointer;min-height:44px;font:600 14px system-ui;border-radius:10px;justify-content:center;padding:0 14px;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+button:enabled:hover{border-color:var(--iris);background:#37324d}
+button:enabled:active{transform:translateY(1px)}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+nav button{background:transparent;border-color:transparent;color:var(--dim);min-height:54px;padding:0 9px;font:600 14px var(--mono);justify-content:flex-start}
+nav b{font:12px var(--mono);color:var(--iris)}
+nav i{margin-left:auto;color:var(--lime);font-style:normal}
+nav [aria-current]{background:#302944;border-color:#554675;color:#fff}
+article{min-width:0;display:flex;flex-direction:column}
+.contact{padding:14px 24px;border-bottom:1px solid var(--edge);display:flex;align-items:center;gap:12px}
+.contact strong{font-size:17px}
+.online{font-size:12px;color:var(--lime)}
+#stats{margin-left:auto;text-align:right;font:12px/1.7 var(--mono);color:var(--dim)}
+#stats b{color:white}
+.avatar{background:#33294e;border-radius:16px;width:62px;height:62px}
+.chat{padding:24px;flex:1;background:radial-gradient(#30303f 0.8px,transparent 1px) 0 0/16px 16px,#10111a}
+.bubble{border-radius:4px 16px 16px 16px;background:#282639;padding:12px 16px;width:fit-content;max-width:96%;font-size:14px;animation:arrive .2s ease-out}
+@keyframes arrive{from{transform:translateY(4px);opacity:.5}}
+.board{margin:23px auto;display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,20px)}
+.board small{display:block;text-align:center;margin-bottom:7px}
+.tiles{display:flex;gap:4px}
+.tiles b{display:grid;place-items:center;background:#282b3c;border:1px solid #484b62;border-bottom-width:3px;border-radius:8px;width:clamp(24px,8vw,46px);height:clamp(38px,11vw,56px);font:800 clamp(18px,5vw,28px) var(--mono)}
+#goal b{color:var(--lime);background:#202d24;border-color:#405537}
+.arrow{color:var(--dim);margin-top:22px;font-size:20px}
+#trail{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-height:86px;overflow:auto;padding:2px}
+#trail span{font:600 13px var(--mono);background:#302c46;border-radius:10px 10px 3px 10px;padding:7px 10px;color:#d9ceff}
+#trail span:last-child{background:var(--iris);color:#171125}
+.compose{padding:18px 24px;border-top:1px solid var(--edge)}
+#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 16px}
+#choices button{position:relative;font:700 18px var(--mono);letter-spacing:1px;min-height:50px;gap:0}
+em{font-style:normal;color:var(--iris)}
+sup{position:absolute;left:8px;top:6px;font:10px var(--mono);color:var(--dim)}
+#choices .hint,#choices .next{background:var(--lime);border-color:var(--lime);color:#182113}
+.hint em,.hint sup{color:inherit}
+#choices .next{grid-column:1/-1;font:650 15px system-ui;letter-spacing:0}
+.tools button{flex:1}
+#hint{color:var(--lime)}
+#note{color:var(--iris);font-size:13px;margin-top:8px}
+#note:empty{display:none}
+footer{text-align:center;color:var(--dim);font:11px/1.6 var(--mono);margin-top:16px}
+@media(max-width:720px){
+body{padding:12px 10px}header{margin:0 4px 12px}.shell{display:block;border-radius:15px}aside{padding:8px;border:0;border-bottom:1px solid var(--edge)}aside .row{padding:0 3px 5px}nav{grid-template-columns:repeat(8,1fr);gap:3px}nav button{min-height:38px;justify-content:center;position:relative;padding:0}nav span{display:none}nav i{position:absolute;top:0;right:2px;font-size:10px}.contact{padding:10px 14px}.avatar{width:48px;height:48px}.chat,.compose{padding:14px}.board{margin:16px 0}.bubble{max-width:100%;padding:10px 12px}.tools button{padding:0 6px;font-size:13px}#choices{margin:8px 0 12px;gap:6px}#choices button{font-size:16px;min-height:46px}.tiles{gap:2px}sup{left:4px;top:3px}a{font-size:11px}}
+@media(max-width:370px){.tiles b{width:7.6vw}.board{gap:5px}.chat,.compose{padding:10px}.tools{gap:5px}}
+@media(prefers-reduced-motion:reduce){.bubble{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header><h1><svg width="32" height="30" viewBox="0 0 16 15" fill="#c1fc69" aria-hidden="true"><path d="M1 1h14v1h1v9h-1v1H7l-4 3v-3H1v-1H0V2h1z"/><path fill="#161720" d="M3 4h10v2H3zm0 4h6v1H3z"/></svg>Word Drift</h1><a href="../../index.html">← Dead Internet</a></header>
+<div class="shell">
+<aside><div class="row"><small>Threads</small><small id="count"></small></div><nav id="threads" aria-label="Message threads"></nav></aside>
+<article>
+<div class="contact">
+<svg class="avatar" viewBox="0 0 32 32" shape-rendering="crispEdges" role="img" aria-label="Midge, a lavender pixel moth carrying a green envelope">
+<path fill="#b79bff" d="M2 7h6v2h3v3h2v8h-2v5H6v-2H4v-5H2zm28 0h-6v2h-3v3h-2v8h2v5h5v-2h2v-5h2z"/>
+<path fill="#7655c3" d="M4 10h3v2h2v4H6v-2H4zm24 0h-3v2h-2v4h3v-2h2zM5 18h6v2H7v2H5zm22 0h-6v2h4v2h2z"/>
+<path fill="#fff1df" d="M9 4h3v2H9zm3 2h2v3h-2zm11-2h-3v2h3zm-3 2h-2v3h2zM11 9h10v2h2v7h-2v3H11v-3H9v-7h2z"/>
+<path fill="#171425" d="M11 12h3v4h-3zm7 0h3v4h-3zm-3 5h2v1h-2z"/>
+<path fill="#ff99a2" d="M10 16h3v1h-3zm9 0h3v1h-3z"/>
+<path fill="#c1fc69" d="M9 20h14v8H9z"/><path fill="#416138" d="M9 20h2v1H9zm2 1h2v1h-2zm2 1h2v1h-2zm2 1h2v1h-2zm2-1h2v1h-2zm2-1h2v1h-2zm2-1h2v1h-2z"/>
+</svg>
+<div><strong>Midge</strong><div class="online">● Relay bot · online</div></div><div id="stats"></div></div>
+<section class="chat" aria-label="Private messages">
+<div class="bubble" id="message"></div>
+<div class="board"><div><small>Current</small><div class="tiles" id="current"></div></div><span class="arrow">→</span><div><small>Target</small><div class="tiles" id="goal"></div></div></div>
+<div id="trail" tabindex="0" aria-label="Sent messages"></div>
+</section>
+<section class="compose">
+<div class="tag" id="prompt"></div>
+<div id="note" role="status"></div>
+<div id="choices"></div>
+<div class="tools"><button id="undo" title="Undo (U)">↶ Undo</button><button id="reset">Restart</button><button id="hint" title="Hint (H)">✧ Hint</button></div>
+</section></article></div>
+<footer><span id="save">Saved locally</span> · 1–9 reply · U undo · H hint</footer>
+<noscript>Enable JavaScript to play Word Drift offline.</noscript>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const levels=[
+['The cat got into the dog channel. Can you fix the address?','CAT BAT BAG BOG CAP COP COT COG DOT HOT HOG MAP MAT CAR BAR DOG'],
+['Someone sent sunshine to the bottom of the ocean.','SUN RUN RAN RAT SAT SET SIN SIT SON TON TEN TEA FUN FAN FIN PIN PAN PEN PEA SEA'],
+['One little lie. A whole web of reposts.','LIE PIE TIE DIE LID DID BID BED RED WED LIP SIP TIP TIN WIN WIT WET NET LET LEG PEG PET WEB'],
+['My server room is freezing. Send a little warmth?','COLD CORD CARD WARD BOLD BALD BARD BIRD WORD WORM GOLD SOLD HOLD HARD HARM FARM FORM WARM'],
+['This private chat just went public. Follow the leak.','CHAT THAT WHAT CHAP CHIP SHIP SHOP SHOT SOOT BOOT BOLT BOAT COAT COST MOST HOST LOST SLOT SPOT POST'],
+['A rumor swallowed its own tail. Find the other end.','HEAD HEAL TEAL TELL TALL LEAD LOAD ROAD TOAD TOLD TOLL REAL READ REAR BEAR BEAD DEAL DEAD FAIL FALL HAIL MAIL TAIL'],
+['The feed is on fire. Send rain before the fans melt.','FIRE TIRE TILE TILL TALL TAIL MAIL MAIN FINE LINE LIME TIME FARE FARM HARM HARD HARE HATE MATE MALE MALL WIRE WINE WIND MIND MILD WILD WILL WALL PAIN PAID MAID RAIN'],
+['Last packet. Can you bring the dead internet back to life?','DEAD DEED FEED FEEL FELL FILL FILE MILE MILD MIND MINE LINE READ REAL MEAL MEAT MEET FEET DEAR FEAR FEAT LEAD LOAD ROAD ROAM FOAM FORM FIRM FIRE FIVE FILM LIFE LIVE']
+].map(([intro,list])=>{
+ const words=list.split(' '),start=words[0],end=words.at(-1);
+ const links=new Map(words.map(w=>[w,words.filter(v=>[...v].filter((c,i)=>c!==w[i]).length===1).sort()]));
+ const distance=new Map([[end,0]]),queue=[end];
+ for(const w of queue)for(const v of links.get(w))if(!distance.has(v)){distance.set(v,distance.get(w)+1);queue.push(v)}
+ return {intro,start,end,links,distance};
+});
+const key='dead-internet.word-drift.v1';
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
+let index=levels[saved.index]&&Number.isInteger(saved.index)?saved.index:0;
+const states=levels.map((l,i)=>{
+ const s=saved.states?.[i],p=s?.path;
+ const valid=Array.isArray(p)&&p[0]===l.start&&p.length<=l.links.size&&new Set(p).size===p.length&&p.every((w,j)=>!j||p[j-1]!==l.end&&l.links.get(p[j-1])?.includes(w));
+ return {path:valid?p:[l.start],best:Number.isInteger(s?.best)&&s.best>=l.distance.get(l.start)&&s.best<l.links.size?s.best:null};
+});
+function button(parent,label,action){
+ const b=document.createElement('button');b.textContent=label;b.onclick=action;parent.append(b);return b;
+}
+function draw(focus=false){
+ const l=levels[index],s=states[index],p=s.path,w=p.at(-1),win=w===l.end,n=p.length-1,par=l.distance.get(l.start);
+ if(win)s.best=Math.min(s.best||Infinity,n);
+ try{localStorage.setItem(key,JSON.stringify({index,states}))}catch{$('save').textContent='Session only'}
+ const done=states.filter(x=>x.best).length;
+ $('count').textContent=done+' / '+levels.length+' sent';
+ $('threads').replaceChildren();
+ levels.forEach((v,i)=>{
+  const title=v.start+' → '+v.end,mark=states[i].best?'✓':'';
+  const b=button($('threads'),'',()=>{index=i;draw(true)});
+  b.innerHTML='<b>0'+(i+1)+'</b><span>'+title+'</span><i>'+mark+'</i>';
+  b.setAttribute('aria-label','Thread '+(i+1)+' '+title+(mark?', delivered':''));
+  if(i===index)b.setAttribute('aria-current','step');
+ });
+ $('stats').innerHTML='<b>'+n+' move'+(n===1?'':'s')+'</b><br>Par '+par+' · Best '+(s.best||'–');
+ $('message').textContent=win?(done===levels.length?'All eight delivered! The network has a pulse.':'Delivered! '+(n===par?'Shortest route. Nicely done.':'Try again for '+par+' moves.')):l.intro;
+ for(const [id,value] of [['current',w],['goal',l.end]]){
+  $(id).innerHTML=[...value].map(c=>'<b>'+c+'</b>').join('');
+  $(id).setAttribute('aria-label',value);
+ }
+ $('trail').innerHTML=p.map(v=>'<span>'+v+'</span>').join('');
+ $('trail').scrollTop=$('trail').scrollHeight;
+ $('undo').disabled=$('reset').disabled=!n;
+ $('hint').disabled=win;
+ $('note').textContent='';
+ $('prompt').textContent=win?'✓ Delivered in '+n+' moves':'Reply by changing one letter';
+ const box=$('choices');box.replaceChildren();
+ if(win){
+  const next=levels.map((_,i)=>(index+i+1)%levels.length).find(i=>!states[i].best);
+  button(box,next===undefined?'Play this thread again ↻':'Next thread →',()=>{if(next===undefined)s.path=[l.start];else index=next;draw(true)}).className='next';
+ }else{
+  const options=l.links.get(w);
+  options.forEach((v,i)=>{
+   const back=p.indexOf(v);
+   const b=button(box,'',()=>{if(back<0)p.push(v);else p.length=back+1;draw(true)});
+   b.innerHTML='<sup>'+(i+1)+'</sup>'+[...v].map((c,j)=>c===w[j]?c:'<em>'+c+'</em>').join('');
+   b.setAttribute('aria-label',v+(back<0?'':', return to earlier word'));
+   if(back>=0)b.querySelector('sup').textContent+='↶';
+  });
+  $('hint').onclick=()=>{
+   const i=options.findIndex(v=>l.distance.get(v)<l.distance.get(w));
+   box.children[i].classList.add('hint');
+   $('note').textContent='Try '+options[i]+'. '+l.distance.get(w)+' moves to '+l.end+'.';
+  };
+ }
+ if(focus)box.firstElementChild.focus({preventScroll:true});
+}
+$('undo').onclick=()=>{states[index].path.pop();draw(true)};
+$('reset').onclick=()=>{states[index].path=[levels[index].start];draw(true)};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+ const k=e.key.toLowerCase(),box=$('choices');
+ if(k==='h')$('hint').click();
+ else if(k==='u'||k==='backspace'){e.preventDefault();$('undo').click()}
+ else if(/^[1-9]$/.test(k)&&!$('hint').disabled)box.children[Number(k)-1]?.click();
+ else if(box.contains(document.activeElement)&&['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(k)){
+ e.preventDefault();const pos=[...box.children].indexOf(document.activeElement);
+ box.children[pos+({ArrowLeft:-1,ArrowRight:1,ArrowDown:3,ArrowUp:-3})[k]]?.focus();
+ }
+});
+draw();
+</script>
+</body>
+</html>

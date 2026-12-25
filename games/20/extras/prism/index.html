@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prism Keeper · A pocket lighthouse</title>
+<meta name="description" content="Turn brass mirrors, kindle every lens and guide the evening ferry home in three handcrafted, offline lighthouse puzzles.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#163246,#071421 75%);color:#fff1cf;font:16px system-ui;min-height:100svh;display:grid;place-items:center}
+main{width:min(960px,96vw);padding:24px 0;text-align:center}small,#count{font:bold 11px system-ui;letter-spacing:.22em;text-transform:uppercase;color:#efc37b}
+h1{font:normal clamp(38px,6vw,64px)/1 Georgia;margin:9px 0;letter-spacing:-.04em}p{color:#bbced5;margin:12px auto 22px;font-size:clamp(14px,2vw,17px)}
+section{border:1px solid #977749;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px #0005;background:#0d2232}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:15px 4%;gap:10px}header{font:20px Georgia;border-bottom:1px solid #ab8853}footer{flex-wrap:wrap;border-top:1px solid #56605b}#status{font:italic 18px Georgia;color:#ffda8c}
+button{color:#ffe7b6;border:1px solid #9a8056;background:#173344;border-radius:30px;font:600 14px system-ui;padding:10px 18px;cursor:pointer}button:disabled{opacity:.4;cursor:default}button:enabled:hover,#next{background:#ffcf80;color:#142634}
+svg{display:block;width:100%}.dial{cursor:pointer;outline:none;touch-action:manipulation}.dial:hover .rim,.dial:focus-visible .rim{stroke:white;stroke-width:4}.dial:active .rim{fill:#fff1b6}.mirror{transition:transform .23s ease}.shine{filter:drop-shadow(0 0 7px orange)}
+@media(max-width:600px){footer{justify-content:center}#status{width:100%}header{font-size:16px}#count{font-size:9px}button{padding:9px 13px}main{padding:16px 0}}
+</style>
+<main>
+<small>✦ &nbsp; A pocket lighthouse &nbsp; ✦</small>
+<h1>Prism Keeper</h1>
+<p>Tap the brass mirrors to light every blue lens and reach the ferry.</p>
+<section>
+<header><span id="name"></span><span id="count"></span></header>
+<svg viewBox="0 0 900 550" aria-label="Lighthouse puzzle over a twilight sea">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#172346"/><stop offset=".58" stop-color="#705677"/><stop offset="1" stop-color="#ffad77"/></linearGradient>
+<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#446179"/><stop offset=".4" stop-color="#18445b"/><stop offset="1" stop-color="#081e32"/></linearGradient>
+<linearGradient id="brass" x2=".4" y2="1"><stop stop-color="#fff3bc"/><stop offset=".32" stop-color="#eab568"/><stop offset=".7" stop-color="#996032"/><stop offset="1" stop-color="#f6cd80"/></linearGradient>
+<pattern id="grid" width="108" height="82" x="180" y="146" patternUnits="userSpaceOnUse"><path d="M108 0H0V82" stroke="#d4f6ff" stroke-opacity=".23" stroke-dasharray="3 7" fill="none"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0H900V195H0Z"/>
+<circle cx="776" cy="72" r="52" fill="#ffdfab" opacity=".09"/><circle cx="776" cy="72" r="33" fill="#ffe1ad"/>
+<g id="stars"></g>
+<path fill="#38415e" d="M0 155L80 140 148 169 239 174 370 154 472 179 586 168 641 142 695 159 790 130 900 155V205H0Z"/>
+<path fill="#1e334b" d="M0 128L67 158 137 161 209 188 510 192 691 182 783 158 820 163 900 117V210H0Z"/>
+<path fill="url(#sea)" d="M0 193H900V550H0Z"/>
+<g id="waves"></g>
+<path fill="#0b1c2b" d="M0 396L45 380 107 392 146 421 64 432 0 424Z"/>
+<path fill="#ffe2b2" d="M48 397L63 327H97L112 397Z"/><path fill="#b35144" d="M57 355L101 336 105 354 53 375Z"/>
+<path d="M53 328H107M54 294H106L80 275Z" fill="#172337" stroke="#142638" stroke-width="6"/>
+<path fill="#ffbd50" stroke="#342e35" stroke-width="4" d="M63 295H97V326H63Z"/><circle class="shine" cx="80" cy="310" r="10" fill="#fff3a1"/>
+<path d="M126 105H774V515H126Z" fill="url(#grid)"/>
+<g id="boat"></g><g id="beam"></g><g id="lenses"></g><g id="knobs"></g>
+</svg>
+<footer><span id="status" role="status"></span><div>
+<button id="undo">↶ Undo</button> <button id="reset">Reset</button> <button hidden id="next">Next →</button>
+</div></footer>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), X=x=>180+x*108,Y=y=>146+y*82;
+$('stars').innerHTML=Array.from({length:75},(_,n)=>{const i=n+1;return `<circle cx="${i*277%900}" cy="${i*i*31%130}" r="${i%4*.35+.3}" fill="#ffedc5" opacity=".65"/>`;
+}).join('');
+$('waves').innerHTML=Array.from({length:240},(_,i)=>{return `<path d="M${i%4?i*173%900:730+i*37%85} ${196+i*79%354}h${7+i%31}" stroke="${i%4?'#74c5ce':'#ffce94'}" stroke-width="${1+i%3}" opacity=".21"/>`;
+}).join('');
+// Each route lists the turns in sailing order. Lenses sit between turns.
+const charts=[
+['Lantern Bay',[[1,2],[1,0],[4,0],[4,2]],[[1,1],[3,0],[4,1]]],
+['The Narrows',[[0,2],[0,4],[2,4],[2,1],[4,1],[4,3]],[[1,4],[2,2],[3,1],[5,3]]],
+['Moonrise Sound',[[0,2],[0,0],[3,0],[3,4],[1,4],[1,1],[5,1],[5,3]],[[2,0],[3,3],[2,4],[1,2],[4,1],[5,2]]]
+];
+let level=0,turns,glass,angles,historyStack,port;
+function start(){
+let [name,t,g]=charts[level];turns=t;glass=g;port=t.at(-1)[1];historyStack=[];
+$('name').textContent='0'+(level+1)+' / 03  ·  '+name;
+angles=t.map(([x,y],i)=>{
+let [a,b]=t[i-1]||[-1,2],[c,d]=t[i+1]||[6,port];
+return ((x-a)*(d-y)+(y-b)*(c-x)>0?0:1)^(i%3!==1)
+});
+$('boat').innerHTML=`<g transform="translate(828 ${Y(port)})"><path d="M-50 13H52L32 35H-33Z" fill="#0a1828" stroke="#e9b875" stroke-width="2"/><path d="M-28 11V-10H23V11M8-10V-27H18V-10" fill="#eed8b3"/><path d="M-21 0H18" stroke="#313d50" stroke-width="7" stroke-dasharray="7 4"/><circle id="lamp" cx="-33" r="8" fill="#83d8ff"/><path d="M-55 39H42M-36 45H55" stroke="#addae1" opacity=".6"/></g>`;
+$('knobs').innerHTML=t.map(([x,y],i)=>`<g class="dial" tabindex="0" role="button" transform="translate(${X(x)} ${Y(y)})" onclick="rotate(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();rotate(${i})}"><circle cy="4" r="31" fill="#061522"/><circle class="rim" r="30" fill="url(#brass)" stroke="#ffdf92"/><circle r="26" fill="none" stroke="#593720" stroke-width="3" stroke-dasharray="2 4"/><circle r="22" fill="#172838" stroke="#ffdc90"/><g class="mirror"><path d="M-23 0H23" stroke="#70bfcf" stroke-width="9" stroke-linecap="round"/><path d="M-23 -2H23" stroke="white" stroke-width="4" stroke-linecap="round"/></g></g>`).join('');
+draw()
+}
+function rotate(i){historyStack.push(i);angles[i]++;draw()}
+function draw(){
+document.querySelectorAll('.dial').forEach((el,i)=>{
+el.setAttribute('aria-label','Mirror '+(i+1)+(angles[i]%2?', rising':', falling'));
+el.lastElementChild.style.transform='rotate('+(45+90*angles[i])+'deg)'
+});
+let x=-1,y=2,u=1,v=0,path='M80 310',lit=new Set();
+for(let step=0;step<150;step++){
+x+=u;y+=v;
+path+='L'+(x<0?15:x>5?795:X(x))+' '+(y<0?45:y>4?543:Y(y));
+if(x<0||x>5||y<0||y>4)break;
+glass.forEach(([a,b],i)=>{if(x===a&&y===b)lit.add(i)});
+let k=turns.findIndex(([a,b])=>x===a&&y===b);
+if(k>=0){let s=angles[k]%2?-1:1;[u,v]=[v*s,u*s]}
+}
+let reached=x===6&&y===port,win=reached&&lit.size===glass.length;
+$('lamp').setAttribute('fill',reached?'#ffcd53':'#83d8ff');
+$('beam').innerHTML=`<g fill="none" stroke-linejoin="round"><path d="${path}" stroke="#ff9e26" opacity=".27" stroke-width="15"/><path class="shine" d="${path}" stroke="#ffb331" stroke-width="6"/><path d="${path}" stroke="#fff9c1" stroke-width="2"/></g>`;
+$('lenses').innerHTML=glass.map(([a,b],i)=>`<g transform="translate(${X(a)} ${Y(b)})" fill="${lit.has(i)?'#ffcd53':'#66ddff'}" class="${lit.has(i)?'shine':''}"><circle r="16" stroke="currentColor" fill="#10293a" stroke-width="2"/><path d="M0-13L10 0 0 13-10 0Z"/><circle r="4" fill="white"/></g>`).join('');
+$('count').textContent=lit.size+' / '+glass.length+' lenses';
+$('status').textContent=win?(level===2?'All three ferries are home!':'Safe passage!'):reached?'The ferry needs every lens.':lit.size===glass.length?'Now reach the ferry.':'Guide the light to the ferry.';
+$('undo').disabled=!historyStack.length;$('next').hidden=!win;$('next').textContent=level===2?'Play again':'Next →'
+}
+$('undo').onclick=()=>{if(historyStack.length){angles[historyStack.pop()]--;draw()}};
+$('reset').onclick=start;$('next').onclick=()=>{level=(level+1)%3;start()};start()
+</script>
+</html>

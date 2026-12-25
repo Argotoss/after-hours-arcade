@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang=en>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>The Lost Parcel</title>
+<meta name=description content="Solve a cozy air mail mystery. Use four clues to match four parcels to their planes in this offline logic game.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#173f46;color:#183d46;font:17px/1.5 Georgia,serif}
+main{width:min(94%,720px);margin:4vh auto;background:#fff6df;padding:clamp(16px,5vw,44px);border:8px solid;border-image:repeating-linear-gradient(45deg,#d85842 0 16px,#fff6df 16px 30px,#327582 30px 46px,#fff6df 46px 60px) 8;box-shadow:0 12px 40px #102e35}
+header{text-align:center}
+b,button,select{font:bold 14px system-ui}
+header b{letter-spacing:4px;color:#ac402c}
+h1{font-size:clamp(30px,7vw,56px);line-height:1;margin:10px 0}
+svg{display:block;width:100%;margin:16px 0}
+ol{padding-left:24px}
+li{margin:6px 0}
+li::marker{color:#ae402d;font-weight:bold}
+label{display:flex;align-items:center;justify-content:space-between;border-top:1px dashed #b6a98a;padding:10px 0}
+select,button{padding:10px;border:1px solid #39656a;border-radius:6px;background:#fffaf0;color:inherit;cursor:pointer}
+button{margin:6px 3px 0 0}
+button:first-of-type{background:#a83c29;color:white;border-color:#a83c29}
+button:hover{box-shadow:0 2px 0 #183d46}
+p{min-height:3em;margin-bottom:0;font-style:italic}
+</style>
+<main>
+<header><b>AIR MAIL • 1936</b>
+<h1>The Lost Parcel</h1>
+<svg viewBox="0 0 600 125" aria-hidden="true">
+<rect width="600" height="125" rx="8" fill="#b9dfda"/>
+<circle cx="488" cy="57" r="44" fill="#ffda87"/>
+<path fill="#fff6df" d="M25 57q3-16 24-15a28 28 0 0 1 54 0q25-4 30 15M410 91q4-14 25-13a23 23 0 0 1 45 0q24 0 28 13"/>
+<path fill="none" stroke="#38777a" stroke-width="2" stroke-dasharray="6 6" d="M0 94Q135 128 166 62T120 61Q126 103 236 69"/>
+<g transform="rotate(-9 300 60)" stroke="#183d46" stroke-width="3" stroke-linejoin="round">
+<path fill="#d65539" d="M226 65l-12-35h21l19 24h102q36 8 5 26h-66Z"/>
+<path fill="#fcb74d" d="M307 56l-39-43h29l51 43m-4 13-59 40h-31l44-40"/>
+<path d="M381 38v56m-6-28h14"/>
+<circle cx="354" cy="65" r="6" fill="#fff6df"/>
+</g></svg>
+The tags blew away! Load one parcel per plane.
+</header>
+<ol>
+<li>The compass flies on neither Finch nor Swift.
+<li>The tea goes on Lark or Heron.
+<li>Heron carries neither tea nor seeds.
+<li>Finch cannot take the violin.
+</ol>
+<div id=desk></div>
+<button id=check>Check cargo</button>
+<button id=hint>Hint</button>
+<button id=reset>Reset</button>
+<p role=status id=note></p>
+</main>
+<script>
+const planes=['Finch','Swift','Lark','Heron'],cargo=['🌱 Seeds','🎻 Violin','🍵 Tea','🧭 Compass'],tips=['Finch cannot take tea, compass or violin.','With seeds on Finch, Swift gets the remaining instrument.','Compare clues 2 and 3. Only one plane can take tea.','Once Lark takes tea, check clue 1 again.']
+desk.innerHTML=planes.map(x=>'<label><b>✈ '+x+'</b><select><option value="">Choose parcel</option>'+cargo.map((c,i)=>'<option value="'+i+'">'+c+'</option>').join('')+'</select></label>').join('')
+const boxes=[...document.querySelectorAll('select')],wrong=()=>boxes.findIndex((s,i)=>s.value!==String(i))
+desk.onchange=()=>note.textContent=''
+check.onclick=()=>note.textContent=boxes.some(s=>!s.value)?'Choose all four parcels first.':new Set(boxes.map(s=>s.value)).size<4?'Each parcel can fly only once.':wrong()<0?'Cleared for takeoff! All four parcels are homeward bound.':'Something is out of place. Check the clues or request a hint.'
+hint.onclick=()=>note.textContent=tips[wrong()]||'All four match. Check cargo to take off!'
+reset.onclick=()=>{boxes.forEach(s=>s.value='');note.textContent='Manifest cleared.'}
+</script>
+</html>

@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061b24">
+<meta name="description" content="Take the engineer’s watch in Brass Tides · Pressure Works, an offline submarine repair game. Route steam, turn vent valves and patch leaks across four dives.">
+<title>Brass Tides · Pressure Works</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#edc886;--aqua:#77f5d6;--ink:#07191e;--cream:#fff0ca;--red:#ff8966}
+body{margin:0;min-height:100svh;background:#03151f;color:var(--cream);font:15px/1.4 system-ui,sans-serif;display:grid;place-items:center}
+button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;border:0;background:none;padding:0}
+button:focus-visible{outline:3px solid #fff6cc;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+button svg{vertical-align:middle}
+[hidden]{display:none!important}
+#sea{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:radial-gradient(ellipse at 42% -20%,#25646a,#093645 43%,#031820 85%)}
+main{width:min(96%,1020px);padding:16px 0}
+header,.row,.tools,.brand,.key,.notice,.statline{display:flex;align-items:center}
+header,.statline,.row{justify-content:space-between}
+header{margin:0 6px 17px;gap:12px}
+.brand{gap:16px}
+.brand>svg{width:93px;filter:drop-shadow(0 3px 4px #0008)}
+h1,h2,p{margin:0}
+h1,h2{font: bold clamp(30px,4.6vw,51px)/1.04 Georgia,serif;letter-spacing:-.045em;text-shadow:0 3px 6px #00131b}
+.cap,.key,.route,.vent b,.stats,.patch,.cta,footer,.small{font:bold 12px/1.25 'Courier New',monospace;text-transform:uppercase;letter-spacing:.11em}
+.cap{color:var(--gold);letter-spacing:.32em;margin-bottom:4px}
+.tools{gap:8px}
+.key{justify-content:center;gap:9px;height:42px;padding:0 13px;border:1px solid #bca1718c;border-radius:7px;background:linear-gradient(#173740,#091d26);color:var(--gold);box-shadow:inset 0 1px #ffffff18,0 3px 5px #0004}
+.key svg{width:19px;height:19px}
+.key:hover:enabled,.key:focus-visible{color:white;border-color:var(--gold)}
+.case{isolation:isolate;position:relative;padding:10px;border-radius:21px;background:linear-gradient(125deg,#d9ba78,#78502a 6%,#ae8047 11%,#f4d293 25%,#8d5c31 47%,#432615 79%,#b88447 93%,#efc985);box-shadow:0 24px 58px #0009,inset 0 2px 2px #fff3bb,0 0 0 2px #251d14,0 7px 0 #412b19,0 9px 0 #1a1711}
+.case:after{content:"";position:absolute;inset:5px;border:1px solid #351e148c;border-radius:16px;box-shadow:0 1px #fff3;pointer-events:none}
+.casing{border-radius:13px;border:2px solid #1c1811;overflow:hidden;background:#142e34}
+.stats{display:grid;grid-template-columns:24% 38% 38%;background:linear-gradient(170deg,#142c34,#07191e);border-bottom:3px ridge #ab864f;box-shadow:inset 0 3px 12px #000b;padding:15px 0;align-items:center;color:#e1c994}
+.stats>div{padding:0 8%;min-width:0}
+.stats>div+div{border-left:1px solid #91784a80}
+#shift{font:bold 20px/1.15 Georgia,serif;text-transform:none;letter-spacing:0;color:var(--cream)}
+#depth{display:block;color:#a8c8c0;margin-top:3px;font-size:11px}
+.statline{gap:5px;margin-bottom:7px}
+.statline strong{font-size:15px;letter-spacing:0;color:#ffedc6}
+.track{height:12px;box-shadow:0 1px #fff2,inset 0 2px 5px black;border-radius:2px;background:#020f13;padding:2px;position:relative;overflow:hidden}
+.track i{display:block;background:linear-gradient(#fff5b4,#e8ac46);height:100%;width:0}
+#life{background:linear-gradient(#b1ffe4,#2dbfa6);width:100%;mask:repeating-linear-gradient(90deg,black 0 calc(5% - 2px),transparent calc(5% - 2px) 5%)}
+#life.danger{background:#ff7955}
+.bay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;background:linear-gradient(110deg,#3b6263,#183c43 40%,#16333b 80%,#193539);isolation:isolate}
+.bay:before,.case:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.23;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='q'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23q)' d='M0 0h170v170H0z'/%3E%3C/svg%3E");mix-blend-mode:overlay;border-radius:inherit}
+.station{position:relative;text-align:center;padding:clamp(12px,2vh,20px) 0 13px;background:radial-gradient(ellipse at 50% 30%,#53908c40,transparent 71%),linear-gradient(90deg,#0003,transparent 9% 91%,#0003);box-shadow:inset 1px 2px #ffe2ab3d,inset -1px 0 #0009,inset 0 -7px 10px #0003}
+.station:before,.station:after{content:"";position:absolute;top:11px;width:10px;height:10px;border-radius:100%;background:linear-gradient(130deg,#fff1ad,#9d7747 42%,#443120 43% 54%,#bc905a 55%,#5f4329);box-shadow:0 0 0 2px #071719,0 2px 0 2px #ffffff1f}
+.station:before{left:11px}.station:after{right:11px;transform:rotate(70deg)}
+.route{display:flex;align-items:center;flex-direction:column;width:100%;position:relative}
+.dial{width:min(88%,30vh,259px);display:block;filter:drop-shadow(0 6px 5px #0009);overflow:visible}
+.plate{display:flex;align-items:center;justify-content:center;gap:10px;padding:9px 13px;background:linear-gradient(#1b3036,#091a21);border:1px solid #967747;border-radius:5px;box-shadow:0 0 0 2px #091c21,inset 0 1px #fff2,0 3px 0 2px #0004;min-width:67%;font-size:15px;color:#ebd6ac;margin:7px 0}
+.plate i,.lamp{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 30% 20%,#b2bbb0,#475958 35%,#192125);box-shadow:0 0 0 2px #071517,0 0 0 3px #8f734d}
+.route[aria-pressed=true] .plate,.route:hover .plate{border-color:var(--aqua);color:#abffe8;background:linear-gradient(#19504d,#092724)}
+.route[aria-pressed=true] i,.lamp{background:radial-gradient(circle at 35% 20%,white,#63ffde 30%,#169973);box-shadow:0 0 0 2px #061518,0 0 0 3px #c0995c,0 0 15px 3px #38ebbe99}
+.valves{position:relative;display:grid;place-items:center;margin-top:3px}
+.valves:before{content:"";position:absolute;left:0;right:0;height:25%;top:36%;transform:translateY(-28%);background:linear-gradient(#341e15,#af6639 12%,#f9c97c 27%,#c47a3e 41%,#89512c 63%,#432512 87%,#ab7143);border:1px solid #221911;border-width:2px 0;box-shadow:0 5px 6px #0009}
+.valves:after{content:"";position:absolute;inset:11% 9% auto;height:49%;border:solid transparent;border-width:0 13px;border-image:linear-gradient(#45301e,#cb9551 12%,#ffe4a3 25%,#ba8951 45%,#634224 76%,#c49b63 88%,#392218) 1;filter:drop-shadow(2px 3px 1px #0007);pointer-events:none}
+.vent{position:relative;z-index:1;display:flex;align-items:center;flex-direction:column}
+.vent svg{width:clamp(76px,12vh,110px);filter:drop-shadow(0 5px 3px #0009);transition:transform .23s ease-out}
+.vent:hover svg{filter:drop-shadow(0 5px 4px #000) brightness(1.17)}
+.vent b{font-size:12px;color:#ffe4b3;margin-top:6px;letter-spacing:.13em;text-shadow:0 2px 2px #000}
+.hot .vent b{color:#ff9975}
+.patch{position:absolute;z-index:3;top:18%;left:50%;transform:translateX(-50%);background:#8c2c1d;color:white;border:2px solid #ffd3a2;box-shadow:0 3px 6px #27120680,0 0 14px #ff7036;border-radius:6px;padding:10px 12px;white-space:nowrap;animation:throb .8s alternate infinite}
+@keyframes throb{to{background:#c84928}}
+.mist{position:absolute;bottom:15%;left:30%;pointer-events:none;z-index:2;width:40%;height:40%}
+.mist i{position:absolute;width:60%;aspect-ratio:1;border-radius:50%;bottom:0;background:radial-gradient(#d5fffa,#73e7da55 50%,transparent 71%);opacity:0;animation:puff 1.3s ease-out forwards}
+@keyframes puff{0%{opacity:0;transform:translate(0,0) scale(.3)}20%{opacity:.95}100%{opacity:0;transform:translate(var(--x),-170%) scale(1.6)}}
+.console{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 3%;background:linear-gradient(#122b33,#06151c);border-top:3px ridge #cba064;box-shadow:inset 0 2px 8px #0009}
+.notice{gap:17px;min-width:0}
+.lamp{margin-left:4px;flex-shrink:0}
+#hint{font:bold 20px/1.2 Georgia,serif;color:#ffebbe}
+#detail{color:#b6cfca;font-size:14px;margin-top:4px}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:13px;font-size:16px;letter-spacing:.08em;background:linear-gradient(#ffebb0 1%,#ebbf70 22%,#d89c49 78%,#f3c877);border:1px solid #fff0ba;border-radius:7px;box-shadow:0 4px 0 #825322,0 5px 0 3px #020e13,0 6px 9px #000b,inset 0 0 0 3px #70451742;color:#312511;min-height:56px;padding:10px 20px;text-shadow:0 1px #fff7}
+.console .cta{min-width:29%;flex-shrink:0}
+.cta:hover{filter:brightness(1.1)}
+.cta:active,.cta.down{transform:translateY(3px);box-shadow:0 1px 0 #634021,0 2px 0 3px #020e13}
+footer{margin:22px 4px 0;color:#a4bfbc;text-align:center;line-height:1.75;font-size:11px}
+footer b{color:var(--gold)}
+dialog{background:linear-gradient(145deg,#214248,#0a2029 65%);color:var(--cream);width:min(450px,93%);border:2px solid #dcb878;border-radius:16px;padding:30px;box-shadow:0 0 0 5px #172921,0 0 0 6px #917140,0 20px 70px #000a}
+dialog::backdrop{background:#010e15c9;backdrop-filter:blur(4px)}
+h2{font-size:36px;margin:6px 0 17px}
+#copy{color:#c3d7d0}
+#copy p{margin:10px 0}
+#copy b{color:var(--gold)}
+dialog .cta{width:100%;margin-top:16px}
+#reset{margin:20px auto 0;color:var(--gold);display:block;text-decoration:underline}
+@media(min-width:701px) and (max-height:750px){
+main{padding:9px 0;width:min(94%,940px)}header{margin-bottom:10px}.brand>svg{width:70px}h1{font-size:36px}.stats{padding:10px 0}.station{padding:8px 0}.dial{width:min(85%,29vh)}.plate{margin:5px 0;padding:7px 12px}.vent svg{width:11vh}.console{padding:11px 3%}footer{margin-top:15px}
+}
+@media(max-width:700px){
+main{width:97%}header{margin:0 3px 12px}.brand{gap:7px}.brand>svg{width:53px}.tools{gap:4px}.key{width:36px;height:36px;padding:0}.key span{display:none}.cap{font-size:10px}h1{font-size:clamp(23px,6.2vw,37px)}.case{padding:6px;border-radius:15px}.case:after{inset:3px;border-radius:13px}.stats{grid-template-columns:23% 38% 39%;padding:12px 0;font-size:10px;letter-spacing:.04em}.stats>div{padding:0 7%}.statline{display:block;margin-bottom:4px}.statline strong{display:block;font-size:13px;margin-top:3px}#shift{font-size:15px}#depth{font-size:10px}.station:before,.station:after{width:5px;height:5px;top:7px}.station:before{left:6px}.station:after{right:6px}.plate{min-width:91%;gap:6px;padding:9px 1px;font-size:clamp(10px,2.65vw,14px);letter-spacing:.025em}.plate i{width:7px;height:7px}.dial{width:99%}.vent svg{width:clamp(70px,19vw,93px)}.vent b{font-size:11px;letter-spacing:.04em}.valves:after{border-width:0 7px;left:5%;right:5%}.console{display:grid;gap:12px;padding:14px 5% 18px;grid-template-columns:1fr}.cta{min-height:48px}.notice{gap:11px}.lamp{width:8px;height:8px}#hint{font-size:17px}#detail{font-size:13px}.patch{font-size:11px;padding:10px 6px}footer{font-size:10px;margin:17px 7px 0}.shortcuts{display:none}}
+@media(max-width:420px){.brand>svg{display:none}.statline{font-size:9px}.stats>div{padding:0 5%}#shift{font-size:14px}.station{padding-top:14px}}
+@media(prefers-reduced-motion:reduce){.mist i,.patch{animation:none}.vent svg{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="sea" aria-hidden="true"></canvas>
+<main>
+<header>
+<div class="brand">
+<svg viewBox="0 0 110 86" fill="none" stroke="#eac17d" stroke-width="2" aria-hidden="true">
+<circle cx="55" cy="43" r="39" stroke-width="1"/><circle cx="55" cy="43" r="35" stroke-dasharray="2 4"/>
+<path d="M3 42h16m-12 5h10M91 42h16m-14 5h10M45 35v-8h14v8m-8-8v-9h9m-37 23-8-7v19l8-6" fill="#eac17d"/>
+<path d="M19 44Q31 32 63 34Q82 34 88 44Q84 54 62 54Q31 55 19 44Z" fill="#eac17d"/>
+<g fill="#0c303a"><circle cx="45" cy="44" r="4"/><circle cx="57" cy="44" r="4"/><circle cx="69" cy="44" r="4"/></g>
+<path d="M33 59q5 4 11 0t11 0 11 0 11 0m-37 6q5 4 10 0t10 0 10 0" stroke="#74e4cf"/>
+</svg>
+<div><div class="cap">Brass Tides</div><h1>Pressure Works</h1></div>
+</div>
+<div class="tools">
+<button id="guide" class="key" aria-label="Engineer’s manual" title="Engineer’s manual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg><span>Manual</span></button>
+<button id="audio" class="key" aria-label="Sound" aria-pressed="true" title="Toggle sound"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><path d="M3 9h4l6-5v16l-6-5H3z"/><path id="waves" d="M16 8q5 4 0 8m3-11q8 7 0 14"/></svg></button>
+<button id="pause" class="key" aria-label="Pause" title="Pause (Esc)" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
+</div>
+</header>
+<section class="case" aria-label="Submarine pressure controls">
+<div class="casing">
+<div class="stats">
+<div><div id="shift">Shift 1 / 4</div><span id="depth">120 m</span></div>
+<div><div class="statline">Hull integrity <strong id="hp">100%</strong></div><div class="track"><i id="life"></i></div></div>
+<div><div class="statline">Stable time <strong id="timer">0.0 / 8 s</strong></div><div class="track"><i id="progress"></i></div></div>
+</div>
+<div class="bay" id="bay"></div>
+<div class="console">
+<div class="notice"><div class="lamp"></div><div role="status"><div id="hint">Keep all three needles in teal · 40–60 bar</div><div id="detail">Select a dial to route the pump. Turn a red wheel to vent.</div></div></div>
+<button class="cta" id="action">Start shift ▶</button>
+</div>
+</div>
+</section>
+<footer><span class="shortcuts"><b>1 2 3</b> Route &nbsp;·&nbsp; <b>Space</b> Pump &nbsp;·&nbsp; <b>A S D</b> Vent &nbsp;·&nbsp; <b>F</b> Patch &nbsp;·&nbsp; <b>Esc</b> Pause</span><span id="mobileTip" hidden>Tap a dial to route steam · Hold pump or vent to repeat</span></footer>
+</main>
+<dialog id="modal" aria-labelledby="heading"><div class="cap" id="tag"></div><h2 id="heading"></h2><div id="copy"></div><button id="proceed" class="cta"></button><button id="reset" hidden>Restart dive</button></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const names=['Ballast','Dynamo','Turbine'];
+const dives=[
+ {depth:120,goal:8,start:[26,74,50],drift:[0,0,0],events:[[4,2,-18]]},
+ {depth:340,goal:12,start:[66,34,50],drift:[.22,-.13,0],events:[[3,1,-12,1],[8,2,23]]},
+ {depth:690,goal:16,start:[25,69,32],drift:[-.35,.36,.25],events:[[3,0,-12,1],[6,1,25],[10,2,-17,1],[13,0,20]]},
+ {depth:1050,goal:20,start:[76,20,68],drift:[.54,-.48,.41],events:[[2,1,-13,1],[4,2,24],[7,0,-19,1],[9,1,22],[12,2,-16,1],[12,0,14],[15,1,-22],[17,0,-14,1]]}
+];
+const clamp=v=>Math.max(0,Math.min(100,v));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const digits=v=>String(v).padStart(2,'0');
+const faceAngle=v=>-125+v*2.5;
+function polar(r,a){
+ const rad=a*Math.PI/180;
+ return [130+Math.sin(rad)*r,130-Math.cos(rad)*r];
+}
+function band(a,b,r,color,width){
+ return `<path fill="none" stroke="${color}" stroke-width="${width}" d="M${polar(r,faceAngle(a))} A${r} ${r} 0 0 1 ${polar(r,faceAngle(b))}"/>`;
+}
+function rim(id,shades,attr=''){
+ return `<linearGradient id="${id}" ${attr}>${shades.map((s,i)=>`<stop offset="${i/(shades.length-1)}" stop-color="#${s}"/>`).join('')}</linearGradient>`;
+}
+function instrument(i){
+ let ticks='',numerals='',bolts='',spokes='';
+ for(let n=0;n<=100;n+=2){
+  const angle=faceAngle(n),major=n%10===0;
+  ticks+=`<path d="M${polar(94,angle)}L${polar(major?81:87,angle)}" stroke="#1c3435" stroke-width="${major?2.5:1.2}"/>`;
+  if(n%20===0){
+   const [x,y]=polar(68,angle);
+   numerals+=`<text x="${x}" y="${y+5}" font-size="16">${n}</text>`;
+  }
+ }
+ for(let a=22.5;a<360;a+=45){
+  bolts+=`<g transform="rotate(${a} 130 130)"><circle cx="130" cy="14" r="4.3" fill="#624429"/><circle cx="130" cy="13" r="3.6" fill="url(#metal${i})"/><path d="M128 15l4-4" stroke="#442c15" stroke-width="1.2"/></g>`;
+ }
+ for(let a=0;a<360;a+=60){
+  spokes+=`<g transform="rotate(${a} 60 60)"><path d="M50 17Q58 35 51 59h18Q62 35 70 17z" fill="#6e2015" stroke="#4b180d" stroke-width="2"/><path d="M52 17Q58 30 55 54h10Q62 30 68 17z" fill="url(#red${i})"/><path d="M55 19q4 13 2 22" fill="none" stroke="#ffa679" stroke-width="1.5"/><circle cx="60" cy="15" r="11" fill="#722315"/></g>`;
+ }
+ const label=names[i];
+ $('bay').insertAdjacentHTML('beforeend',`<section class="station" id="station${i}" aria-label="${label}">
+  <button class="route" id="route${i}" aria-pressed="false" aria-label="Route steam to ${label}">
+  <svg class="dial" viewBox="0 0 260 260" aria-hidden="true">
+   <defs>
+   ${rim('metal'+i,['71502b','f7dd9f','bb833e','fce5a4','94632d','56311a','ce9953','fff1bb','78512c'],'x1="0" x2="1" y1="0" y2="1"')}
+   ${rim('bezel'+i,['432819','9d723c','f1d490','613819','ce8f4e','422816'],'x1="1" x2=".2" y1="0" y2="1"')}
+   <radialGradient id="paper${i}" cx="50%" cy="55%" r="52%"><stop stop-color="#fff5ce"/><stop offset=".76" stop-color="#eddfb6"/><stop offset=".93" stop-color="#d0be92"/><stop offset="1" stop-color="#876a41"/></radialGradient>
+   </defs>
+   <circle cx="130" cy="130" r="128" fill="#081819" stroke="#081213" stroke-width="3"/>
+   <circle cx="130" cy="130" r="125" fill="url(#metal${i})" stroke="#efd89e"/>
+   <circle cx="130" cy="130" r="121" fill="none" stroke="#624122"/>
+   <circle cx="130" cy="130" r="110" fill="url(#bezel${i})" stroke="#452913" stroke-width="2"/>
+   ${bolts}
+   <circle cx="130" cy="130" r="103" fill="url(#paper${i})" stroke="#312d1d" stroke-width="4"/>
+   <circle cx="130" cy="130" r="98" stroke="#85704b" fill="none"/>
+   <path d="M130 130L${polar(96,-25)}A96 96 0 0 1 ${polar(96,25)}Z" fill="#39ad99" opacity=".18"/>
+   ${band(0,39.6,90,'#ce8662',9)}${band(40,60,90,'#138b79',13)}${band(60.4,100,90,'#ce8662',9)}
+   ${ticks}
+   <g text-anchor="middle" fill="#273737" font-family="Georgia,serif" font-weight="bold" letter-spacing="0">
+   ${numerals}
+   <text x="130" y="95" font-size="10" letter-spacing="2">BAR</text>
+   <text x="130" y="155" font-size="10" letter-spacing="2" fill="#6c5434">Nº 0${i+1}</text>
+   <rect x="95" y="162" width="70" height="37" rx="5" fill="#7d633d" stroke="#fff5d0"/>
+   <rect x="97" y="164" width="66" height="33" rx="4" fill="#112a2d" stroke="#332416" stroke-width="2"/>
+   <text id="reading${i}" x="130" y="191" font-size="29" font-family="monospace" fill="#70edc5">50</text>
+   <text id="state${i}" x="130" y="216" font-size="12" font-family="monospace" letter-spacing="1.4">STEADY</text>
+   </g>
+   <g id="needle${i}"><path d="M131 35l5 116-5 5-5-5z" fill="#321305" opacity=".22" transform="translate(2 2)"/>
+   <path d="M130 34l4 94 3 19-7 6-7-6 3-19z" fill="#9e2c1e" stroke="#521711"/><path d="M130 41v84l-2 2z" fill="#ff8257"/></g>
+   <circle cx="130" cy="130" r="12" fill="#232723"/><circle cx="130" cy="130" r="9" fill="url(#metal${i})"/><circle cx="130" cy="130" r="4" fill="#473019"/>
+   <path d="M41 109A92 92 0 0 1 173 49Q88 58 41 109" fill="#fff" opacity=".16"/>
+  </svg>
+  <span class="plate"><i></i>${label}</span>
+  </button>
+  <div class="valves"><button class="vent" id="vent${i}" aria-label="Vent ${label} by 8 bar">
+   <svg viewBox="0 0 120 120" aria-hidden="true">
+   <defs>${rim('red'+i,['672213','df5235','f8875a','b53521','842416','471509'])}
+   ${rim('enamel'+i,['f6a17a','e85d3e','a83121','741b14','b23b26'],'x1=".2" y1="0" x2=".5" y2="1"')}</defs>
+   <circle cx="60" cy="60" r="28" fill="#241b17" stroke="url(#metal${i})" stroke-width="7"/>
+   ${spokes}
+   <circle cx="60" cy="60" r="45" fill="none" stroke="#491811" stroke-width="18"/>
+   <circle cx="60" cy="59" r="45" fill="none" stroke="url(#enamel${i})" stroke-width="14"/>
+   <path d="M13 57a47 47 0 0 1 77-34M100 84a47 47 0 0 1-44 22" fill="none" stroke="#ffb28a" stroke-linecap="round" stroke-width="2" opacity=".77"/>
+   <circle cx="60" cy="60" r="18" stroke="#631b0d" stroke-width="3" fill="url(#enamel${i})"/>
+   <path d="M47 60l6-11h14l6 11-6 11H53z" stroke="#4e2e18" stroke-width="2" fill="url(#metal${i})"/>
+   <circle cx="60" cy="60" r="6" fill="#492d1b"/><path d="M57 63l6-6" stroke="#cc995e" stroke-width="2"/>
+   </svg>
+   <b>↺ Vent −8</b></button></div>
+  <div class="mist" id="mist${i}"></div>
+  <button class="patch" id="patch${i}" aria-label="Patch ${label} leak" hidden>⚒ Patch</button>
+ </section>`);
+}
+names.forEach((_,i)=>instrument(i));
+const ui=names.map((_,i)=>Object.fromEntries(['station','route','needle','reading','state','vent','mist','patch'].map(k=>[k,$(k+i)])));
+const action=$('action'),modal=$('modal');
+const mobile=matchMedia('(max-width:700px)');
+function tips(){ $('mobileTip').hidden=!mobile.matches }
+tips();mobile.addEventListener('change',tips);
+let audioCtx,sound=true;
+function unlock(){
+ if(!sound||!window.AudioContext)return;
+ try{audioCtx??=new AudioContext();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});}catch{}
+}
+function note(freq,dur=.1,type='sine',volume=.045,end=freq,delay=0){
+ if(!audioCtx||!sound)return;
+ const t=audioCtx.currentTime+delay,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ osc.type=type;osc.frequency.setValueAtTime(freq,t);osc.frequency.exponentialRampToValueAtTime(end,t+dur);
+ gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(volume,t+.008);gain.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ osc.connect(gain);gain.connect(audioCtx.destination);osc.start(t);osc.stop(t+dur+.02);
+}
+function bell(){note(528,.5);note(792,.65,'sine',.03,792,.12)}
+$('audio').onclick=()=>{
+ sound=!sound;unlock();note(475);
+ $('audio').setAttribute('aria-pressed',String(sound));
+ $('waves').setAttribute('d',sound?'M16 8q5 4 0 8m3-11q8 7 0 14':'M16 9l6 6m0-6-6 6');
+};
+let mode='ready',level=0,selected=0,hull=100,stable=0,elapsed=0,eventIndex=0,repairs=0;
+let devices=[],repeatTimer,holdTimer,continuation,wasSteady=false;
+function stopHold(){
+ clearTimeout(holdTimer);clearInterval(repeatTimer);action.classList.remove('down');
+}
+function puff(i,count){
+ if(reduced)return;
+ for(let j=0;j<count;j++){
+  const p=document.createElement('i');
+  p.style.left=(Math.random()*65-14)+'%';p.style.setProperty('--x',(Math.random()*170-85)+'%');
+  p.style.animationDelay=(j*.055)+'s';ui[i].mist.append(p);
+  setTimeout(()=>p.remove(),1800);
+ }
+}
+function message(title,detail){
+ if($('hint').textContent!==title)$('hint').textContent=title;
+ if($('detail').textContent!==detail)$('detail').textContent=detail;
+}
+function select(i){
+ selected=i;
+ ui.forEach((node,j)=>node.route.setAttribute('aria-pressed',String(i===j)));
+ if(mode==='play')action.textContent='↑ Pump +8 · '+names[i];
+}
+function loadShift(n,ready=false){
+ stopHold();level=n;stable=eventIndex=0;wasSteady=false;
+ const s=dives[level];
+ devices=s.start.map(v=>({p:v,shown:v,turn:0,leak:false,smoke:0}));
+ $('shift').textContent='Shift '+(n+1)+' / 4';
+ $('depth').textContent=s.depth.toLocaleString('en-US')+' m';
+ mode=ready?'ready':'play';
+ $('pause').disabled=ready;
+ ui.forEach(node=>{node.vent.querySelector('svg').style.transform='rotate(0)';node.mist.replaceChildren()});
+ select(s.start.findIndex(v=>v<40));
+ if(ready){action.textContent='Start shift ▶';message('Keep all three needles in teal · 40–60 bar','Select a dial to route the pump. Turn a red wheel to vent.')}
+ else bell();
+ render(0);
+}
+function start(){
+ hull=100;elapsed=repairs=0;loadShift(0);
+}
+function adjust(i,amount){
+ if(mode==='ready')start();
+ if(mode!=='play')return;
+ const d=devices[i];
+ d.p=clamp(d.p+amount);
+ if(amount>0){
+  note(140,.22,'triangle',.1,47);note(620,.06,'sine',.025,225,.03);
+  action.classList.add('down');setTimeout(()=>action.classList.remove('down'),125);
+ }else{
+  d.turn-=65;
+  ui[i].vent.querySelector('svg').style.transform='rotate('+d.turn+'deg)';
+  puff(i,5);note(255,.16,'triangle',.055,82);note(1120,.1,'sine',.008,260);
+ }
+ render(0);
+}
+function patch(i){
+ if(mode!=='play'||!devices[i]?.leak)return;
+ devices[i].leak=false;repairs++;puff(i,4);note(769,.2);note(1190,.24,'sine',.025,1190,.06);
+ render(0);
+}
+function hold(button,fn){
+ button.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!e.isPrimary||mode!=='play')return;
+  stopHold();button.setPointerCapture(e.pointerId);unlock();fn();
+  holdTimer=setTimeout(()=>{if(mode==='play'){fn();repeatTimer=setInterval(fn,310)}},490);
+ });
+ button.addEventListener('lostpointercapture',stopHold);
+ button.addEventListener('click',e=>{
+  unlock();
+  if(mode==='ready'&&button===action){start();return}
+  if(e.detail===0||mode==='ready')fn();
+ });
+}
+window.addEventListener('pointerup',stopHold);
+window.addEventListener('pointercancel',stopHold);
+window.addEventListener('blur',stopHold);
+hold(action,()=>adjust(selected,8));
+ui.forEach((node,i)=>{
+ node.route.onclick=()=>{unlock();select(i);note(310+i*50,.13,'triangle');render(0)};
+ node.patch.onclick=()=>{unlock();patch(i)};
+ hold(node.vent,()=>adjust(i,-8));
+});
+function show(tag,title,copy,button,after,reset=false){
+ stopHold();mode='dialog';$('pause').disabled=true;
+ $('tag').textContent=tag;$('heading').textContent=title;$('copy').innerHTML=copy;
+ $('proceed').textContent=button;$('reset').hidden=!reset;
+ continuation=after;modal.showModal();
+}
+function resume(){
+ unlock();modal.close();continuation();
+}
+$('proceed').onclick=resume;
+$('reset').onclick=()=>{modal.close();unlock();start()};
+modal.oncancel=e=>{e.preventDefault();if(!$('reset').hidden||$('tag').textContent==='Field manual')resume()};
+function interrupt(manual){
+ if(mode==='dialog')return;
+ const old=mode;
+ const info='<p><b>Hold 40–60 bar</b> on every dial to bank stable time. Outside teal, the hull takes damage. At zero integrity the dive ends.</p>'+
+ '<p><b>Low pressure</b> · Select a dial (1, 2, 3) to route steam. Use the brass pump (Space) for +8 bar.</p>'+
+ '<p><b>High pressure</b> · Turn that dial’s red wheel (A, S, D) for −8 bar. Hold either control to repeat.</p>'+
+ '<p><b>Leaks</b> · Press Patch on the leaking dial or F to seal it. Then pump back to teal. A leak stops the clock.</p>'+
+ '<p>Finish four shifts. Each descent restores up to 25 hull points. Esc pauses the dive.</p>';
+ show(manual?'Field manual':'Pressure Works',manual?'Engineer’s watch':'Dive paused',
+ manual?info:'<p>Shift '+(level+1)+' · '+dives[level].depth+' m</p><p>'+stable.toFixed(1)+' seconds secured. Keep every dial in the teal band to advance.</p>',
+ old==='ready'?'Back to controls':'Resume shift',()=>{mode=old;$('pause').disabled=old==='ready'},old==='play');
+}
+$('guide').onclick=()=>interrupt(true);
+$('pause').onclick=()=>interrupt(false);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')interrupt(false)});
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||mode==='dialog')return;
+ const k=e.key.toLowerCase();
+ if(k==='escape'&&mode==='play'){e.preventDefault();interrupt(false);return}
+ if(!['1','2','3','a','s','d',' ','f'].includes(k))return;
+ e.preventDefault();if(e.repeat)return;unlock();
+ if('123'.includes(k)){ui[Number(k)-1].route.click();return}
+ if(k==='f'){patch(devices.findIndex(d=>d.leak));return}
+ if(k===' '&&mode==='ready'){start();return}
+ const fn=k===' '?()=>adjust(selected,8):()=>adjust('asd'.indexOf(k),-8);
+ stopHold();fn();holdTimer=setTimeout(()=>{if(mode==='play'){fn();repeatTimer=setInterval(fn,310)}},490);
+});
+document.addEventListener('keyup',e=>{if([' ','a','s','d'].includes(e.key.toLowerCase()))stopHold()});
+function finish(lost){
+ render(0);
+ const last=level===dives.length-1;
+ const summary='<p><b>'+Math.ceil(hull)+'% hull</b> · '+repairs+' repairs · '+Math.floor(elapsed/60)+'m '+digits(Math.floor(elapsed%60))+'s</p>';
+ if(lost){
+  note(230,.9,'triangle',.12,45);
+  show('Shift '+(level+1)+' · '+dives[level].depth+' m','Hull breached',summary+'<p>Pressure overwhelmed the hull. Seal leaks first, then bring the furthest needle back into teal.</p>','Retry dive',start);
+ }else if(last){
+  bell();note(1056,.9,'sine',.05,1056,.28);
+  show('All four shifts complete','Safe at the surface',summary+'<p>You held the lines through 1,050 metres of open water. The crew is home.</p>','Play again',start);
+ }else{
+  bell();const next=dives[level+1];
+  show('Shift '+(level+1)+' complete','Ready to descend',summary+'<p>Next depth <b>'+next.depth+' m</b>. Bank '+next.goal+' seconds in teal. '+(level===0?'Watch for steam leaks. Hit Patch before pumping.':'Expect stronger drift and sudden pressure changes.')+'</p><p>Hull restored to '+Math.ceil(Math.min(100,hull+25))+'% for the next shift.</p>','Begin shift '+(level+2),()=>{hull=Math.min(100,hull+25);loadShift(level+1)});
+ }
+}
+const reading=d=>Math.round(d.p);
+function tick(dt){
+ const s=dives[level];
+ elapsed+=dt;
+ let damage=0;
+ devices.forEach((d,i)=>{
+  d.p=clamp(d.p+dt*(s.drift[i]-(d.leak?3.5:0)));
+  const excess=Math.max(0,Math.abs(reading(d)-50)-10);
+  if(excess)damage+=.85+excess*.068;
+  if(d.leak){damage+=1.2;d.smoke-=dt;if(d.smoke<=0){puff(i,2);d.smoke=.21}}
+ });
+ if(damage){
+  hull=clamp(hull-damage*dt);
+  if(hull<=0){finish(true);return}
+ }else{
+  stable=Math.min(s.goal,stable+dt);
+  if(!wasSteady)note(664,.28,'sine',.028);
+  if(stable>=s.goal){finish(false);return}
+ }
+ wasSteady=!damage;
+ while(eventIndex<s.events.length&&stable>=s.events[eventIndex][0]){
+  const [,i,delta,leak]=s.events[eventIndex++];
+  devices[i].p=clamp(devices[i].p+delta);devices[i].leak=!!leak;
+  puff(i,6);note(205,.29,'triangle',.09,154);note(205,.2,'triangle',.06,180,.32);
+ }
+}
+function render(dt){
+ const s=dives[level];
+ $('hp').textContent=Math.ceil(hull)+'%';$('life').style.width=hull+'%';$('life').classList.toggle('danger',hull<30);
+ $('timer').textContent=(Math.floor(stable*10)/10).toFixed(1)+' / '+s.goal+' s';
+ $('progress').style.width=(stable/s.goal*100)+'%';
+ devices.forEach((d,i)=>{
+  const v=reading(d),node=ui[i],bad=v<40||v>60;
+  d.shown+=(d.p-d.shown)*(reduced?1:1-Math.exp(-dt*13));
+  node.needle.setAttribute('transform','rotate('+(faceAngle(d.shown)+(reduced?0:Math.sin(elapsed*6+i)*.45))+' 130 130)');
+  const state=d.leak?'LEAK':v<40?'LOW':v>60?'HIGH':'STEADY';
+  if(node.reading.textContent!==String(v)||node.state.textContent!==state||!node.route.dataset.set){
+   node.route.dataset.set='1';node.reading.textContent=v;node.state.textContent=state;
+   node.reading.setAttribute('fill',bad||d.leak?'#ffb08a':'#77f5d6');
+   node.state.setAttribute('fill',bad||d.leak?'#8f321d':'#155b4c');
+   node.route.setAttribute('aria-label',names[i]+', '+v+' bar, '+state+'. Route steam here.');
+   node.station.classList.toggle('hot',v>60);node.patch.hidden=!d.leak;
+  }
+ });
+ if(mode!=='play')return;
+ const leaking=devices.findIndex(d=>d.leak);
+ const high=devices.findIndex(d=>reading(d)>60);
+ const low=reading(devices[selected])<40?selected:devices.findIndex(d=>reading(d)<40);
+ if(leaking>=0)message(names[leaking]+' steam leak','Hit Patch on the leaking dial to stop the pressure loss.');
+ else if(low===selected)message(names[low]+' is low · Pump to 40–60 bar','Steam routed here. Press or hold the brass pump.');
+ else if(high>=0)message(names[high]+' is high · Vent to 40–60 bar','Turn the red wheel under '+names[high]+' to release pressure.');
+ else if(low>=0)message(names[low]+' is low · Route steam','Select the '+names[low]+' dial, then pump to 40–60 bar.');
+ else message('Pressure steady · Banking time','Keep all three needles in teal. Watch for sudden changes.');
+}
+// A deep-water backdrop built from caustic light, drifting bubbles and kelp.
+const sea=$('sea'),ctx=sea.getContext('2d'),layer=document.createElement('canvas'),water=layer.getContext('2d');
+let w,h,pixel;
+const motes=Array.from({length:110},()=>[Math.random(),Math.random(),.4+Math.random()*2,Math.random()*10]);
+function ocean(){
+ w=innerWidth;h=innerHeight;pixel=Math.min(devicePixelRatio||1,2);
+ sea.width=layer.width=w*pixel;sea.height=layer.height=h*pixel;
+ water.setTransform(pixel,0,0,pixel,0,0);
+ for(let i=0;i<18;i++){
+  const x=w*(.1+Math.random()),spread=18+Math.random()*100;
+  const ray=water.createLinearGradient(x,0,x-h*.42,h*.86);
+  ray.addColorStop(0,'rgba(124,239,213,0.055)');ray.addColorStop(1,'rgba(68,212,190,0)');
+  water.fillStyle=ray;water.beginPath();water.moveTo(x,0);water.lineTo(x+spread,0);water.lineTo(x+spread-h*.29,h);water.lineTo(x-h*.62,h);water.fill();
+ }
+ for(const side of [0,1]){
+  water.save();if(side){water.translate(w,0);water.scale(-1,1)}
+  for(let n=0;n<21;n++){
+   const x=Math.random()*w*.36,y=h*(.12+Math.random()*.43),s=3+Math.random()*9;
+   water.fillStyle='#061d2866';water.beginPath();water.ellipse(x,y,s,s*.29,-.08,0,Math.PI*2);water.fill();
+   water.beginPath();water.moveTo(x-s*.7,y);water.lineTo(x-s*1.52,y-s*.37);water.lineTo(x-s*1.5,y+s*.5);water.fill();
+  }
+  for(let n=0;n<29;n++){
+   let x=Math.random()*w*.36,top=h*(.33+Math.random()*.65)+x*.6;
+   water.save();water.translate(x,h);water.rotate(-.16+Math.random()*.45);
+   water.fillStyle=n<13?'#041e28a8':'#02141de0';
+   for(let y=0;y<h-top;y+=18){
+    const shift=9*Math.sin(y*.025+n),d=y%36?1:-1;
+    water.beginPath();water.moveTo(shift,-y);water.bezierCurveTo(shift+30*d,-y-10,shift+20*d,-y-28,shift+25*d,-y-40);
+    water.quadraticCurveTo(shift+4*d,-y-30,shift,-y-12);water.fill();
+    water.fillRect(shift-2,-y-21,5,23);
+   }
+   water.restore();
+  }
+  water.restore();
+ }
+}
+function drawOcean(t){
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,sea.width,sea.height);ctx.drawImage(layer,0,0);
+ ctx.setTransform(pixel,0,0,pixel,0,0);
+ for(const [x,y,r,k] of motes){
+  ctx.beginPath();ctx.arc(w*x+Math.sin(t*.00065+k)*9,((1+y-t*.000013*r)%1+1)%1*h,r,0,Math.PI*2);
+  ctx.strokeStyle='rgba(153,243,216,'+(.09+k*.022)+')';ctx.stroke();
+ }
+}
+window.addEventListener('resize',()=>{ocean();drawOcean(0)});
+ocean();drawOcean(0);loadShift(0,true);
+let then=performance.now(),seaFrame=0;
+function frame(now){
+ const dt=Math.max(0,Math.min(.1,(now-then)/1000));then=now;
+ if(mode==='play'){tick(dt);if(mode==='play')render(dt)}
+ if(!reduced&&mode!=='dialog'&&now-seaFrame>70){drawOcean(now);seaFrame=now}
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

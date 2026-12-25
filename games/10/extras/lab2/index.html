@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061722">
+<title>Tidal Circuit — A Night Ferry Puzzle in Port Aurora</title>
+<meta name="description" content="Pilot a tiny ferry across Port Aurora. Read the tides, ration your battery and light every lighthouse in four handcrafted harbor puzzles.">
+<style>
+:root{color-scheme:dark;--ink:#071924;--paper:#edf7ef;--muted:#a2bdc5;--teal:#70ead5;--gold:#ffce80;--line:#244451;--panel:#0b2431;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;background:radial-gradient(ellipse at 38% 30%,#103547 0%,#071c29 49%,#04121d 93%);color:var(--paper);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:grid;place-items:center;padding:clamp(12px,2.6vw,42px)}
+button{appearance:none;cursor:pointer;color:inherit;font:inherit;line-height:1.2;background:none;border:1px solid var(--line);border-radius:11px;padding:10px 13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:hover:enabled{color:var(--teal);background:#143845;border-color:#477781}
+button:active:enabled{transform:translateY(1px)}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.38;cursor:default}
+button svg,.icon{width:19px;height:19px;vertical-align:middle;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p{margin:0}
+main{width:min(1190px,100%);min-width:0}
+header,.brand,.controls,.split,.levels,.tag,.counter,.legend,.legend span,.status,.stat,.chartName{display:flex;align-items:center}
+header,.split,.status{justify-content:space-between}
+header{margin-bottom:20px;gap:14px}
+.brand{gap:15px}
+.brand>svg{width:57px;height:57px}
+h1{font:normal clamp(34px,4vw,48px)/1 var(--serif);letter-spacing:-1.6px}
+h1 i{color:#a7f1df}
+.tag,.overline,.stat small,.levelNumber{font-size:10px;font-weight:650;letter-spacing:2px;text-transform:uppercase}
+.tag{color:#93b5c1;gap:8px;margin:6px 0 0 2px}
+.tag span{height:3px;width:3px;border-radius:50%;background:var(--gold)}
+header button{font-weight:550;font-size:14px;padding:12px 16px}
+.game{display:grid;grid-template-columns:minmax(0,1fr) clamp(284px,26vw,326px);grid-template-rows:auto auto 1fr auto;grid-template-areas:"sea chart" "sea stats" "sea routes" "sea controls";border-radius:24px;border:1px solid #33515b;background:var(--panel);overflow:hidden;box-shadow:0 25px 65px #01081160}
+.sea{grid-area:sea;position:relative;align-self:stretch;background:linear-gradient(#081d37,#0d4656 28%,#052536);isolation:isolate;min-width:0;display:grid;align-items:center;overflow:hidden;border-right:1px solid #34525e}
+#map{display:block;width:100%;height:auto;overflow:visible;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#map text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.node{cursor:pointer;outline:0}
+.node .halo{opacity:0}
+.node:focus-visible .halo,.node:hover .halo{opacity:1}
+.node .placard{stroke-width:1.3}
+.node:focus-visible .placard,.node:hover .placard{stroke:#ffda8b;stroke-width:2.5}
+.chart,.stats,.routes,.controls{padding-inline:clamp(17px,2.1vw,27px);min-width:0}
+.chart{grid-area:chart;padding-block:22px 17px}
+.levels{gap:7px}
+.levels button{width:33px;height:33px;padding:5px;border-radius:50%}
+.levelNumber{color:var(--teal)}
+.chartName{margin-top:7px;gap:10px}
+h2{font:normal clamp(26px,2.3vw,32px)/1.12 var(--serif);letter-spacing:-.7px}
+#medal{color:var(--gold)}
+#medal[hidden]{display:none}
+.goal{color:var(--muted);font-size:14px;margin-top:8px}
+.stats{grid-area:stats}
+.status{border-block:1px solid var(--line);padding:16px 0;gap:8px}
+.stat{align-items:flex-start;flex-direction:column;gap:7px;min-width:0}
+.stat small{letter-spacing:1.25px;color:var(--muted);font-size:10px}
+.counter{gap:6px;font-size:16px;font-weight:650;line-height:23px;font-variant-numeric:tabular-nums}
+.counter .icon{width:21px;height:21px}
+#battery{display:flex;gap:2px;padding:3px;border-radius:4px;border:1.5px solid currentColor;width:34px;height:17px;position:relative;margin-right:3px}
+#battery:after{content:"";position:absolute;background:currentColor;border-radius:0 2px 2px 0;width:3px;right:-4px;top:4px;height:6px}
+#battery i{flex:1;background:currentColor;border-radius:1px}
+#battery i.empty{opacity:.15}
+#chargeStat{color:var(--teal)}
+#chargeStat.low,#lightStat{color:var(--gold)}
+#tideStat{color:#a6d9fc}
+.routes{grid-area:routes;padding-block:17px 12px}
+.overline{color:#b4cdd4;letter-spacing:1.55px}
+#hint{border:none;padding:4px 0 4px 9px;color:var(--gold);font-size:13px;gap:4px}
+#hint:hover{background:none;color:#fff4d8}
+#hint svg{width:16px;height:16px}
+#choices{display:grid;gap:7px;margin-top:10px}
+.route{justify-content:flex-start;background:#103440;border-color:#2b5861;padding:9px 11px;text-align:left;font-size:15px;font-weight:550;min-height:44px}
+.route .num{border-radius:6px;background:#1a4952;color:#8ef1db;font-size:12px;font-weight:650;width:23px;height:23px;display:grid;place-items:center;flex:none}
+.route .cost{margin-left:auto;color:var(--muted);font-size:13px;font-weight:500;display:flex;align-items:center;gap:2px}
+.route .cost svg{width:15px;height:15px}
+.route.suggest{border-color:var(--gold);background:#35433e}
+#message{font-size:13px;line-height:1.5;color:var(--muted);margin:12px 0 0;min-height:39px}
+#message.emphasis{color:var(--gold)}
+.controls{grid-area:controls;padding-bottom:22px;gap:8px}
+.controls button{flex:1;font-size:14px;font-weight:550;padding:11px 6px}
+.legend{gap:22px;color:#a1bcc5;font-size:13px;line-height:1.35;flex-wrap:wrap;margin:17px 4px 0}
+.legend span{gap:7px}
+.legend .icon{width:17px;height:17px}
+.gold{color:var(--gold)}
+.mint{color:var(--teal)}
+.tideMark{display:inline-grid;place-items:center;border:1px solid #6896b8;color:#abdfff;border-radius:50%;width:19px;height:19px;font-size:14px;line-height:1;font-weight:bold}
+.track{width:27px;border-top:2px dashed var(--teal)}
+#record{margin-left:auto;font-variant-numeric:tabular-nums}
+.finish{position:absolute;inset:0;background:#02131e80;display:grid;place-items:center;z-index:2;padding:14px}
+.finish[hidden]{display:none}
+.notice,dialog{background:linear-gradient(145deg,#133745,#081e2b);color:var(--paper);border:1px solid #47717a;border-radius:20px;padding:28px;box-shadow:0 18px 50px #01060e80}
+.notice{max-width:365px;text-align:center}
+.notice>.icon{width:38px;height:38px;color:var(--gold);margin-bottom:11px}
+.notice h2,dialog h2{font-size:31px}
+.notice p,dialog p{margin:10px 0 18px;color:#bfd0d4}
+.primary{border:1px solid #82edd6;background:#8aeed6;color:#06262e;font-weight:650;padding:13px 18px}
+.primary:hover:enabled{background:#b4ffed;color:#06262e}
+dialog{width:min(435px,calc(100% - 28px));max-height:88svh;padding:25px}
+dialog::backdrop{background:#020e19bd;backdrop-filter:blur(4px)}
+dialog .split button{padding:7px;border-radius:50%}
+dialog ol{padding-left:22px;line-height:1.5;color:#cee1e5}
+dialog li{padding-left:4px;margin:9px 0}
+dialog li::marker{color:var(--teal)}
+dialog .keys{font-size:13px;color:var(--muted);padding-top:13px;border-top:1px solid var(--line)}
+dialog b{color:#f3f5e6}
+dialog .primary{width:100%}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(min-width:901px) and (max-height:800px){
+body{padding:13px 22px}
+main{max-width:min(1160px,calc(133svh + 96px))}
+header{margin-bottom:13px}
+h1{font-size:38px}
+.brand>svg{width:48px;height:48px}
+.chart{padding-block:15px 11px}.status{padding-block:12px}.routes{padding-block:11px 8px}.controls{padding-bottom:15px}
+#message{margin-top:8px}.legend{margin-top:12px}
+}
+@media(max-width:1000px){.legend{gap:13px}.game{grid-template-columns:minmax(0,1fr) 274px}.stat small{letter-spacing:.7px}.routes,.stats,.chart,.controls{padding-inline:16px}.chart{padding-block:15px 10px}.status{padding-block:11px}.controls{padding-bottom:15px}.routes{padding-block:10px}.route{min-height:41px;padding:8px 10px}}
+@media(max-width:900px){
+body{padding:15px clamp(10px,3vw,20px) 25px;align-items:start}
+main{max-width:710px}header{margin-bottom:14px}.brand{gap:10px}.brand>svg{width:43px;height:43px}.tag{font-size:9px;letter-spacing:1.5px;margin-top:5px}h1{font-size:34px}
+.game{grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"chart" "stats" "sea" "routes" "controls";border-radius:19px}
+.sea{border:0;border-block:1px solid #33515c}
+.chart{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;padding-block:14px 10px}
+.chart .split{display:contents}.levelNumber{grid-row:1;grid-column:1;font-size:9px}
+.chartName{grid-row:2;grid-column:1;margin:0}.levels{grid-row:1/3;grid-column:2}.levels button{width:38px;height:38px}
+.goal{grid-row:3;grid-column:1/-1;font-size:13px;margin:0}
+h2{font-size:25px}
+.status{padding:10px 0;border-bottom:0}
+.stat{flex-direction:row;align-items:center;gap:8px}.stat small{font-size:10px}
+.counter{font-size:15px}
+#choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:7px}
+.route{font-size:14px;gap:6px;min-height:45px;padding:8px}
+.route .cost{display:none}
+#message{margin-top:8px;font-size:13px;min-height:0}
+.controls button{min-height:43px}
+.legend{font-size:12px;margin:13px 0 0;justify-content:center;gap:8px 16px}#record{margin:0}
+header button{padding:10px 12px;font-size:13px}
+.notice{padding:18px}.notice h2{font-size:26px}.notice>.icon{width:28px;height:28px;margin-bottom:6px}.notice p{font-size:14px;margin-bottom:13px}
+}
+@media(max-width:540px){
+.stat{flex-direction:column;gap:2px}.stat small{font-size:9px;letter-spacing:1.5px}.status{padding:8px 10px}.brand>svg{width:37px;height:37px}h1{font-size:30px}
+#map .placename{font-size:23px}#map .gateText{font-size:26px}
+header button{gap:5px;padding:10px}.route .num{display:none}.route{justify-content:center}
+}
+@media(max-width:380px){header button span{display:none}header button{border-radius:50%}.tag{font-size:8px}.chart,.routes,.controls{padding-inline:12px}.goal{font-size:12px}.legend{gap:8px}.notice{padding:12px}.notice p{margin:6px 0 10px}.notice>.icon{display:none}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="helpIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3h.01"/></symbol>
+<symbol id="backIcon" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="nextIcon" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="lightIcon" viewBox="0 0 24 24"><path d="m9 9-2 12h10L15 9M8 9h8V5l-4-3-4 3zM4 5 1 4m3 4-3 1m19-4 3-1m-3 4 3 1M9 14l6-3m-7 7 8-4"/></symbol>
+<symbol id="boltIcon" viewBox="0 0 24 24"><path d="M14 2 4.5 14h6L9 22l10-12h-6z" fill="currentColor" stroke-width="1"/></symbol>
+<symbol id="undoIcon" viewBox="0 0 24 24"><path d="M4 10h10a6 6 0 0 1 0 12h-3M9 5l-5 5 5 5" transform="translate(0 -2)"/></symbol>
+<symbol id="restartIcon" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8.2 8.2 0 1 1 2.4 7"/></symbol>
+<symbol id="bulbIcon" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4"/></symbol>
+<symbol id="closeIcon" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="checkIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12 3 3 6-6"/></symbol>
+<symbol id="highIcon" viewBox="0 0 24 24"><path d="M12 14V3m-5 5 5-5 5 5M1.5 17q2.5-3 5.25 0t5.25 0 5.25 0 5.25 0M1.5 21q2.5-3 5.25 0t5.25 0 5.25 0 5.25 0"/></symbol>
+<symbol id="lowIcon" viewBox="0 0 24 24"><path d="M12 3v11m-5-5 5 5 5-5M1.5 17q2.5-3 5.25 0t5.25 0 5.25 0 5.25 0M1.5 21q2.5-3 5.25 0t5.25 0 5.25 0 5.25 0"/></symbol>
+</defs>
+</svg>
+<main>
+<header>
+<div class="brand">
+<svg viewBox="0 0 60 60" aria-hidden="true">
+<circle cx="30" cy="30" r="27.5" stroke="#40848a" fill="#0c303e"/>
+<g fill="none" stroke="#ffce80" stroke-linecap="round" stroke-width="1.8"><path d="m27 22-3 13m9-13 3 13M25 22h10v-6l-5-4-5 4zm1 8 8-4M20 17l-7-2m7 5-7 2m27-5 7-2m-7 5 7 2"/></g>
+<path d="M10 38q5-5 10 0t10 0 10 0 10 0M15 45q5-5 10 0t10 0 10 0" stroke="#82f1d8" stroke-linecap="round" stroke-width="2.2" fill="none"/>
+</svg>
+<div><h1>Tidal <i>Circuit</i></h1><p class="tag">Port Aurora <span></span> Night ferry</p></div>
+</div>
+<button id="guide" aria-label="How to play"><svg><use href="#helpIcon"/></svg><span>How to play</span></button>
+</header>
+<section class="game" aria-label="Ferry puzzle">
+<div class="sea">
+<svg id="map" viewBox="0 0 840 630" xmlns="http://www.w3.org/2000/svg" aria-label="Port Aurora ferry chart" role="group">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#081932"/><stop offset=".54" stop-color="#173a58"/><stop offset="1" stop-color="#447184"/></linearGradient>
+<linearGradient id="ocean" x2=".2" y2="1"><stop stop-color="#216071"/><stop offset=".24" stop-color="#0e4558"/><stop offset=".66" stop-color="#0a3548"/><stop offset="1" stop-color="#082637"/></linearGradient>
+<linearGradient id="aurora" x2="0" y2="1"><stop stop-color="#3fffc8" stop-opacity="0"/><stop offset=".7" stop-color="#49ffce" stop-opacity=".18"/><stop offset="1" stop-color="#66ffdc" stop-opacity=".43"/></linearGradient>
+<linearGradient id="beam"><stop stop-color="#fff5a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffdc6c" stop-opacity="0"/></linearGradient>
+<radialGradient id="moonGlow"><stop stop-color="#fff5c9" stop-opacity=".45"/><stop offset="1" stop-color="#84dfec" stop-opacity="0"/></radialGradient>
+<radialGradient id="lampGlow"><stop stop-color="#fff2a2" stop-opacity=".85"/><stop offset=".3" stop-color="#ffbd58" stop-opacity=".48"/><stop offset="1" stop-color="#ffad3c" stop-opacity="0"/></radialGradient>
+<radialGradient id="isleGlow"><stop stop-color="#51e9ce" stop-opacity=".52"/><stop offset="1" stop-color="#3ae6e3" stop-opacity="0"/></radialGradient>
+<linearGradient id="towerShade"><stop stop-color="#152842" stop-opacity="0"/><stop offset=".47" stop-color="#152842" stop-opacity="0"/><stop offset=".49" stop-color="#152842" stop-opacity=".24"/><stop offset="1" stop-color="#152842" stop-opacity=".52"/></linearGradient>
+<g id="fir">
+<path d="M-1 0v-13h3V0" fill="#43394a"/><path d="M0-40-8-22h4l-8 12h5l-6 7h26l-6-8h5L4-23h4Z" fill="#092934"/>
+<path d="M0-40-8-22h4l-8 12h5l-6 7 11-2 2-11-6 3 6-7-4-4 4-5Z" fill="#227376"/>
+</g>
+<g id="cottage">
+<path d="M-17 0v-16L-6-26 5-16V0Z" fill="#d9b786"/><path d="M5-16h16V0H5Z" fill="#855c52"/>
+<path d="M-20-15-6-29H11l14 14H4L-6-25l-10 10Z" fill="#9d4e48"/><path d="m-20-15 14-14H11" stroke="#ef9a65" stroke-width="2" fill="none"/>
+<path d="M-10 0v-12h7V0" fill="#473f46"/><path d="M10-12h6v7h-6zM-9-18h5v4h-5z" fill="#ffda82"/>
+</g>
+<g id="rock">
+<path d="m-14-2 5-8 10-3 11 5 3 6-13 3Z" fill="#173a49"/><path d="m-14-2 5-8 10-3 5 3-6 3-3 6Z" fill="#426671"/><path d="M-16 0q16 4 32 0" fill="none" stroke="#79cfc2" stroke-width="1.5" opacity=".8"/>
+</g>
+<g id="land">
+<ellipse cy="2" rx="119" ry="48" fill="url(#isleGlow)"/>
+<ellipse cy="7" rx="78" ry="20" fill="#103644" opacity=".85"/>
+<g fill="none" stroke-linecap="round"><path d="M-82 0q-4 13 43 20m12 2q34 4 63-2m15-3q32-6 31-16" stroke="#72dcd4" opacity=".69" stroke-width="2"/><path d="M-88 9q13 13 42 14m49 5q53-2 72-13M-65-15q25-9 49-9" stroke="#6bced0" opacity=".51"/></g>
+<path d="m-69-5 10-12 26-9 47-3 41 11 15 13-7 12-29 9-51 1-37-6Z" fill="#112d3c"/>
+<path d="m-69-5 10-12 26-9 47-3 41 11 15 13-14 3-17 8-42 5-43-4Z" fill="#265360"/>
+<path d="m-69-5 12-12 10 4 5 12 15 2 8 15-27-6Z" fill="#44636b"/>
+<path d="m-65-9 16-12 39-12 31 4 28 8 11 12-44 10-45-1Z" fill="#35736f"/>
+<path d="m-58-11 12-9 36-10 35 4 17 7 4 7-20 8-47 1Z" fill="#488a7b"/>
+<path d="m-22 4 12 2 4 10-12-1ZM6 7l13-2-2 10H7ZM38 2l16-9 5 10-20 8Z" fill="#1b404e"/>
+<use href="#rock" transform="translate(-60 6) scale(.8)"/><use href="#rock" transform="translate(57 9) scale(.62)"/>
+</g>
+<g id="pier">
+<path d="M-23 4v13m12-11v13M0 9v12m12-14v11m10-15v12" fill="none" stroke="#302838" stroke-width="4"/>
+<path d="m-26 1 16-7 37 7v7l-17 5-36-7Z" fill="#563f3a"/>
+<path d="m-26 1 16-7 37 7-17 6Z" fill="#c09262"/>
+<path d="m-18 2 14-6m-4 8L6-2M3 6l13-6" fill="none" stroke="#85604b" stroke-width="2"/>
+</g>
+<g id="ferryShape">
+<ellipse cx="0" cy="6" rx="42" ry="9" fill="#051d2e" opacity=".72"/>
+<path d="M-47 1q-10 2-18-1m24 7q-14 3-36 0m47 5q-10 2-26 1" stroke="#91ece1" stroke-linecap="round" fill="none" stroke-width="2"/>
+<path d="M-31-5h64L24 6Q4 14-24 7Z" fill="#d96243" stroke="#142b39" stroke-width="2"/>
+<path d="m-32-6 63-1 7-4-4 9-62 2Z" fill="#fff3cd"/>
+<path d="M-20-6v-11h14v-9h19l4 9h5v11Z" fill="#e1e9d8" stroke="#183444" stroke-width="1.5"/>
+<path d="M-17-14h7v5h-7zm11 0h7v5h-7zm11 0h7v5H5zm-8-9h6v5h-6zm9 0h5l2 5H6Z" fill="#184059"/>
+<path d="M6-23h5l2 5H6ZM-6-14h7v5h-7Z" fill="#ffbf52"/>
+<path d="M-9-26h24" stroke="#ef7348" stroke-width="4" stroke-linecap="round"/>
+<path d="M-17-18v-10h-6v10" fill="#354354"/><path d="M-24-28h8" stroke="#ffaf62" stroke-width="3"/>
+<path d="M3-28v-9" stroke="#e6d9ba" stroke-width="2"/><circle cx="3" cy="-37" r="12" fill="url(#lampGlow)"/><circle cx="3" cy="-37" r="2.7" fill="#ffe89c"/>
+<path d="M-25 9q29 8 53-2" stroke="#aefff1" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+</g>
+</defs>
+<g id="scenery" aria-hidden="true"></g>
+<g id="paths" aria-hidden="true"></g>
+<g id="lights" aria-hidden="true"></g>
+<g id="islands"></g>
+<g id="ferry" pointer-events="none" aria-hidden="true"><use href="#ferryShape"/></g>
+</svg>
+<div class="finish" id="finish" hidden>
+<div class="notice"><svg class="icon"><use href="#lightIcon"/></svg><h2 id="finishTitle"></h2><p id="finishText"></p><button class="primary" id="advance"></button></div>
+</div>
+</div>
+<div class="chart">
+<div class="split"><span class="levelNumber" id="level"></span><div class="levels"><button id="prev" title="Previous crossing" aria-label="Previous crossing"><svg><use href="#backIcon"/></svg></button><button id="next" title="Next crossing" aria-label="Next crossing"><svg><use href="#nextIcon"/></svg></button></div></div>
+<div class="chartName"><h2 id="title"></h2><svg id="medal" class="icon" aria-label="Completed" hidden><use href="#checkIcon"/></svg></div>
+<p class="goal">Light every lighthouse before you run out of charge.</p>
+</div>
+<div class="stats">
+<div class="status">
+<div class="stat"><small>Charge</small><span class="counter" id="chargeStat"><span id="battery" aria-hidden="true"></span><span id="power"></span></span></div>
+<div class="stat"><small>Lights</small><span class="counter" id="lightStat"><svg class="icon"><use href="#lightIcon"/></svg><span id="count"></span></span></div>
+<div class="stat"><small>Tide</small><span class="counter" id="tideStat"><svg class="icon"><use id="tideIcon" href="#highIcon"/></svg><span id="tide"></span></span></div>
+</div>
+</div>
+<div class="routes">
+<div class="split"><span class="overline" id="heading">Sail to</span><button id="hint"><svg><use href="#bulbIcon"/></svg>Hint</button></div>
+<div id="choices"></div>
+<p id="message" role="status" aria-live="polite"></p>
+</div>
+<div class="controls"><button id="undo" title="Undo last move (U)"><svg><use href="#undoIcon"/></svg>Undo</button><button id="reset" title="Restart crossing (R)"><svg><use href="#restartIcon"/></svg>Restart</button></div>
+</section>
+<div class="legend">
+<span><i class="track"></i>Open route</span>
+<span><i class="tideMark">↑</i>High only</span><span><i class="tideMark">↓</i>Low only</span>
+<span><svg class="icon mint"><use href="#boltIcon"/></svg>One-use refill</span>
+<span id="record"></span>
+</div>
+</main>
+<dialog id="manual" aria-labelledby="howTitle">
+<div class="split"><h2 id="howTitle">How to play</h2><button id="closeGuide" aria-label="Close guide"><svg><use href="#closeIcon"/></svg></button></div>
+<p>You're on the night ferry. Bring every lighthouse in Port Aurora back to life.</p>
+<ol>
+<li>Tap a highlighted island or choose a destination under <b>Sail to</b>. Each trip costs <b>one charge</b>.</li>
+<li>Visiting a lighthouse lights it for the rest of the crossing. You can finish on your last charge.</li>
+<li>The tide switches after every trip. Routes marked <b>↑</b> open at high tide and <b>↓</b> at low tide. Unmarked routes stay open in both directions.</li>
+<li>A <b class="mint">lightning bolt</b> marks a dock. Arrive there to refill your battery, even on your last charge. Each dock works once.</li>
+<li>Undo as often as you like. A hint shows one move toward a solution.</li>
+</ol>
+<p class="keys"><b>Keyboard</b> &nbsp; 1–9 sail · Arrow keys select · Enter sails · U undoes · R restarts · ? opens help · Esc closes it.</p>
+<button class="primary" id="gotIt">Back to the harbor</button>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const charts=[
+ {name:'Lantern Reach',cap:3,high:true,
+  ports:[['Gull Wharf',132,484,'home'],['Kite Rock',183,253],['Northstar',573,224],['Bell Point',696,483],['Coil Quay',414,384,'dock']],
+  lanes:[[0,1,0,-34],[0,4,0,30],[1,2,-1,-31],[1,4,0,20],[2,4,1,15],[2,3,-1,-37],[4,3,0,-14]]},
+ {name:'The Narrows',cap:3,high:false,
+  ports:[['Gull Wharf',120,509,'home'],['Wild Pine',123,244],['The Crown',408,217],['Salt Spire',712,254],['Drift Pier',396,386,'dock'],['Fox Bank',696,510]],
+  lanes:[[0,1,0,-44],[0,4,0,32],[1,2,1,-29],[1,4,-1,14],[2,4,0,-23],[2,3,-1,-24],[3,4,1,-13],[3,5,-1,-44],[4,5,0,22]]},
+ {name:'Twin Currents',cap:2,high:true,
+  ports:[['Gull Wharf',120,511,'home'],['Sable Key',124,264],['Reed Pier',396,215,'dock'],['Eastwind',703,245],['Midwatch',418,377],['Eel Dock',391,545,'dock'],['Glow Bay',703,509]],
+  lanes:[[0,1,0,-29],[0,4,0,17],[0,5,0,27],[1,2,-1,-27],[1,4,1,6],[2,4,0,-20],[2,3,1,-19],[3,4,0,-20],[4,5,-1,29],[4,6,1,-20],[5,6,0,21],[6,3,-1,40]]},
+ {name:'Last Light',cap:3,high:false,
+  ports:[['Gull Wharf',109,521,'home'],['Old Wick',108,253],['June Rock',372,216],['Eastwind',694,230],['Drift Pier',269,382,'dock'],['Eel Dock',568,368,'dock'],['Fox Bank',420,533],['Bell Point',724,508]],
+  lanes:[[0,1,0,-28],[0,4,0,12],[1,2,-1,-25],[1,4,-1,14],[4,2,1,-14],[2,3,-1,-30],[3,5,1,13],[5,6,-1,7],[6,7,1,20],[4,6,0,4],[4,5,1,-18],[5,2,0,13],[5,7,-1,-12],[3,7,0,-33]]}
+];
+const pad=n=>String(n).padStart(2,'0');
+let level=0,chart,state,historyStack=[],targets=[],lightMask,lightTotal,records=[],focusIndex=-1;
+try {
+ const data=JSON.parse(localStorage.getItem('tidal-circuit-port-aurora-v1'));
+ if(Array.isArray(data))records=charts.map((_,i)=>Number.isInteger(data[i])&&data[i]>0?data[i]:null);
+} catch {}
+const isHigh=s=>s.high?1:-1;
+const allowed=(lane,s)=>!lane[2]||lane[2]===isHigh(s);
+const won=s=>(s.lit&lightMask)===lightMask;
+function options(s){
+ if(!s.power||won(s))return [];
+ const all=[];
+ for(const lane of chart.lanes){
+  const [a,b]=lane;
+  if((a===s.at||b===s.at)&&allowed(lane,s))all.push(a===s.at?b:a);
+ }
+ return all;
+}
+function step(s,to){
+ const key=1<<to,kind=chart.ports[to][3];
+ const refill=kind==='dock'&&!(s.spent&key);
+ return {at:to,lit:kind?s.lit:s.lit|key,spent:refill?s.spent|key:s.spent,
+  power:refill?chart.cap:s.power-1,high:!s.high};
+}
+function solution(s){
+ const queue=[[s,[]]],seen=new Set();
+ for(let i=0;i<queue.length;i++){
+  const [here,path]=queue[i];
+  if(won(here))return path;
+  const key=[here.at,here.lit,here.spent,here.power,+here.high].join('/');
+  if(seen.has(key))continue;
+  seen.add(key);
+  for(const to of options(here))queue.push([step(here,to),path.concat(to)]);
+ }
+ return null;
+}
+function scenery(){
+ let seed=5017;
+ const rand=()=>((seed=(seed*1664525+1013904223)>>>0)/4294967296);
+ const pick=n=>Math.floor(rand()*n);
+ let art=`<rect y="-180" width="840" height="325" fill="url(#sky)"/>
+ <path d="M-20-32C216 74 226-104 482 7S758 13 870-48V-134H-20Z" fill="#387a9b" opacity=".14"/>
+ <path d="M-20 66C117 133 261-7 445 43S657 126 864 30V-53H-20Z" fill="url(#aurora)"/>
+ <path d="M-20 77C106 115 289-32 463 51S740 117 860 49V-49H-20Z" fill="url(#aurora)" opacity=".57"/>
+ <path d="M-8 71Q61 102 206 50T476 56" fill="none" stroke="#72efd1" opacity=".23"/>
+ <circle cx="653" cy="61" r="115" fill="url(#moonGlow)"/><circle cx="653" cy="61" r="48" stroke="#cdf2d4" fill="none" opacity=".14"/>
+ <circle cx="653" cy="61" r="27" fill="#fff1c8"/><circle cx="643" cy="53" r="3" fill="#e2c9a1" opacity=".5"/><circle cx="665" cy="67" r="5" fill="#e2c9a1" opacity=".3"/>`;
+ for(let i=0;i<146;i++){
+  const x=pick(840),y=pick(105);
+  if(Math.hypot(x-653,y-61)<30)continue;
+  art+=`<circle cx="${x}" cy="${y}" r="${(.4+rand()*1.1).toFixed(1)}" fill="#ecfbe7" opacity="${(.3+rand()*.65).toFixed(2)}"/>`;
+ }
+ for(const [x,y] of [[85,48],[337,26],[558,52],[774,33],[252,77]]){
+  art+=`<path d="M${x} ${y-5}l1 4 4 1-4 1-1 5-1-5-4-1 4-1Z" fill="#f3f6cc"/>`;
+ }
+ art+=`<path d="M0 94 52 68 77 84 96 79 156 105 205 89 254 109 339 80 385 97 453 88 505 104 527 99 602 114 702 94 749 102 801 74 840 83V150H0Z" fill="#22485e"/>
+ <path d="M0 82 59 105 91 98 157 119 189 106 244 124 330 108 385 118 496 99 562 119 666 111 692 105 744 115 812 92 840 97V145H0Z" fill="#15384c"/>
+ <rect y="139" width="840" height="740" fill="url(#ocean)"/>
+ <g stroke-linecap="round">`;
+ for(let i=0;i<94;i++){
+  const x=i*9-5,h=Math.round(4+rand()*17+Math.max(0,1-Math.abs(x-365)/120)*rand()*24);
+  const c=pick(2)?'#09273b':'#103145';
+  art+=`<path d="M${x} 141v-${h}l5-${pick(8)} 6 ${pick(4)}V141Z" fill="${c}"/>`;
+  for(let j=0;j<h-4;j+=6){
+   if(rand()>.44)art+=`<path d="M${x+2+pick(4)} ${140-h+j}h2" stroke="${pick(3)?'#f5bc76':'#83c9cb'}" stroke-width="2" opacity=".86"/>`;
+  }
+  for(let k=0;k<6;k++){
+   const y=142+pick(38);
+   art+=`<path d="M${x+pick(10)-6} ${y}h${3+pick(9)}" stroke="${pick(3)?'#7dd5d2':'#ffbb6e'}" opacity="${(.06+rand()*.29).toFixed(2)}"/>`;
+  }
+ }
+ art+=`<path d="M0 140H840" stroke="#8bccbd" opacity=".45"/>
+ <path d="M283 135V95h31l-13 3m-18 2-17 19m17-28v-5m0 9 18-9 13 9m-5 0v12M498 135V86h-32l14 3m18 2 17 20m-17-25v-6m0 6-15-9-17 9m5 0v11" fill="none" stroke="#112c3c" stroke-width="2"/>
+ <g stroke="#ff9664" stroke-width="3"><path d="M283 85h.5m214-6h.5"/></g>`;
+ for(let i=0;i<72;i++){
+  const y=143+pick(158),w=(y-125)*.42;
+  art+=`<path d="M${Math.round(650-w/2+rand()*w-8)} ${y}h${5+pick(26)}" stroke="#ffe8aa" stroke-width="1.8" opacity="${(.42*(1-(y-143)/167)*rand()+.04).toFixed(2)}"/>`;
+ }
+ for(let i=0;i<535;i++){
+  const x=pick(840),y=150+pick(520),w=4+pick(23);
+  art+=`<path d="M${x} ${y}q${Math.floor(w/2)} ${pick(5)-2} ${w} 0" fill="none" stroke="${pick(4)?'#79e2d9':'#051e32'}" stroke-width="${1+pick(2)}" opacity="${(.05+rand()*.19).toFixed(2)}"/>`;
+ }
+ art+='</g>';
+ for(const [x,y,rx,ry] of [[-60,364,118,123],[870,354,90,90],[206,658,173,62],[523,692,249,84]]){
+  for(let i=0;i<5;i++)art+=`<ellipse cx="${x}" cy="${y}" rx="${rx+i*11}" ry="${ry+i*9}" stroke="#71e1cf" fill="none" opacity=".09"/>`;
+ }
+ art+=`<path d="M0 579 31 587 56 602 91 606 129 630H0ZM840 542 818 564 801 592 751 603 724 630H840Z" fill="#07202d"/>
+ <path d="M0 577 35 587 55 598 87 601 143 630M840 540 816 562 798 587 746 599 710 630" fill="none" stroke="#3c8586" stroke-width="3" opacity=".65"/>`;
+ for(const [x,y,s] of [[9,600,2.4],[37,607,1.3],[54,622,1.9],[80,625,1.1],[835,584,2],[821,611,2.3],[794,621,1.4],[768,632,1.15]]){
+  art+=`<use href="#fir" transform="translate(${x} ${y}) scale(${s})"/>`;
+ }
+ for(const [x,y,s] of [[27,334,.9],[48,330,.52],[796,380,.76],[815,385,.42],[182,583,.7],[161,581,.41],[603,594,.95],[630,596,.44],[272,171,.47],[757,169,.48]]){
+  art+=`<use href="#rock" transform="translate(${x} ${y}) scale(${s})"/>`;
+ }
+ art+=`<g fill="none" stroke="#daf0da" stroke-linecap="round" stroke-width="1.8" opacity=".8"><path d="M170 58q7-2 12 5 4-8 12-9m-36 17q5-2 8 3 2-5 7-6M722 71q5-2 9 4 3-7 9-7"/></g>`;
+ $('scenery').innerHTML=art;
+}
+function lighthouse(lit){
+ return `<use href="#fir" transform="translate(-36 -12) scale(.93)"/>
+ <use href="#fir" transform="translate(-23 -13) scale(1.35)"/>
+ <use href="#cottage" transform="translate(24 -8) scale(.8)"/>
+ <path d="M-17-7  -10-59H8L15-7Z" fill="#f8e9ba" stroke="#152f40" stroke-width="2"/>
+ <path d="m-15-17 2-13 23-10 2 14Zm4-27 1-13H8v5Z" fill="#e4674c"/>
+ <path d="M-17-7-10-59H8L15-7Z" fill="url(#towerShade)"/>
+ <path d="M-5-7v-9q4-6 8 0v9Z" fill="#283442"/><path d="M-3-38v6" stroke="#213946" stroke-width="3"/>
+ <path d="M-12-60v-16L-1-84 10-76v16Z" stroke="#143445" stroke-width="2" fill="#123548"/>
+ <path d="M-15-75-1-85 13-75Z" fill="#f38553"/><path d="M-1-84v-6" stroke="#fdd292" stroke-width="2"/>
+ <path d="M-9-73H7v11H-9Z" fill="${lit?'#fff5b0':'#547989'}"/>
+ <path d="M-5-73v11m8-11v11M-16-59h30m-30 0v-6m30 6v-6m-30 0h30" fill="none" stroke="#16354a" stroke-width="2"/>
+ ${lit?'<circle cx="-1" cy="-68" r="55" fill="url(#lampGlow)"/><circle cx="-1" cy="-68" r="6" fill="#fffbd0"/>':''}`;
+}
+function dock(used){
+ const color=used?'#6c8993':'#73ffde';
+ return `<use href="#fir" transform="translate(31 -16) scale(1.24)"/>
+ <use href="#fir" transform="translate(45 -12) scale(.8)"/>
+ <use href="#pier" transform="translate(-22 1)"/>
+ <path d="M-33-10v-26l22-13 31 8v28L-4-5Z" fill="#154455" stroke="#092934" stroke-width="2"/>
+ <path d="m-36-35 22-18 34 7 9 12-35 6-9-13-17 10Z" fill="#287073"/>
+ <path d="M-35-35-14-52l33 7m-33-7 10 16 31-5" fill="none" stroke="#78b8a7" stroke-width="2"/>
+ <path d="M-24-9v-17h11v19" fill="#092736"/><path d="M-2-26h9v10h-9zm13-1h6v9h-6Z" fill="${color}"/>
+ <path d="M-27-23h15m-15 5h15m-15 5h15" stroke="#679097" stroke-width="2"/>
+ <circle cy="-56" r="35" fill="url(#isleGlow)" opacity="${used?0:1}"/>
+ <circle cy="-56" r="19" fill="#0c343e" stroke="${color}" stroke-width="2.5"/>
+ <path d="M3-70-10-53h9l-3 11 14-18H1Z" fill="${color}"/>`;
+}
+function wharf(){
+ return `<use href="#fir" transform="translate(-42 -13) scale(1.1)"/>
+ <use href="#fir" transform="translate(-28 -20) scale(1.4)"/>
+ <use href="#cottage" transform="translate(-14 -11) scale(1.22)"/>
+ <use href="#cottage" transform="translate(20 -14) scale(.78)"/>
+ <path d="M34-7v-52" stroke="#d7bb8d" stroke-width="2.8"/><path d="M35-59 58-53 35-45Z" fill="#ff9867"/>
+ <use href="#pier" transform="translate(7 0)"/>
+ <circle cx="-3" cy="-24" r="24" fill="url(#lampGlow)" opacity=".65"/>`;
+}
+function curve(lane){
+ const [a,b,,bend]=lane,[,x,y]=chart.ports[a],[,u,v]=chart.ports[b];
+ const length=Math.hypot(u-x,v-y);
+ return [x,y,(x+u)/2-(v-y)*bend/length,(y+v)/2+(u-x)*bend/length,u,v];
+}
+function point(c,t){
+ const [x,y,p,q,u,v]=c,r=1-t;
+ return [r*r*x+2*r*t*p+t*t*u,r*r*y+2*r*t*q+t*t*v];
+}
+function drawMap(){
+ let routes='',gates='',lights='',isles='';
+ for(const lane of chart.lanes){
+  const [a,b,gate]=lane,c=curve(lane),open=allowed(lane,state);
+  const active=open&&(a===state.at||b===state.at)&&targets.length>0;
+  const path=`M${c[0]} ${c[1]}Q${c[2]} ${c[3]} ${c[4]} ${c[5]}`;
+  const color=active?'#90ffdd':open?'#86b9c9':'#61859e';
+  routes+=`<path d="${path}" fill="none" stroke="#032435" stroke-width="${active?8:5}" opacity=".57"/>
+   <path d="${path}" fill="none" stroke="${color}" stroke-width="${active?4:open?3:2.7}" stroke-linecap="round" stroke-dasharray="${open?'9 10':'2 9'}" opacity="${active?1:.86}"/>`;
+  if(gate){
+   const [x,y]=point(c,.5);
+   gates+=`<g transform="translate(${x} ${y})"><circle r="16" stroke="${color}" stroke-width="2" fill="#0c2d42"/>
+    <path d="M0 9V-9m-7 7 7-7 7 7" fill="none" stroke="${open?'#c3f4fd':'#90a9bc'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="scale(1 ${gate})"/>
+    ${open?'':'<path d="M-11 11 11-11" stroke="#90a9bc" stroke-width="2"/>'}</g>`;
+  }
+ }
+ chart.ports.forEach(([name,x,y,kind],i)=>{
+  const lit=!!(state.lit&(1<<i)),used=!!(state.spent&(1<<i)),here=i===state.at,accessible=targets.includes(i);
+  const accent=accessible?'#80ffdb':here?'#ffcd79':lit?'#ffd282':'#80a7b3';
+  const w=Math.max(126,name.length*12+31);
+  const type=kind==='home'?'home wharf':kind==='dock'?(used?'spent charging dock':'charging dock'):(lit?'lit lighthouse':'unlit lighthouse');
+  if(lit)lights+=`<g transform="translate(${x-1} ${y-68})"><path d="M0 0 202-48 200 3Z" fill="url(#beam)"/><path d="M0 0 149-35 150 0Z" transform="scale(-1 1)" fill="url(#beam)"/></g>`;
+  isles+=`<g transform="translate(${x} ${y})" class="node" data-port="${i}" role="button" aria-label="${name}, ${type}${here?', ferry here':accessible?', sail here':', unavailable'}" tabindex="${accessible&&!won(state)?0:-1}">
+    <title>${name} · ${type}</title><rect x="-84" y="-89" width="168" height="148" rx="40" fill="transparent"/>
+    <ellipse class="halo" rx="87" ry="36" fill="url(#isleGlow)" stroke="#ffdf91" stroke-width="2.5"/>
+    ${accessible?'<ellipse rx="86" ry="29" fill="none" stroke="#76f4d0" stroke-width="2.5" stroke-dasharray="5 6"/>':''}
+    <use href="#land"/>${kind==='dock'?dock(used):kind==='home'?wharf():lighthouse(lit)}
+    <g transform="translate(0 46)">
+    <rect class="placard" x="${-w/2}" y="-17" width="${w}" height="34" rx="16" fill="${accessible?'#103f46':'#061c2b'}" stroke="${accent}" stroke-opacity="${accessible||here?1:.48}"/>
+    <text class="placename" y="7" font-size="19" font-weight="600" text-anchor="middle" fill="${accessible?'#9fffe0':lit||here?'#ffdf95':'#deebee'}">${name}</text>
+    </g></g>`;
+ });
+ $('paths').innerHTML=routes+gates;
+ $('lights').innerHTML=lights;
+ $('islands').innerHTML=isles;
+}
+let motion=null,frame=0;
+function ferryPosition(i){
+ const [,x,y]=chart.ports[i];
+ return [x+(x>630?-55:55),y+17];
+}
+function place(x,y,face){
+ $('ferry').setAttribute('transform',`translate(${x} ${y}) scale(${face} 1)`);
+}
+function tick(time){
+ if(!motion||document.hidden)return;
+ const m=motion;
+ if(m.last!==null)m.elapsed+=Math.min(50,time-m.last);
+ m.last=time;
+ const t=Math.min(1,m.elapsed/480);
+ const [x,y]=point(m.c,t*t*(3-2*t));
+ place(x,y,m.face);
+ if(t<1)frame=requestAnimationFrame(tick);
+ else motion=null;
+}
+function moveBoat(from){
+ cancelAnimationFrame(frame);
+ motion=null;
+ const [x,y]=ferryPosition(state.at);
+ if(from===undefined||won(state)||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  place(x,y,chart.ports[state.at][1]>630?-1:1);
+  return;
+ }
+ const [a,b]=ferryPosition(from);
+ place(a,b,x>a?1:-1);
+ motion={c:[a,b,(a+x)/2,(b+y)/2-25,x,y],face:x>a?1:-1,elapsed:0,last:null};
+ if(!document.hidden)frame=requestAnimationFrame(tick);
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!motion)return;
+ cancelAnimationFrame(frame);
+ motion.last=null;
+ if(!document.hidden)frame=requestAnimationFrame(tick);
+});
+function say(text,emphasis=false){
+ $('message').textContent=text;
+ $('message').classList.toggle('emphasis',emphasis);
+}
+function render(from){
+ targets=options(state);
+ focusIndex=-1;
+ const done=won(state),moves=historyStack.length,litCount=state.lit.toString(2).split('1').length-1;
+ if(done&&(!records[level]||moves<records[level])){
+  records[level]=moves;
+  try{localStorage.setItem('tidal-circuit-port-aurora-v1',JSON.stringify(records))}catch{}
+ }
+ $('level').textContent=`Crossing ${pad(level+1)} / ${pad(charts.length)}`;
+ $('title').textContent=chart.name;
+ $('medal').toggleAttribute('hidden',!records[level]);
+ $('prev').disabled=level===0;
+ $('next').disabled=level===charts.length-1;
+ $('power').textContent=state.power+'/'+chart.cap;
+ $('chargeStat').classList.toggle('low',state.power<=1);
+ $('battery').innerHTML=Array.from({length:chart.cap},(_,i)=>`<i class="${i<state.power?'':'empty'}"></i>`).join('');
+ $('count').textContent=litCount+'/'+lightTotal;
+ $('tide').textContent=state.high?'High':'Low';
+ $('tideIcon').setAttribute('href',state.high?'#highIcon':'#lowIcon');
+ $('undo').disabled=!moves;
+ $('hint').disabled=done||!targets.length;
+ $('heading').textContent=done?'Crossing complete':!state.power?'Battery empty':!targets.length?'Tide blocked':'Sail to';
+ $('record').textContent=`${moves} ${moves===1?'trip':'trips'}${records[level]?'  ·  Best '+records[level]:''}`;
+ $('choices').innerHTML=targets.map((to,n)=>`<button class="route" data-to="${to}" aria-label="Sail to ${chart.ports[to][0]}, shortcut ${n+1}"><span class="num">${n+1}</span>${chart.ports[to][0]}<span class="cost">−1<svg><use href="#boltIcon"/></svg></span></button>`).join('');
+ $('finish').hidden=!done;
+ drawMap();
+ moveBoat(from);
+ if(done){
+  const last=level===charts.length-1,all=charts.every((_,i)=>!!records[i]);
+  $('finishTitle').textContent=all&&last?'Port Aurora shines':'Harbor aglow';
+  $('finishText').textContent=`All ${lightTotal} lighthouses lit in ${moves} trips.${last&&all?' You’ve completed all four crossings.':''}`;
+  $('advance').textContent=last?(all?'Play again':'Next unsolved crossing'):'Next crossing';
+  say(`${chart.name} complete. All lights are on.`);
+  $('advance').focus({preventScroll:true});
+ }else if(!state.power)say('No charge left. Undo a trip or restart to find a different route.',true);
+ else if(!targets.length)say('The tide has closed every exit. Undo your last trip.',true);
+ else if(from!==undefined&&chart.ports[state.at][3]==='dock'&&historyStack.at(-1)?.spent!==state.spent)
+  say('Battery full. This dock is now spent. The tide has turned.',true);
+ else if(!moves)say('Choose a glowing route. Each trip costs 1 charge and flips the tide.');
+ else if(state.power===1)say('One charge left. Reach a fresh dock or the last dark lighthouse.',true);
+ else say(`At ${chart.ports[state.at][0]}. After the next trip, the tide will be ${state.high?'low':'high'}.`);
+}
+function loadChart(index){
+ if(index<0||index>=charts.length)return;
+ level=index;
+ chart=charts[level];
+ lightMask=0;lightTotal=0;
+ chart.ports.forEach((p,i)=>{if(!p[3]){lightMask|=1<<i;lightTotal++}});
+ historyStack=[];
+ state={at:0,lit:0,spent:0,power:chart.cap,high:chart.high};
+ render();
+}
+function sail(to){
+ if(!targets.includes(to)||document.hidden)return;
+ const from=state.at;
+ historyStack.push(state);
+ state=step(state,to);
+ render(from);
+}
+function undo(){
+ if(!historyStack.length)return;
+ state=historyStack.pop();
+ render();
+}
+function selectPort(to){
+ if(won(state)||!targets.length)return;
+ if(targets.includes(to)){sail(to);return}
+ if(to===state.at){say('Your ferry is here. Choose a glowing destination.');return}
+ const lane=chart.lanes.find(([a,b])=>(a===state.at&&b===to)||(a===to&&b===state.at));
+ say(lane?`This route opens at ${lane[2]===1?'high':'low'} tide. Choose another route.`:'No direct route from here. Choose a highlighted island.',true);
+}
+$('islands').addEventListener('click',e=>{
+ const port=e.target.closest('[data-port]');
+ if(port)selectPort(Number(port.dataset.port));
+});
+$('choices').addEventListener('click',e=>{
+ const button=e.target.closest('[data-to]');
+ if(button)sail(Number(button.dataset.to));
+});
+$('hint').onclick=()=>{
+ const plan=solution(state);
+ if(!plan){
+  let steps=1;
+  while(steps<historyStack.length&&!solution(historyStack[historyStack.length-steps]))steps++;
+  say(`No winning route from here. Undo ${steps===1?'one trip':steps+' trips'} and try a different path.`,true);
+  return;
+ }
+ const to=plan[0];
+ $('choices').querySelector('[data-to="'+to+'"]').classList.add('suggest');
+ say(`Sail to ${chart.ports[to][0]} next. You can finish in ${plan.length} more ${plan.length===1?'trip':'trips'}.`,true);
+};
+$('undo').onclick=undo;
+$('reset').onclick=()=>loadChart(level);
+$('prev').onclick=()=>loadChart(level-1);
+$('next').onclick=()=>loadChart(level+1);
+$('advance').onclick=()=>{
+ const first=charts.findIndex((_,i)=>!records[i]);
+ loadChart(level<charts.length-1?level+1:Math.max(0,first));
+};
+$('guide').onclick=()=>$('manual').showModal();
+$('closeGuide').onclick=$('gotIt').onclick=()=>$('manual').close();
+$('manual').addEventListener('click',e=>{
+ if(e.target!==$('manual'))return;
+ const r=e.target.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('manual').close();
+});
+document.addEventListener('keydown',e=>{
+ if(document.hidden||$('manual').open||e.altKey||e.metaKey||e.ctrlKey)return;
+ const key=e.key.toLowerCase();
+ if(key==='?'){$('manual').showModal();return}
+ if(key.startsWith('arrow')&&targets.length){
+  e.preventDefault();
+  const buttons=Array.from($('choices').children),back=key==='arrowup'||key==='arrowleft';
+  focusIndex=buttons.indexOf(document.activeElement);
+  focusIndex=focusIndex<0?(back?buttons.length-1:0):(focusIndex+(back?-1:1)+buttons.length)%buttons.length;
+  buttons[focusIndex].focus({preventScroll:true});
+  return;
+ }
+ if(e.repeat)return;
+ if(key==='u')undo();
+ else if(key==='r')loadChart(level);
+ else if(/^[1-9]$/.test(key))sail(targets[Number(key)-1]);
+ else if((key==='enter'||key===' ')&&e.target.matches('[data-port]')){
+  e.preventDefault();selectPort(Number(e.target.dataset.port));
+ }
+});
+scenery();
+loadChart(0);
+</script>
+</body>
+</html>

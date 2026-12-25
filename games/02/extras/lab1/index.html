@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102f30">
+<meta name="description" content="Turn ancient weirs across five illustrated valleys. Bring water to farms and villages while keeping the grain stores dry.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>The Riverwrights · GODSIM Lab 01</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%23143333'/%3E%3Ccircle cx='24' cy='18' r='10' fill='%23ffcb76'/%3E%3Cpath d='M4 28q5 -5 10 0t10 0 10 0 10 0M4 35q5 -5 10 0t10 0 10 0' fill='none' stroke='%237cdacb' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#edc47f;--cream:#fff0cb;--line:#b8a27450;--aqua:#8ce4d5;--dim:#b5c8bb;--serif:Georgia,'Times New Roman',serif}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 34% 15%,#27524b,transparent 71%),repeating-linear-gradient(45deg,#ffffff03 0 1px,transparent 1px 5px),#0b2729;color:var(--cream);font:15px/1.45 system-ui,-apple-system,sans-serif}
+button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible{outline:3px solid #fff3a7;outline-offset:4px}
+button:active:not(:disabled){translate:0 1px}
+svg{display:block}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.07}
+.shell{width:min(1480px,96%,calc(145svh + 140px));margin:auto;padding:0 0 18px}
+header,.brand,.tools,nav,.minor,.line,.row,.action,.utility,.foot{display:flex;align-items:center}
+header{justify-content:space-between;gap:18px;padding:clamp(15px,2.7vh,32px) 2px}
+.brand{gap:14px}
+.crest{width:62px;height:62px;color:var(--gold)}
+.eyebrow,.tiny{font-weight:700;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+h1{font-size:clamp(27px,2.8vw,42px);letter-spacing:-.035em;margin-top:3px}
+nav{gap:0}
+nav button{width:42px;height:42px;border-radius:50%;font:19px var(--serif);color:var(--dim);position:relative;border:1px solid #bea77862;background:#102e2e}
+nav button.done{color:var(--aqua);border-color:#5ebca8}
+nav button.done:after{content:"✓";position:absolute;background:#103d39;bottom:-4px;right:-4px;font:700 12px/17px system-ui;border-radius:50%;width:17px;color:var(--aqua)}
+nav button[aria-current]{background:linear-gradient(#ffdf9c,#dfa95d);box-shadow:0 0 0 3px #153433,0 0 0 4px #dcb26e;color:#253c34;border-color:#ffe0a2}
+nav i{display:block;width:clamp(10px,1.8vw,29px);height:1px;background:var(--line)}
+.tools{gap:10px}
+.icon{width:21px;height:21px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.utility{height:44px;justify-content:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap;min-width:44px;padding:0 15px;border:1px solid var(--line);border-radius:8px;background:#ffffff04}
+.square{padding:0}
+@media(hover:hover){.utility:hover:not(:disabled),nav button:hover,.hint:hover{color:#ffe1a3;border-color:var(--gold);background-color:#ffffff0d}.action:hover:not(:disabled){filter:brightness(1.09)}}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(286px,25vw,366px);gap:clamp(14px,1.6vw,27px);align-items:stretch}
+.chart{align-self:center;position:relative;border:1px solid #e9c281;border-radius:15px;padding:6px;background:#183535;box-shadow:0 18px 48px #04171755,inset 0 0 0 3px #755e39,inset 0 0 0 4px #caa568}
+.map{position:relative;isolation:isolate;border-radius:9px;overflow:hidden;background:#e4b979;aspect-ratio:1000/680}
+#valley{width:100%;height:auto;user-select:none;pointer-events:none}
+#controls{position:absolute;inset:0}
+.stone{position:absolute;border-radius:50%;aspect-ratio:1;width:13.6%;transform:translate(-50%,-50%);outline-offset:-4px;touch-action:manipulation}
+.stone:focus-visible,.stone.suggest{outline:3px solid #fffbd9;box-shadow:inset 0 0 0 5px #035a58,0 0 0 3px #245a50,0 0 23px #fff3a2}
+.stone.suggest{animation:point 1.5s ease-in-out infinite}
+@keyframes point{50%{box-shadow:inset 0 0 0 5px #035a58,0 0 0 4px #245a50,0 0 28px 8px #fff3a2}}
+.rotor{transition:transform .32s cubic-bezier(.24,.96,.35,1.18);transform-origin:0 0}
+.wheel{transition:scale .18s;transform-origin:0 0}
+.wheel.hovered{transform:scale(1.045)}
+.wheel.hovered .lip{stroke:#fff4af;stroke-width:4}
+.forecast{stroke:#24aaaa;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;fill:none;opacity:0}
+.wet>.forecast,.wet.forecast{opacity:1}
+.rush{fill:none;stroke:#0b8d9f;stroke-width:22;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.foam{stroke:#acfff2;stroke-width:3;stroke-linecap:round;fill:none;stroke-dasharray:6 14 2 7;opacity:0}
+.wet>.foam{opacity:.95;animation:drift 2.4s linear infinite}
+.flood .wet>.rush{opacity:1;stroke-dasharray:101 101;animation:fill .34s ease-out backwards;animation-delay:var(--delay,0s)}
+.flood .wet>.foam{stroke-width:4;animation-duration:1.3s}
+@keyframes fill{from{stroke-dashoffset:101}to{stroke-dashoffset:0}}
+@keyframes drift{to{stroke-dashoffset:-58}}
+.watered,.damage{opacity:var(--harvest,0);transition:opacity .42s var(--delay,0s)}.flood .target.reached{--harvest:1}
+.flood .target.reached .watered,.flood .target.reached .damage{opacity:1;transition:opacity .42s var(--delay,0s)}
+.flood .target.reached .rise{animation:rise .75s var(--delay,0s) both}
+@keyframes rise{0%{translate:0 3px}45%{translate:0 -9px}100%{translate:0 0}}
+.swell{animation:drift 6s linear infinite}
+.panel{display:flex;flex-direction:column;gap:clamp(13px,2.2vh,28px);justify-content:space-between;background:linear-gradient(145deg,#214944,#103033 75%);box-shadow:inset 0 0 0 4px #173331,0 16px 38px #03191832;border:1px solid #caae746b;border-radius:15px;padding:clamp(18px,1.85vw,31px);position:relative}
+.line{justify-content:space-between;gap:6px}
+.turns{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
+h2{font-size:clamp(30px,2.6vw,42px);letter-spacing:-.035em;margin:10px 0}
+#brief{font:17px/1.45 var(--serif);color:#e2e3cd}
+.ledger{border-top:1px solid var(--line);padding-top:17px}
+.ledger .tiny{font-size:10px;color:#c5cab0}
+.row{gap:11px;padding:8px 0;border-bottom:1px solid #aeb99529;font-size:15px}
+.row svg{width:54px;height:47px;flex-shrink:0;overflow:visible}
+.row strong{font-weight:570}
+.row span{margin-left:auto;font-size:13px;color:#ffd092;text-align:right;font-weight:600}
+.row.good span{color:var(--aqua)}
+.row.bad span{color:#ffad89}
+#report{font-size:14px;color:#cfddd0;line-height:1.5}
+#report strong{display:block;font:22px var(--serif);color:var(--gold);margin-bottom:5px}
+.hint{display:flex;align-items:center;gap:6px;color:var(--gold);font-size:13px;min-height:32px;border-radius:4px}
+.hint .icon{width:17px}
+.minor{gap:9px;margin-bottom:12px}
+.minor .utility{flex:1}
+.action{width:100%;min-height:55px;justify-content:center;gap:11px;position:relative;border:1px solid #ffdc96;box-shadow:inset 0 0 0 3px #dfab5a,0 3px 0 #846031,0 8px 17px #091c1840;border-radius:8px;background:linear-gradient(#ffe1a0,#edb962);color:#183733;font:700 19px var(--serif)}
+.action .icon{width:26px;height:26px}
+.action:disabled{opacity:.85}
+.foot{justify-content:space-between;color:#aec4b6;font-size:13px;gap:20px;padding:15px 3px 0}
+.foot span{display:flex;align-items:center;gap:7px}
+.foot b{font-weight:500;color:var(--gold)}
+kbd{font:12px system-ui;border:1px solid var(--line);padding:2px 6px;border-radius:4px}
+dialog{background:linear-gradient(135deg,#214944,#102e31);max-width:min(470px,93vw);max-height:90svh;overflow:auto;border:1px solid #e8bb73;color:var(--cream);border-radius:14px;padding:26px;box-shadow:0 20px 70px #00191999}
+dialog::backdrop{background:#03191bc9;backdrop-filter:blur(4px)}
+dialog p{margin:12px 0;color:#d7e5d6}
+dialog b{color:var(--gold)}
+dialog .action{margin:20px 0 4px}
+dialog h2{margin:0}
+dialog .diagram{width:100%;background:#102e2d;border:1px solid var(--line);border-radius:9px;padding:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+@media(min-width:861px) and (max-height:800px),(min-width:861px) and (max-width:1120px){
+ header{padding:13px 0}.crest{height:51px;width:51px}.shell{width:min(97%,calc(144svh + 145px))}.panel{padding:17px;gap:12px}.row{padding:5px 0}.row svg{width:46px;height:41px}.ledger{padding-top:10px}.action{min-height:48px}.minor{margin-bottom:9px}.minor .utility{height:39px}#brief{font-size:16px}h2{font-size:30px;margin:6px 0}#report{line-height:1.36}.foot{padding-top:10px}
+}
+@media(max-width:980px){.guideText,.keys{display:none!important}.tools .utility{padding:0}.brand{gap:8px}.foot{justify-content:center}}
+@media(max-width:860px){
+ .shell{width:min(96%,720px)}header{display:grid;grid-template-columns:1fr auto;gap:12px;padding:15px 3px}.crest{width:46px;height:46px}h1{font-size:27px}.eyebrow{font-size:10px}.tools{gap:6px}.tools .utility{min-width:40px;height:40px}
+ nav{grid-column:1/-1;grid-row:2;justify-content:center}nav button{width:35px;height:35px;font-size:16px}nav i{width:7vw}
+ main{display:flex;flex-direction:column;gap:9px}.chart{width:100%;padding:4px;border-radius:12px}.panel{gap:13px;padding:16px;display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:22px}.intro{grid-column:1}.ledger{grid-column:2;grid-row:1/3;border:0;padding:0}.notes{grid-column:1;grid-row:2}.buttons{grid-column:1/-1;display:flex;gap:9px;align-items:center}.minor{margin:0}.minor .utility{height:47px}.action{min-height:47px}.foot{padding-top:10px}.row{padding:4px 0}.row svg{width:48px;height:41px}h2{font-size:29px;margin:5px 0}#brief{font-size:16px}
+}
+@media(max-width:570px){
+ header{gap:10px;padding:11px 1px 13px}.crest{width:41px;height:41px}h1{font-size:clamp(21px,6.6vw,27px)}.tools .utility{min-width:36px;height:38px}.tools{gap:5px}.brand{gap:7px}.eyebrow,.tiny{font-size:9px}
+ .panel{display:flex;align-items:stretch;gap:11px;padding:13px}.intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}.intro .line{order:1;flex-direction:column;align-items:flex-end;gap:0}.intro h2{margin:0;font-size:26px}#brief{order:2;width:100%;margin-top:5px;font:14px/1.35 system-ui}.ledger{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;border-block:1px solid var(--line);padding:6px 0}.ledger .line{grid-column:1/-1}.row{flex-direction:column;gap:0;border-bottom:0;font-size:13px;padding:0}.row svg{width:46px;height:39px}.row span{margin:1px 0 0;font-size:12px}.notes{display:flex;gap:10px;justify-content:space-between;align-items:center;min-height:40px}.hint{flex-shrink:0}.hint .icon{display:none}#report{font-size:13px;line-height:1.35}#report strong{font-size:19px}.buttons{gap:8px}.minor{gap:6px}.minor span{display:none}.minor .utility{min-width:44px;padding:0}.action{font-size:18px;gap:7px}.foot{font-size:12px;text-align:center}.foot .icon{display:none}.turns{font-size:12px}
+}
+@media(max-width:365px){.crest{display:none}.panel{padding:10px}.intro h2{font-size:23px}.action{font-size:16px}.minor .utility{min-width:40px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand">
+ <svg class="crest" viewBox="0 0 68 68" aria-hidden="true" fill="none" stroke="currentColor">
+  <circle cx="34" cy="34" r="31"/><circle cx="34" cy="34" r="27.5" stroke-dasharray="1 3"/>
+  <path d="M12 34Q34 7 56 34Q34 53 12 34Z" fill="#eabe72" stroke-width="1.7"/>
+  <circle cx="34" cy="32" r="10.5" fill="#153839"/><circle cx="34" cy="32" r="5" fill="currentColor"/>
+  <path d="M18 45q4-4 8 0t8 0 8 0 8 0M23 51q4-4 8 0t8 0 6 0M34 11v6M25 14l2 5M43 14l-2 5" stroke-width="2" stroke-linecap="round"/>
+ </svg>
+ <div><div class="eyebrow">Godsim &nbsp;·&nbsp; Lab 01</div><h1>The Riverwrights</h1></div>
+ </div>
+ <nav id="levels" aria-label="Choose a valley"></nav>
+ <div class="tools">
+  <button class="utility square" id="sound" aria-label="Sound" aria-pressed="false"></button>
+  <button class="utility" id="help" title="How to play (?)" aria-label="How to play"><i data-icon="book"></i><span class="guideText">How to play</span></button>
+ </div>
+</header>
+<main>
+ <section class="chart" aria-label="Valley map">
+  <div class="map" id="map">
+   <svg id="valley" viewBox="0 0 1000 680" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+   <defs>
+    <linearGradient id="sand" x2=".28" y2="1"><stop stop-color="#f2cb89"/><stop offset=".48" stop-color="#eecb8f"/><stop offset="1" stop-color="#d89c60"/></linearGradient>
+    <linearGradient id="metal" x2=".2" y2="1"><stop stop-color="#fff3ac"/><stop offset=".38" stop-color="#e2aa4f"/><stop offset=".71" stop-color="#ad6736"/><stop offset="1" stop-color="#f7cc71"/></linearGradient>
+    <radialGradient id="slab" cx=".4" cy=".35" r=".7"><stop stop-color="#f1d29a"/><stop offset=".76" stop-color="#dfae6c"/><stop offset="1" stop-color="#b27543"/></radialGradient>
+    <radialGradient id="edge"><stop offset=".65" stop-color="#8e4a2100"/><stop offset="1" stop-color="#814122" stop-opacity=".22"/></radialGradient>
+    <pattern id="ripples" width="50" height="27" patternUnits="userSpaceOnUse"><path d="M0 5q8-4 16 0t16 0 18 0M12 17q8-4 16 0t16 0" fill="none" stroke="#92e3c9" stroke-width="2" opacity=".55"/></pattern>
+    <pattern id="grain" width="42" height="37" patternUnits="userSpaceOnUse"><path d="M2 5l8-1m16 7h3M10 26l5-2m13 8l12-1" stroke="#88532c" stroke-width="1" opacity=".21"/><path d="M1 18l7-1m8-5h7m9 12l6 1" stroke="#fff1bc" stroke-width="1.7" opacity=".48"/></pattern>
+    <pattern id="hatch" width="6" height="7" patternUnits="userSpaceOnUse"><path d="M0 7l6-7" stroke="#773d2b" stroke-width="1.1" opacity=".44"/></pattern>
+    <g id="crag" stroke="#875534" stroke-width="2" stroke-linejoin="round">
+     <path d="M-83 17L-48-21-26-27-4-70 14-74 44-27 56-23 84 14 41 28 14 21-14 34-48 21Z" fill="#ba7149"/>
+     <path d="M-83 17L-48-21-26-27-4-70 14-74 5-49-8-44-13-15-39 6-48 21Z" fill="#efb872"/>
+     <path d="M-4-70L14-74 4-50-8-44-16-26-42-10-25-30Z" fill="#ffe2a1" stroke="none"/>
+     <path d="M14-74l30 47 12 4 28 37-41-6-21-39 3 35-20 17-17-20 4-47Z" fill="url(#hatch)"/>
+     <path d="M-77 15l37-21 4-8 12-4m6 12 8-7 7-24M-4 11l10-17 2-23M15-54l13 22 17 10 16 26M-52 29l27 10m45-18 17 10 34-5" fill="none" opacity=".7"/>
+    </g>
+    <g id="palm" stroke-linejoin="round" stroke-linecap="round">
+     <ellipse rx="23" ry="6" cx="8" cy="2" fill="#77522e" opacity=".27"/>
+     <path d="M-4 2Q3-20-4-45L1-45Q11-24 3 2Z" fill="#a96c38" stroke="#654126" stroke-width="2"/>
+     <path d="M0-6l5-2m-4-5 5-3m-6-4 5-3m-6-4 5-3" stroke="#6b4127" stroke-width="2"/>
+     <g transform="translate(-2 -41)" stroke="#354d32" stroke-width="1.5">
+      <path d="M0 0Q-16-30-31-7L-18-9-20-5-7-6Q-25-5-26 13L-15 5-15 9-1 0Q-15 18-6 26L0 8 4 15 3 3Q19 22 26 15L22 7 31 9Q22-6 4-3L26-5 22-9 33-10Q15-23 2-5Q3-20-9-25L-7-13Z" fill="#436d43"/>
+      <path d="M-27-10Q-15-17-2-2Q9-26 28-14L10-10 4-3Q21-6 25 6L5 0-5 18-4 3-21 8Q-15-2-4-2Z" fill="#92a34e"/>
+     </g>
+     <circle cx="-4" cy="-37" r="3" fill="#d17730"/><circle cx="2" cy="-34" r="3" fill="#e39734"/>
+    </g>
+    <g id="bush" stroke="#68723c" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M-12 0l-4-6M-6 0l-2-10M-2-1l3-12M3-2l8-8M8 0l7-3"/><path d="M-13 3h25" stroke="#a6773e"/></g>
+    <g id="house" stroke="#69432b" stroke-width="2" stroke-linejoin="round">
+     <path d="M-20-28L8-32 21-23 20-2-6 3-20-4Z" fill="#b6683f"/>
+     <path d="M-6 3V-19L21-23V-2Z" fill="#f3c680"/>
+     <path d="M-21-34L7-38 23-29 22-23-6-18-21-27Z" fill="#d78951"/>
+     <path d="M-21-34L7-38 23-29-6-24Z" fill="#ffe1a2"/>
+     <path d="M-14-33L6-35 15-30-6-27Z" fill="#bc7147" stroke-width="1"/>
+     <path d="M1 2v-12q3-5 7-1V1M12-15h4v5h-4zM-16-21l4 2v5l-4-2Z" fill="#43352b" stroke="none"/>
+     <path d="M-3-17v3m8-5v3m8-5v3" stroke="#7b492c"/>
+    </g>
+    <g id="urn" stroke="#6f3a29" stroke-width="2.2" stroke-linejoin="round">
+     <path d="M-18-5Q-16-54 0-54Q16-54 18-5Q17 8-2 7Q-19 6-18-5Z" fill="#c36b3f"/>
+     <path d="M-16-6Q-13-53-1-52Q7-49 8-8Q8 4-5 4Q-16 2-16-6" fill="#edaa5b" stroke="none"/>
+     <path d="M-15-27q15 7 30 0M-16-21q16 8 32 0M-10-43q11 6 21 0" fill="none"/>
+     <ellipse cy="-54" rx="8" ry="3" fill="#70422b"/>
+     <path d="M-6 6V-6Q0-14 5-6V6Z" fill="#673628"/>
+    </g>
+    <g id="farm">
+     <ellipse rx="72" ry="37" cy="10" fill="#8f783f" opacity=".42"/>
+     <path d="M-69 7L-31-37 66-15 30 35Z" fill="#b0703e" stroke="#714b2d" stroke-width="4" stroke-linejoin="round"/>
+     <path d="M-62 6L-29-31 56-12 26 28Z" fill="#dd9c3d"/>
+     <path d="M-49 8l30-36M-31 13l30-37M-13 17l30-36M5 22l30-38M23 25l29-36" stroke="#865027" stroke-width="6"/>
+     <path d="M-52 4l29-33M-34 9l29-33M-16 14l29-34M2 19l30-36M20 24l29-35" stroke="#ffd969" stroke-width="6" stroke-dasharray="5 2"/>
+     <g class="watered"><path d="M-58 5l31-35M-40 10l31-35M-22 15l31-35M-4 20l31-35M14 25l31-35" stroke="#3b7c42" stroke-width="13"/><path d="M-58 4l31-35M-40 9l31-35M-22 14l31-35M-4 19l31-35M14 24l31-35" stroke="#bcea6f" stroke-width="8" stroke-dasharray="5 2"/></g>
+     <use href="#palm" transform="translate(48 -7) scale(.8)"/>
+    </g>
+    <g id="store">
+     <ellipse rx="60" ry="20" cy="16" fill="#75482a" opacity=".36"/>
+     <use href="#urn" transform="translate(2 -9) scale(1.13)"/><use href="#urn" transform="translate(-29 15) scale(1.02)"/><use href="#urn" transform="translate(23 19) scale(1.18)"/>
+     <path d="M-48 18v-64" stroke="#5d3925" stroke-width="4"/><path d="M-47-46l-25 3 7 9-7 10 25-3Z" fill="#b44b30" stroke="#833c27" stroke-width="2"/>
+     <path d="M-58-40v9m-4-5h8" stroke="#ffdc8c" stroke-width="3"/>
+     <g class="damage"><path d="M-60-6q15-9 30 0t30 0 30 0 30 0l-4 26q-56 24-112 0Z" fill="#158a99" opacity=".87"/><path d="M-53 4q13-8 26 0t26 0 26 0 26 0" stroke="#a8f4e3" stroke-width="4" fill="none"/></g>
+    </g>
+    <g id="village">
+     <ellipse rx="71" ry="23" cy="20" fill="#784426" opacity=".34"/>
+     <use href="#palm" transform="translate(40 2) scale(1.12)"/>
+     <use href="#house" transform="translate(-20 -2) scale(1.15)"/><use href="#house" transform="translate(11 -18) scale(.92)"/>
+     <use href="#house" transform="translate(-36 23) scale(.95)"/><use href="#house" transform="translate(13 27) scale(1.24)"/>
+     <path d="M-2-40v-36" stroke="#704329" stroke-width="3"/><path d="M0-76q12-7 27 1l-5 8 4 6q-15-7-26 1Z" fill="#236e77" stroke="#174952" stroke-width="2"/>
+     <g class="watered"><path d="M-24-45q-15-8-4-18t-5-19M27-29q15-10 5-22" stroke="#fff1bc" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-56 26q12-8 23 0t23 0 23 0 23 0 23 0" fill="none" stroke="#1b96a3" stroke-width="7"/></g>
+    </g>
+   </defs>
+   <g id="terrain"></g><g id="canals"></g><g id="sites"></g>
+   </svg>
+   <div id="controls" role="group" aria-label="Turning stones. Use arrow keys to move, Enter to turn clockwise or Shift Enter to reverse."></div>
+  </div>
+ </section>
+ <aside class="panel" aria-label="Flood controls">
+  <div class="intro">
+   <div class="line"><span id="number" class="eyebrow"></span><span id="moves" class="turns"></span></div>
+   <h2 id="name"></h2>
+   <p id="brief"></p>
+  </div>
+  <div class="ledger">
+   <div class="line"><span class="tiny" id="phase">Flood forecast</span><span class="tiny" id="count"></span></div>
+   <div class="row" id="farms"><svg viewBox="-80 -72 160 123" aria-hidden="true"><use href="#farm"/></svg><strong>Farms</strong><span></span></div>
+   <div class="row" id="stores"><svg viewBox="-80 -81 160 123" aria-hidden="true"><use href="#store"/></svg><strong>Stores</strong><span></span></div>
+   <div class="row" id="villages"><svg viewBox="-80 -85 160 123" aria-hidden="true"><use href="#village"/></svg><strong>Villages</strong><span></span></div>
+  </div>
+  <div class="notes">
+   <p id="report"></p>
+   <button id="hint" class="hint"><i data-icon="sun"></i>Show hint</button>
+  </div>
+  <div class="buttons">
+   <div class="minor">
+    <button class="utility" id="undo" aria-label="Undo last turn" title="Undo (Z)"><i data-icon="undo"></i><span>Undo</span></button>
+    <button class="utility" id="reset" aria-label="Reset this valley" title="Reset (R)"><i data-icon="reset"></i><span>Reset</span></button>
+   </div>
+   <button class="action" id="release"></button>
+  </div>
+ </aside>
+</main>
+<footer class="foot">
+ <span><i data-icon="turn"></i>Tap a brass ring to turn it clockwise.</span>
+ <span class="keys"><kbd>Shift</kbd> + click to turn back &nbsp; <kbd>Z</kbd> Undo &nbsp; <kbd>F</kbd> Release &nbsp; <kbd>?</kbd> Guide</span>
+</footer>
+</div>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <div class="line"><h2 id="guideTitle">Reading the river</h2><button class="utility square" id="close" aria-label="Close guide"><i data-icon="close"></i></button></div>
+ <p>The river enters from the left. <b>Turn the brass rings</b> to connect the carved channels. The blue thread traces every route the flood will take.</p>
+ <svg class="diagram" viewBox="0 0 410 122" id="diagrams" aria-label="Bend, straight, weir and twin bend"></svg>
+ <p>A <b>weir</b> splits water between its three open arms. The red timber blocks the fourth. A <b>twin bend</b> carries two streams separately. Closed ends hold water safely.</p>
+ <p>Reach every <b>farm</b> and <b>village</b>. Keep water away from all <b>grain stores</b>. Release the flood to see the harvest. After a miss, turn any stone to try again.</p>
+ <p>Use Tab or the arrow keys to select a stone, Enter or Space to turn, Shift to reverse. Z undoes, R resets, F releases the flood. Choose any valley above.</p>
+ <button class="action" id="return">Back to the valley</button>
+</dialog>
+<div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+<noscript>Enable JavaScript to turn the river stones.</noscript>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const icons={
+ book:'M12 6Q8 2 2 5V20Q8 17 12 21Q16 17 22 20V5Q16 2 12 6V21',
+ sound:'M3 9H7L12 5V19L7 15H3ZM16 8Q20 12 16 16M19 5Q26 12 19 19',
+ mute:'M3 9H7L12 5V19L7 15H3ZM16 9L22 15M22 9L16 15',
+ turn:'M20 4V10H14M20 10A8.5 8.5 0 1 0 20 16',
+ reset:'M4 4V10H10M4 10A8.5 8.5 0 1 1 4 16',
+ undo:'M9 5L3 11L9 17M3 11H15Q21 11 21 17V19',
+ sun:'M12 2V4M4 4L6 6M2 12H4M20 12H22M18 6L20 4M10 21H14M9 18Q9 16 7 13A5.5 5.5 0 1 1 17 13Q15 16 15 18Z',
+ close:'M5 5L19 19M19 5L5 19',
+ water:'M2 7q2.5-3 5 0t5 0 5 0 5 0M2 12q2.5-3 5 0t5 0 5 0 5 0M2 17q2.5-3 5 0t5 0 5 0 5 0',
+ next:'M3 12H21M14 5L21 12L14 19'
+};
+const icon=key=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[key]+'"/></svg>';
+document.querySelectorAll('[data-icon]').forEach(n=>n.outerHTML=icon(n.dataset.icon));
+
+// Each cut runs between two named ports. Gate tuples contain the starting
+// and reference turns. The river itself decides whether an arrangement works.
+const valleys=[
+ {name:'First Furrow',brief:'Water the barley and the village. Keep both grain stores dry.',
+ nodes:{s:[65,337],f:[285,124],g:[635,124],k:[285,540],v:[866,540],A:[285,337,'T',3,3],B:[635,337,'L',3,2],C:[635,540,'L',3,0]},
+ cuts:'sEAW ANfS ASkN AEBW BNgS BSCN CEvW'},
+ {name:'Barley Steps',brief:'Split the river between two terraces. The lower store has two ways in.',
+ nodes:{s:[65,338],f:[94,129],g:[487,129],h:[651,129],k:[292,538],v:[872,538],A:[292,338,'T',1,3],B:[292,129,'L',1,2],C:[651,338,'T',2,3],D:[872,338,'L',3,2]},
+ cuts:'sEAW ANBS BWfE BEgW ASkN AECW CNhS CEDW DSvN CSkE'},
+ {name:'Twin Harbors',brief:'Supply both river towns. A straight stone can carry the river across the middle.',
+ nodes:{s:[65,280],f:[87,108],g:[493,108],v:[897,108],k:[897,280],w:[897,450],h:[493,588],
+ A:[266,280,'T',1,2],B:[266,108,'L',3,2],C:[493,280,'I',1,0],D:[714,108,'L',2,1],E:[714,280,'T',0,2],F:[266,450,'L',1,0],G:[493,450,'T',3,1],H:[714,450,'T',1,3]},
+ cuts:'sEAW ANBS BWfE BEgW gEDW DEvW DSEN AECW CNgS CEEW EEkW ASFN FEGW CSGN GShN GEHW ESHN HEwW'},
+ {name:'Braided Waters',brief:'Two bends share the central ring. Their streams stay separate, even in flood.',
+ nodes:{s:[65,280],f:[87,108],g:[710,108],v:[897,280],k:[270,450],w:[500,588],h:[897,450],
+ A:[270,280,'T',0,3],B:[270,108,'T',2,1],C:[500,108,'L',1,2],X:[500,280,'X',1,0],D:[710,280,'T',3,1],E:[710,450,'L',3,0],F:[500,450,'T',1,0]},
+ cuts:'sEAW ANBS BWfE BECW CEgW ASkN AEXW CSXN XEDW DNgS DEvW DSEN EEhW XSFN FWkE FSwN FEEW'},
+ {name:'The Long Flood',brief:'Join the far banks through two twin bends. Leave the high store and the eastern store dry.',
+ nodes:{s:[55,337],f:[79,127],g:[500,127],v:[919,127],h:[79,541],k:[919,337],w:[919,541],
+ A:[219,337,'T',1,3],B:[219,127,'T',0,1],C:[359,127,'L',3,2],D:[641,127,'L',3,1],E:[781,127,'T',2,1],X:[359,337,'X',1,0],J:[500,337,'I',0,1],Y:[641,337,'X',0,1],F:[781,337,'T',1,2],M:[219,541,'I',0,1],L:[359,541,'T',1,3],K:[500,541,'I',0,1],H:[641,541,'T',2,3],G:[781,541,'T',0,3]},
+ cuts:'sEAW ANBS BWfE BECW CEgW gEDW DEEW EEvW CSXN gSJN DSYN ESFN AEXW XEJW JEYW YEFW FEkW ASMN MWhE MELW XSLN LEKW JSKN KEHW YSHN HEGW FSGN GEwW'}
+];
+
+const compass='NESW', dx=[0,1,0,-1],dy=[-1,0,1,0];
+const channels={L:['NE'],I:['NS'],T:['NES'],X:['NE','SW']};
+const names={L:'Bend',I:'Straight',T:'Weir',X:'Twin bend'};
+const landmarks={f:'farm',h:'farm',g:'store',k:'store',v:'village',w:'village'};
+const labels={farm:'Farm',store:'Store',village:'Village'};
+const mod=(n,m=4)=>((n%m)+m)%m;
+const period=t=>t==='I'||t==='X'?2:4;
+const groups=(type,r)=>channels[type].map(s=>[...s].map(c=>compass[mod(compass.indexOf(c)+r)]).join(''));
+const roman=['I','II','III','IV','V'];
+const savedKey='godsim.riverwrights.1';
+let best={},level=0,nodes,edges,gates,targets,turns,history,flow,mode='plan',timer=0;
+let sound=false,audio;
+const sessions=[];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+try{const data=JSON.parse(localStorage.getItem(savedKey)||'{}');if(data&&typeof data==='object')best=data}catch{}
+const complete=i=>Number.isInteger(best[i])&&best[i]>=0;
+function chime(hz,length=.13,after=0,gain=.045){
+ if(!sound||!audio)return;
+ const t=audio.currentTime+after,o=audio.createOscillator(),v=audio.createGain();
+ o.type='sine';o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(hz*1.014,t+length);
+ v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gain,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+length);
+ o.connect(v);v.connect(audio.destination);o.start(t);o.stop(t+length+.02);
+}
+function soundButton(){
+ $('sound').innerHTML=icon(sound?'sound':'mute');
+ $('sound').setAttribute('aria-pressed',String(sound));$('sound').title=sound?'Mute sounds':'Enable sounds';
+}
+$('sound').onclick=()=>{
+ if(!sound){
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{$('sound').disabled=true;$('live').textContent='Audio is unavailable in this browser.';return}
+ }
+ sound=!sound;soundButton();chime(523,.3);chime(784,.34,.1);
+};
+soundButton();
+function use(id,x,y,scale=1,angle=0){
+ return '<use href="#'+id+'" transform="translate('+x+' '+y+') rotate('+angle+') scale('+scale+')"/>';
+}
+function terrain(){
+ // Seeded marks keep the chart stable as the game pieces turn.
+ let seed=594+level*803;
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const pick=(low,high)=>Math.round(low+random()*(high-low));
+ const sy=nodes.s[1];
+ let art='<rect width="1000" height="680" fill="url(#sand)"/>';
+ const land=[
+ 'M-60 452Q-20 174 233 218T564 170T1059 220L1050 613Q774 509 606 578T194 549Z',
+ 'M-40 411Q31 201 219 234T566 204T1060 250L1040 572Q780 476 620 541T173 502Z',
+ 'M-65 406Q37 233 219 260T541 236T1040 274L1040 511Q858 440 652 504T177 467Z'
+ ];
+ land.forEach((d,i)=>art+='<path d="'+d+'" fill="'+['#d8bc70','#c1b86d','#acb568'][i]+'" stroke="#b48b50" stroke-width="1.5" opacity=".66"/>');
+ for(let i=0;i<54;i++){
+  const x=pick(-40,1020),y=pick(0,690),w=pick(18,115);
+  art+='<path d="M'+x+' '+y+'q'+w+' -18 '+(w+28)+' 4t'+(w+40)+' 12" fill="none" stroke="'+(i%3?'#ae783e':'#f8eab1')+'" stroke-width="'+pick(1,3)+'" opacity=".32"/>';
+ }
+ // Escarpments along the northern and southern edges.
+ for(let i=-1;i<12;i++){
+  art+=use('crag',i*99+pick(-25,25),pick(-5,48),pick(73,134)/100);
+  if(i<4||i>6)art+=use('crag',i*96+pick(-12,10),pick(671,715),pick(65,118)/100);
+ }
+ for(const [x,y,s] of [[15,151,.9],[49,170,.61],[974,74,.86],[942,154,.54],[1000,177,.79],[992,630,.87],[26,588,.79],[69,633,.51]]){
+  art+=use('crag',x,y,s);
+ }
+ if(level===0)art+=use('crag',848,174,1.12)+use('crag',923,201,.88)+use('crag',798,198,.63);
+ art+='<rect width="1000" height="680" fill="url(#grain)"/>';
+ // Stone tracks, irrigation terraces and small reed beds.
+ for(const d of ['M-20 496C173 624 371 157 563 217S748 545 1030 398','M155 -30C266 186 34 396 335 486S791 551 876 754']){
+  art+='<path d="'+d+'" fill="none" stroke="#f8df9b" stroke-width="9" opacity=".7"/><path d="'+d+'" stroke="#9e6843" fill="none" stroke-width="1.6" stroke-dasharray="4 7" opacity=".7"/>';
+ }
+ for(let i=0;i<88;i++){
+  const x=pick(0,1000),y=pick(42,650);
+  if(Object.values(nodes).some(([a,b])=>Math.hypot(a-x,b-y)<92))continue;
+  if(i%5===0){
+   art+='<g transform="translate('+x+' '+y+') rotate('+pick(-28,25)+')" opacity=".39" stroke="#8d793b" fill="none"><path d="M-34-17H30L35 11L-28 17Z" fill="#e1c769" stroke-width="2"/><path d="M-22-17l5 32m5-32 5 31m5-31 5 30m5-30 5 29m5-29 5 28" stroke-width="3"/></g>';
+  }else if(i%4===0)art+=use('palm',x,y,pick(46,84)/100,pick(-10,10))+use('palm',x-24,y+10,.48,-12);
+  else art+=use('bush',x,y,pick(45,99)/100);
+ }
+ // The broad upstream river narrows at the headworks.
+ const inlet='M-10 '+(sy-119)+'Q22 '+(sy-101)+' 32 '+(sy-64)+'T92 '+(sy-31)+'L95 '+(sy+31)+'Q37 '+(sy+31)+' 17 '+(sy+117)+'L-10 '+(sy+134)+'Z';
+ art+='<path d="'+inlet+'" stroke="#598451" stroke-width="39" fill="none"/><path d="'+inlet+'" stroke="#f5d490" stroke-width="18" fill="none"/><path d="'+inlet+'" fill="#117d8a" stroke="#376c61" stroke-width="5"/><path d="'+inlet+'" fill="url(#ripples)"/>';
+ art+='<path d="M-10 '+sy+'q35 9 73 0m-79-25q29 1 43 12m-60 61q22-23 42-24" stroke="#a9f3de" stroke-dasharray="19 10" class="swell" fill="none" stroke-width="3.5" stroke-linecap="round"/>';
+ art+=use('palm',72,sy-54,.94,9)+use('palm',27,sy+118,.88,-12)+use('bush',98,sy+56,1.25);
+ art+='<rect width="1000" height="680" fill="url(#edge)"/>';
+ if(level<2){
+  art+='<g transform="translate(908 91)" stroke="#623f25" fill="#fff1bc" opacity=".9"><circle r="33" fill="none" stroke-width="1.8"/><circle r="29" fill="none" stroke-dasharray="2 4"/>';
+  for(let i=0;i<8;i++)art+='<g transform="rotate('+45*i+') scale('+(i%2?.54:1)+')"><path d="M-7 0L0-44 7 0Z"/><path d="M0 0V-44L7 0Z" fill="#68412a"/></g>';
+  art+='<circle r="5" fill="#a56431"/><text y="-51" text-anchor="middle" font-family="Georgia" font-size="15" font-weight="bold" fill="#5f3922" stroke="none">N</text></g>';
+ }
+ art+='<rect x="10" y="10" width="980" height="660" rx="8" fill="none" stroke="#754527" stroke-width="1.6" opacity=".58"/><rect x="15" y="15" width="970" height="650" rx="6" fill="none" stroke="#ffe6aa" stroke-dasharray="2 6" stroke-width="2"/>';
+ $('terrain').innerHTML=art;
+}
+function channel(d,id,track){
+ const line='<path d="'+d+'" ';
+ return '<g fill="none" stroke-linecap="round" stroke-linejoin="round">'+
+ (track?line+'stroke="#f3d396" stroke-width="45"/>'+line+'stroke="#b6814c" stroke-dasharray="3 9" stroke-width="43"/>':'')+
+ line+'stroke="#80522f" stroke-width="35"/>'+line+'stroke="#f8d995" stroke-width="30"/>'+line+'stroke="#6b4d35" stroke-width="26"/>'+line+'stroke="#a97a4e" stroke-width="19"/>'+line+'stroke="#c7945b" stroke-width="12"/>'+
+ '<g id="'+id+'">'+line+'class="rush" pathLength="100"/>'+line+'class="forecast"/>'+line+'class="foam"/></g></g>';
+}
+function cutPath(a,p,b,q){
+ const source=nodes[a],end=nodes[b],i=compass.indexOf(p),j=compass.indexOf(q);
+ const u=source[2]?54:0,v=end[2]?54:0;
+ const x=source[0]+u*dx[i],y=source[1]+u*dy[i],X=end[0]+v*dx[j],Y=end[1]+v*dy[j];
+ const d=Math.hypot(X-x,Y-y),length=Math.round(d*(i%2===j%2?.36:.65));
+ const curve=i%2===j%2?Math.round(d*.035):0;
+ return 'M'+x+' '+y+'C'+[x+dx[i]*length+dy[i]*curve,y+dy[i]*length+dx[i]*curve,X+dx[j]*length+dy[j]*curve,Y+dy[j]*length+dx[j]*curve,X,Y].join(' ');
+}
+const cuts={L:['M0-54V-34Q0 0 34 0H54'],I:['M0-54V54'],T:['M0-54V54M0 0H54'],X:['M0-54Q0 0 54 0','M0 54Q0 0-54 0']};
+function wheel(t,id,r){
+ let art='<ellipse rx="65" ry="64" cy="6" fill="#774226" opacity=".43"/><circle r="63" cy="3" fill="#7a4929" stroke="#62412a" stroke-width="3"/><circle class="lip" r="62" fill="url(#metal)" stroke="#724528" stroke-width="2.5"/><circle r="56" fill="#735438" stroke="#ffe39b" stroke-width="2"/>';
+ art+='<g class="rotor" id="rotor'+id+'" style="transform:rotate('+90*r+'deg)"><circle r="53" fill="url(#slab)" stroke="#5d402c" stroke-width="2"/><circle r="47" fill="none" stroke="#99643c" stroke-width="2" stroke-dasharray="2 5"/>';
+ cuts[t].forEach((d,i)=>art+=channel(d,'stream'+id+i,false));
+ if(t==='T'){
+  art+='<g stroke="#633424" stroke-width="2"><path d="M-48-18H-34V18H-48Z" fill="#ad432b"/><path d="M-49-14h16m-16 28h16" stroke="#ffcd69" stroke-width="5"/><path d="M-41-8V8" stroke="#ff9867"/></g>';
+ }
+ for(let i=0;i<4;i++)art+='<g transform="rotate('+(45+i*90)+')"><circle cy="-58" r="3.9" fill="#845127"/><circle cy="-59" r="2.1" fill="#ffefab"/></g>';
+ return art+'</g><g transform="rotate(42)"><path d="M-17-57Q-4-62 10-59" stroke="#704223" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M6-65L20-56 4-52Z" fill="#734126"/></g>';
+}
+$('diagrams').innerHTML=['L','I','T','X'].map((t,i)=>'<g transform="translate('+(52+102*i)+' 45)"><g transform="scale(.6)">'+wheel(t,'guide'+i,0)+'</g><text text-anchor="middle" y="64" font-family="Georgia" font-size="17" fill="#ffe5ae">'+names[t]+'</text></g>').join('');
+function makeMap(){
+ terrain();
+ $('canals').innerHTML=edges.map(([a,p,b,q],i)=>channel(cutPath(a,p,b,q),'canal'+i,true)).join('');
+ let html='',buttons='';
+ for(const [id,[x,y,t]] of Object.entries(nodes)){
+  html+='<g transform="translate('+x+' '+y+')">';
+  if(t){
+   html+='<g class="wheel" id="wheel'+id+'">'+wheel(t,id,turns[id])+'</g>';
+   buttons+='<button type="button" class="stone" id="key'+id+'" data-stone="'+id+'" style="left:'+x/10+'%;top:'+y/6.8+'%"></button>';
+  }else if(id==='s'){
+   html+='<path d="M-33 0H33" stroke="#178f9e" stroke-width="25"/><g stroke="#5a402a" stroke-width="3" fill="#b6773f"><rect x="-7" y="-33" width="14" height="66" rx="3"/><rect x="13" y="-33" width="14" height="66" rx="3"/><path d="M-14-23H34M-14 23H34" stroke-width="7"/></g><path d="M-8 0H28M16-9L28 0 16 9" fill="none" stroke="#fff4b8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>';
+  }else{
+   const kind=landmarks[id];
+   html+='<g class="target" id="site'+id+'"><g class="rise">'+use(kind,0,0,level===4?.9:1)+'</g><g transform="translate(0 53)"><rect x="-64" y="-18" width="128" height="36" rx="17" fill="#233e37" stroke="#fbe4a9" stroke-width="2.4" id="badge'+id+'"/><text x="10" y="7" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="bold" fill="#fff3c9">'+labels[kind]+'</text><g id="mark'+id+'"></g></g></g>';
+  }
+  html+='</g>';
+ }
+ $('sites').innerHTML=html;$('controls').innerHTML=buttons;
+ gates.forEach(id=>{
+  const b=$('key'+id);
+  b.onclick=e=>turn(id,e.shiftKey?-1:1);
+  b.onpointerenter=e=>{if(e.pointerType==='mouse')$('wheel'+id).classList.add('hovered')};
+  b.onpointerleave=()=>$('wheel'+id).classList.remove('hovered');
+  b.onkeydown=e=>{
+   if(!e.key.startsWith('Arrow'))return;
+   e.preventDefault();
+   const [x,y]=nodes[id],axis=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'].indexOf(e.key);
+   let nearest=null,distance=Infinity;
+   for(const g of gates){
+    const u=nodes[g][0]-x,v=nodes[g][1]-y,forward=dx[axis]*u+dy[axis]*v;
+    if(forward<=0)continue;
+    const cost=forward+Math.abs(dy[axis]*u-dx[axis]*v)*2.5;
+    if(cost<distance){distance=cost;nearest=g}
+   }
+   if(nearest)$('key'+nearest).focus();
+  };
+ });
+}
+// Walk each independently connected channel once, so loops are harmless
+// and the two grooves of a twin bend cannot exchange water.
+function trace(){
+ const streams={},paths={},hits={},queue=[['s','E',0]];
+ let last=0;
+ for(let head=0;head<queue.length;head++){
+  const [id,ports,depth]=queue[head];
+  edges.forEach(([a,p,b,q],i)=>{
+   if(i in paths)return;
+   const reverse=b===id&&ports.includes(q);
+   if(!reverse&&!(a===id&&ports.includes(p)))return;
+   paths[i]={reverse,depth};
+   const to=reverse?a:b,into=reverse?p:q;
+   last=Math.max(last,depth+1);
+   if(!nodes[to][2]){
+    if(to!=='s'&&!(to in hits))hits[to]=depth+1;
+    return;
+   }
+   const branches=groups(nodes[to][2],turns[to]),n=branches.findIndex(s=>s.includes(into));
+   if(n<0||to+n in streams)return;
+   streams[to+n]=depth+1;queue.push([to,branches[n],depth+2]);
+  });
+ }
+ const ok=id=>landmarks[id]==='store'?!(id in hits):id in hits;
+ return {streams,paths,hits,ok,last,won:targets.every(ok)};
+}
+function wet(el,on,depth){
+ el.classList.toggle('wet',on);
+ el.style.setProperty('--delay',(depth||0)*.112+'s');
+}
+function paint(){
+ flow=trace();
+ edges.forEach(([a,p,b,q],i)=>{
+  const path=flow.paths[i],group=$('canal'+i);
+  wet(group,!!path,path?.depth);
+  const d=path?.reverse?cutPath(b,q,a,p):cutPath(a,p,b,q);
+  for(const child of group.children)child.setAttribute('d',d);
+ });
+ gates.forEach((id,i)=>{
+  const [x,y,t]=nodes[id],r=turns[id];
+  $('rotor'+id).style.transform='rotate('+90*r+'deg)';
+  const open=groups(t,r);
+  open.forEach((_,n)=>wet($('stream'+id+n),id+n in flow.streams,flow.streams[id+n]));
+  const desc=open.map(s=>[...s].map(c=>['north','east','south','west'][compass.indexOf(c)]).join(', ')).join(' and separately ');
+  const key=$('key'+id);
+  key.setAttribute('aria-label',names[t]+' '+(i+1)+', '+desc+'. Turn clockwise');
+  key.title=names[t]+' · '+open.join(' / ')+' · Click to turn';
+  key.classList.remove('suggest');
+ });
+ for(const id of targets){
+  const yes=flow.ok(id),danger=!yes&&landmarks[id]==='store',el=$('site'+id);
+  el.classList.toggle('reached',id in flow.hits);el.style.setProperty('--delay',(flow.hits[id]||0)*.112+'s');
+  $('badge'+id).setAttribute('fill',yes?'#205946':danger?'#943a24':'#65462d');
+  $('mark'+id).innerHTML='<circle cx="-43" r="11" fill="'+(yes?'#a1e2af':danger?'#ffbf88':'#efc581')+'"/><path d="'+(yes?'M-49 0l4 4 8-9':danger?'M-47-4l8 8m-8 0 8-8':'M-43-5v6m0 4v.5')+'" stroke="#26392d" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+ }
+ update();
+}
+function announce(){
+ $('live').textContent=valleys[level].name+'. '+['farms','stores','villages'].map(k=>$(k).querySelector('span').textContent+' '+k).join('. ')+'. '+$('report').textContent;
+}
+function update(){
+ const flooded=mode==='loss'||mode==='win',running=mode==='running';
+ $('moves').textContent=history.length+(history.length===1?' turn':' turns');
+ $('phase').textContent=running?'Flood in progress':flooded?'After the flood':'Flood forecast';
+ $('count').textContent=targets.filter(flow.ok).length+' / '+targets.length+' safe';
+ for(const [kind,state] of [['farm','watered'],['store','dry'],['village','supplied']]){
+  const list=targets.filter(id=>landmarks[id]===kind),n=list.filter(flow.ok).length,row=$(kind+'s');
+  row.className='row'+(n===list.length?' good':kind==='store'?' bad':'');
+  row.querySelector('span').textContent=n+' / '+list.length+' '+state;
+ }
+ $('map').classList.toggle('flood',mode!=='plan');
+ $('undo').disabled=running||!history.length;
+ $('reset').disabled=running||(!history.length&&mode==='plan');
+ $('release').disabled=running;
+ $('hint').hidden=mode!=='plan'||flow.won;
+ gates.forEach(id=>$('key'+id).setAttribute('aria-disabled',running?'true':'false'));
+ const bad=targets.filter(id=>!flow.ok(id)),failed=kind=>bad.filter(id=>landmarks[id]===kind).length;
+ let note='',action='Release flood',symbol='water';
+ if(running){note='The sluices are open. Water is moving through the valley…';action='Flooding…'}
+ else if(mode==='win'){
+  const all=valleys.every((_,i)=>complete(i));
+  note='<strong>'+(all?'Five valleys restored':'Harvest secured')+'</strong>Every field and village has water. The grain is dry. Best here, '+best[level]+' turns.';
+  action=level<valleys.length-1?'Next valley':all?'Play again':'Next unsolved valley';symbol='next';
+ }else if(mode==='loss'){
+  const consequences=[];
+  if(failed('store'))consequences.push('Grain spoiled');
+  if(failed('farm'))consequences.push('Crops wilted');
+  if(failed('village'))consequences.push('Wells ran dry');
+  note='<strong>'+consequences.join(' · ')+'</strong>Turn a stone or undo to change the route.';
+  action='Plan again';symbol='undo';
+ }else if(flow.won)note='<strong>Ready to release</strong>All routes are safe. Open the sluices to bring in the harvest.';
+ else if(failed('store'))note='Water reaches a grain store. Turn the bend or block that arm with a weir.';
+ else if(failed('farm')&&failed('village'))note='Follow the blue thread from the left. Connect the dry fields and villages.';
+ else if(failed('farm'))note='A field is still dry. Find a branch that can reach its furrows.';
+ else note='A village needs water. Trace the channel back from its houses.';
+ $('report').innerHTML=note;
+ $('release').innerHTML=icon(symbol)+action;
+}
+function navigation(){
+ $('levels').innerHTML=valleys.map((v,i)=>(i?'<i></i>':'')+'<button data-index="'+i+'" class="'+(complete(i)?'done':'')+'" '+(i===level?'aria-current="step"':'')+' title="'+v.name+(complete(i)?' · Best '+best[i]+' turns':'')+'" aria-label="Valley '+(i+1)+', '+v.name+(complete(i)?', completed':'')+'">'+roman[i]+'</button>').join('');
+}
+function load(i,fresh=false){
+ clearTimeout(timer);
+ level=i;mode='plan';
+ const v=valleys[i];nodes=v.nodes;edges=v.cuts.split(' ').map(s=>[...s]);
+ gates=Object.keys(nodes).filter(id=>nodes[id][2]);targets=Object.keys(nodes).filter(id=>landmarks[id]);
+ if(fresh||!sessions[i]){
+  sessions[i]={turns:Object.fromEntries(gates.map(id=>[id,nodes[id][3]])),history:[]};
+ }
+ ({turns,history}=sessions[i]);
+ $('number').textContent='Valley 0'+(level+1)+' / 05';$('name').textContent=v.name;$('brief').textContent=v.brief;
+ navigation();makeMap();paint();announce();
+}
+$('levels').onclick=e=>{
+ const b=e.target.closest('button');
+ if(!b)return;
+ const i=+b.dataset.index;
+ if(i!==level){load(i);$('levels').querySelector('[aria-current]').focus({preventScroll:true});chime(392,.22)}
+};
+function turn(id,step){
+ if(mode==='running')return;
+ mode='plan';history.push([id,step]);turns[id]+=step;
+ chime(238,.09);chime(423,.105,.052,.025);paint();announce();
+ if(flow.won){chime(659,.22,.11);chime(988,.28,.2)}
+}
+function undo(){
+ if(mode==='running'||!history.length)return;
+ const [id,step]=history.pop();turns[id]-=step;mode='plan';
+ chime(196,.17);paint();announce();
+}
+function reset(){
+ if(mode==='running')return;
+ load(level,true);chime(293,.25);
+}
+function hint(){
+ if(mode!=='plan'||flow.won)return;
+ const id=gates.find(k=>mod(nodes[k][4]-turns[k],period(nodes[k][2]))!==0);
+ if(!id)return;
+ const k=$('key'+id),steps=mod(nodes[id][4]-turns[id],period(nodes[id][2]));
+ k.classList.add('suggest');
+ $('report').textContent='Turn the highlighted '+names[nodes[id][2]].toLowerCase()+' clockwise '+['','once','twice','three times'][steps]+'.';
+ k.focus({preventScroll:true});announce();chime(587,.21);
+}
+function release(){
+ if(mode==='running')return;
+ if(mode==='loss'){mode='plan';paint();announce();return}
+ if(mode==='win'){
+  const unsolved=valleys.findIndex((_,i)=>!complete(i));
+  if(level<valleys.length-1)load(level+1);
+  else if(unsolved>=0)load(unsolved);
+  else {sessions.length=0;load(0,true)}
+  $('key'+gates[0]).focus({preventScroll:true});chime(523,.3);return;
+ }
+ mode='running';
+ gates.forEach(id=>$('key'+id).classList.remove('suggest'));
+ update();announce();
+ const duration=reduced.matches?180:Math.round(flow.last*112+590);
+ for(let i=0;i<Math.floor(duration/92);i++)chime(190+(i*137)%281,.23,i*.088,.018);
+ timer=setTimeout(()=>{
+  mode=flow.won?'win':'loss';
+  if(flow.won){
+   best[level]=Math.min(complete(level)?best[level]:Infinity,history.length);
+   try{localStorage.setItem(savedKey,JSON.stringify(best))}catch{}
+   navigation();[392,494,587,784].forEach((n,i)=>chime(n,.6,i*.11));
+  }else{chime(246,.34);chime(196,.52,.14)}
+  update();announce();
+ },duration);
+}
+$('undo').onclick=undo;$('reset').onclick=reset;$('hint').onclick=hint;$('release').onclick=release;
+$('help').onclick=()=>$('guide').showModal();
+$('close').onclick=$('return').onclick=()=>$('guide').close();
+$('guide').onclick=e=>{if(e.target===$('guide')&&e.target.getBoundingClientRect().left>e.clientX)$('guide').close()};
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||$('guide').open)return;
+ const cmd={z:undo,r:reset,f:release,'?':()=>$('guide').showModal()}[e.key.toLowerCase()];
+ if(cmd){e.preventDefault();cmd()}
+});
+load(0);
+</script>
+</body>
+</html>

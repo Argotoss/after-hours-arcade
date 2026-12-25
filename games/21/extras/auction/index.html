@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hammerfall Auction · Salt &amp; Silk</title>
+<meta name="description" content="Outbid two merchants for nine cargo lots in Hammerfall Auction, a Salt &amp; Silk game of sealed bids, matching cargo and scarce gold.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#165855,#061e24 80%);min-height:100vh;color:#f5e6bf;font:17px/1.45 Georgia,serif}
+main{width:min(94%,760px);margin:auto;text-align:center;padding:4vh 0}
+small,button,th{font:700 12px system-ui;letter-spacing:1.6px;text-transform:uppercase}
+small,strong{color:#edbd70}h1{font-size:clamp(34px,7vw,60px);font-weight:400;line-height:1.1;margin:8px 0 22px;letter-spacing:-1px}
+article{background:linear-gradient(115deg,#dfbe86,#f9ebc8 53%,#ebd3a4);color:#163737;display:flex;align-items:center;border:4px double #956839;padding:14px;box-shadow:0 12px 35px #00181b66}
+svg{width:42%}section{flex:1;padding:12px}section small{color:#865327}
+h2{font-size:34px;margin:6px 0 0;font-weight:400}
+input{display:block;width:100%;margin:18px auto 10px;accent-color:#13615b;cursor:pointer}
+button{color:#fff3ce;background:#10504c;border:1px solid #134340;border-radius:4px;padding:13px 15px;cursor:pointer;letter-spacing:1px}
+button+button{background:transparent;color:#143d3b}button:hover{background:#a0632e;color:white}button:disabled{opacity:.5;cursor:default}
+p{margin:18px auto;color:#b9d1c8;font-size:15px;max-width:570px}#news{color:#f3cb8b;min-height:24px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{color:#92bdb2;font-size:11px;letter-spacing:1px}
+td,th{padding:10px 3px;border-bottom:1px solid #d5bc7844}td:first-child,th:first-child{text-align:left;padding-left:9px}tbody tr:first-child{background:#71c7b51a;color:#ffda90}td:last-child{font-weight:bold}
+@media(max-width:560px){article{display:block;padding:6px}svg{width:150px;display:block;margin:auto}section{padding:6px 14px 12px}main{padding:18px 0}th{font-size:10px;letter-spacing:0}body{font-size:15px}p{margin:12px auto}}
+</style></head>
+<body><main>
+<small>✦ &nbsp; Salt &amp; Silk &nbsp; ✦</small>
+<h1>Hammerfall Auction</h1>
+<article>
+<svg viewBox="0 0 300 236" aria-hidden="true">
+<defs><clipPath id="port"><circle cx="150" cy="118" r="106"/></clipPath></defs>
+<circle cx="150" cy="118" r="114" fill="none" stroke="#99683d" stroke-dasharray="2 5" stroke-width="5"/>
+<g clip-path="url(#port)" stroke="#123f41" stroke-linejoin="round">
+<path fill="#438481" d="M0 0H300V240H0Z"/>
+<circle cx="184" cy="92" r="52" stroke="none" fill="#efb55b"/>
+<path fill="#20595a" d="M0 128L64 99 108 146 226 109 300 141V240H0"/>
+<path fill="#103a40" d="M0 150H300V240H0"/>
+<path stroke-width="4" d="M144 32V172M190 74V164M62 145L99 168"/>
+<path fill="#b14b32" d="M144 33L99 39 144 47Z"/>
+<path fill="#fff0cb" stroke-width="2" d="M140 47Q102 105 74 134L140 147ZM148 53Q185 84 186 138L148 145Q163 100 148 53M194 83L231 141 194 136Q204 115 194 83"/>
+<path fill="#733d2c" stroke-width="3" d="M77 149Q167 166 221 144L204 178H109Z"/>
+<path fill="none" stroke="#f4c679" stroke-width="3" d="M91 159Q154 174 214 154"/>
+<path fill="none" stroke="#82bcb0" stroke-width="3" d="M38 169l32 -5 22 6m126 0 19 -6 33 4M45 181q34 -9 72 0t77 0 66 0M83 194h54m12 0h66m-103 10h67"/>
+</g></svg>
+<section id="dock"></section></article>
+<p id="news" role="status"></p>
+<table><thead><tr><th>Merchant</th><th>Gold</th><th>Salt</th><th>Silk</th><th>Tea</th><th>Worth</th></tr></thead><tbody id="ledger"></tbody></table>
+<p>Highest sealed bid wins. You win ties. Each lot keeps its quoted price. Every matching pair earns 12 extra gold. Finish with the most gold and cargo value combined to win.</p>
+</main>
+<script>
+const goods=['Salt','Silk','Tea'],dock=document.querySelector('#dock'),ledger=document.querySelector('#ledger'),news=document.querySelector('#news')
+let crew,deck,lot,price
+const roll=n=>Math.floor(Math.random()*n)
+function start(){
+ crew=['You','Osprey','Marlin'].map(name=>({name,gold:65,hold:[0,0,0],worth:65}))
+ deck=[0,1,2,0,1,2,0,1,2]
+ news.textContent='Nine lots await. Each merchant starts with 65 gold.'
+ show()
+}
+function show(){
+ ledger.innerHTML=crew.map(p=>'<tr>'+[p.name,p.gold,...p.hold,p.worth].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+ const [you,a,b]=crew
+ if(!deck.length){
+ let lead=you.worth-Math.max(a.worth,b.worth)
+ dock.innerHTML='<small>Final reckoning</small><h2>'+(lead>0?'Victory':lead?'Defeat':'Draw')+'</h2><div>'+you.worth+' gold in total worth</div><br><button onclick="start()">Play again</button>'
+ return
+ }
+ lot=deck.splice(roll(deck.length),1)[0]
+ price=12+roll(14)
+ dock.innerHTML=`<small>Lot 0${9-deck.length} / 09 · Sealed bids</small><h2>${goods[lot]} shipment</h2>Value <b>${price} gold</b>${you.hold[lot]%2?' · +12 pair':''}
+ <input aria-label="Your bid in gold" type="range" min="1" max="${you.gold||1}" value="${Math.min(you.gold,price-4)||1}" oninput="amount.textContent=this.value" ${you.gold?'':'disabled'}>
+ <button ${you.gold?'':'disabled'} onclick="bid(+amount.textContent)">Bid <span id="amount">${Math.min(you.gold,price-4)}</span> gold</button> <button onclick="bid(0)">Pass</button>`
+}
+function bid(n){
+ let bids=crew.map((p,i)=>i?Math.min(p.gold,price-11+roll(10)+i+8*(p.hold[lot]%2)):n)
+ let cost=Math.max(...bids),p=crew[bids.indexOf(cost)]
+ if(cost){
+ p.gold-=cost
+ p.worth+=price-cost+12*(p.hold[lot]++%2)
+ }
+ news.textContent=goods[lot]+(cost?' sold for '+cost+' to '+p.name:' went unsold')+' · Osprey bid '+bids[1]+' · Marlin bid '+bids[2]
+ show()
+}
+start()
+</script></body></html>

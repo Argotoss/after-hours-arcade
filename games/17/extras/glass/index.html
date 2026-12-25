@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071419">
+<title>Looking Glass — A BLACK BOX harbor puzzle</title>
+<meta name="description" content="Turn silver mirrors across six moonlit harbors. Guide two lighthouse beams into the matching windows and discover an aircraft hidden in the reflection. An original offline BLACK BOX light puzzle.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#071419;--pearl:#f4f0dc;--faint:#a5bab9;--line:#294046;--gold:#ffce7e;--ice:#83e5ed}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 25%,#122931 0,transparent 73%),var(--ink);color:var(--pearl);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button{color:inherit;background:none;border:0;cursor:pointer;font:inherit;touch-action:manipulation;transition:background .15s,color .15s,border-color .15s}
+button:hover{color:white;background:#ffffff0b}
+button:focus-visible{outline:2px solid var(--ice);outline-offset:4px}
+button:disabled{opacity:.42;cursor:default}
+button svg{vertical-align:middle}
+main{width:min(1200px,94vw,calc((100svh - 232px)*2.12));min-width:min(94vw,770px);margin:auto;padding:22px 0 18px}
+header,.mast,.actions,.pips,.status,.help,.count,.brand,.bottom,.line{display:flex;align-items:center}
+header,.status,.help,.bottom{justify-content:space-between}
+.brand,.micro,.count,.help,.actions button,.number,.pips button,.next,.hintline{font:600 11px/1.5 ui-monospace,"SFMono-Regular",Consolas,monospace;text-transform:uppercase;letter-spacing:1.55px}
+.brand{color:#bed0cc;gap:10px;font-size:12px;letter-spacing:2.6px}
+.brand i{width:12px;height:12px;border:1px solid #cce4de;box-shadow:inset 0 0 0 3px #0f2026;background:#cce4de}
+.actions{gap:7px}
+.actions button,.next{display:flex;gap:8px;align-items:center;justify-content:center;min-height:36px;border:1px solid #365057;border-radius:4px;padding:8px 13px;letter-spacing:1px}
+.mast{justify-content:space-between;gap:16px;margin:9px 0 16px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400}
+h1{font-size:clamp(42px,4vw,62px);letter-spacing:-.05em;line-height:1.1}
+h1 em{font-weight:400;color:#d9e8e4}
+.chapter{text-align:right}
+.micro{color:var(--faint)}
+.pips{justify-content:flex-end;gap:5px;margin-top:3px}
+.pips button{width:29px;height:27px;border-radius:3px;letter-spacing:.5px;padding:0;color:#9eb2b4;border:1px solid transparent}
+.pips button.done{color:var(--ice)}
+.pips button.current{background:#ffcf7920;border-color:#ffc77960;color:var(--gold)}
+.frame{border:1px solid #41575a;overflow:hidden;border-radius:6px;position:relative;background:#081923;box-shadow:0 20px 70px #0003}
+#board{display:block;width:100%;height:auto;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#board text{font-family:ui-monospace,monospace}
+.tile{cursor:pointer;outline:none}
+.tile .hover{opacity:0}
+.tile:hover .hover,.tile:focus-visible .hover,.tile.hinted .hover{opacity:1}
+.tile.hinted .hover{stroke:#ffdd89;stroke-width:3;animation:pulse 1.5s ease-in-out infinite}
+.face{transition:transform .24s cubic-bezier(.15,.83,.3,1.18);transform-box:view-box;transform-origin:0 0}
+.raymotion{animation:move 3s linear infinite}
+.flicker{animation:twinkle 5s ease-in-out infinite alternate}
+.reveal{animation:rise .75s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes move{to{stroke-dashoffset:-96}}
+@keyframes twinkle{to{opacity:.3}}
+.status{gap:16px;padding:16px 21px 17px;border-top:1px solid #29464b;background:linear-gradient(100deg,#11272c,#0c1e24);min-height:89px}
+.line{gap:15px}
+.number{color:var(--gold);font-size:16px;letter-spacing:1px;border-right:1px solid #385358;padding:8px 16px 8px 0}
+h2{font-size:25px;line-height:1.18;letter-spacing:-.45px}
+#instruction{color:#b7cdcc;margin-top:4px;font-size:14px}
+.count{gap:9px;white-space:nowrap;letter-spacing:1px;color:#cbdcda}
+.count b{font-size:14px;color:var(--pearl)}
+.next{background:var(--gold);border-color:var(--gold);color:#18262b;padding:12px 19px;white-space:nowrap}
+.next:hover{background:#ffdfa8;color:#071419}
+[hidden]{display:none!important}
+.help{margin:13px 0 0;color:#90aaad;letter-spacing:.5px;font-weight:400;font-size:10px;gap:6px}
+.help span{display:inline-flex;align-items:center;gap:7px}
+kbd{font:inherit;border:1px solid #40565b;border-bottom-width:2px;padding:1px 5px;border-radius:4px;color:#c7dad9}
+dialog{background:linear-gradient(160deg,#18333d,#0b1c22);border:1px solid #547074;color:var(--pearl);width:min(450px,92vw);padding:26px 28px;border-radius:9px;box-shadow:0 25px 120px #000a}
+dialog::backdrop{background:#02090ebf;backdrop-filter:blur(4px)}
+h3{font-size:37px;letter-spacing:-1px;margin:3px 0 16px}
+dialog p{margin:12px 0;color:#c4d6d5;font-size:15px}
+dialog strong{color:var(--pearl);font-weight:600}
+dialog .next{margin-top:22px;width:100%}
+.gold{color:var(--gold)}.ice{color:var(--ice)}
+@media(max-width:760px){
+main{width:94vw;min-width:0;padding:13px 0 14px}
+.brand{font-size:10px;letter-spacing:1.6px;gap:7px}.actions{gap:4px}.actions button{min-height:34px;padding:7px 9px;font-size:10px;letter-spacing:.4px;gap:5px}
+.mast{margin:15px 0 13px;gap:5px}h1{font-size:clamp(28px,7vw,43px)}.micro{font-size:9px;letter-spacing:1px}
+.pips{gap:1px}.pips button{width:24px;height:24px;font-size:10px}.status{gap:10px;padding:13px;flex-wrap:wrap}
+.number{display:none}h2{font-size:22px}#instruction{font-size:13px}.count{font-size:10px}.help{font-size:9px;flex-wrap:wrap}
+.next{padding:10px 15px}.help .keys{display:none}
+}
+@media(max-width:600px){
+main{max-width:460px}.status .line{flex:1;min-width:60%}.count{flex-direction:column;gap:2px}
+.status:has(.next:not([hidden])) .line{width:100%;flex-basis:100%}.status .next{width:100%}
+.actions button svg{display:none}.pips button{width:21px}.actions button{padding:7px}.help span:last-child{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><i></i>BLACK BOX</div>
+<nav class="actions" aria-label="Game controls">
+<button id="help"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="6.8"/><path d="M6 6a2 2 0 1 1 3 1.7Q8 8 8 9.5M8 11v1.4"/></svg>How to play</button>
+<button id="hint" title="Hint (H)"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M6 12c0-3-3-3-3-6a5 5 0 0 1 10 0c0 3-3 3-3 6Zm0 2h4"/></svg>Hint</button>
+<button id="reset" title="Reset puzzle (R)"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 7a6 6 0 1 1 1 5M2 2v5h5"/></svg>Reset</button>
+</nav>
+</header>
+<div class="mast">
+<h1>Looking <em>Glass</em></h1>
+<div class="chapter"><div class="micro" id="progress">Harbor studies</div><nav id="pips" class="pips" aria-label="Choose a puzzle"></nav></div>
+</div>
+<section class="frame" aria-label="Looking Glass puzzle">
+<svg id="board" viewBox="0 0 1120 570" xmlns="http://www.w3.org/2000/svg" aria-label="A night harbor with turning mirrors, lighthouse beams and arched windows" role="group"></svg>
+<div class="status">
+<div class="line"><div class="number" id="level"></div><div aria-live="polite"><h2 id="title"></h2><p id="instruction"></p></div></div>
+<div class="count" id="score"></div>
+<button class="next" id="next" hidden>Next harbor →</button>
+</div>
+</section>
+<footer class="help"><span>Click a mirror to turn it</span><span class="keys"><kbd>←</kbd><kbd>→</kbd> Select &nbsp; <kbd>Space</kbd> Turn &nbsp; <kbd>R</kbd> Reset</span><span id="moves">0 turns</span></footer>
+</main>
+<dialog id="guide" aria-labelledby="guidetitle">
+<div class="micro">BLACK BOX &nbsp; / &nbsp; Looking Glass</div>
+<h3 id="guidetitle">Reading the light</h3>
+<p><strong>Turn a silver shard</strong> with a click or tap. Each turn changes which way it reflects a beam. The fine dotted lines show possible paths.</p>
+<p>Light every arched window at once. Guide <span class="gold">amber to the single pane</span> and <span class="ice">blue to the twin panes</span>. A window stops the light.</p>
+<p><strong>Striped diamonds</strong> are fixed prisms. Half the beam continues straight and half reflects. Two beams can share a mirror.</p>
+<p>Watch the water when the second light reaches its windows. Something is passing overhead.</p>
+<p>Use arrow keys to select a mirror and Space or Enter to turn it. Press H for a hint or R to reset. Choose any harbor above the scene.</p>
+<button class="next" id="close">Back to the harbor</button>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const board=$('board'), amber='#ffcb70', blue='#73ebff';
+const two=n=>String(n).padStart(2,'0');
+const levels=[
+ {name:'First light',note:'Turn the silver mirrors to light the amber window.',
+  m:[[1,2,0],[1,1,0],[5,1,1],[5,4,1]],off:[0,2,3],w:[[7,4,0]]},
+ {name:'A second light',note:'Match each beam to its window. Watch the water for a reflection.',
+  m:[[1,2,1],[1,4,1],[4,4,0],[4,1,0],[6,3,0],[6,5,0]],off:[1,2,3,4],w:[[7,1,0],[3,5,1]]},
+ {name:'Cut crystal',note:'The striped prism sends light straight ahead and around the corner.',
+  m:[[2,0,0],[5,0,1],[6,2,1],[6,4,0],[7,3,0],[7,5,0]],off:[0,2,3,5],p:[[2,2,0]],w:[[5,1,0],[3,4,0],[4,5,1]]},
+ {name:'The crossing',note:'Use both faces of one mirror to turn the two beams.',
+  m:[[2,2,1],[2,4,1],[5,4,0],[5,1,0],[7,3,0],[7,5,0],[5,5,1]],off:[0,2,3,5,6],w:[[7,1,0],[8,4,1]]},
+ {name:'Four watchmen',note:'Divide both colors between the four waiting windows.',
+  m:[[1,2,0],[1,0,0],[4,0,1],[4,4,0],[7,2,1],[6,1,0],[3,3,0],[3,5,1]],off:[1,2,3,4,5,7],p:[[4,2,1],[6,3,1]],w:[[2,4,0],[7,4,0],[8,1,1],[6,5,1]]},
+ {name:'The looking glass',note:'Share a mirror and split both lights to reveal the whole silhouette.',
+  m:[[1,2,1],[1,4,1],[4,1,0],[6,1,1],[6,3,0],[7,4,1],[6,5,0]],off:[0,1,2,4,5,6],p:[[4,4,0],[2,5,1]],w:[[5,3,0],[7,5,0],[2,1,1],[0,5,1]]}
+];
+let index=0,stage,turns=0,angles=[],won=false,chosen=-1,small=false,W,H,X,Y,sea,scale,finished=new Set();
+const compact=matchMedia('(max-width:600px)');
+function rand(seed){return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}
+const defs=`<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#081529"/><stop offset=".42" stop-color="#17394d"/><stop offset=".73" stop-color="#3d6471"/><stop offset="1" stop-color="#efa76c"/></linearGradient>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#234658"/><stop offset=".5" stop-color="#123240"/><stop offset="1" stop-color="#061a25"/></linearGradient>
+<linearGradient id="stone"><stop stop-color="#33505c"/><stop offset=".55" stop-color="#17313e"/><stop offset="1" stop-color="#0d1d2b"/></linearGradient>
+<linearGradient id="glass" x2="1" y2="1"><stop stop-color="#e1fff6"/><stop offset=".26" stop-color="#85b5c3"/><stop offset=".47" stop-color="#325b76"/><stop offset=".52" stop-color="#102f42"/><stop offset=".77" stop-color="#2a5164"/><stop offset="1" stop-color="#6e97a2"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#fff5c9" stop-opacity=".48"/><stop offset=".38" stop-color="#c5e1dc" stop-opacity=".13"/><stop offset="1" stop-color="#b3dff1" stop-opacity="0"/></radialGradient>
+<radialGradient id="lamp"><stop stop-color="currentColor" stop-opacity=".9"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+<filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4"/></filter>
+<pattern id="stripes" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V6" stroke="#cef5ec" stroke-width="2"/></pattern>
+</defs>`;
+function harbor(){
+ const r=rand(1308+index*37),mx=W*.765,my=small?68:69;
+ let s=`<rect width="${W}" height="${sea+26}" fill="url(#sky)"/>
+ <circle cx="${mx}" cy="${my}" r="145" fill="url(#halo)"/>
+ <circle cx="${mx}" cy="${my}" r="27" fill="#fff3cd"/>
+ <path d="M${mx-25} ${my-9}q23 7 49-2M${mx-23} ${my+13}q18-4 44 1" fill="none" stroke="#e1cda8" stroke-opacity=".38" stroke-width="3"/>`;
+ for(let i=0;i<180;i++){
+  const x=r()*W,y=r()*(sea-20),a=.24+r()*.68;
+  s+=`<circle cx="${x}" cy="${y}" r="${.35+r()*.95}" fill="#f3f5e1" opacity="${a}"/>`;
+  if(i%21===0)s+=`<path class="flicker" d="M${x-4} ${y}h8m-4-4v8" stroke="#e1fff9" opacity=".8"/>`;
+ }
+ for(let i=0;i<18;i++){
+  let x=r()*W,y=35+r()*(sea-100),t=r()*140+35;
+  s+=`<path d="M${x-t} ${y}q${t*.48} -2 ${t*.61} -7t${t*.41} 1l${t*.65} 6Z" fill="#a6c5cc" opacity="${.025+r()*.075}"/>`
+ }
+ for(let j=0;j<3;j++){
+  s+=`<path fill="${['#355364','#244252','#182f41'][j]}" d="M0 ${sea+8}`;
+  for(let x=0;x<W+72;x+=36){
+   const rise=(.28+Math.abs(x/W-.5)*1.6)*(100-j*26);
+   s+=` L${x} ${sea-(.48+r()*.64)*rise}`
+  }
+  s+=` V${sea+10}Z"/>`
+ }
+ s+=`<rect y="${sea}" width="${W}" height="${H-sea}" fill="url(#water)"/>`;
+ for(let i=0;i<330;i++){
+  const x=r()*W,y=sea+(H-sea)*r(),z=(y-sea)/(H-sea);
+  s+=`<path d="M${x} ${y}h${4+r()*66}" stroke="${i%4?'#75b9bc':'#061c28'}" opacity="${.05+r()*.25}" stroke-width="${.45+z*1.3}"/>`
+ }
+ for(let i=0;i<55;i++){
+  const y=sea+r()*(H-sea),w=(y-sea)*.34+14;
+  s+=`<path d="M${mx+(r()-.65)*w} ${y}h${r()*w*.65+4}" stroke="#f3dfb2" opacity="${r()*.36}" stroke-width="1.7"/>`
+ }
+ for(let i=0;i<2;i++){
+  let x=-5;
+  while(x<W){
+   let w=12+r()*32,y=sea+i*8,h=7+r()*(i?26:44),roof=r()*14;
+   if(x>W*.45&&x<W*.64){x+=w;continue}
+   s+=`<path d="M${x} ${y}v-${h}l${w/2} -${roof} ${w/2} ${roof}v${h}Z" fill="${i?'#0c2130':'#163040'}"/>`;
+   for(let j=5;j<w-3;j+=6)for(let k=6;k<h-4;k+=9)if(r()>.65){
+    s+=`<rect x="${x+j}" y="${y-k}" width="2.4" height="3.3" fill="#ffcc79" opacity="${.3+r()*.58}"/>`;
+    if(r()>.68)s+=`<path d="M${x+j} ${y+4}v${6+r()*49}" stroke="#ffb571" opacity=".19" stroke-dasharray="3 4" stroke-width="2"/>`
+   }x+=w-1
+  }
+ }
+ for(const [x,y,z] of [[W*.38,sea+82,.7],[W*.88,sea+135,.85],[W*.56,sea+27,.38]]){
+ s+=`<g transform="translate(${x} ${y}) scale(${z})" fill="#081a27"><path d="M-31 0H29L17 10H-20Z"/><path d="M0-57V-4H-25Z" fill="#70919a"/><path d="M4-44V-5H22Z" fill="#395967"/><path d="M1 0V-63M-26 13H23m-35 5h37" stroke="#081a27" stroke-width="2"/></g>`
+ }
+ s+=`<path d="M0 ${H}v-43l30-6 28 16 32-1 35 24 61 10H0M${W} ${H}v-56l-29 12-29 2-23 13-27 4-23 17H${W}" fill="#06151d"/>`;
+ return s
+}
+function tower(right){
+ const x=X(right?9:-1),y=Y(right?3:2),c=right?blue:amber,z=small?.78:1,b=(sea+96-y)/z;
+ return `<g transform="translate(${x} ${y}) scale(${right?-z:z} ${z})">
+ <path d="M-180 ${b+55}v-53l41-42 44 9 44-16 28 9 36 24 20-1 20 24 39 15 11 19Z" fill="#091b27"/>
+ <path d="M-180 ${b}l56-45 33 12 38-15 35 13 24 22 21 3 30 25-53-20-45-3-45 20-41-5Z" fill="#1e3a46"/>
+ <path d="M-14 16H14L31 ${b}H-31Z" fill="url(#stone)" stroke="#0a1821" stroke-width="2"/>
+ <path d="M5 19H13L29 ${b}H7Z" fill="#e1d1ac" opacity=".67"/>
+ <path d="M-16 ${b*.34}L16 ${b*.28}l5 ${b*.18}-42 ${b*.08}Z" fill="#8b4940"/>
+ <path d="M-24 ${b*.72}l48 -14 3 24-54 16Z" fill="#783d3a"/>
+ <path d="M-5 ${b}v-29q5-7 10 0v29M-3 ${b*.61}v-10h6v10" fill="#061620"/>
+ <path d="M-27 11H27L16 24H-16Z" fill="#0b1720" stroke="#6b8687"/><path d="M-23 10V1H23V10M-17 1v10M17 1v10M0-22v-19" stroke="#101c27" stroke-width="2" fill="none"/>
+ <path d="M-21-12L0-28 21-12Z" fill="#112431" stroke="#829598"/>
+ <circle cy="-40" r="2" fill="${c}"/><rect x="-13" y="-11" width="26" height="21" fill="${c}" stroke="#071823" stroke-width="3"/>
+ <circle r="49" fill="url(#lamp)" color="${c}" opacity=".72"/><circle r="6" fill="#fffce1"/>
+ <path d="M-8-12V10M8-12V10M-25 12H25" stroke="#18242c" stroke-width="2"/>
+ </g>`
+}
+
+
+function draw(){
+ small=compact.matches;W=small?682:1120;H=small?830:570;sea=small?450:330;
+ X=x=>W/2+(x-4)*(small?60:92);Y=y=>(small?145:89)+y*(small?110:78);
+ board.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const objects=[...stage.m,...stage.p,...stage.w,[-1,2],...(index?[[9,3]]:[])];
+ let guides='',tiles='';
+ for(const [x,y] of objects){
+  for(const [a,b] of objects)if((x===a&&y<b)||(y===b&&x<a))
+   if(!objects.some(([u,v])=>x===a?u===x&&v>y&&v<b:v===y&&u>x&&u<a))
+    guides+=`<path d="M${X(x)} ${Y(y)}L${X(a)} ${Y(b)}"/>`;
+ }
+ stage.m.forEach(([x,y],i)=>{
+  tiles+=`<g role="button" class="tile" id="tile${i}" tabindex="0" data-i="${i}" transform="translate(${X(x)} ${Y(y)})">
+  <circle r="31" fill="transparent"/><circle r="27" fill="#071b29" fill-opacity=".72" stroke="#abd7db" stroke-opacity=".46" stroke-dasharray="2 5"/>
+  <circle class="hover" r="29" stroke="#d4ffff" stroke-width="2" fill="none"/>
+  <g class="face"><path d="M-23 -4L-13 -15L8 -17L23 -6L19 9L9 16L-12 13Z" fill="url(#glass)" stroke="#bce2e5" stroke-width="1.5"/>
+  <path d="M-22-3L-6-2 8-16 13-2 19 8 7 3-12 13-4 0Z" fill="#abdeee" opacity=".3"/>
+  <path d="M-22 0H22" stroke="#051621" stroke-width="8"/><path d="M-22 0H22" stroke="#efffff" stroke-width="4" stroke-linecap="round"/></g></g>`
+ });
+ for(const [x,y,d] of stage.p)tiles+=`<g transform="translate(${X(x)} ${Y(y)}) rotate(${d?45:-45})"><rect x="-18" y="-18" width="36" height="36" fill="#274855" stroke="#dafff5" stroke-width="2"/><rect x="-15" y="-15" width="30" height="30" fill="url(#stripes)"/><path d="M-21 0H21" stroke="#f6fff1" stroke-width="4"/></g>`;
+ board.innerHTML=defs+harbor()+tower(false)+(index?tower(true):'')+`<g stroke="#c4ecea" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="2 7">${guides}</g><g id="rays"></g><g id="windows"></g>${tiles}<g id="plane"></g>`;
+ update();
+}
+function trace(){
+ let hit=new Set(),rays='',seen=new Set(),queue=[[-1,2,0,0]];
+ if(index)queue.push([9,3,2,1]);
+ const dirs=[[1,0],[0,1],[-1,0],[0,-1]];
+ while(queue.length){
+  let [x,y,d,k]=queue.shift(),key=[x,y,d,k].join();
+  if(seen.has(key))continue;
+  seen.add(key);
+  let [dx,dy]=dirs[d],a=x,b=y,c=k?blue:amber;
+  while(true){
+   a+=dx;b+=dy;
+   if(a<0||a>8||b<0||b>5)break;
+   const at=([u,v])=>a===u&&b===v;
+   let t=stage.w.findIndex(at),m=stage.m.findIndex(at),p=stage.p.find(at);
+   if(t>=0){if(stage.w[t][2]===k)hit.add(t);break}
+   if(m>=0||p){
+    let face=p?p[2]:angles[m];
+    if(p)queue.push([a,b,d,k]);
+    queue.push([a,b,face?(d^1):3-d,k]);break
+   }
+  }
+  let endX=a<0?0:a>8?W:X(a),endY=b<0?0:b>5?H:Y(b);
+  let path=`M${X(x)} ${Y(y)}L${endX} ${endY}`;
+  rays+=`<g fill="none" stroke="${c}"><path d="${path}" stroke-width="15" opacity=".19"/><path d="${path}" stroke-width="7" opacity=".4"/><path d="${path}" stroke-width="3"/><path class="raymotion" d="${path}" stroke="#fff" stroke-width="1.6" stroke-dasharray="14 34" opacity=".85"/></g>`;
+ }
+ $('rays').innerHTML=rays;return hit
+}
+function reveal(){
+ return `<g class="reveal"><g transform="translate(${W/2} ${H-48})">
+ <ellipse rx="159" ry="43" fill="url(#lamp)" color="#57d9ef" opacity=".52"/>
+ <path d="M-148 6H144M-85 25H55M-97-15H112M-127 14H-28" stroke="#8bdde7" stroke-width="2" opacity=".4" stroke-dasharray="29 11"/>
+ <g transform="scale(1.3 .91) rotate(-8)"><path d="M0-45Q6-42 6-21L6-12 58 11 58 16 6 6 4 29 18 38 18 41 0 38-18 41-18 38-4 29-6 6-58 16-58 11-6-12-6-21Q-6-42 0-45Z" fill="#061a27" stroke="#b7f7ff" stroke-width="1.4"/>
+ <path d="M-23-6v10M23-6v10" stroke="#081b27" stroke-width="6"/><circle cx="-57" cy="12" r="2" fill="#ffa553"/><circle cx="57" cy="12" r="2" fill="#a2ffff"/></g>
+ <path d="M-74 5h99m-25 16h64m-93-37h47" stroke="#7ee5ef" stroke-opacity=".38" stroke-width="2"/></g></g>`
+}
+function update(){
+ const lit=trace();
+ stage.m.forEach(([x,y],i)=>{
+  let el=$('tile'+i);
+  el.querySelector('.face').style.transform=`rotate(${angles[i]?45:-45}deg)`;
+  el.setAttribute('aria-label',`Mirror ${i+1}, column ${x+1}, row ${y+1}, ${angles[i]?'backslash':'slash'}`);
+  el.classList.remove('hinted');
+ });
+ $('windows').innerHTML=stage.w.map(([x,y,k],i)=>{
+  const c=k?blue:amber,on=lit.has(i);
+  return `<g transform="translate(${X(x)} ${Y(y)})" color="${c}" role="img" aria-label="${k?'Blue':'Amber'} window ${on?'lit':'unlit'}">
+  <circle r="${on?56:33}" fill="url(#lamp)" opacity="${on?.95:.36}"/>
+  <path d="M-19 22V-6a19 19 0 0 1 38 0V22Z" fill="#0c1a25" stroke="${c}" stroke-width="2"/>
+  <path d="M-13 17V-6a13 13 0 0 1 26 0V17Z" fill="${on?c:'#173042'}" stroke="${c}" stroke-width="1.5"/>
+  <path d="M-13-3H13${k?'M0-19V17':''}" stroke="${on?'#2a3640':c}" stroke-width="2"/>
+  <path d="M-23 23H23" stroke="${c}" stroke-width="4"/>
+  ${on?'<path d="M-6 6l4 4 9-10" fill="none" stroke="#071a22" stroke-width="3"/>':''}</g>`
+ }).join('');
+ won=lit.size===stage.w.length;
+ if(won)finished.add(index);
+ $('plane').innerHTML=index&&stage.w.every((w,i)=>!w[2]||lit.has(i))?reveal():'';
+ $('moves').textContent=turns+' turn'+(turns===1?'':'s');
+ $('score').innerHTML=`<b>${lit.size} / ${stage.w.length}</b> lit`;
+ $('score').hidden=won;$('next').hidden=!won;$('hint').disabled=won;
+ $('title').textContent=won?(index?'Aircraft in the reflection':'The window is aglow'):stage.name;
+ $('instruction').textContent=won?(finished.size===6?'All six harbors illuminated. The night crossing is complete.':index?'Both lights meet on the water.':'A second lighthouse awaits across the bay.'):stage.note;
+ $('next').textContent=finished.size===6?'Play again ↻':'Next harbor →';
+ $('progress').textContent=`${finished.size} / 6 illuminated`;
+ $('level').textContent=two(index+1);
+ $('pips').innerHTML=levels.map((l,i)=>`<button data-level="${i}" title="${l.name}" aria-label="${l.name}${finished.has(i)?', completed':''}" class="${finished.has(i)?'done ':''}${index===i?'current':''}" aria-current="${index===i?'step':'false'}">${two(i+1)}</button>`).join('');
+}
+function start(i){
+ index=i;stage={p:[],...levels[i]};chosen=-1;turns=0;
+ angles=stage.m.map((m,j)=>m[2]^Number(stage.off.includes(j)));
+ draw()
+}
+function rotate(i){chosen=i;angles[i]^=1;turns++;update()}
+board.addEventListener('click',e=>{let el=e.target.closest('.tile');if(el)rotate(+el.dataset.i)});
+board.addEventListener('focusin',e=>{if(e.target.matches('.tile'))chosen=+e.target.dataset.i});
+$('pips').onclick=e=>{if(e.target.dataset.level!==undefined)start(+e.target.dataset.level)};
+$('reset').onclick=()=>start(index);
+$('next').onclick=()=>{
+ if(finished.size===6){finished.clear();start(0);return}
+ let i=(index+1)%6;while(finished.has(i))i=(i+1)%6;start(i)
+};
+$('hint').onclick=()=>{
+ let i=stage.m.findIndex((m,j)=>m[2]!==angles[j]);
+ if(i<0)return;
+ let el=$('tile'+i);el.classList.add('hinted');el.focus({preventScroll:true});
+ $('instruction').textContent='Turn the highlighted mirror once to redirect the light.'
+};
+$('help').onclick=()=>$('guide').showModal();
+$('close').onclick=()=>$('guide').close();
+document.addEventListener('keydown',e=>{
+ if($('guide').open||e.metaKey||e.ctrlKey||e.altKey)return;
+ let k=e.key.toLowerCase(),n=angles.length;
+ if(k==='r')start(index);
+ else if(k==='h')$('hint').click();
+ else if(k.startsWith('arrow')){
+  e.preventDefault();chosen=chosen<0?0:(chosen+n+(['arrowleft','arrowup'].includes(k)?-1:1))%n;
+  $('tile'+chosen).focus({preventScroll:true})
+ }else if((k===' '||k==='enter')&&!e.target.closest('button')){
+  e.preventDefault();if(e.repeat)return;
+  if(won&&k==='enter')$('next').click();
+  else{if(chosen<0)chosen=0;$('tile'+chosen).focus({preventScroll:true});rotate(chosen)}
+ }
+});
+compact.addEventListener('change',draw);
+start(0);
+</script>
+</body>
+</html>

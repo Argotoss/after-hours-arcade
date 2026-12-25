@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Unspillable Tray · Bad Patent Office</title>
+<meta name="description" content="Tilt a mechanical maze and guide a brass ball past trapdoors, switches and striped gates in five handmade trials.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#192f3b;--cream:#fff9e6;--teal:#176e67;--gold:#ffc449;--rule:2px solid var(--ink);font:600 16px/1.4 'Avenir Next','Trebuchet MS',Arial,sans-serif;color:var(--ink)}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 42% 28%,#fff8dfbb,transparent 71%),repeating-linear-gradient(45deg,#89613407 0 1px,transparent 1px 5px),#eee1c3}
+header{background:var(--ink);color:var(--cream);border-bottom:4px solid #b37b38}
+nav,main,.row,.keys,.pages,.brand,footer{display:flex;align-items:center}
+.wrap{width:min(95%,calc(133vh + 95px),1440px);margin:auto}
+nav,.row,footer{justify-content:space-between}
+nav{min-height:76px;padding:10px 0;gap:12px}
+.brand{gap:13px}
+h1,h2,p{margin:0}
+h1,h2{font:bold clamp(24px,2.4vw,36px)/1.08 Georgia,serif;letter-spacing:-.04em}
+small,.mono{display:block;font:bold 12px/1.4 'Courier New',monospace;text-transform:uppercase;letter-spacing:.11em}
+.brand small{color:#ffd47d;font-size:11px;letter-spacing:.19em}
+button{color:inherit;font:inherit;font-weight:bold;cursor:pointer;background:var(--cream);border:var(--rule);border-radius:8px;box-shadow:0 3px var(--ink);padding:9px 14px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button:hover{filter:brightness(1.06)}
+button:focus-visible,canvas:focus-visible{outline:3px solid #149ece;outline-offset:4px}
+button:active,button.down{translate:0 3px;box-shadow:none;background:var(--gold);color:var(--ink)}
+nav button{background:#2c4650;border:1px solid #8a9b96;box-shadow:none}
+.keys{gap:10px}
+main{align-items:stretch;gap:clamp(14px,1.8vw,28px);margin-top:clamp(16px,3.8vh,44px)!important}
+.game{min-width:0;flex:1;align-self:center;perspective:1400px}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab;filter:drop-shadow(0 7px 0 #182e37) drop-shadow(0 11px 8px #5539153d);user-select:none;-webkit-user-select:none}
+canvas:active{cursor:grabbing}
+aside{position:relative;width:clamp(265px,24vw,334px);background:var(--cream);border:var(--rule);border-radius:13px;padding:clamp(16px,1.7vw,25px);box-shadow:0 5px var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:15px}
+.row{gap:10px}
+.tag{color:#8f432a}
+.pages{gap:7px;margin:17px 0 20px}
+.pages button{flex:1;padding:6px 0;border-radius:6px;font:700 16px Georgia;position:relative}
+.pages button[aria-current=true],.action{background:var(--gold)}
+.pages button.done:after{content:'✓';position:absolute;right:-5px;top:-9px;color:white;background:var(--teal);font:700 12px/17px Arial;border-radius:50%;width:17px}
+h2{font-size:clamp(26px,2.1vw,33px);margin:7px 0}
+#stars{color:#ffc447;letter-spacing:1px;font-size:25px;line-height:1;-webkit-text-stroke:1px #754b21;white-space:nowrap}
+#status{font-size:16px;min-height:2.9em;line-height:1.45}
+.control{border-top:2px dashed #c3ae87;padding-top:16px;text-align:center}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,clamp(40px,5.6vh,58px));gap:7px;margin:12px auto;width:min(100%,202px)}
+.pad button{display:grid;place-items:center;touch-action:none;font-size:25px;line-height:1;padding:0;background:#f3e5bf}
+.pad button.down{background:var(--gold)}
+.pad button:first-child{grid-column:2}
+.pad button:nth-child(2){grid-column:1}
+.pad button:last-child{grid-column:2}
+.pad #brake{font:bold 11px 'Courier New';background:var(--teal);color:white}
+.pad #brake.down{background:#124743}
+.hint{font-size:14px;color:#516061}
+footer{gap:15px;margin-top:24px!important;padding-bottom:15px}
+footer .mono{font-size:11px}
+.legend{display:flex;gap:18px;font-size:14px;align-items:center}
+.legend span{display:flex;align-items:center;gap:6px}
+.dot{width:15px;height:15px;display:inline-block;background:#152733;border-radius:50%;border:2px solid #a68b60;box-shadow:0 0 0 1px #493926}
+.red{background:#ea5a43;border-color:#fff1b3}
+.green{background:#278676;border-color:#fff1b3}
+dialog{background:var(--cream);color:var(--ink);border:3px solid;border-radius:16px;box-shadow:0 7px var(--ink);padding:28px;width:min(420px,92%);text-align:left}
+dialog::backdrop{background:#10232db3}
+dialog p{margin:14px 0}
+dialog .row{margin-top:22px;justify-content:flex-end;flex-wrap:wrap}
+dialog small{color:#995028}
+[hidden]{display:none!important}
+@media(min-width:851px) and (max-height:740px){nav{min-height:59px;padding:6px 0}main{margin-top:14px!important}aside{gap:9px;padding:14px 18px}.pages{margin:10px 0 12px}.control{padding-top:10px}.pad{margin:8px auto;grid-template-rows:repeat(3,38px)}footer{margin-top:17px!important}}
+@media(max-width:850px){
+.wrap{width:min(96%,720px)}nav{min-height:61px;gap:5px}.brand{gap:7px}.brand svg{width:39px}.brand small{font-size:9px}h1{font-size:clamp(19px,4.6vw,27px)}nav button{padding:9px;font-size:14px}.keys{gap:6px}
+main{flex-direction:column;margin-top:15px!important;gap:20px}.game{width:100%;flex:auto}
+aside{width:100%;display:grid;grid-template-columns:1fr minmax(143px,36%);gap:14px;padding:15px;align-items:center}
+.control{border:none;padding:0}.control small,.hint{display:none}.pad{margin:0 auto;grid-template-rows:repeat(3,46px);gap:5px}
+.pages{gap:5px;margin:10px 0 13px}.pages button{padding:6px 0}h2{font-size:24px}.tag{font-size:11px;letter-spacing:0}#status{font-size:14px}#stars{font-size:19px}
+footer{justify-content:center;margin-top:19px!important}footer .mono{display:none}.legend{gap:14px;font-size:13px}
+}
+@media(max-width:540px){.brand svg,.long{display:none}nav button{min-width:39px;padding:8px}aside{padding:13px 10px;gap:10px}.pad #brake{font-size:10px}h2{font-size:21px}.row{gap:3px}#stars{letter-spacing:0}.brand small{letter-spacing:.14em}}
+@media(max-width:360px){aside{grid-template-columns:1fr 130px}.pad{grid-template-rows:repeat(3,40px)}.tag{font-size:10px}#stars{font-size:16px}.legend{font-size:12px;gap:10px}}
+</style>
+</head>
+<body>
+<header><nav class="wrap">
+<div class="brand">
+<svg width="61" height="49" viewBox="0 0 68 54" aria-hidden="true">
+<g transform="rotate(-12 34 27)" stroke="#10222b" stroke-width="2.5" stroke-linejoin="round"><path fill="#d88f31" d="M4 23h60v11l-9 7H13l-9-7z"/><path fill="#ffdf92" d="M3 23l10-9h42l10 9-9 8H12z"/><path fill="#317b72" d="M11 23l5-5h36l5 5-5 4H16z"/><circle cx="40" cy="15" r="11" fill="#ffc449"/><circle cx="37" cy="11" r="3" fill="white" stroke="none"/><path d="M10 35h46" stroke="#fff1ba" stroke-width="2"/></g><path d="M30 50l7-10 8 10z" fill="#fa6646"/>
+</svg><div><small>Bad Patent Office</small><h1>The Unspillable Tray</h1></div></div>
+<div class="keys"><button id="retry" aria-label="Retry trial" title="Retry (R)">↻<span class="long"> Retry</span></button><button id="help" aria-label="How to play">?<span class="long"> How to play</span></button></div>
+</nav></header>
+<main class="wrap">
+<section class="game" aria-label="Tilt maze"><canvas id="board" width="1600" height="1080" tabindex="0" aria-label="Roll the brass ball to the green flag. Use the arrow keys to tilt, Space to brake, or drag on the tray."></canvas></section>
+<aside>
+<div>
+<div class="row"><small class="tag" id="trial"></small><span id="stars" role="img"></span></div>
+<h2 id="name"></h2>
+<div class="pages" aria-label="Choose a trial"></div>
+<p id="status" role="status"></p>
+</div>
+<div class="control"><small>Tilt the tray</small>
+<div class="pad">
+<button data-key="ArrowUp" aria-label="Tilt up">↑</button>
+<button data-key="ArrowLeft" aria-label="Tilt left">←</button>
+<button data-key="Space" id="brake">BRAKE</button>
+<button data-key="ArrowRight" aria-label="Tilt right">→</button>
+<button data-key="ArrowDown" aria-label="Tilt down">↓</button>
+</div>
+<p class="hint">Arrow keys or drag to tilt.<br>Hold Space to brake.</p>
+</div>
+</aside>
+</main>
+<footer class="wrap"><div class="legend"><span><i class="dot red"></i>Open gate</span><span><i class="dot"></i>Avoid pit</span><span><i class="dot green"></i>Finish</span></div><div class="mono">Dept. of precarious objects &nbsp; / &nbsp; Fig. 08</div></footer>
+<dialog id="modal" aria-labelledby="heading"><small id="stamp"></small><h2 id="heading"></h2><div id="copy"></div><div class="row"><button id="again">Retry</button><button class="action" id="continue"></button></div></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),board=$('#board'),ctx=board.getContext('2d'),modal=$('#modal');
+const levels=[
+ {name:'The Tea Run',start:[106,111],finish:[690,431],
+ walls:[[272,40,272,220],[272,220,375,220],[40,349,286,349],[468,40,468,184],[468,324,468,500],[593,347,760,347]],
+ gates:[[468,184,468,324,110,433]],pits:[[247,428],[378,301],[596,133]],stars:[[140,266],[367,114],[672,257]]},
+ {name:'Switchbacks',start:[102,432],finish:[692,100],
+ walls:[[206,160,206,500],[388,40,388,350],[585,161,585,500],[40,307,115,307],[477,254,585,254]],
+ gates:[[206,40,206,160,112,199],[388,350,388,500,305,282]],pits:[[292,170],[488,402],[695,235],[480,129]],stars:[[108,97],[292,428],[681,420]]},
+ {name:'The Dumbwaiter',start:[700,440],finish:[100,100],
+ walls:[[40,377,182,377],[312,377,760,377],[40,207,475,207],[620,207,760,207],[385,377,385,432],[326,207,326,285],[210,40,210,122],[612,292,760,292]],
+ gates:[[182,377,312,377,104,436],[475,207,620,207,118,293]],pits:[[506,423],[231,263],[445,316],[374,110],[699,140]],stars:[[316,446],[691,250],[547,97]]},
+ {name:'The Corkscrew',start:[102,108],finish:[381,266],
+ walls:[[158,40,158,368],[158,368,624,368],[624,368,624,165],[624,165,280,165],[280,165,280,262]],
+ gates:[[158,368,158,500,97,286],[624,40,624,165,699,439],[280,262,280,368,465,99]],
+ pits:[[304,456],[528,408],[675,267],[324,96],[518,288]],stars:[[96,439],[704,96],[217,241]]},
+ {name:'Final Inspection',start:[93,440],finish:[696,436],
+ walls:[[175,500,175,186],[175,186,302,186],[302,40,302,186],[302,316,302,500],[302,316,485,316],[485,316,485,184],[485,184,625,184],[625,184,625,362],[625,362,760,362],[40,320,105,320],[405,418,485,418]],
+ gates:[[175,40,175,186,107,234],[302,186,302,316,235,431],[485,316,485,418,694,265]],
+ pits:[[251,107],[233,350],[388,238],[547,111],[558,357],[358,398]],stars:[[93,109],[390,106],[693,103]]}
+];
+const clamp=(v,l,h)=>Math.max(l,Math.min(v,h)),dist=(x,y)=>Math.hypot(x-ball.x,y-ball.y),pi=Math.PI;
+let index=0,level,ball,open,collected,fall=0,won=false,notice=0,particles=[],drag=null,tiltX=0,tiltY=0,mode='',last=0;
+const held=new Set(),touches=new Map(),best=levels.map(()=>-1),pad=[...document.querySelectorAll('[data-key]')];
+const pages=levels.map((l,i)=>{const b=document.createElement('button');b.textContent=i+1;b.title=l.name;b.setAttribute('aria-label','Trial '+(i+1)+' · '+l.name);b.onclick=()=>load(i);$('.pages').append(b);return b});
+function clearInput(){held.clear();touches.clear();drag=null;tiltX=tiltY=0;pad.forEach(b=>b.classList.remove('down'))}
+function load(i){
+ if(modal.open)modal.close();clearInput();index=i;level=levels[i];open=level.gates.map(()=>false);collected=level.stars.map(()=>false);
+ ball={x:level.start[0],y:level.start[1],vx:0,vy:0,angle:0};fall=notice=0;won=false;particles=[];
+ $('#name').textContent=level.name;$('#trial').textContent='Trial 0'+(i+1)+' / 05';
+ pages.forEach((b,j)=>{b.setAttribute('aria-current',j===i);b.classList.toggle('done',best[j]>=0)});statusText();backdrop();
+}
+function score(){return collected.filter(Boolean).length}
+function statusText(){
+ $('#stars').textContent='★'.repeat(score())+'☆'.repeat(3-score());$('#stars').ariaLabel=score()+' of 3 stars';
+ const i=open.indexOf(false);
+ $('#status').textContent=notice?'Down the drain! Trying again…':i<0?'All clear! Roll to the green flag.':'Roll over red switch '+(i+1)+' to open its striped gate.';
+}
+function show(help){
+ clearInput();mode=help?'help':'win';
+ const complete=best.every(s=>s>=0);
+ $('#stamp').textContent=help?'Operating instructions':complete?'Patent granted':'Trial passed';
+ $('#heading').textContent=help?'A steady hand':complete?'Certified unspillable!':'Not a drop spilled!';
+ $('#copy').innerHTML=help?'<p>Use the arrow keys or the on-screen arrows. You can also drag anywhere on the tray. Pull farther for a steeper tilt.</p><p>Release to coast. Hold Space or BRAKE to slow down. Roll over each numbered red switch to lower its matching gate.</p><p>Reach the green flag. Stars are optional. A pit resets this trial, as does R.</p>':'<p>You caught '+score()+' of 3 stars on '+level.name+'.</p><p>'+best.filter(n=>n>=0).length+' of 5 trials passed · '+best.reduce((a,b)=>a+Math.max(0,b),0)+' of 15 stars earned.</p>';
+ $('#again').hidden=help;$('#continue').textContent=help?'Got it':complete?'Play again':'Next trial';
+ modal.showModal();$('#continue').focus();
+}
+$('#help').onclick=()=>show(true);
+$('#retry').onclick=$('#again').onclick=()=>load(index);
+$('#continue').onclick=()=>{if(mode==='help'){modal.close();return}if(best.every(s=>s>=0)){best.fill(-1);load(0)}else load(best[(index+1)%5]<0?(index+1)%5:best.indexOf(-1))};
+modal.oncancel=()=>{if(mode==='win')load(index)};
+const keys=pad.map(b=>b.dataset.key);
+function active(k){return held.has(k)||[...touches.values()].includes(k)}
+function reflect(){pad.forEach(b=>b.classList.toggle('down',active(b.dataset.key)))}
+window.addEventListener('keydown',e=>{if(modal.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.code==='KeyR'&&!e.repeat)load(index);
+ if(!keys.includes(e.code))return;
+ if(e.code==='Space'&&e.target.tagName==='BUTTON'&&e.target.matches(':focus-visible')&&!e.target.dataset.key)return;
+ e.preventDefault();held.add(e.code);reflect()});
+window.addEventListener('keyup',e=>{held.delete(e.code);reflect()});
+window.addEventListener('blur',clearInput);
+for(const b of pad){
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touches.set(e.pointerId,b.dataset.key);reflect()};
+ b.onlostpointercapture=()=>{};
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>{touches.delete(e.pointerId);reflect()};
+ b.oncontextmenu=e=>e.preventDefault();
+}
+board.onpointerdown=e=>{if(drag||fall||won)return;board.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0}};
+board.onpointermove=e=>{if(drag&&drag.id===e.pointerId){const scale=Math.min(90,board.clientWidth*.17);drag.dx=(e.clientX-drag.x)/scale;drag.dy=(e.clientY-drag.y)/scale}};
+board.onpointerup=board.onpointercancel=board.onlostpointercapture=e=>{if(drag&&e.pointerId===drag.id)drag=null};
+function collide([a,b,c,d]){
+ const x=clamp(ball.x,Math.min(a,c),Math.max(a,c)),y=clamp(ball.y,Math.min(b,d),Math.max(b,d)),r=dist(x,y);
+ if(r>=25||!r)return;const nx=(ball.x-x)/r,ny=(ball.y-y)/r,v=ball.vx*nx+ball.vy*ny;
+ ball.x+=nx*(25-r);ball.y+=ny*(25-r);if(v<0){ball.vx-=nx*v*1.28;ball.vy-=ny*v*1.28}
+}
+function spark(x,y,color){for(let i=0;i<13;i++){const a=i*2*pi/13;particles.push({x,y,vx:Math.cos(a)*95,vy:Math.sin(a)*95,t:.44,color})}}
+function step(dt){
+ if(won)return;
+ if(fall){fall-=dt;if(fall<=0)load(index);return}
+ let x=+active('ArrowRight')-active('ArrowLeft')+(drag?.dx||0),y=+active('ArrowDown')-active('ArrowUp')+(drag?.dy||0);
+ const m=Math.max(1,Math.hypot(x,y)),brake=active('Space'),smooth=1-Math.exp(-dt*17);
+ tiltX+=((brake?0:x/m)-tiltX)*smooth;tiltY+=((brake?0:y/m)-tiltY)*smooth;
+ const friction=Math.exp(-dt*(brake?21:3.3));
+ ball.vx=(ball.vx+tiltX*970*dt)*friction;ball.vy=(ball.vy+tiltY*970*dt)*friction;
+ ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.angle+=(ball.vx+ball.vy)*dt/19;
+ for(const [k,v,min,max] of [['x','vx',54,746],['y','vy',54,486]]){
+ if(ball[k]<min||ball[k]>max){ball[k]=clamp(ball[k],min,max);ball[v]*=-.3}}
+ level.walls.forEach(collide);level.gates.forEach((g,i)=>{if(!open[i])collide(g)});
+ for(const [x,y] of level.pits)if(dist(x,y)<19){fall=.78;notice=1;ball.x=x;ball.y=y;clearInput();statusText();return}
+ level.gates.forEach((g,i)=>{if(!open[i]&&dist(g[4],g[5])<28){open[i]=true;spark(g[4],g[5],'#e35735');statusText()}});
+ level.stars.forEach(([x,y],i)=>{if(!collected[i]&&dist(x,y)<27){collected[i]=true;spark(x,y,'#ef9419');statusText()}});
+ if(open.every(Boolean)&&dist(...level.finish)<27){won=true;best[index]=Math.max(best[index],score());pages[index].classList.add('done');show(false)}
+ particles=particles.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt;return p.t>0});
+}
+const surface=document.createElement('canvas');surface.width=1600;surface.height=1080;
+let c=ctx;const ink='#1c3539',paper='#fff1bd';
+function paint(fill,stroke,w=2){if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}}
+function box(x,y,w,h,r,fill,edge,width){c.beginPath();c.roundRect(x,y,w,h,r);paint(fill,edge,width)}
+function circle(x,y,r,fill,edge,width){c.beginPath();c.arc(x,y,r,0,2*pi);paint(fill,edge,width)}
+function line(x,y,a,b,color,width=2){c.beginPath();c.moveTo(x,y);c.lineTo(a,b);paint(null,color,width)}
+function label(str,x,y,size,color){c.font='bold '+size+'px Courier New, monospace';c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.fillText(str,x,y)}
+function screw(x,y,r){
+ circle(x+1,y+2,r+1,'#172e3288');circle(x,y,r,'#cf954c','#503522',1.4);circle(x-1,y-1,r*.71,'#ffdb85');
+ c.save();c.translate(x,y);c.rotate(Math.sin(x+y)*2);line(-r*.64,0,r*.64,0,'#664324',r*.32);c.restore();
+}
+function rail([x,y,a,b]){
+ line(x+2,y+7,a+2,b+7,'#72462645',24);line(x,y+3,a,b+3,ink,23);line(x,y,a,b,ink,22);line(x,y,a,b,'#377b75',18);line(x-1,y-2,a-1,b-2,'#63aa96',12);line(x-3,y-5,a-3,b-5,'#b3dfb2',2);
+ screw(x,y,5);screw(a,b,5);
+}
+function pit(x,y){
+ circle(x,y+2,27,'#fdf2c6');circle(x,y,26,'#c69455','#725030',2);circle(x,y,22,'#543c32',ink,2);circle(x,y+3,19,'#13232a');
+ for(let i=0;i<12;i++){let a=pi*i/6;line(x+Math.cos(a)*24,y+Math.sin(a)*24,x+Math.cos(a+.09)*25,y+Math.sin(a+.09)*25,'#70482f',2)}
+}
+function backdrop(){
+ c=surface.getContext('2d');c.setTransform(2,0,0,2,0,0);c.lineCap='round';c.clearRect(0,0,800,540);
+ box(2,2,796,536,32,'#24565a',ink,4);box(8,7,784,523,27,'#b57838','#072f39',3);box(11,10,778,517,25,'#f5c46b','#ffdc90',3);
+ box(17,16,766,508,21,'#b47438','#784b27',2);box(22,21,756,497,17,'#91532c','#e6a959',2);
+ for(let i=46;i<=754;i+=8){for(const y of [26,514])line(i,y,i,y+(y===26?1:-1)*((i-46)%40?4:8),'#efbc6a',1.6)}
+ for(let i=48;i<498;i+=8){for(const x of [26,774])line(x,i,x+(x===26?1:-1)*((i-48)%40?4:8),i,'#efbc6a',1.6)}
+ box(36,36,728,468,12,'#694127',ink,3);box(39,39,722,462,9,'#f9eabc',ink,2);
+ c.save();c.clip();for(let x=40;x<=760;x+=20)line(x,40,x,500,x%100?'#52857923':'#52857944',1);
+ for(let y=40;y<=500;y+=20)line(40,y,760,y,y%100?'#52857923':'#52857944',1);
+ for(let x=100;x<760;x+=100)for(let y=100;y<500;y+=100){line(x-3,y,x+3,y,'#45736b66',1);line(x,y-3,x,y+3,'#45736b66',1)}
+ line(40,42,760,42,'#51382133',12);line(42,40,42,500,'#51382122',10);
+ const [sx,sy]=level.start;c.setLineDash([4,5]);circle(sx,sy,26,null,'#947146',2);c.setLineDash([]);label('START',sx,sy+39,13,'#84552e');
+ const [fx,fy]=level.finish;
+ circle(fx,fy,32,'#efcd7c',ink,2);circle(fx,fy,27,'#1c7766',ink,2);circle(fx,fy,21,null,'#91d5a5',2);
+ line(fx-7,fy+13,fx-7,fy-17,'#fff6ca',3);
+ for(let i=0;i<4;i++)for(let j=0;j<3;j++){c.fillStyle=(i+j)%2?ink:'#fff9da';c.fillRect(fx-6+i*5,fy-16+j*5,5,5)}
+ level.pits.forEach(p=>pit(...p));level.walls.forEach(rail);c.restore();
+ for(const x of [25,775])for(const y of [25,515])screw(x,y,11);
+ c=ctx;
+}
+function gate([x,y,a,b,s,t],i){
+ const done=open[i],len=Math.hypot(a-x,b-y);
+ c.save();c.translate(x,y);c.rotate(Math.atan2(b-y,a-x));
+ if(!done){
+ box(0,-9,len,21,4,'#9b462e',ink,2);box(0,-9,len,16,4,'#f46342',ink,2);
+ for(let j=8;j<len-5;j+=17)line(j-4,4,j+3,-6,'#ffe9a2',7);
+ }else{c.setLineDash([4,7]);line(0,0,len,0,'#4e8c74',3);c.setLineDash([])}
+ for(const k of [0,len]){box(k-9,-13,18,26,4,'#ca9047',ink,2);screw(k,0,5)}
+ c.restore();
+ if(!done){circle((x+a)/2,(y+b)/2,14,'#a03422',ink);label(i+1,(x+a)/2,(y+b)/2+1,18,'#fffde1')}
+ circle(s,t+3,25,'#79562b',ink);circle(s,t,25,'#edbb6a',ink);circle(s,t,20,'#67352b',ink);
+ circle(s,done?t+1:t-3,17,done?'#257b6b':'#ee5638',done?ink:'#9d3423');label(done?'✓':i+1,s,done?t+2:t-2,21,'#fff9db');
+}
+function star(x,y){
+ c.save();c.translate(x,y);c.lineJoin='round';
+ for(let j=0;j<2;j++){c.beginPath();for(let i=0;i<10;i++){let a=i*pi/5-pi/2,r=i%2?9:19;c.lineTo(Math.cos(a)*r,Math.sin(a)*r+(j?0:3))}c.closePath();paint(j?'#ffcd38':'#c37a21','#71421d',2)}
+ line(-4,-4,0,-13,'#fffdba',3);line(0,-13,2,-6,'#fffdba',2);c.restore()
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(t){
+ c.setTransform(2,0,0,2,0,0);c.lineCap='round';c.clearRect(0,0,800,540);c.drawImage(surface,0,0,800,540);
+ level.gates.forEach(gate);level.stars.forEach(([x,y],i)=>{if(!collected[i])star(x,y+(reduced?0:2*Math.sin(t*.003+i)))});
+ for(const p of particles){circle(p.x,p.y,p.t*8,p.color)}
+ const {x,y}=ball;c.save();c.translate(x,y);
+ const scale=fall?Math.max(0,(fall-.35)/.43):1;c.scale(scale,scale);
+ circle(3,5,16,'#60381757');const grad=c.createRadialGradient(-6,-8,1,0,0,17);
+ ['#fffde0','#ffdc74','#e8a732','#99511e','#ffe693'].forEach((col,i)=>grad.addColorStop(i/4,col));
+ circle(0,0,15,grad,'#51351e',2);circle(-5,-7,3.5,'#fffee9');circle(Math.sin(ball.angle)*9,Math.cos(ball.angle)*6,1.7,'#7c480a88');c.restore();
+ if(drag){const rect=board.getBoundingClientRect(),dx=(drag.x-rect.left)*800/rect.width,dy=(drag.y-rect.top)*540/rect.height;
+ circle(dx,dy,37,'#17353d29','#17353d77');circle(dx+tiltX*33,dy+tiltY*33,13,'#fff9ddbd',ink)}
+ if(!reduced)board.style.transform='rotateX('+(-tiltY*3)+'deg) rotateY('+(tiltX*3)+'deg)';
+}
+function frame(t){
+ let delta=Math.min(.05,(t-last)/1000);last=t;
+ if(!document.hidden&&!modal.open){while(delta>0){const dt=Math.min(delta,1/120);step(dt);delta-=dt}draw(t)}
+ requestAnimationFrame(frame);
+}
+load(0);requestAnimationFrame(frame);
+</script>
+</body>
+</html>

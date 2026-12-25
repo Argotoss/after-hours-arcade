@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disk Doctor — A Floppy Disk Rescue Puzzle</title>
+<meta name="description" content="Rescue four scrambled files on six pixel-art floppy disks. Slide sectors around bad blocks using only the free buffers in this offline puzzle game.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172239;--paper:#fff6dc;--blue:#8fc5ff;--green:#73e0b0;--yellow:#ffcf61;--pink:#ff8c90;--shade:#c7c0ab}
+body{margin:0;color:var(--ink);background-color:#86c9bd;background-image:radial-gradient(#569f9980 .9px,transparent 1px);background-size:5px 5px;font:700 16px/1.35 "Courier New",monospace;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px 12px}
+button{color:inherit;font:inherit;cursor:pointer;background:var(--paper);border:2px solid var(--ink);border-radius:3px;box-shadow:0 3px var(--ink),inset 2px 2px #fff9,inset -2px -2px #0002;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:6px 14px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled){translate:0 2px;box-shadow:0 1px var(--ink),inset 2px 2px #0002}
+button:focus-visible{outline:3px solid #e14836;outline-offset:3px;z-index:5}
+button:disabled{opacity:.48;cursor:default}
+@media(hover:hover){button:hover:not(:disabled){filter:brightness(1.05);background-color:#fff}}
+svg{display:block;shape-rendering:crispEdges;flex-shrink:0}
+.ico{width:20px;height:20px}
+.window,dialog{background:var(--paper);border:3px solid var(--ink);border-radius:6px;box-shadow:7px 8px 0 var(--ink);color:inherit}
+.window{width:min(854px,100%);min-width:0}
+.chrome{height:45px;padding:5px 9px;border-bottom:3px solid;display:flex;align-items:center;gap:10px;background:#ffecc1;border-radius:4px 4px 0 0}
+.chrome b{letter-spacing:1px;font-size:14px;white-space:nowrap}
+.stripes{flex:1;background:repeating-linear-gradient(var(--ink) 0 2px,transparent 2px 5px);height:22px}
+.chrome button,.close{width:31px;height:29px;min-height:0;padding:0;box-shadow:0 2px var(--ink);font-size:20px}
+.body{padding:22px}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}
+h1{margin:0;width:min(100%,405px)}
+#logo{width:100%;height:auto;overflow:visible}
+p{margin:0}
+header p{font-size:15px;margin-top:12px;letter-spacing:-.4px}
+#choose{background:#ffda72;display:grid;grid-template-columns:1fr auto;text-align:left;gap:0 16px;padding:7px 13px;flex-shrink:0}
+#choose small{font-size:12px;letter-spacing:1px}
+#choose span{font-size:17px}
+#choose svg{grid-column:2;grid-row:1/3;width:14px}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 196px;gap:17px}
+#board{display:grid;grid-template-columns:1.55fr repeat(5,1fr);gap:7px;background:var(--ink);padding:12px;border-radius:5px;align-content:center;position:relative;user-select:none;container-type:inline-size}
+.file{display:flex;flex-direction:column;justify-content:center;color:var(--c);padding:0 8px 0 3px;gap:8px;min-width:0}
+.file b{font-size:3.34cqw;letter-spacing:-.08em;white-space:nowrap}
+.file .bars{display:flex;gap:4px}
+.bars i{height:7px;flex:1;background:#38435b;border-radius:1px}
+.bars .lit{background:var(--c)}
+.cell{position:relative;aspect-ratio:1/1;min-width:0;width:100%;padding:0;min-height:0;border:0;border-radius:4px;box-shadow:none;background:#27354d;display:grid;place-items:center;isolation:isolate}
+.cell:focus-visible{outline-color:white;outline-offset:1px}
+.cell.tile{background:var(--c);box-shadow:inset 0 -5px #0003,inset 0 4px #ffffff63,inset 3px 0 #fff3,inset -3px 0 #0001}
+.cell.tile svg{width:55%;height:55%;margin-top:-4%}
+.cell.tile:after{content:"";position:absolute;right:9%;bottom:13%;height:7%;aspect-ratio:1;background:var(--ink);opacity:.28}
+.cell.tile.home:after{opacity:.85}
+.cell.empty{outline:2px dashed #9eb4cd;outline-offset:-4px;color:#a6bad1}
+.cell.empty svg{width:30%;height:30%}
+.cell.bad{background:repeating-linear-gradient(-45deg,#344057 0 5px,#222e45 5px 10px);color:#c0c6d1}
+.bad svg{width:45%;height:45%;background:#29344a;padding:5%}
+.cell.held,.cell.aim{outline:3px solid #fff;outline-offset:1px;z-index:2}
+.cell.aim{animation:target .85s steps(2) infinite;background:#536584;color:#fff}
+.cell.tile.aim{background:var(--c)}
+@keyframes target{50%{outline-color:#ffca44;filter:brightness(1.2)}}
+@media(hover:hover){.cell.tile:hover:not(:disabled){background:var(--c);filter:brightness(1.1);transform:translateY(-2px)}.cell.empty:hover:not(:disabled){background:#40526d}}
+aside{display:flex;flex-direction:column;min-width:0;gap:13px}
+.monitor{flex:1;position:relative;background:#bde8df;background-image:linear-gradient(#649e970f 50%,transparent 50%),radial-gradient(#699e9855 1px,transparent 1px);background-size:100% 4px,6px 6px;border:3px solid;border-radius:4px;box-shadow:inset 3px 3px 0 #17223930;display:grid;place-items:center;overflow:hidden}
+#doctor{width:96%;height:96%;position:absolute}
+.float{animation:bob 2s steps(4) infinite}
+.eyes{animation:blink 4s steps(1) infinite;transform-origin:50% 50%;transform-box:fill-box}
+.spark{animation:twinkle 1.4s steps(2) infinite}
+@keyframes twinkle{50%{opacity:.2}}
+@keyframes bob{50%{transform:translateY(-2px)}}
+@keyframes blink{47%,51%{transform:scaleY(1)}49%{transform:scaleY(.13)}}
+.metrics{border:2px solid;border-radius:3px;padding:11px 12px;background:#ffedc5;display:grid;gap:8px}
+.metric{display:flex;justify-content:space-between;align-items:center;font-size:13px;letter-spacing:.3px;text-transform:uppercase}
+.metric strong{font-size:20px;letter-spacing:-1px}
+#meter{display:flex;gap:2px;padding:3px;background:var(--ink);height:19px;margin-bottom:5px}
+#meter i{flex:1;background:#3f4a61}
+#meter .done{background:#78e7ae}
+#message{font-size:14px;min-height:44px;display:flex;align-items:center;gap:9px;letter-spacing:-.35px;padding:7px 0}
+#message:before{content:">";color:#087557;font-weight:900;font-size:20px}
+footer,.legend,.actions,.legend span{display:flex;align-items:center}
+footer{justify-content:space-between;gap:12px;border-top:2px solid var(--ink);padding-top:15px}
+.legend,.actions{gap:12px}
+.legend span{gap:6px;font-size:13px;white-space:nowrap}
+.legend svg{background:#27354d;color:#ced9e7;width:22px;height:22px;padding:4px;border-radius:2px}
+.legend span:first-child svg{outline:1px dashed white;outline-offset:-2px}
+#hint,.primary{background:var(--green)}
+dialog{padding:0;width:min(424px,90vw);font:inherit}
+dialog::backdrop{background:#111c33a3}
+.dialogbody{padding:22px}
+.dialogbody p,.dialogbody li{font-size:15px;line-height:1.5;margin:0 0 14px}
+.dialogbody ol{padding-left:22px}
+.dialogbody h2{margin:0 0 10px;line-height:1.1}
+.dialogbody button{width:100%}
+.disklist{display:grid;gap:10px}
+.disklist button{justify-content:flex-start}
+.disklist button b{margin-left:auto}
+.current{background:var(--yellow)}
+#celebrate{width:62px;height:62px;margin:0 auto 15px;color:#ee666f}
+@media(max-width:790px){
+.body{padding:16px}.play{grid-template-columns:minmax(0,1fr) 158px;gap:12px}
+#board{gap:5px;padding:9px}.metrics{padding:7px;gap:4px}.metric{font-size:12px}.metric strong{font-size:17px}aside{gap:9px}h1{max-width:330px}header p{font-size:14px}.actions{gap:8px}.actions button{padding:6px 10px;font-size:15px}
+}
+@media(max-width:670px){
+body{padding:14px 10px 20px}.window{max-width:520px;box-shadow:4px 5px var(--ink)}
+.body{padding:13px}.chrome{height:41px;gap:7px}.chrome b{font-size:12px}
+.play{display:flex;flex-direction:column-reverse;gap:12px}aside{display:grid;grid-template-columns:28% auto;height:92px}
+.metrics{grid-template-columns:1fr auto;column-gap:12px;padding:9px 11px;align-content:center}
+.metric:first-child{grid-column:1/3}#meter{grid-row:2;grid-column:1/3;margin:0;height:14px}.metric:last-child{gap:10px}
+header{display:grid;grid-template-columns:1fr auto;gap:10px;margin-bottom:10px}header>div{display:contents}header p{grid-row:2;grid-column:1/3;font-size:clamp(11px,3.3vw,14px);margin:0}#choose{padding:6px 7px;gap:0 6px}#choose small{font-size:10px;letter-spacing:0}#choose span{font-size:12px}#choose svg{width:10px;height:12px}
+#board{padding:8px;gap:5px;grid-template-columns:1.46fr repeat(5,1fr)}.file{gap:5px;padding:0 3px 0 0}.bars i{height:5px}.file .bars{gap:2px}.cell.tile{box-shadow:inset 0 -3px #0003,inset 0 2px #ffffff70,inset 2px 0 #fff3,inset -2px 0 #0001}.cell.empty{outline-offset:-3px}
+#message{font-size:12px;line-height:1.25;min-height:46px;gap:5px}
+footer{flex-direction:column-reverse;padding-top:10px;border:0;gap:16px}.actions{width:100%}.actions button{flex:1;gap:5px;padding:5px 2px;font-size:14px}.legend{gap:18px}.legend span{font-size:12px}.legend svg{width:18px;height:18px}.actions .ico{width:17px}
+}
+@media(max-width:380px){.body{padding:10px}#board{gap:4px;padding:6px}.metrics{column-gap:6px;padding:6px}.metric{font-size:10px}.metric strong{font-size:15px}.cell.held,.cell.aim{outline-width:2px}aside{height:83px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="note" viewBox="0 0 16 16"><path fill="currentColor" d="M5 3h4V2h4V1h2v11h-1v1h-1v1h-3v-1H9v-2h1v-1h3V5H9v1H7v7H6v1H5v1H2v-1H1v-3h1v-1h3z"/></symbol>
+<symbol id="heart" viewBox="0 0 16 16"><path fill="currentColor" d="M2 3h1V2h3v1h1v1h2V3h1V2h3v1h1v1h1v5h-1v1h-1v1h-1v1h-1v1h-1v1H9v1H7v-1H6v-1H5v-1H4v-1H3v-1H2V9H1V4h1z"/><path fill="#fff" d="M3 5h1V4h2v1H5v1H4v1H3z"/></symbol>
+<symbol id="mountain" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M1 2h14v12H1zm2 2v6h1V9h1V8h2v1h1v1h1V8h1V7h1V6h1v1h1V4zM4 5h2v2H4z"/></symbol>
+<symbol id="sprout" viewBox="0 0 16 16"><path fill="currentColor" d="M1 3h4v1h2v2h1v2h1V5h1V3h2V2h3v4h-1v2h-2v1H9v4h3v2H4v-2h3V9H4V8H2V6H1z"/></symbol>
+<symbol id="cross" viewBox="0 0 12 12"><path fill="currentColor" d="M1 1h2v1h1v1h1v1h2V3h1V2h1V1h2v2h-1v1H9v1H8v2h1v1h1v1h1v2H9v-1H8V9H7V8H5v1H4v1H3v1H1V9h1V8h1V7h1V5H3V4H2V3H1z"/></symbol>
+<symbol id="plus" viewBox="0 0 12 12"><path fill="currentColor" d="M5 1h2v4h4v2H7v4H5V7H1V5h4z"/></symbol>
+<symbol id="bulb" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M5 1h6v1h2v2h1v5h-2v2h-1v1H5v-1H4V9H2V4h1V2h2zm1 2v1H4v4h2v2h4V8h2V4h-2V3zM6 13h4v2H6z"/></symbol>
+<symbol id="back" viewBox="0 0 16 16"><path fill="currentColor" d="M6 1v4h6v1h2v2h1v4h-1v2H6v-2h6V8h-1V7H6v4L1 6z"/></symbol>
+<symbol id="reset" viewBox="0 0 16 16"><path fill="currentColor" d="M2 1h2v2h2V2h6v1h2v2h1v7h-2v2h-2v1H5v-1H3v-2H2v-2h2v2h2v1h5v-1h1v-2h1V6h-1V5h-2V4H7v1H6v1h2v2H2z"/></symbol>
+<symbol id="speaker" viewBox="0 0 16 16"><path fill="currentColor" d="M1 6h3V5h1V4h1V3h2v10H6v-1H5v-1H4v-1H1zm9-1h2v6h-2zm3-2h1v2h1v6h-1v2h-1z"/></symbol>
+<symbol id="mute" viewBox="0 0 16 16"><path fill="currentColor" d="M1 6h3V5h1V4h1V3h2v10H6v-1H5v-1H4v-1H1zm9 0h2v1h1V6h2v2h-1v1h1v2h-2v-1h-1v1h-2V9h1V8h-1z"/></symbol>
+<symbol id="down" viewBox="0 0 10 6"><path fill="currentColor" d="M0 0h10v2H8v2H6v2H4V4H2V2H0z"/></symbol>
+</defs></svg>
+<main class="window">
+<div class="chrome"><button id="sound" aria-label="Enable sound" title="Sound"></button><div class="stripes"></div><b>A:&#92;RECOVER.EXE</b><div class="stripes"></div><button id="help" aria-label="How to play" title="How to play">?</button></div>
+<div class="body">
+<header><div><h1 aria-label="Disk Doctor"><svg id="logo" aria-hidden="true"></svg></h1><p>Slide each sector into its matching file row.</p></div>
+<button id="choose" aria-label="Choose a disk"><small id="number"></small><span id="level"></span><svg class="ico"><use href="#down"/></svg></button></header>
+<div class="play">
+<div id="board" role="group" aria-label="Disk map"></div>
+<aside>
+<div class="monitor">
+<svg id="doctor" viewBox="0 0 56 52" role="img" aria-label="Animated floppy disk doctor">
+<path fill="#598b8c" d="M14 46h28v1h3v1h-3v1H14v-1h-3v-1h3z"/>
+<g fill="#172239" class="spark"><path d="M5 9h1v3h2v1H6v3H5v-3H3v-1h2zm43 21h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/><path fill="#fff6dc" d="M49 8h1v2h2v1h-2v2h-1v-2h-2v-1h2zM5 33h2v3h3v2H7v3H5v-3H2v-2h3z"/></g>
+<g class="float">
+<path fill="#172239" d="M12 7h27v2h2v2h2v2h2v29h-2v2H12v-2h-2V9h2z"/>
+<path fill="#497bcc" d="M12 9h26v2h2v2h2v2h1v26H12z"/>
+<path fill="#79acff" d="M13 9h24v2h2v2h2v2h1v23H13z"/>
+<path fill="#bedaff" d="M12 9h3v2h-1v23h-2z"/>
+<path fill="#172239" d="M17 8h19v12H17zM15 31h25v12H15z"/>
+<path fill="#f3eacc" d="M19 9h15v9H19zM17 33h21v9H17z"/>
+<path fill="#a3a6a6" d="M19 16h15v2H19zM19 35h9v1h-9zm0 3h7v1h-7z"/>
+<path fill="#172239" d="M29 10h3v6h-3zM12 38h2v2h-2zm29 0h2v2h-2z"/>
+<path fill="#fa5b61" d="M32 34h2v2h2v2h-2v2h-2v-2h-2v-2h2z"/>
+<g fill="#172239" class="eyes"><path d="M18 22h3v5h-3zm16 0h3v5h-3z"/><path fill="white" d="M18 22h1v1h-1zm16 0h1v1h-1z"/></g>
+<path fill="#172239" d="M24 25h2v2h3v-2h2v3h-2v1h-3v-1h-2z"/>
+<path fill="#ff9296" d="M15 27h4v2h-4zm21 0h4v2h-4z"/>
+</g></svg>
+</div>
+<div class="metrics"><div class="metric">Recovered <strong id="score"></strong></div><div id="meter" aria-hidden="true"></div><div class="metric">Moves <strong id="moves"></strong></div><div class="metric">Best <strong id="best"></strong></div></div>
+</aside>
+</div>
+<div id="message" role="status"></div>
+<footer><div class="legend"><span><svg><use href="#plus"/></svg>Buffer</span><span><svg><use href="#cross"/></svg>Bad sector</span></div>
+<div class="actions"><button id="restart"><svg class="ico"><use href="#reset"/></svg>Restart</button><button id="undo"><svg class="ico"><use href="#back"/></svg>Undo</button><button id="hint"><svg class="ico"><use href="#bulb"/></svg>Hint</button></div></footer>
+</div></main>
+<dialog id="popup" aria-labelledby="modalTitle"><div class="chrome"><div class="stripes"></div><b id="modalTitle"></b><div class="stripes"></div><button class="close" aria-label="Close">×</button></div><div class="dialogbody" id="content"></div></dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const icon=name=>'<svg class="ico" aria-hidden="true"><use href="#'+name+'"/></svg>';
+const font={
+ D:["11110","11001","11001","11001","11001","11001","11110"],
+ I:["1111","0110","0110","0110","0110","0110","1111"],
+ S:["01111","11000","11000","01110","00011","00011","11110"],
+ K:["11001","11001","11010","11100","11010","11001","11001"],
+ O:["01110","11011","11011","11011","11011","11011","01110"],
+ C:["01111","11000","11000","11000","11000","11000","01111"],
+ T:["111111","111111","001100","001100","001100","001100","001100"],
+ R:["11110","11001","11001","11110","11100","11010","11001"]
+};
+let cursor=0,path="";
+for(const c of "DISK DOCTOR"){
+ if(c===" "){cursor+=3;continue}
+ font[c].forEach((line,y)=>[...line].forEach((bit,x)=>{if(bit==="1")path+="M"+(x+cursor)+" "+y+"h1v1h-1z"}));
+ cursor+=font[c][0].length+1;
+}
+$("logo").setAttribute("viewBox","0 0 "+cursor+" 8");
+$("logo").innerHTML='<path fill="#fa8575" transform="translate(.5 .65)" d="'+path+'"/><path fill="#172239" d="'+path+'"/>';
+const files=[
+ ["JAM.MID","note","yellow","note"],["LOVE.PCX","heart","pink","heart"],
+ ["VIEW.BMP","mountain","blue","picture"],["GROW.EXE","sprout","green","leaf"]
+];
+const disks=[
+ ["First Aid","0000#1111..2222#3333",6],
+ ["Cross Talk","00.00#11112222#33.33",11],
+ ["Bad Track","0000.1#11122#22.3333",15],
+ ["Bit Rot","00#00111.12#2223333.",20],
+ ["Low Memory","0000#11#112222.33#33",24],
+ ["Last Byte","0#0001111.222#23333#",31]
+];
+const neighbors=Array.from({length:20},(_,i)=>[i-5,i+5,i-1,i+1].filter(j=>j>=0&&j<20&&(Math.abs(i-j)===5||Math.floor(i/5)===Math.floor(j/5))));
+const tile=x=>x>="0"&&x<="3";
+function slide(s,a,b){let v=[...s];v[b]=v[a];v[a]=".";return v.join("")}
+function options(s){
+ let list=[];
+ for(let b=0;b<20;b++)if(s[b]===".")for(const a of neighbors[b])if(tile(s[a]))list.push(slide(s,a,b));
+ return list;
+}
+function recovered(s){let n=0;for(let i=0;i<20;i++)if(+s[i]===Math.floor(i/5))n++;return n}
+function disorder(s){let n=0;for(let i=0;i<20;i++)if(tile(s[i]))n+=Math.abs(+s[i]-Math.floor(i/5));return n}
+// Scramble with reversible moves and keep the path back to a healthy disk.
+function deal(n){
+ const [,goal,depth]=disks[n];
+ let seed=131+47*n,best=[goal],rating=-1;
+ function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ for(let k=0;k<36;k++){
+  const route=[goal];
+  for(let i=0;i<depth;i++){
+   let possible=options(route[i]).filter(s=>!route.includes(s)&&recovered(s)<16);
+   if(!possible.length)break;
+   let next=possible.map(s=>[s,disorder(s)+rand()*2.9]).sort((a,b)=>b[1]-a[1])[0][0];
+   route.push(next);
+  }
+  let end=route[route.length-1],r=disorder(end)+.7*(16-recovered(end))+.15*route.length;
+  if(r>rating){best=route;rating=r}
+ }
+ return best;
+}
+const fmt=n=>String(n).padStart(2,"0");
+let disk=0,state="",route=[],history=[],selected=-1,targets=[],advice=null,won=false;
+let bests=[],sound=false,context;
+try{let stored=JSON.parse(localStorage.getItem("diskDoctorV1"));if(stored&&Array.isArray(stored.bests)){bests=stored.bests.map(x=>Number(x)||null);sound=!!stored.sound}}catch{}
+function save(){try{localStorage.setItem("diskDoctorV1",JSON.stringify({bests,sound}))}catch{}}
+function tone(...notes){
+ if(!sound)return;
+ try{
+  context??=new (window.AudioContext||window.webkitAudioContext)();
+  if(context.state==="suspended")context.resume();
+  notes.forEach((f,i)=>{
+   let o=context.createOscillator(),g=context.createGain(),t=context.currentTime+i*.095;
+   o.type="square";o.frequency.value=f;g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.0001,t+.14);
+   o.connect(g);g.connect(context.destination);o.start(t);o.stop(t+.15);
+  })
+ }catch{}
+}
+function soundIcon(){$("sound").innerHTML=icon(sound?"speaker":"mute");$("sound").setAttribute("aria-label",sound?"Mute sound":"Enable sound");$("sound").title=sound?"Mute sound":"Enable sound"}
+$("sound").onclick=()=>{sound=!sound;soundIcon();save();tone(440,660)};
+function say(text){$("message").textContent=text}
+function clear(){selected=-1;targets=[];advice=null}
+function start(n){
+ if($("popup").open)$("popup").close();
+ disk=n;route=deal(n);state=route[route.length-1];history=[];clear();won=false;
+ $("number").textContent="DISK "+fmt(n+1)+" / 06";$("level").textContent=disks[n][0];
+ draw();say(n<4?"Tap a sector next to a + buffer to slide it.":"One buffer left. Slide a neighboring sector into it.");
+}
+function square(i){return $("board").querySelector('[data-i="'+i+'"]')}
+function draw(focus=-1){
+ let html="",total=recovered(state);
+ for(let row=0;row<4;row++){
+  let [file,,color]=files[row],count=[...state.slice(row*5,row*5+5)].filter(x=>+x===row).length;
+  html+='<div class="file" style="--c:var(--'+color+')" aria-label="'+file+', '+count+' of 4 recovered"><b>'+file+'</b><div class="bars">'+Array.from({length:4},(_,j)=>'<i class="'+(j<count?"lit":"")+'"></i>').join("")+'</div></div>';
+  for(let i=row*5;i<row*5+5;i++){
+   let v=state[i],type=v==="#"?"bad":v==="."?"empty":"tile",symbol=v==="#"?"cross":v==="."?"plus":files[v][1];
+   let label=tile(v)?files[v][3]+" sector for "+files[v][0]:v==="."?"free buffer":"damaged sector";
+   let cls="cell "+type+(+v===row?" home":"")+(i===selected?" held":"")+(targets.includes(i)?" aim":"");
+   let attrs='class="'+cls+'" data-i="'+i+'" aria-label="'+file+' row, column '+(i%5+1)+', '+label+'"';
+   if(tile(v))attrs+=' style="--c:var(--'+files[v][2]+')"';
+   html+=v==="#"?'<div role="img" '+attrs+'>'+icon(symbol)+'</div>':'<button '+attrs+'>'+icon(symbol)+'</button>';
+  }
+ }
+ $("board").innerHTML=html;
+ $("score").textContent=total+"/16";
+ $("meter").innerHTML=Array.from({length:16},(_,i)=>'<i class="'+(i<total?"done":"")+'"></i>').join("");
+ $("moves").textContent=fmt(history.length);
+ $("best").textContent=bests[disk]?fmt(bests[disk]):"—";
+ $("undo").disabled=!history.length;$("hint").disabled=won;
+ if(focus>=0)square(focus)?.focus({preventScroll:true});
+}
+function remember(s){
+ let idx=route.lastIndexOf(s);
+ if(idx<0)route.push(s);else route.length=idx+1;
+}
+function move(a,b,keyboard){
+ if(!tile(state[a])||state[b]!=="."||!neighbors[a].includes(b))return;
+ let prev=square(a).getBoundingClientRect(),before=recovered(state);
+ history.push(state);state=slide(state,a,b);remember(state);clear();
+ let score=recovered(state);won=score===16;
+ if(won){bests[disk]=Math.min(bests[disk]||Infinity,history.length);save()}
+ draw(keyboard?b:-1);
+ let el=square(b),rect=el.getBoundingClientRect();
+ if(el.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches)el.animate([{transform:'translate('+(prev.x-rect.x)+'px,'+(prev.y-rect.y)+'px)'},{transform:'translate(0,0)'}],{duration:135,easing:"ease-out"});
+ if(won){say("All files rescued! Choose another disk to continue.");tone(330,415,494,660,988);victory();return}
+ tone(score>before?660:score<before?247:392);
+ say(score>before?"Sector recovered! "+(16-score)+" still out of place.":score<before?"You can move a matching sector to make room.":"Buffer moved. Keep matching sectors to rows.");
+}
+function tap(i,keyboard){
+ if(won){victory();return}
+ if(advice&&(i===advice[0]||i===advice[1])){move(...advice,keyboard);return}
+ if(targets.includes(i)){if(state[i]===".")move(selected,i,keyboard);else move(i,selected,keyboard);return}
+ if(selected===i){clear();draw(keyboard?i:-1);say("Selection cleared.");return}
+ clear();
+ const empty=state[i]===".";
+ let valid=neighbors[i].filter(j=>empty?tile(state[j]):state[j]===".");
+ if(!valid.length){say(empty?"This buffer has no neighboring sector.":"Blocked. A + buffer must be directly beside it.");tone(125);draw(keyboard?i:-1);return}
+ if(!empty&&valid.length===1){move(i,valid[0],keyboard);return}
+ selected=i;targets=valid;draw(keyboard?i:-1);say(empty?"Choose a highlighted sector to slide here.":"Choose a highlighted + buffer.");
+}
+$("board").onclick=e=>{let b=e.target.closest("button");if(b)tap(+b.dataset.i,e.detail===0)};
+// Search nearby positions for a shorter way home or a shortcut into the known solution.
+function shorten(){
+ const index=new Map(route.map((s,i)=>[s,i])),parent=new Map([[state,null]]);
+ let queue=[[state,0]],best=route.length-1,meet=state,prefix=best;
+ for(let h=0;h<queue.length&&h<6000;h++){
+  let [s,d]=queue[h];if(d+1>=best)continue;
+  for(let next of options(s)){
+   if(parent.has(next))continue;
+   parent.set(next,s);queue.push([next,d+1]);
+   let cost=recovered(next)===16?0:index.get(next);
+   if(cost!==undefined&&cost+d+1<best){best=cost+d+1;meet=next;prefix=cost}
+  }
+ }
+ if(meet!==state){
+  route=route.slice(0,prefix);
+  for(let s=meet;s!==null;s=parent.get(s))route.push(s);
+ }
+}
+function hint(){
+ if(won)return;
+ clear();shorten();let next=route[route.length-2];
+ if(!next)return;
+ let a=[...state].findIndex((v,i)=>tile(v)&&next[i]==="."),b=[...state].findIndex((v,i)=>v==="."&&tile(next[i]));
+ advice=[a,b];selected=a;targets=[b];draw();
+ say("Slide the highlighted "+files[state[a]][3]+" "+({"1":"right","-1":"left","5":"down","-5":"up"})[b-a]+". Tap it to move.");tone(523,659);
+}
+$("hint").onclick=hint;
+function undo(){
+ if(!history.length)return;
+ state=history.pop();remember(state);won=false;clear();draw();say("Move undone.");tone(294,220);
+}
+$("undo").onclick=undo;
+$("restart").onclick=()=>{start(disk);tone(294,392)};
+const popup=$("popup"),content=$("content");
+function modal(title,body){
+ $("modalTitle").textContent=title;content.innerHTML=body;
+ if(!popup.open)popup.showModal();
+}
+popup.querySelector(".close").onclick=()=>popup.close();
+popup.onclick=e=>{if(e.target===popup){let r=popup.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)popup.close()}};
+function help(){
+ modal("HOW TO PLAY",'<h2>Rescue the files</h2><ol><li>Move all four sectors of each color to the row with the matching filename. Their order in that row is up to you.</li><li>Tap a sector next to a free <b>+</b> buffer to slide it up, down, left or right. If two buffers touch it, choose one.</li><li>Striped × sectors are damaged. Move around them. Sometimes a recovered sector has to move again.</li></ol><p>Use arrow keys and Enter to play. Z undoes a move. H shows a hint. Escape clears a selection.</p><button class="primary">Got it</button>');
+ content.querySelector("button").onclick=()=>popup.close();
+}
+$("help").onclick=help;
+function picker(){
+ modal("SELECT DISK",'<div class="disklist">'+disks.map(([name],i)=>'<button data-disk="'+i+'" class="'+(disk===i?"current":"")+'">'+fmt(i+1)+' '+name+'<b>'+(bests[i]?"✓ "+fmt(bests[i]):disk===i?"Active":"—")+'</b></button>').join("")+'</div>');
+ content.querySelectorAll("button").forEach((btn,i)=>btn.onclick=()=>i===disk&&!won?popup.close():start(i));
+}
+$("choose").onclick=picker;
+function victory(){
+ let count=disks.filter((_,i)=>bests[i]).length,all=count===6;
+ let next=(disk+1)%6;while(!all&&bests[next])next=(next+1)%6;
+ modal("RECOVERY COMPLETE",'<div style="text-align:center"><svg id="celebrate" viewBox="0 0 16 16"><use href="#heart"/></svg><h2>'+(all?"All six disks saved!":"Disk "+fmt(disk+1)+" rescued!")+'</h2><p>4 files recovered in '+history.length+' moves.<br>Personal best · '+bests[disk]+' moves</p><p>'+count+' of 6 disks repaired</p><div class="disklist"><button class="primary" style="justify-content:center">'+(all?"Choose a disk":"Next disk →")+'</button><button style="justify-content:center">Play again</button></div></div>');
+ let buttons=content.querySelectorAll("button");buttons[0].onclick=()=>all?picker():start(next);buttons[1].onclick=()=>start(disk);
+}
+document.addEventListener("keydown",e=>{
+ if(popup.open||e.altKey||e.ctrlKey||e.metaKey)return;
+ let key=e.key.toLowerCase();
+ if(key==="z")undo();else if(key==="h")hint();else if(key==="?")help();
+ else if(key==="escape"){clear();draw();say("Selection cleared.")}
+ else if(key.startsWith("arrow")){
+  e.preventDefault();
+  let dir={arrowright:1,arrowleft:-1,arrowup:-5,arrowdown:5}[key],i=Number(document.activeElement.dataset.i);
+  if(!Number.isInteger(i)){$("board").querySelector("button").focus();return}
+  while(neighbors[i].includes(i+dir)){i+=dir;if(state[i]!=="#"){square(i).focus();break}}
+ }
+});
+soundIcon();start(0);
+</script>
+</body>
+</html>

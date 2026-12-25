@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fresnel Relay • Bellwether Bay, 2004</title>
+<meta name="description" content="Turn tiny island mirrors, split a lighthouse beam and guide the fishing fleet home through six illustrated night passages in Bellwether Bay. An offline spatial puzzle.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#16383d;--red:#af422a;--hair:#c5bca4;--paper:#f5efdd;--mono:'SFMono-Regular',Consolas,'Courier New',monospace}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 48% 35%,#fffbed,transparent 85%),#eee6d0;font:16px/1.5 system-ui,sans-serif;min-height:100svh}
+button{color:inherit;cursor:pointer;background:none;border:0;padding:0;font:inherit;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #d56f34;outline-offset:4px}
+button:hover{color:var(--red)}
+.shell{width:min(94%,1320px,calc(148vh + 76px));margin:auto;padding:clamp(16px,3.8vh,44px) 0}
+header,.brand,.tools,.row,.actions,.stats,.steps,footer{display:flex;align-items:center}
+header,footer,.row{justify-content:space-between}
+header{margin-bottom:clamp(17px,3.5vh,38px);padding-bottom:17px;border-bottom:3px double var(--ink)}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:normal;line-height:1;letter-spacing:-.05em}
+h1{font-size:clamp(32px,3.65vw,56px)}
+.brand,.tools,.actions{gap:14px}
+.brand>svg{width:53px;height:53px}
+.small,footer,.stat span,.eyebrow,.steps button{font: bold 11px/1.5 var(--mono);letter-spacing:.13em;text-transform:uppercase}
+.place{margin-left:10px;padding-left:23px;border-left:1px solid var(--hair)}
+.tools button,.actions button,dialog button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;min-height:44px}
+.tools button{width:44px;border:1px solid #adae99;border-radius:50%}
+.tools #help{width:auto;border-radius:30px;padding:0 16px}
+button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(265px,24vw,326px);gap:clamp(26px,3.5vw,62px);align-items:center}
+.chart{position:relative;overflow:hidden;border-radius:12px;background:#092d3b;box-shadow:0 2px 2px #4e482f40,0 16px 38px -21px #172f30aa}
+#sea{display:block;width:100%;user-select:none;touch-action:manipulation}
+aside{display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,3.5vh,36px)}
+.eyebrow{color:var(--red);font-size:12px}
+.steps{gap:0;margin:13px 0 0}
+.steps button{border:1px solid #aeb19b;border-radius:50%;width:32px;height:32px;letter-spacing:0;font-size:13px}
+.steps i{flex:1;height:1px;background:#adaf9c}
+.steps .done{background:#d4dfca}
+.steps [aria-current=true]{background:var(--red);border-color:var(--red);color:white;box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--red)}
+h2{font-size:clamp(39px,3.8vw,57px);text-wrap:balance}
+#brief,dialog p{margin-top:15px;line-height:1.6;color:#415955}
+.stats{border-block:1px solid var(--hair);padding:17px 0}
+.stat{width:50%;display:flex;flex-direction:column;gap:5px}
+.stat+.stat{padding-left:24px;border-left:1px solid var(--hair)}
+.stat b{font:30px/1 Georgia,serif;font-variant-numeric:tabular-nums}
+.actions button,dialog button{border-radius:8px;background:var(--ink);color:#fff8df;padding:0 16px;min-height:49px;flex:1}
+.actions button:hover,dialog button:hover{background:#27565a}
+.actions #reset{flex:none;color:var(--ink);background:transparent;border:1px solid #a2a691}
+.actions #reset:hover{background:#e5ddc8}
+#primary.won{background:var(--red)}
+footer{margin-top:22px;font-size:10px;letter-spacing:.08em;color:#546962;gap:8px}
+footer b{color:var(--red)}
+dialog{background:var(--paper);color:var(--ink);width:min(435px,91vw);padding:32px;border:1px solid var(--ink);border-radius:14px}
+dialog::backdrop{background:#00191fbd}
+dialog h2{font-size:39px}
+dialog button{margin-top:20px;width:100%}
+.mirror{cursor:pointer;outline:none}
+.mirror:hover .rim,.mirror:focus-visible .rim{stroke:white;stroke-width:5}
+.mirror.hint .target,.mirror:focus-visible .target{stroke:#fff299;stroke-width:3;stroke-dasharray:6 6;animation:spin 12s linear infinite}
+.rotor{transition:transform .24s cubic-bezier(.15,.83,.3,1.35)}
+.flow{stroke-dasharray:3 31;animation:flow 1.8s linear infinite}
+.boat{animation:bob 4s ease-in-out infinite}
+.rescued .window{fill:#fff6a4}
+.rescued .halo{opacity:1}
+.halo{opacity:0;transition:opacity .45s}
+.star{animation:pop 1.6s ease-out both}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes flow{to{stroke-dashoffset:-68}}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}24%{opacity:1}100%{opacity:0;transform:scale(1.7)}}
+@media(min-width:881px) and (max-height:740px){aside{gap:17px}header{margin-bottom:18px;padding-bottom:12px}.shell{padding-top:16px}.stats{padding:12px 0}footer{margin-top:16px}}
+@media(max-width:880px){
+.shell{width:min(94%,720px);padding:16px 0}header{margin-bottom:16px;padding-bottom:12px}
+main{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+aside{display:contents}.route{order:-2}.route .row{display:none}.steps{margin:0 3px}
+.copy{order:-1}h2{font-size:34px}#brief{margin-top:6px;line-height:1.4;font-size:15px}
+.stats{padding:11px 0}.stat{flex-direction:row;align-items:center;justify-content:center;gap:14px}.stat b{font-size:23px}.stat+.stat{padding:0}
+.actions button{min-height:45px}footer{justify-content:center;margin-top:15px}footer span:last-child{display:none}
+}
+@media(max-width:640px){.brand>svg{width:35px;height:35px}.place{display:none}.brand,.tools{gap:7px}.tools #help,.tools button{width:37px;min-height:37px;padding:0}.tools span{display:none}h1{font-size:clamp(24px,7vw,34px)}.chart{margin-inline:-1.3%;border-radius:7px}.stat span{font-size:10px}.stat{gap:7px}footer{text-align:center}.copy{padding-inline:3px}.steps button{width:30px;height:30px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.star{display:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+<div class="brand">
+<svg viewBox="0 0 54 54" aria-hidden="true" fill="none" stroke="#af422a" stroke-width="2">
+<circle cx="27" cy="27" r="25"/><path d="M22 18h10l4 24H18z" fill="#af422a"/><path d="M21 27l11-6 1 5-13 7zm-2 12 15-8 1 5-12 6h-5" fill="#f6efdb" stroke="none"/><path d="M20 18h14m-12-1v-5h10v5M20 12l7-5 7 5zM5 18l13-3M5 23l13-5M49 18l-13-3M49 23l-13-5M11 42h32M15 46h24"/>
+</svg>
+<h1>Fresnel Relay</h1>
+<div class="small place">Bellwether Bay<br>Night watch · 2004</div>
+</div>
+<div class="tools"><button id="sound" aria-label="Sound" title="Toggle sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 10l5 5m0-5-5 5"/></svg></button>
+<button id="help" aria-label="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2M12 17v.1"/></svg><span>How to play</span></button></div>
+</header>
+<main>
+<div class="chart"><svg id="sea" viewBox="0 0 940 640" role="group" aria-label="Bellwether Bay light chart">
+<defs>
+<radialGradient id="tide" cx=".46" cy=".43" r=".74"><stop stop-color="#166368"/><stop offset=".62" stop-color="#104553"/><stop offset="1" stop-color="#072737"/></radialGradient>
+<radialGradient id="glow"><stop stop-color="#fffad2"/><stop offset=".22" stop-color="#ffe277" stop-opacity=".85"/><stop offset="1" stop-color="#ffc049" stop-opacity="0"/></radialGradient>
+<linearGradient id="brass" x2=".3" y2="1"><stop stop-color="#fff6bb"/><stop offset=".55" stop-color="#ecb75a"/><stop offset="1" stop-color="#a66026"/></linearGradient>
+<pattern id="grid" width="100" height="100" x="20" y="20" patternUnits="userSpaceOnUse"><path d="M50 0v100M0 50h100" fill="none" stroke="#98cfbf" opacity=".19" stroke-dasharray="3 5"/><path d="M46 50h8m-4-4v8" stroke="#abdacc" opacity=".38"/></pattern>
+<g id="tree"><path d="M0 3v-10" stroke="#664633" stroke-width="3"/><path fill="#123d39" d="M-9-3l5-8h-3l5-8h-2l4-9 5 10H3l5 8H5l5 8z"/><path d="M0-28v23l-9 2 5-8h-3l5-8h-2z" fill="#3c7855"/></g>
+<g id="light">
+<path d="M-27 56l10-43h29L24 56z" fill="#112d35" opacity=".5"/>
+<path d="M-18 52l7-45h22l7 45z" fill="#fff2ce" stroke="#283d40" stroke-width="3"/>
+<path d="M-13 21l25-9 2 11-29 10zm-3 21 31-10 2 10-31 10h-4z" fill="#d85436"/>
+<path d="M4 10l2 42h12L11 9z" fill="#553327" opacity=".29"/>
+<path d="M-4 52v-8a4 4 0 0 1 8 0v8M-18 8h36v5h-36z" fill="#18323b"/>
+<path d="M-11 7V-7h22V7z" fill="#fff7aa" stroke="#473123" stroke-width="3"/>
+<path d="M-16-7L0-18 16-7z" fill="#e45732" stroke="#482f2b" stroke-width="2"/><path d="M0-17v-6" stroke="#ffc46e" stroke-width="3"/>
+<circle r="49" fill="url(#glow)"/><circle r="6" fill="#fffde0"/>
+</g>
+<g id="ship">
+<path d="M-38 17q12 4 24 0t24 0 24 0M-23 23q13 4 28 0t20 0" fill="none" stroke="#9aced0" stroke-width="2"/>
+<path d="M-33 2q34 5 67-3L22 14h-45z" fill="#da5333" stroke="#082a38" stroke-width="3"/>
+<path d="M-32 3q38 5 65-3" stroke="#fff0c8" stroke-width="5"/>
+<path d="M-18 2v-16H6l6 16z" fill="#fff0cd"/><path d="M-23-15H7" stroke="#d95334" stroke-width="5"/>
+<path class="window" d="M-14-10h7v8h-7zm10 0h7l3 8H-4z" fill="#183944"/>
+<path d="M15 0v-37" stroke="#ffe3a2" stroke-width="3"/><path d="M16-36l18 5-18 5z" fill="#fc7041"/>
+<circle cx="15" cy="-37" r="3" fill="#ffedac"/>
+</g>
+</defs>
+<rect width="940" height="640" fill="url(#tide)"/>
+<g id="water"></g><rect x="20" y="20" width="900" height="600" fill="url(#grid)"/>
+<g id="shore"></g><g id="beam" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+<g id="gear"></g><g id="spark" pointer-events="none"></g>
+<rect x="11" y="11" width="918" height="618" rx="6" fill="none" stroke="#eee6b6" opacity=".42" pointer-events="none"/>
+</svg></div>
+<aside>
+<div class="route"><div class="row eyebrow"><span id="stage"></span><span id="total"></span></div><nav class="steps" aria-label="Choose passage" id="steps"></nav></div>
+<div class="copy" aria-live="polite"><h2 id="name"></h2><p id="brief"></p></div>
+<div class="stats"><div class="stat"><span>Boats lit</span><b id="count"></b></div><div class="stat"><span>Turns</span><b id="moves"></b></div></div>
+<div class="actions"><button id="primary"></button><button id="reset" title="Reset passage (R)"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>Reset</button></div>
+</aside>
+</main>
+<footer><span><b>✦</b> Bellwether Bay &nbsp; / &nbsp; December 2004</span><span>Arrows to select &nbsp; · &nbsp; Space to turn &nbsp; · &nbsp; H for hint</span></footer>
+</div>
+<dialog id="guide"><h2>Keeper’s notes</h2><p>Bring the light to every fishing boat at the same time. Tap a round mirror to turn it a quarter turn. The silver edge bends the beam through a right angle.</p><p>Amber diamonds are fixed prisms. Half the light travels straight through, while the other half reflects off the stripe. Rocks stop light.</p><p>Use arrow keys to select a mirror and Space or Enter to turn it. Press H for a hint, R to reset, or N after a successful passage.</p><form method="dialog"><button>Back to the bay</button></form></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const levels=[
+['First Light','Tap the round mirrors to turn them. Guide the lighthouse beam to the waiting boat.',[0,3],[[3,3,0,0],[3,1,1,0],[7,1,0,1]],[[7,4]],[],[]],
+['The Narrows','The shoals block the northern channel. Double back around them to reach the trawler.',[0,4],[[7,4,1,0],[7,1,0,1],[2,1,0,0],[2,3,0,1]],[[5,3]],[],[[8,1],[2,0],[4,2]]],
+['Crosscurrent','Light can cross its own path. Trace the long way around the bay to reach the inner mooring.',[0,2],[[6,2,1,1],[6,5,1,0],[2,5,0,1],[2,0,0,0],[8,0,0,1],[8,4,1,0]],[[4,4]],[],[[4,1],[7,3]]],
+['Twin Wicks','An amber prism sends light straight ahead and around the bend. Light both boats at once.',[0,3],[[3,1,1,0],[6,1,0,1],[8,3,0,1],[8,5,0,0]],[[6,2],[4,5]],[[3,3,0]],[[1,1],[5,4]]],
+['Three Lanterns','Two prisms, three captains. Follow each branch from the first split to its own berth.',[0,4],[[2,4,1,0],[2,0,1,0],[8,2,0,1],[8,5,1,0],[6,4,1,0]],[[5,0],[4,5],[4,4]],[[2,2,0],[6,2,1]],[[0,0],[7,1],[4,3]]],
+['Last Watch','The fog is closing in. Weave the upper beam through the other two routes and bring the fleet home.',[0,3],[[1,3,0,0],[1,1,1,0],[8,1,0,1],[8,4,1,0],[5,4,0,1],[5,0,1,0],[4,5,0,0],[2,5,0,1]],[[7,0],[7,2],[2,2]],[[4,1,1],[4,2,1]],[[3,0],[6,3],[0,5]]]
+];
+const scenery=[
+ [[.58,.42,1.08],[4.92,4.95,1.12],[8.65,2.45,.85],[-.64,4.96,1]],
+ [[.25,1.78,.85],[4.85,-.45,1.03],[8.42,4.98,1]],
+ [[.23,4.54,.9],[4.1,-.72,.8],[8.67,1.9,.7]],
+ [[.28,5.1,1],[4.72,-.38,1],[7.95,.32,.72]],
+ [[.3,1.92,.98],[5.3,1,.6],[7.96,-.55,.9]],
+ [[-.63,.32,.85],[3.1,3.8,.67],[7.85,5.55,.77]]
+];
+let level=0,src,mirrors,boats,prisms,rocks,board,turns,solved,lit,seed,selected=0;
+const logs=levels.map(()=>null), dirs=[[1,0],[0,1],[-1,0],[0,-1]];
+const point=n=>70+100*n;
+const at=([x,y])=>'translate('+point(x)+' '+point(y)+')';
+const rn=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+const fixed=n=>Math.round(n*10)/10;
+const pad=n=>String(n).padStart(2,'0');
+const key=(x,y)=>x+','+y;
+const label=i=>String.fromCharCode(65+mirrors[i][0])+(mirrors[i][1]+1);
+function contour(radius,aspect,phase,wobble=1){
+ let path='';
+ for(let i=0;i<80;i++){
+  const t=i*Math.PI/40,r=radius*(1+wobble*(.089*Math.sin(t*3+phase)+.055*Math.cos(t*5+phase*2)+.028*Math.sin(t*8+phase)+.019*Math.cos(t*13-phase)));
+  path+=(i?'L':'M')+fixed(Math.cos(t)*r)+' '+fixed(Math.sin(t)*r*aspect);
+ }
+ return path+'Z';
+}
+function isle(pos,kind,scale=1){
+ const phase=rn()*6.28,large=kind==='wood', crag=kind==='rock', tower=kind==='tower';
+ const rad=large?71:crag?30:tower?52:42, ratio=large?.69:crag?.58:tower?.52:.83;
+ const loop=n=>contour(rad+n,ratio,phase,large?1.38:1);
+ let s='<g transform="'+at(pos)+' scale('+scale+') translate(0 '+(tower?46:crag?10:4)+')">';
+ for(let k=4;k>0;k--)s+='<path d="'+loop(6+k*k*3.1)+'" fill="'+(k<4?'#42c4ac':'none')+'" fill-opacity=".08" stroke="#90d5bb" stroke-opacity="'+(.26-k*.042)+'" stroke-width="1.25"/>';
+ s+='<path d="'+loop(5)+'" fill="#66b9a2" stroke="#bbebcf" stroke-dasharray="12 5 4 3" stroke-width="2"/>';
+ s+='<path d="'+loop(0)+'" fill="#1e3d3b" transform="translate(0 5)"/><path d="'+loop(0)+'" fill="#c38453" stroke="#865137" stroke-width="2"/>';
+ s+='<path d="'+loop(-2)+'" fill="#efcf91" transform="translate(0 -3)"/>';
+ if(!crag)s+='<path d="'+loop(-7)+'" transform="translate(0 -5)" fill="#769053" stroke="#9fb76c" stroke-width="3"/><path d="'+loop(-12)+'" transform="translate(-2 -6)" fill="#4a754b"/>';
+ for(let j=0;j<(large?16:6);j++){
+  let t=rn()*6.28,d=(.78+rn()*.48)*rad;
+  s+='<ellipse cx="'+fixed(Math.cos(t)*d)+'" cy="'+fixed(Math.sin(t)*d*ratio)+'" rx="'+fixed(1+rn()*3.8)+'" ry="1.7" fill="'+(j%3?'#8f664d':'#fff4c6')+'"/>';
+ }
+ if(crag){
+  s+='<path fill="#374b50" stroke="#243842" stroke-width="2" d="M-25 1l8-21 7 5L0-33l17 22 5-2 8 16-21 8-23-2z"/><path d="M-16-20l-7 19 13-7-2 6 13-28 1 17 10 5 5-3-17-23-10 18z" fill="#9ea8a0"/><path fill="#66797a" d="M2-12l10 4-5 16-6-4-10 1z"/>';
+ }else{
+  const trees=large?13:tower?4:3;
+  for(let j=0;j<trees;j++){
+   let x=large?rn()*95-48:(j%2?-1:1)*(rad-10+rn()*6),y=large?j*3.6-26:rn()*17-14;
+   if(large&&Math.abs(x)<20&&y>0)x+=x<0?-19:19;
+   s+='<use href="#tree" transform="translate('+fixed(x)+' '+fixed(y)+') scale('+fixed((large?.72:.48)+rn()*.62)+')"/>';
+  }
+  if(large){
+   s+='<path d="M4 35Q-18 25 3 10" fill="none" stroke="#d4b775" stroke-width="5"/><path d="M-15-6h31v20h-31z" fill="#fff1c6" stroke="#4b3930" stroke-width="2"/><path d="M3-6l6-12 8 12v20H3z" fill="#cb9e6d"/><path d="M-20-4l8-15h23L3-4z" fill="#d85331" stroke="#783728" stroke-width="2"/><path d="M-11-15v-9h5v9M-2 14V3h5v11" fill="#533a31"/><path d="M-12 0h6v6h-6zM8 0h5v6H8z" fill="#ffdd74"/><circle fill="url(#glow)" opacity=".55" cy="3" cx="-8" r="13"/>';
+  }
+ }
+ return s+'</g>';
+}
+function drawSea(){
+ let s='';
+ for(let j=0;j<440;j++){
+  const x=rn()*940,y=rn()*640,size=.38+rn()*.86;
+  s+='<path transform="translate('+fixed(x)+' '+fixed(y)+') scale('+fixed(size)+')" d="'+(j%4?'M-5 0h10':'M-11 0q5-4 10 0t10 0')+'" fill="none" stroke="#a9e3ce" stroke-linecap="round" stroke-width="1.5" opacity="'+fixed(.09+rn()*.22)+'"/>';
+ }
+ for(let j=0;j<9;j++)s+='<path d="'+contour(179+j*8,1.04,level+.93,1.6)+'" transform="translate('+(level%2?70:870)+' 540)" fill="none" stroke="#83c0bc" opacity=".096"/>';
+ s+='<g font-family="monospace" font-size="12" text-anchor="middle" fill="#b5d7ca" opacity=".79">';
+ for(let j=0;j<9;j++)s+='<text x="'+point(j)+'" y="29">'+String.fromCharCode(65+j)+'</text>';
+ for(let j=0;j<6;j++)s+='<text x="26" y="'+(point(j)+4)+'">'+(j+1)+'</text>';
+ s+='</g>';
+ const [bx,by]=[[490,212],[373,302],[358,368],[132,190],[326,346],[650,510]][level];
+ s+='<g transform="translate('+bx+' '+by+')" stroke="#e9ebce" stroke-width="2.4" stroke-linecap="round" opacity=".84" fill="none"><path d="M-12-5Q-4-6 0 0Q3-7 12-9M15 12q5-1 9 4 2-6 8-7M-32 19q5-1 9 3 3-5 8-6"/></g>';
+ $('water').innerHTML=s;
+}
+function mirrorArt(m,i){
+ return '<g class="mirror" role="button" tabindex="0" data-i="'+i+'" transform="'+at(m)+'"><circle r="49" fill="transparent"/><circle class="target" r="42" fill="none"/><circle cy="4" r="32" fill="#112d32"/><circle class="rim" r="32" fill="url(#brass)" stroke="#684422" stroke-width="2.5"/><circle r="26" fill="#10343c" stroke="#fff1ac" stroke-width="1.8"/><circle r="20" fill="#225361" stroke="#579093" stroke-dasharray="2 5"/><path d="M0-29v6M0 29v-6M-29 0h6M29 0h-6" stroke="#8e6137" stroke-width="2"/><g class="rotor" style="transform:rotate('+(m[2]*90)+'deg)"><path d="M-19 19L19-19" stroke="#081e2f" stroke-width="16" stroke-linecap="round"/><path d="M-19 19L19-19" stroke="#a9dee3" stroke-width="10" stroke-linecap="round"/><path d="M-21 17L17-21" stroke="#ffffea" stroke-width="5" stroke-linecap="round"/><circle cx="-19" cy="19" r="3" fill="#ffda82"/><circle cx="19" cy="-19" r="3" fill="#ffda82"/></g></g>';
+}
+function draw(){
+ seed=617+level*232;
+ drawSea();
+ $('shore').innerHTML=scenery[level].map(([x,y,z])=>isle([x,y],'wood',z)).join('')+rocks.map(p=>isle(p,'rock')).join('')+isle(src,'tower')+mirrors.map(m=>isle(m,'mirror')).join('')+prisms.map(p=>isle(p,'prism',.83)).join('');
+ let s='<use href="#light" transform="'+at(src)+'"/>';
+ for(const p of prisms)s+='<g transform="'+at(p)+' rotate('+(p[2]*90)+')"><title>Fixed prism</title><path d="M0-32L32 0 0 32-32 0z" fill="#e99a36" stroke="#4a3721" stroke-width="4"/><path d="M0-29L29 0 0 29-29 0z" stroke="#fff2a1" stroke-width="3" fill="none"/><path d="M0-26L-25 0 0 6 24 0z" fill="#ffca55"/><path d="M-15 15L15-15" stroke="#774223" stroke-width="8"/><path d="M-15 15L15-15" stroke="#fffcc8" stroke-width="4"/></g>';
+ boats.forEach((p,i)=>{
+  s+='<g id="boat'+i+'" transform="'+at(p)+'"><ellipse rx="39" ry="10" cy="17" fill="#021e31" opacity=".57"/><g class="boat" style="animation-delay:-'+i+'s"><use href="#ship"/><g class="halo"><circle r="60" fill="url(#glow)" opacity=".65"/><circle cx="15" cy="-37" r="24" fill="url(#glow)"/><path d="M-15-10H-7v9h-8zm11 0h7l3 9H-4z" fill="#fff6ad"/></g></g><circle r="41" fill="none" stroke="#ffeb9c" stroke-dasharray="2 7" opacity=".66"/></g>';
+ });
+ $('gear').innerHTML=s+mirrors.map(mirrorArt).join('');
+}
+function trace(){
+ const queue=[[src[0],src[1],0]],seen=new Set(),hits=new Set();
+ let d='';
+ while(queue.length){
+  let [x,y,a]=queue.shift();
+  const state=[x,y,a].join();
+  if(seen.has(state))continue;
+  seen.add(state);
+  d+='M'+point(x)+' '+point(y);
+  const [dx,dy]=dirs[a];
+  for(;;){
+   x+=dx;y+=dy;
+   if(x<0||x>8||y<0||y>5){
+    d+='L'+Math.max(13,Math.min(927,point(x)))+' '+Math.max(13,Math.min(627,point(y)));
+    break;
+   }
+   const cell=board.get(key(x,y));
+   if(!cell)continue;
+   d+='L'+point(x)+' '+point(y);
+   const [kind,i]=cell;
+   if(kind==='boat')hits.add(i);
+   if(kind==='mirror'||kind==='prism'){
+    if(kind==='prism')queue.push([x,y,a]);
+    const axis=(kind==='prism'?prisms:mirrors)[i][2];
+    queue.push([x,y,axis?(a^1):3-a]);
+   }
+   break;
+  }
+ }
+ $('beam').innerHTML=[[36,'#ffc035',.085],[21,'#ffc440',.17],[11,'#ffb624',.42],[6,'#ffe062',1],[2.5,'#fffcd6',1]].map(([w,c,o])=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" opacity="'+o+'"/>').join('')+'<path class="flow" stroke="#fff" stroke-width="4" d="'+d+'"/>';
+ boats.forEach((_,i)=>$('boat'+i).classList.toggle('rescued',hits.has(i)));
+ return hits.size;
+}
+const hintIcon='<svg viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4"/></svg>';
+const nextIcon='<svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>';
+function nav(){
+ $('steps').innerHTML=levels.map((l,i)=>'<button data-level="'+i+'" class="'+(logs[i]!=null?'done':'')+'" aria-current="'+(level===i)+'" aria-label="'+l[0]+(logs[i]!=null?', cleared':'')+'" title="'+l[0]+'">'+(logs[i]!=null?'✓':i+1)+'</button>').join('<i></i>');
+ $('stage').textContent='Passage '+pad(level+1)+' / 06';
+ $('total').textContent=logs.filter(v=>v!=null).length+' clear';
+}
+function burst(){
+ let s='';
+ for(const p of boats){
+  s+='<g transform="'+at(p)+'"><g class="star">';
+  for(let j=0;j<18;j++)s+='<path d="M0 -7L2 -2 6 0 2 2 0 7 -2 2 -6 0 -2 -2z" transform="rotate('+(j*20)+') translate(0 '+(43+rn()*39)+') scale('+(.45+rn()*.66)+')" fill="'+(j%3?'#ffde7f':'#fffce6')+'"/>';
+  s+='</g></g>';
+ }
+ $('spark').innerHTML=s;
+}
+function refresh(){
+ const before=lit;
+ lit=trace();
+ solved=lit===boats.length;
+ $('count').textContent=lit+' / '+boats.length;
+ $('moves').textContent=pad(turns);
+ $('primary').classList.toggle('won',solved);
+ document.querySelectorAll('.mirror').forEach((el,i)=>{
+  el.classList.remove('hint');
+  el.setAttribute('aria-label','Mirror '+label(i)+', '+(mirrors[i][2]?'backslash':'slash'));
+  el.setAttribute('aria-disabled',String(solved));
+ });
+ if(solved){
+  logs[level]=Math.min(logs[level]??Infinity,turns);
+  const all=logs.every(v=>v!=null);
+  $('name').textContent=all?'Dawn breaks':'Safe passage';
+  $('brief').textContent=all?'All six passages clear. The fleet is home and the morning watch has the light. Best total, '+logs.reduce((a,b)=>a+b,0)+' turns.':(lit===1?'The trawler has':'All '+lit+' boats have')+' the light. Passage cleared in '+turns+' turns.';
+  $('primary').innerHTML=(all?'Sail again':'Next passage')+nextIcon;
+  burst();tones([392,493.88,587.33,783.99,...(all?[987.77,1174.66,1567.98]:[])],.15,.42);nav();
+ }else{
+  $('name').textContent=levels[level][0];
+  $('brief').textContent=levels[level][1];
+  $('primary').innerHTML=hintIcon+'Show hint';
+  if(turns)tones(lit>before?[440,659]:[mirrors[selected][2]?329.63:293.66],.095,.18);
+ }
+}
+function load(n){
+ level=n;
+ const [,,start,ms,bs,ps,rs]=levels[n];
+ src=start;mirrors=ms.map(m=>m.slice());boats=bs;prisms=ps;rocks=rs;
+ board=new Map();
+ for(const [kind,items] of [['tower',[src]],['mirror',mirrors],['boat',boats],['rock',rocks],['prism',prisms]])
+  items.forEach(([x,y],i)=>board.set(key(x,y),[kind,i]));
+ selected=turns=lit=0;solved=false;
+ $('spark').innerHTML='';
+ nav();draw();refresh();
+}
+function select(i){
+ selected=i;
+ document.querySelector('[data-i="'+i+'"]').focus({preventScroll:true});
+}
+function rotate(i){
+ if(solved)return;
+ selected=i;
+ mirrors[i][2]^=1;turns++;
+ const rotor=document.querySelector('[data-i="'+i+'"] .rotor');
+ rotor.style.transform='rotate('+(mirrors[i][2]*90)+'deg)';
+ refresh();
+}
+function primary(){
+ if(solved){
+  if(logs.every(v=>v!=null)){logs.fill(null);load(0);return}
+  let next=(level+1)%levels.length;
+  while(logs[next]!=null)next=(next+1)%levels.length;
+  load(next);return;
+ }
+ const i=mirrors.findIndex(m=>m[2]!==m[3]);
+ if(i<0)return;
+ selected=i;
+ document.querySelectorAll('.mirror').forEach((el,j)=>el.classList.toggle('hint',j===i));
+ $('brief').textContent='Turn the highlighted mirror at '+label(i)+' once. Its silver edge should run from '+(mirrors[i][3]?'top left to bottom right.':'bottom left to top right.');
+ $('primary').innerHTML=hintIcon+'Turn '+label(i);
+ $('primary').dataset.hint=i;
+}
+let audio,on=false;
+function tones(notes,gap=.12,length=.23){
+ if(!audio||!on)return;
+ const t=audio.currentTime;
+ notes.forEach((hz,i)=>{
+  const osc=audio.createOscillator(),gain=audio.createGain(),start=t+i*gap;
+  osc.frequency.value=hz;
+  gain.gain.setValueAtTime(.0001,start);
+  gain.gain.exponentialRampToValueAtTime(.075,start+.012);
+  gain.gain.exponentialRampToValueAtTime(.0001,start+length);
+  osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+length+.02);
+ });
+}
+$('sound').onclick=()=>{
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ if(!Audio)return;
+ audio??=new Audio();on=!on;
+ if(on)audio.resume();else audio.suspend();
+ $('sound').setAttribute('aria-pressed',String(on));
+ $('waves').setAttribute('d',on?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 10l5 5m0-5-5 5');
+ tones([392,587.33]);
+};
+$('gear').addEventListener('click',e=>{
+ const m=e.target.closest('.mirror');
+ if(m)rotate(+m.dataset.i);
+});
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b)load(+b.dataset.level)};
+$('reset').onclick=()=>load(level);
+$('primary').onclick=()=>{
+ const hint=document.querySelector('.mirror.hint');
+ if(hint&&!solved)rotate(+hint.dataset.i);else primary();
+};
+$('help').onclick=()=>$('guide').showModal();
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||$('guide').open)return;
+ const k=e.key.toLowerCase(),dir=['arrowright','arrowdown','arrowleft','arrowup'].indexOf(k);
+ const focus=e.target.closest('.mirror');
+ if(focus)selected=+focus.dataset.i;
+ if(dir>=0){
+  e.preventDefault();
+  if(solved){$('primary').focus();return}
+  if(!focus){select(selected);return}
+  const [x,y]=mirrors[selected],[dx,dy]=dirs[dir];
+  let best=Infinity,index=selected;
+  mirrors.forEach(([u,v],i)=>{
+   const along=(u-x)*dx+(v-y)*dy,across=Math.abs((u-x)*dy-(v-y)*dx);
+   const score=along+across*1.65;
+   if(along>0&&score<best){best=score;index=i}
+  });
+  select(index);
+ }else if(k==='h'&&!solved){e.preventDefault();primary();select(selected)}
+ else if(k==='r'){e.preventDefault();load(level)}
+ else if(k==='n'&&solved){e.preventDefault();primary()}
+ else if(k==='?')$('guide').showModal();
+ else if((k===' '||k==='enter')&&!e.target.closest('button')){
+  e.preventDefault();if(e.repeat)return;
+  if(solved)primary();else{select(selected);rotate(selected)}
+ }
+});
+load(0);
+</script>
+</body>
+</html>

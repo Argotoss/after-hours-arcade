@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Improbable Instruments · A Secondhand fieldbook</title>
+<meta name="description" content="Turn the engraved layers of three imaginary instruments in an interactive clockmaker’s fieldbook. Align constellations, catch a tide and set the gull alarm.">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color:#362b21;background:#162c30;font-family:"Iowan Old Style",Georgia,serif;--rust:#8d3c28;--sea:#194649;--line:#ac875d}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:clamp(12px,4.2vw,65px);background:repeating-linear-gradient(71deg,#fff1bc04 0 1px,transparent 1px 5px),radial-gradient(ellipse at 42% 25%,#386260,#12272b 82%)}
+main{width:min(1200px,100%);box-shadow:0 6px 0 #b89a6a,0 11px 0 #5c4124,0 16px 0 #2f1e12,0 24px 40px #030e13b0;background:#f1e2bb;border-radius:4px;padding:13px;transform:rotate(-.25deg)}
+.spread{border:3px double #855a30;display:grid;grid-template-columns:55% 45%;background:repeating-linear-gradient(0deg,#9b603508 0 1px,transparent 1px 4px),linear-gradient(90deg,#d9bc86 0%,#f7edce 4%,#f0e2ba 49%,#ba935f 54.8%,#62401d 55%,#d1af79 55.35%,#f5eac9 59%,#ead6a7 98%,#c2a371)}
+.left,.right{min-width:0;padding:clamp(18px,3vw,42px);position:relative}
+.left{display:flex;flex-direction:column;justify-content:space-between}
+.heading,footer,nav,.control{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.heading,small,footer,nav{font:bold clamp(11px,1vw,14px)/1.4 "Courier New",monospace;text-transform:uppercase;letter-spacing:.13em;color:var(--rust)}
+.heading{border-bottom:1px solid var(--line);padding-bottom:10px}
+h1{font-size:clamp(32px,3.8vw,56px);font-weight:500;line-height:1.04;letter-spacing:-.05em;margin:19px 0 13px;color:var(--sea)}
+h2{font-style:italic;font-size:clamp(19px,1.9vw,26px);font-weight:400;margin:12px 0 20px}
+p{font-size:clamp(16px,1.4vw,20px);line-height:1.43;margin:12px 0}
+#plate{margin:3px auto;display:block;width:100%;max-width:570px;user-select:none;touch-action:none}
+button,a{font:inherit;color:inherit;cursor:pointer}
+button{background:none;border:1px solid #8a6334;box-shadow:inset 0 0 0 2px #f4e3ba;border-radius:3px;padding:8px 13px;min-height:39px}
+button:hover,button:focus-visible{color:#fff3c7;background:var(--sea)}
+button:focus-visible,a:focus-visible{outline:3px solid #bd542c;outline-offset:3px}
+.controls{margin:18px 0}
+.control{padding:7px 0;border-top:1px dotted var(--line)}
+.control span:nth-child(2){flex:1}
+.control b{font:700 14px "Courier New";color:var(--rust)}
+.control b.match{color:var(--sea)}
+.control button{font:20px/1 Georgia;min-width:40px}
+footer{padding-top:12px;border-top:1px solid var(--line)}
+#annotation{padding:12px 17px;border-left:3px solid #9a552d;background:#b5783515;font-family:"Bradley Hand","Segoe Print",Georgia,serif;color:#24484c;font-size:clamp(17px,1.52vw,22px);min-height:95px}
+nav{margin-top:19px;flex-wrap:wrap}
+nav button{flex:1}
+#pages{display:flex;gap:10px;justify-content:center;letter-spacing:normal}
+#pages i{width:9px;height:9px;background:transparent;transform:rotate(45deg);border:1px solid var(--sea)}
+#pages i.solved{background:var(--sea)}#pages i.current{outline:1px solid var(--rust);outline-offset:3px}
+.wheel{cursor:grab}.wheel:active{cursor:grabbing}
+.wheel:hover .bound{stroke:#fff2b0;stroke-width:3}
+#seal{font:bold 12px monospace;border:2px solid;color:var(--sea);padding:4px;transform:rotate(-5deg)}
+#note{font-size:15px;line-height:1.35}
+@media(max-width:780px){
+body{padding:10px 8px 34px;display:block}main{transform:none;padding:7px}
+.spread{display:block;background:linear-gradient(90deg,#d8bb82,#f8eaca 6%,#ecd9ad 95%,#c6a674)}
+.left,.right{padding:16px}.right{padding-top:4px}.right>.heading{display:none}
+#plate{max-width:420px;max-height:53vh}footer{font-size:10px;letter-spacing:.05em}
+h1{margin:7px 0 0;font-size:32px}h2{margin:5px 0 8px}.controls{margin:8px 0}
+#note{font-size:14px}.control{padding:5px 0}#annotation{min-height:0}nav{gap:5px}
+}
+</style>
+</head>
+<body>
+<main><div class="spread">
+<section class="left">
+<div class="heading"><span>Improbable instruments</span><span id="number"></span></div>
+<svg id="plate" viewBox="-270 -270 540 540" role="img" aria-label="Three concentric wheels. Each has a brass pointer and a stationary red notch."></svg>
+<footer><span id="figure"></span><span id="seal" hidden>In working order</span><span id="pages"></span></footer>
+</section>
+<section class="right">
+<div class="heading"><a href="../../index.html">Secondhand</a><span>Workshop fieldbook</span></div>
+<h1 id="title"></h1><h2 id="purpose"></h2>
+<p id="paragraph"></p>
+<p id="note">Bring each brass arrow to its red notch. Drag a ring or use the controls below. The outer wheels can carry the inner ones.</p>
+<div id="controls" class="controls"></div>
+<p id="annotation" role="status" aria-live="polite"></p>
+<nav><button id="back">← Prev.</button><button id="reset">Reset</button><button id="hint">Clue</button><button id="forward">Next →</button></nav>
+</section></div></main>
+<script>
+'use strict';
+const plates=[
+ {title:'The tide keeper',purpose:'For crossings made on foot',text:'When the tide draws back, a path of white stones appears between the lighthouse and the town. This device counts the minutes before the first stone disappears.',names:['Outer tide','Moon wheel','Stone dial'],start:[7,2,10],target:[0,3,7],link:[1,0,1],drawing:'wave',figure:'Ebb & flood',found:'A pencilled mark below the dial reads “allow eight more minutes for the dog.” The maker drew a little paw beside it.'},
+ {title:'A pocket night',purpose:'For finding north in a lit room',text:'The apprentice slept above a bakery where the ovens never went out. Three perforated disks let her carry the night sky home in her coat.',names:['Horizon','Star map','North finder'],start:[8,1,7],target:[3,10,0],link:[-1,1,-1],drawing:'night',figure:'A portable firmament',found:'Three little lights fall across the page. Put your thumb over the middle one and there is the roof of the bakery, chimney and all.'},
+ {title:'The gull alarm',purpose:'For the protection of unattended lunches',text:'A spring in the handle remembers the weight of the sandwich. The first stolen crumb releases a bell. Every test in the workshop was a success.',names:['Bread scale','Trip spring','Bell hammer'],start:[6,11,3],target:[10,5,1],link:[1,-1,-1],drawing:'bird',figure:'Anti-theft apparatus',found:'A later hand has added “The bell now attracts gulls from both sides of the river.” The rest of the entry is hidden under a large grease stain.'}
+];
+const el=id=>document.getElementById(id),circle=(r,f,s='none',w=1)=>'<circle r="'+r+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'"/>',repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join(''),turn=(a,body)=>'<g transform="rotate('+a+')">'+body+'</g>',mod=n=>(n%12+12)%12;
+let current=0,positions=plates.map(p=>p.start.slice()),holding=null;
+const storageKey='secondhand.instruments.v1';
+try{
+ const saved=JSON.parse(localStorage.getItem(storageKey));
+ if(Number.isInteger(saved?.current)&&plates[saved.current]&&Array.isArray(saved.positions)&&saved.positions.length===3&&
+    saved.positions.every(v=>Array.isArray(v)&&v.length===3&&v.every(n=>Number.isInteger(n)&&n>=0&&n<12))){
+  current=saved.current;positions=saved.positions;
+ }
+}catch{}
+function remember(){try{localStorage.setItem(storageKey,JSON.stringify({current,positions}))}catch{}}
+
+const plate=el('plate'),rad=[211,151,91],aligned=(j=current)=>positions[j].every((v,i)=>v===plates[j].target[i]);
+const symbol={
+ wave:'<path d="M-33 -6q9 -8 17 0t17 0t17 0t17 0M-33 4q9 -8 17 0t17 0t17 0t17 0M-29 14q8 -7 15 0t15 0t15 0t15 0"/><path d="M-14 -14A14 14 0 0 1 14 -14"/>',
+ night:'<path d="M7 -28Q-18 -4 13 15Q-11 25 -24 6Q-37 -21 7 -28ZM19 -12L22 -4L30 0L22 3L19 11L16 3L8 0L16 -4ZM3 20v11M-2 25H8"/>',
+ bird:'<path d="M-35 -14Q-13 -21 2 3Q13 -21 35 -17Q23 -12 7 11L-6 15L-3 5Q-13 -6 -35 -14ZM-14 23q14 6 28 0"/>'
+};
+function wheel(r,i){
+ const dark=i!==1,col=dark?'#edcd88':'#412714';
+ const face=circle(r+26,dark?'url(#sea)':'url(#brass)','#3a2c1e',3)+
+   circle(r+22,'none',col,1.3)+circle(r-20,'none',col,.9)+
+   repeat(60,j=>turn(j*6,'<path d="M0 -'+(r+20)+'v'+(j%5?5:10)+'" stroke="'+col+'" stroke-width="'+(j%5?1:2)+'"/>'))+
+   repeat(12,j=>turn(j*30,'<text y="'+(-r+5)+'" text-anchor="middle" fill="'+col+'" font-size="'+(i===2?14:18)+'" font-weight="600">'+(j||12)+'</text>'+
+   turn(15,'<path d="M0 -'+(r+6)+'l3 6 -3 7 -3 -7Z" fill="'+col+'"/>')))+
+   '<path d="M0 -'+(r+26)+'l-10 15h20Z" fill="#ffda66" stroke="#74390c" stroke-width="1.5"/>';
+ return '<g class="wheel" data-ring="'+i+'">'+turn(positions[current][i]*30,face)+
+   '<circle class="bound" r="'+(r+25)+'" stroke="none" fill="none"/>'+
+   turn(plates[current].target[i]*30,'<path d="M-11 -'+(r+36)+'h22l-11 13Z" stroke="#ffe0a2" stroke-width="1.4" fill="#b13d24"/>')+'</g>';
+}
+function draw(){
+ remember();
+ const p=plates[current],ok=aligned();
+ plate.innerHTML='<defs><linearGradient id="brass" x2="95%" y2="100%"><stop stop-color="#805124"/><stop offset=".25" stop-color="#ffdf91"/><stop offset=".5" stop-color="#c88a3a"/><stop offset=".75" stop-color="#efcc78"/><stop offset="1" stop-color="#905522"/></linearGradient><radialGradient id="sea" cx="30%" cy="20%" r="80%"><stop stop-color="#397474"/><stop offset=".85" stop-color="#163f43"/><stop offset="1" stop-color="#0b2f35"/></radialGradient></defs>'+
+ repeat(4,i=>turn(i*90,'<path d="M-260 -137V-259H-138M-252 -178V-251H-178M-251 -251L-173 -173" fill="none" stroke="#936641"/><path d="M-230 -250Q-230 -230 -250 -230Q-230 -230 -230 -210Q-230 -230 -210 -230Q-230 -230 -230 -250" fill="#974127"/>'))+
+ circle(254,'none','#98643e')+circle(249,'none','#6d492e',2)+
+ '<circle cy="6" r="241" fill="#6a4928"/>'+circle(242,'url(#brass)','#332319',3)+
+ rad.map(wheel).join('')+circle(62,'url(#brass)','#4c3216',3)+
+ repeat(16,i=>turn(i*22.5,'<circle cy="-54" r="2.7" fill="#473017" stroke="#fff094"/>'))+
+ circle(47,ok?'#aa4323':'#205557','#4d2e16',2)+'<g fill="none" stroke="#ffdda0" stroke-linecap="round" stroke-width="2.6">'+symbol[p.drawing]+'</g>';
+ el('seal').hidden=!ok;
+ el('pages').innerHTML=repeat(3,i=>'<i class="'+(aligned(i)?'solved ':'')+(current===i?'current':'')+'"></i>');
+ el('annotation').textContent=ok?p.found:'From the margin — '+['The outer wheel pulls the moon with it. Set the tide first.','Watch the star map. It travels against the horizon.','The bread scale moves both smaller wheels. The hammer moves alone.'][current];
+ for(let i=0;i<3;i++){
+   const where=positions[current][i],goal=p.target[i],read=el('read'+i);
+   read.textContent=(where||12)+' → '+(goal||12)+(where===goal?' ✓':'');read.className=where===goal?'match':'';
+ }
+}
+function load(){
+ recovery=null;el("reset").textContent="Reset";
+ const p=plates[current];holding=null;
+ for(const id of ['title','purpose'])el(id).textContent=p[id];
+ el('paragraph').textContent=p.text;
+ el('number').textContent='Plate 0'+(current+1);
+ el('figure').textContent='Fig. '+(current+1)+' · '+p.figure;
+ el('controls').innerHTML=p.names.map((name,i)=>'<div class="control"><button data-i="'+i+'" data-dir="-1" aria-label="Turn '+name+' counterclockwise">↶</button><span>'+name+'</span><b id="read'+i+'"></b><button data-i="'+i+'" data-dir="1" aria-label="Turn '+name+' clockwise">↷</button></div>').join('');
+ draw();
+}
+function move(i,d){
+ recovery=null;el("reset").textContent="Reset";
+ const v=positions[current],links=plates[current].link;
+ v[i]=mod(v[i]+d);
+ if(i===0){v[1]=mod(v[1]+d*links[0]);v[2]=mod(v[2]+d*links[1])}
+ if(i===1)v[2]=mod(v[2]+d*links[2]);
+ draw();
+}
+el('controls').onclick=e=>{if(e.target.dataset.i!==undefined)move(+e.target.dataset.i,+e.target.dataset.dir)};
+el('back').onclick=()=>{current=(current+2)%3;load()};
+el('forward').onclick=()=>{current=(current+1)%3;load()};
+let recovery=null;
+el('reset').onclick=()=>{
+ if(recovery){positions[current]=recovery;recovery=null;el('reset').textContent='Reset'}
+ else{recovery=positions[current].slice();positions[current]=plates[current].start.slice();el('reset').textContent='Undo reset'}
+ draw();
+};
+el('hint').onclick=()=>{
+ const p=plates[current],i=positions[current].findIndex((v,i)=>v!==p.target[i]);
+ if(i===-1){el('annotation').textContent=p.found;return}
+ const d=mod(p.target[i]-positions[current][i]);
+ el('annotation').textContent='Turn the '+p.names[i].toLowerCase()+' '+(d>6?12-d:d)+' '+(d===1||d===11?'step':'steps')+' '+(d>6?'counterclockwise':'clockwise')+'.';
+};
+function angle(e){
+ const b=plate.getBoundingClientRect();return Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2);
+}
+plate.onpointerdown=e=>{
+ const dial=e.target.closest('.wheel');if(!dial||holding)return;
+ holding={i:+dial.dataset.ring,a:angle(e),id:e.pointerId,moved:false};plate.setPointerCapture(e.pointerId);
+};
+plate.onpointermove=e=>{
+ if(!holding||holding.id!==e.pointerId)return;
+ const d=angle(e)-holding.a;
+ const k=Math.round(Math.atan2(Math.sin(d),Math.cos(d))*6/Math.PI);
+ if(k){move(holding.i,k);holding.a+=k*Math.PI/6;holding.moved=true}
+};
+plate.onpointerup=e=>{if(holding&&holding.id===e.pointerId){if(!holding.moved)move(holding.i,1);holding=null}};
+plate.onpointercancel=()=>{holding=null};
+load();
+</script>
+</body></html>

@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honey Circuit · Sound Garden</title>
+<meta name="description" content="Plan a bee’s flight, mix flower colours and hear your route as a melody. Play six garden puzzles or an endless supply of fresh meadows.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#203e34;--muted:#58695c;--paper:#fbf6e8;--gold:#ffce55;--line:#d8d6bf;--cream:#fffdf3;color:var(--ink);font:16px/1.45 ui-rounded,"Avenir Next","Trebuchet MS",system-ui,sans-serif}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 15%,#fffdf3,transparent 58%),var(--paper)}
+button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;line-height:1.15;font-size:15px;font-weight:700;color:inherit;background:transparent;border:none;cursor:pointer;padding:0;touch-action:manipulation;transition:background .16s,box-shadow .16s,transform .16s}
+button:disabled{opacity:.42;cursor:default}
+button:not(:disabled):active{transform:translateY(2px)}
+button:focus-visible,summary:focus-visible{outline:3px solid #3268b2;outline-offset:3px}
+svg{display:block;flex-shrink:0;overflow:visible}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.95;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+h1,h2,.serif{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.042em;line-height:1.07}
+.shell{width:min(1210px,94%);margin:auto;padding:clamp(20px,4.2vh,56px) 0 25px}
+header,.brand,.headtools,.switch,.row,.pair,.boardtop,.gauge,.nav,.actions,.step,.foot{display:flex;align-items:center}
+header,.row,.boardtop,.foot{justify-content:space-between}
+header{margin-bottom:clamp(18px,3.8vh,40px);gap:10px}
+.brand{gap:12px}
+.brand>svg{width:81px;height:62px}
+h1{font-size:clamp(35px,3.6vw,51px);font-weight:700}
+.headtools{gap:10px}
+.switch{border:1.5px solid #cdcdb7;border-radius:32px;background:#f1eddb;padding:4px;margin-right:15px}
+.switch button{padding:11px 20px;border-radius:30px}
+.switch [aria-pressed=true]{color:#fffdf0;background:var(--ink)}
+.circle{width:46px;height:46px;border:1.5px solid #bdc3ac;background:#fffcf2;border-radius:50%}
+.circle .ico{width:22px;height:22px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(326px,29vw,372px);gap:clamp(16px,2.4vw,36px);align-items:stretch}
+.board{position:relative;overflow:hidden;border:2px solid #365343;border-radius:30px;background:#c9e6b2;box-shadow:0 5px 0 #344b3b;isolation:isolate;align-self:stretch;display:flex;align-items:center;min-width:0}
+#field{width:100%;height:auto;overflow:visible;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.boardtop{position:absolute;inset:20px 20px auto;pointer-events:none;gap:10px;z-index:1}
+.gauge,#hint,.toast{border-radius:40px;background:#fffdf1;box-shadow:0 3px 0 #36563626;border:1.4px solid #748867;min-height:44px}
+.gauge{padding:8px 16px 8px 12px;gap:10px;font-size:14px;font-weight:750;font-variant-numeric:tabular-nums}
+.gauge svg{width:19px;height:23px}
+.track{width:clamp(75px,9vw,140px);height:13px;border:1.5px solid #756432;background:#eae5cc;border-radius:8px;overflow:hidden;position:relative}
+.track:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 1.5px),#fff8dd 0 20%)}
+#fuel{height:100%;background:#ffbf35;transition:width .25s ease}
+#hint{pointer-events:auto;font-size:14px;padding:8px 15px;gap:6px}
+.toast{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;padding:10px 19px;font-size:14px;font-weight:700;text-align:center;pointer-events:none;min-height:0}
+.panel{display:flex;flex-direction:column;border-radius:28px;background:#fffdf5;border:1.5px solid #d5d3b9;box-shadow:0 4px 0 #e7e1ca;padding:clamp(21px,2.15vw,32px)}
+.eyebrow,.small{font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#526652}
+.eyebrow{display:flex;gap:8px;align-items:center}
+.eyebrow svg{width:19px}
+.nav{gap:7px}
+.nav button{width:34px;height:34px}
+.nav .ico{width:17px}
+#gardenName{font-size:clamp(32px,3vw,42px);margin:13px 0 11px}
+#brief{font-size:15px;line-height:1.48;color:#516254;max-width:38ch}
+.recipes{margin-top:22px;border-top:1px solid var(--line);padding-top:20px}
+#tally{font-weight:750;font-size:13px}
+#steps{display:grid;gap:7px;margin:12px 0 16px}
+.step{position:relative;flex:1;background:#f6f4e7;border:1.4px solid #e3e1cb;border-radius:16px;gap:7px;padding:9px 10px;font-size:15px;font-weight:700}
+.step.current{border-color:#d6ae47;background:#fff5d5}
+.step.done{background:#edf5dd;border-color:#acc791}
+.step.wrong{background:#ffebe3;border-color:#de9880}
+.step .mark{margin-left:auto;border-radius:50%;height:21px;width:21px;border:1.5px dashed #a5aa8b;display:grid;place-items:center}
+.mark .ico{width:15px;height:15px}
+.done .mark{background:#32604a;color:white;border:0}
+.wrong .mark{color:#9e3a23;border:1.5px solid}
+.pair{gap:3px}
+.pair>svg{width:35px;height:35px}
+.pair .ico{width:13px;color:#68765c}
+.pair svg.got{border-radius:50%;box-shadow:0 0 0 2px #4e7752}
+.step>.ico{width:17px;color:#667557}
+.step .drop{width:22px;height:26px}
+.controls{margin-top:auto}
+#coach{display:flex;align-items:flex-start;gap:9px;min-height:54px;font-size:14px;color:#506553;line-height:1.45;margin:6px 0 10px}
+#coach svg{margin-top:1px;width:18px}
+.actions{gap:10px}
+.actions button,.secondary{flex:1;padding:12px 10px;border:1.5px solid #c6cbb6;background:#fffef6;border-radius:14px;font-size:14px;min-height:44px}
+.primary{border-radius:17px;background:var(--gold);border:1.8px solid var(--ink);box-shadow:0 4px 0 var(--ink);padding:16px 20px;min-height:56px;width:100%;font-size:17px;margin:12px 0 4px}
+.primary:disabled{opacity:.62;box-shadow:0 3px 0 var(--ink)}
+.primary:active:not(:disabled){box-shadow:0 1px 0 var(--ink)}
+.foot{margin-top:22px;font-size:13px;gap:12px;color:#60705d}
+.foot span{display:inline-flex;align-items:center;gap:6px}
+.foot svg{width:16px}
+kbd{font:inherit;font-weight:650;font-size:12px;border:1px solid #c5c6b1;border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:#fffdf2}
+dialog{border:2px solid #324c3c;background:#fffdf3;color:var(--ink);border-radius:26px;box-shadow:0 7px 0 #324c3c;width:min(455px,92vw);padding:28px}
+dialog::backdrop{background:#18352b66;backdrop-filter:blur(4px)}
+dialog h2{font-size:34px}
+dialog p,dialog li{font-size:15px;margin-top:12px;color:#465948}
+dialog ol{padding-left:21px}
+dialog li::marker{font-weight:bold;color:#946310}
+dialog .secondary{width:100%;margin-top:10px}
+dialog .circle{flex-shrink:0;width:38px;height:38px}
+#summary{text-align:center}
+#summary>svg{width:110px;margin:0 auto 6px}
+#stats{padding:12px 0;display:flex;justify-content:center;gap:20px;font-weight:700;font-size:15px}
+.node{cursor:pointer;outline:none}
+.face{transform-box:fill-box;transform-origin:center;transition:transform .19s ease-out}
+.node:focus-visible .focus,.suggest .focus{stroke:#204c3e;stroke-dasharray:6 6;stroke-width:3;fill:#fff6a55c}
+.node:focus-visible .focus{stroke:#1d5997;stroke-width:4}
+#bee,.route,.deco{pointer-events:none}
+#beeBody{animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-5px) rotate(3deg)}}
+@media(hover:hover){
+button:not(:disabled):hover{background-color:#e8edd8}
+.switch [aria-pressed=true]:hover{background:#325545}
+.primary:not(:disabled):hover{background:#ffdb78}
+.node:hover .face{transform:scale(1.09)}
+#hint:hover{background:#fff6c8}
+}
+@media(min-width:881px) and (max-width:1080px){
+.panel{padding:20px}.recipes{margin-top:15px;padding-top:15px}.step{padding:6px 9px}#steps{gap:5px;margin:8px 0}.boardtop{inset:14px 14px auto}.brand>svg{width:66px}
+}
+@media(max-width:880px){
+.shell{max-width:720px;width:94%;padding-top:18px}
+header{margin-bottom:14px}.brand{gap:6px}.brand>svg{width:56px;height:50px}h1{font-size:32px}.switch{margin-right:3px}.switch button{padding:10px 13px;font-size:14px}.headtools{gap:7px}.circle{width:40px;height:40px}
+main{display:flex;flex-direction:column;gap:13px}.panel{display:contents}.intro{order:0;position:relative}.board{order:2;border-radius:22px}.recipes{order:1;border:0;margin:0;padding:0}.controls{order:3;display:grid;grid-template-columns:1fr 1.25fr;column-gap:12px;align-items:center}
+#gardenName{margin:3px 0 5px;font-size:29px}#brief{font-size:14px;max-width:none}.nav{position:absolute;right:0;top:3px}.nav button{width:38px;height:38px}
+.recipes>.row{display:none}#steps{display:flex;gap:6px;margin:0}.step{gap:6px;padding:6px 10px;flex:auto;justify-content:center}.step .mark{margin-left:3px}
+#coach{grid-column:1/-1;min-height:0;margin:6px 0 10px;font-size:14px}.primary{margin:0 0 4px;min-height:48px;padding:12px}.actions{gap:7px}.actions button{min-height:46px}.boardtop{inset:13px 13px auto}.foot{margin-top:16px}.foot span:last-child{display:none}
+}
+@media(max-width:625px){
+.shell{width:94%;padding:10px 0 15px}
+header{flex-wrap:wrap;row-gap:7px;margin-bottom:12px}.brand>svg{width:48px;height:44px}h1{font-size:clamp(25px,7vw,32px)}.headtools{display:contents}.switch{order:4;flex:0 0 100%;padding:3px;margin:0}.switch button{flex:1;padding:7px}.switch svg{width:17px;height:17px}.brand{margin-right:auto}.circle{width:37px;height:37px}
+.eyebrow{font-size:10px;gap:4px}.eyebrow .ico{width:15px;height:15px}#gardenName{font-size:26px}#brief{font-size:13px;line-height:1.36}main{gap:9px}
+.step{padding:6px 3px;gap:3px;font-size:13px;border-radius:12px}.step .drop{width:16px;height:21px}.step>.ico{width:14px}.pair>svg{width:27px;height:27px}.pair .ico{width:11px}.step .mark{width:17px;height:17px}
+#steps:has(.step:nth-child(3)) .step{flex-direction:column;gap:2px;padding:4px 0}#steps:has(.step:nth-child(3)) .step>.ico,#steps:has(.step:nth-child(3)) .mark{display:none}
+.product{display:inline-flex;align-items:center;gap:3px}
+.board{border-radius:18px;box-shadow:0 3px 0 #344b3b}.boardtop{inset:8px 8px auto}.gauge,#hint{min-height:32px;font-size:12px;gap:5px;padding:5px 9px}.track{width:16vw;height:10px}.gauge svg,#hint svg{width:15px;height:17px}.toast{font-size:12px;bottom:7px;padding:6px 10px}
+#coach{font-size:13px;gap:6px;margin:5px 1px 9px}.controls{grid-template-columns:1fr 1.1fr;column-gap:9px}.actions button{gap:4px;font-size:12px;padding:10px 6px}.actions .ico{width:16px}.primary{font-size:15px;gap:6px;padding:12px 5px}.foot{display:none}
+}
+@media(max-width:470px){
+#steps:has(.step:nth-child(2)) .step{flex-direction:column;gap:2px;padding:4px 0}#steps:has(.step:nth-child(2)) .step>.ico{display:none}
+#steps:has(.step:nth-child(2)) .mark{position:absolute;right:6px;bottom:6px}
+.actions button{flex-direction:column;padding:4px}.pair{gap:4px}
+}
+@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
+.product{display:inline-flex;align-items:center;gap:4px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs id="art">
+<g id="bug" stroke="#293b2e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-19 2 Q-50 -19 -31 -30 Q-17 -38 -3 -7 Q-11 -39 7 -39 Q29 -38 11 -7" fill="#fffffc"/>
+<path d="M-22 -13 L-29 -21 M6 -23 L8 -30" stroke="#a8d7ce" fill="none" stroke-width="4"/>
+<path d="M-29 5 L-39 11 L-27 13 M-6 21 l-3 6 M7 21 l2 6" fill="#293b2e"/>
+<path d="M-31 6 C-30 -9 -6 -16 11 -9 C28 -2 23 19 5 23 C-16 29 -33 17 -31 6Z" fill="#ffcc42"/>
+<path d="M-19 -5 Q-24 8 -13 22 L-5 24 Q-14 9 -10 -9Z M-1 -10 Q-6 11 6 22 L13 18 Q2 5 8 -9Z" fill="#293b2e" stroke-width="1"/>
+<path d="M15 -8 q0 -11 6 -14 M25 -5 q5 -11 11 -10" fill="none"/>
+<circle cx="21" cy="-22" r="2"/><circle cx="36" cy="-15" r="2"/>
+<path fill="#ffdb61" d="M10 -6 C17 -13 30 -9 33 2 C37 17 20 24 11 15 C4 9 5 -1 10 -6Z"/>
+<circle cx="25" cy="2" r="2.7" fill="#293b2e" stroke="none"/><ellipse cx="17" cy="8" rx="4" ry="2.8" fill="#fa8a52" stroke="none"/>
+<path d="M26 10 q3 3 6 -1" fill="none" stroke-width="2"/>
+</g>
+<g id="leaf" stroke="#528466" stroke-width="1.5" stroke-linecap="round"><path d="M0 0 Q-28 -29 3 -63 Q29 -24 0 0Z" fill="currentColor"/><path d="M0 -1 Q-3 -19 2 -47" fill="none"/></g>
+<g id="cell" stroke="#704d23" stroke-width="2.4" stroke-linejoin="round"><path d="M0 -24 L21 -12 V12 L0 24 L-21 12 V-12Z" fill="#ffcf54"/><path d="M0 -16 L14 -8 V8 L0 16 L-14 8 V-8Z" fill="#eca02d" stroke="#c27e27"/><path d="M-13 6 V-7 L-1 -14" fill="none" stroke="#fff195" stroke-linecap="round"/></g>
+<radialGradient id="lawn"><stop stop-color="#f0f3c1"/><stop offset=".62" stop-color="#daedb3"/><stop offset="1" stop-color="#bfdca8"/></radialGradient>
+<pattern id="paper" width="157" height="121" patternUnits="userSpaceOnUse"></pattern>
+</defs>
+</svg>
+<div class="shell">
+<header>
+<div class="brand">
+<svg viewBox="0 0 105 82" aria-hidden="true"><path d="M-2 62 C6 28 49 67 19 71 C3 75 13 44 31 44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="3 7" stroke-linecap="round"/><use href="#bug" transform="translate(66 44) rotate(-17)"/></svg>
+<h1>Honey Circuit</h1>
+</div>
+<div class="headtools">
+<nav class="switch" aria-label="Game mode"><button id="gardens" aria-pressed="true"><i data-icon="sprout"></i>Gardens</button><button id="endless" aria-pressed="false"><i data-icon="infinity"></i>Endless</button></nav>
+<button class="circle" id="sound" aria-label="Sound" aria-pressed="true" title="Mute sound"><i data-icon="sound"></i></button>
+<button class="circle" id="help" aria-label="How to play" title="How to play"><i data-icon="help"></i></button>
+</div>
+</header>
+<main>
+<section class="board" aria-label="Flower meadow">
+<div class="boardtop">
+<div class="gauge" title="Nectar remaining, with the trip home already reserved"><span id="nectarIcon"></span>Nectar<div class="track"><div id="fuel"></div></div><span id="count"></span></div>
+<button id="hint"><i data-icon="idea"></i>Hint</button>
+</div>
+<svg id="field" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620" role="group" aria-label="Choose flowers in order, then fly to the honeycomb">
+<g id="meadow" aria-hidden="true"></g>
+<g id="stems" aria-hidden="true"></g>
+<g id="trail" class="route" aria-hidden="true"></g>
+<g id="blooms"></g>
+<g id="bee" aria-hidden="true"><g id="beeBody"><use href="#bug"/></g></g>
+</svg>
+<div id="toast" class="toast" hidden></div>
+</section>
+<aside class="panel" aria-label="Flight plan">
+<div class="intro">
+<div class="row"><div class="eyebrow"><i data-icon="sprout"></i><span id="chapter"></span></div><div class="nav"><button class="circle" id="prev" aria-label="Previous garden" title="Previous garden"><i data-icon="left"></i></button><button class="circle" id="next" aria-label="Next garden" title="Next garden"><i data-icon="right"></i></button></div></div>
+<h2 id="gardenName"></h2><p id="brief"></p>
+</div>
+<div class="recipes"><div class="row"><span class="small">Pollen chain</span><span id="tally"></span></div><div id="steps"></div></div>
+<div class="controls">
+<div id="coach"><i data-icon="note"></i><span id="status" role="status" aria-live="polite"></span></div>
+<div class="actions"><button id="undo"><i data-icon="undo"></i>Undo</button><button id="reset"><i data-icon="reset"></i>Restart</button></div>
+<button class="primary" id="fly"><i data-icon="play"></i>Fly route</button>
+</div>
+</aside>
+</main>
+<footer class="foot"><span><i data-icon="note"></i>Each flower adds a note to your melody.</span><span><kbd>←</kbd><kbd>→</kbd> Move <kbd>Enter</kbd> Choose <kbd>⌫</kbd> Undo <kbd>Space</kbd> Fly</span></footer>
+</div>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="row"><h2 id="guideTitle">How to play</h2><button class="circle" data-close aria-label="Close instructions"><i data-icon="close"></i></button></div>
+<ol>
+<li><strong>Pick fresh flowers.</strong> Begin at the honeycomb. Tap flowers in the order you want to visit them. Each flower can be used once.</li>
+<li><strong>Mix the colours.</strong> Either colour can come first. Each flower after the first mixes with its neighbour. For gold → red → blue, you get Apricot, then Violet.</li>
+<li><strong>Save nectar.</strong> Long jumps cost more. The meter always sets aside enough for the dotted flight home. Tap a numbered flower to remove it and all later stops.</li>
+<li><strong>Fly your route.</strong> Tap the honeycomb or Fly route to hear your plan. Match every blend in order to finish the garden.</li>
+</ol>
+<p>Use the arrow keys to move between flowers, Enter to choose one and Backspace to undo. Space flies from the meadow. H gives a hint.</p>
+<button class="primary" data-close>Back to the garden</button>
+</dialog>
+<dialog id="summary" aria-labelledby="summaryTitle">
+<svg viewBox="0 0 130 98" aria-hidden="true"><path d="M12 30 l10 5 M26 10 l3 11 M103 68 l11 4 M93 77 l5 10" stroke="#dc9434" stroke-width="4" stroke-linecap="round"/><use href="#bug" transform="translate(66 52) rotate(-15) scale(1.15)"/></svg>
+<h2 id="summaryTitle">Sweet success!</h2><p id="summaryText"></p><div id="stats"></div>
+<button id="continue" class="primary">Next garden</button>
+<button class="secondary" id="listen"><i data-icon="note"></i>Hear it again</button>
+<button class="secondary" data-close>Return to my route</button>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={
+sprout:'M12 21v-6Q1 15 3 5q9 0 9 10Zm0 0Q11 4 22 3q0 11-10 12Z',
+infinity:'M12 12C8 5 2 5 2 12s6 7 10 0 10-7 10 0-6 7-10 0Z',
+sound:'M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8M19 5q7 7 0 14',
+mute:'M3 9h4l5-4v14l-5-4H3ZM16 9l6 6m0-6-6 6',
+help:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9a3 3 0 1 1 5 2.3q-2 1-2 2.7m0 3h.01',
+left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',arrow:'M3 12h17m-6-6 6 6-6 6',
+idea:'M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4m-2-4v-6m-2-1 2 2 2-2',
+note:'M9 17V5l11-2v12M9 8l11-2M9 17a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0m11-2a3.5 2.8 0 1 1-7 0 3.5 2.8 0 1 1 7 0',
+undo:'M9 5l-6 6 6 6M3 11h11q7 0 7 8',
+reset:'M4 10a8 8 0 1 1 1 7M4 4v6h6',
+play:'M6 4l13 8-13 8Z',stop:'M5 5h14v14H5Z',close:'M5 5l14 14m0-14L5 19',plus:'M5 12h14M12 5v14',check:'M4 12l5 5L20 6',
+shuffle:'M3 6h3c6 0 6 12 12 12h3m-4-4 4 4-4 4M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-4-4 4 4-4 4'
+};
+const icon=k=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"'+(k==='play'||k==='stop'?' fill="currentColor"':'')+'/></svg>';
+document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
+const drop=c=>`<svg class="drop" viewBox="0 0 26 32" aria-hidden="true"><path d="M13 2C11 8 2 14 2 20a11 10 0 0 0 22 0C24 13 15 7 13 2Z" fill="${c}" stroke="#544827" stroke-width="1.9"/><path d="M7 20q0-3 3-6" fill="none" stroke="#fffce6" stroke-width="3" stroke-linecap="round"/></svg>`;
+$('nectarIcon').innerHTML=drop('#ffbd2c');
+const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const use=(id,x=0,y=0,r=0,s=1,c='')=>`<use href="#${id}" transform="translate(${x} ${y}) rotate(${r}) scale(${s})" color="${c}"/>`;
+const wrap=(x,y,a)=>`<g transform="translate(${x} ${y})">${a}</g>`;
+const names={R:'red',Y:'gold',B:'blue'};
+const blends={RY:['Apricot','#ff924c'],BR:['Violet','#b292e5'],BY:['Clover','#86c357']};
+const key=(a,b)=>[a,b].sort().join('');
+const mini=c=>`<svg viewBox="-54 -54 108 108" aria-hidden="true">${use('petal'+c)}</svg>`;
+function flower(c){
+ const [fill,edge,tint,n,shape,center]={
+ R:['#ff7966','#863f36','#ffc4a0',6,'M-7 1C-11-8-30-28-19-39Q-12-47-5-43Q0-51 9-45Q29-42 20-23Q17-14 7 0Z','#7d422a'],
+ Y:['#ffcf43','#856120','#fff092',9,'M-4 3C-8-13-21-38-6-46Q5-54 12-39Q15-25 4 1Z','#b96a2b'],
+ B:['#77b6ed','#365680','#c3e4ff',8,'M-5 0Q-16-16-16-40L-9-37L-4-48L2-41L8-49L11-39L17-40Q16-18 4 0Z','#3c5672']
+ }[c];
+ return `<g id="petal${c}" stroke-linecap="round" stroke-linejoin="round">`+many(n,i=>`<g transform="rotate(${i*360/n}) scale(${1+.045*Math.sin(i*7)})"><path d="${shape}" fill="${fill}" stroke="${edge}" stroke-width="2.1"/><path d="M-4 -15Q-10 -25 -6 -35M1 -20L4 -30" fill="none" stroke="${tint}" stroke-width="3"/><path d="M3 -12L7 -22" stroke="${edge}" opacity=".46" stroke-width="1.6"/></g>`)+`<circle r="17" fill="${center}" stroke="${edge}" stroke-width="2"/>`+many(11,i=>`<ellipse cy="-12" rx="1.8" ry="2.6" fill="#ffdf73" transform="rotate(${i*360/11})"/>`)+`<circle r="6.8" fill="#ffb940"/><circle cx="-2" cy="-2" r="2" fill="#fff49c"/></g>`;
+}
+$('art').insertAdjacentHTML('beforeend',['R','Y','B'].map(flower).join(''));
+function paint(){
+ let seed=2179;
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ $('paper').innerHTML=many(120,i=>`<circle cx="${rand()*157}" cy="${rand()*121}" r="${rand()*1.25}" fill="${i%2?'#407652':'#fff'}" opacity=".18"/>`);
+ let a='<rect x="-100" y="-400" width="1000" height="1420" fill="url(#lawn)"/><path d="M-40 71 Q142 94 197 -60H-40ZM540 660 Q763 527 845 263V660ZM-30 434 Q160 485 225 685H-30Z" fill="#93c895" opacity=".42"/>';
+ a+=many(68,i=>`<ellipse cx="${rand()*800}" cy="${rand()*620}" rx="${10+rand()*69}" ry="${8+rand()*30}" fill="${i%3?'#fffccd':'#7cb883'}" opacity=".19"/>`);
+ a+=many(145,()=>wrap(rand()*800,rand()*620,`<path d="M-5 0q1 -6 -4 -10 M0 -2q0 -8 3 -12 M5 -2l5 -5" fill="none" stroke="#79a96d" opacity=".34" stroke-linecap="round" stroke-width="${1+rand()*1.8}"/>`));
+ for(let i=0;i<32;i++){
+  const x=i%2?rand()*800:rand()<.5?rand()*70:800-rand()*70,y=i%2?rand()<.5?rand()*70:620-rand()*70:rand()*620;
+  a+=wrap(x,y,many(5,j=>`<ellipse cy="-6" rx="3.6" ry="6.4" fill="#fffef2" transform="rotate(${j*72})"/>`)+'<circle r="4" fill="#f3bd46"/>');
+ }
+ for(const [x,y,t] of [[0,0,137],[800,0,224],[0,620,48],[800,620,-47],[0,570,40],[792,578,-38],[45,622,38],[747,623,-37],[802,68,234],[0,147,132],[630,627,18],[139,632,9],[493,-10,178],[368,-6,183]]){
+  a+=many(6,j=>use('leaf',x,y,t-63+j*25,(x===0||x===800?1.16:.76)+rand()*.95,['#6fa478','#90bc79','#a1cc89','#75af83'][j%4]));
+ }
+ a+=many(80,i=>`<circle cx="${rand()*800}" cy="${rand()*620}" r="${rand()*2.5+1}" fill="${i%2?'#fffbe1':'#f3d366'}" opacity=".85"/>`);
+ $('meadow').innerHTML=a+'<rect x="-100" y="-400" width="1000" height="1420" fill="url(#paper)"/>';
+}
+paint();
+const home={x:400,y:506,c:'H'};
+const designs=[
+ ['First light','Mix gold and red in either order. Then bring the bee back to the honeycomb.','YR',3,
+ [[143,349,'R'],[253,153,'B'],[408,279,'Y'],[577,155,'R'],[658,355,'Y']]],
+ ['Shared petals','Make both blends in order. The last flower of each blend starts the next.','YRB',3,
+ [[124,291,'Y'],[277,167,'R'],[486,151,'B'],[668,252,'R'],[577,425,'Y'],[307,355,'B']]],
+ ['The short cut','Find a gold flower that can link the other two colours. Short hops save nectar.','BYR',0,
+ [[132,399,'B'],[138,183,'R'],[329,243,'Y'],[486,144,'B'],[679,237,'Y'],[575,399,'R'],[394,377,'B']]],
+ ['Double dip','Make Clover twice with fresh flowers. A flower can only be visited once.','YBYR',2,
+ [[120,272,'Y'],[246,140,'B'],[449,168,'Y'],[661,177,'R'],[659,386,'Y'],[462,323,'B'],[229,409,'R']]],
+ ['Blue hour','Chain three different blends. Look for a blue flower close to the way home.','BRYB',1,
+ [[116,238,'R'],[274,153,'B'],[474,153,'Y'],[670,220,'B'],[218,381,'Y'],[396,297,'R'],[570,411,'R'],[705,440,'Y']]],
+ ['Last sunbeam','Every drop counts. Find the shortest circuit through the evening garden.','RYBR',0,
+ [[103,363,'Y'],[153,161,'B'],[314,263,'R'],[413,132,'Y'],[616,173,'R'],[691,350,'B'],[500,318,'Y'],[232,451,'B'],[577,481,'R']]]
+];
+const length=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const fare=(a,b)=>Math.ceil(length(a,b)/55);
+const begins=(p,q)=>q.every((id,i)=>p[i]===id);
+function circuit(beds,route){
+ let last=home,total=0;
+ for(const i of route){total+=fare(last,beds[i]);last=beds[i]}
+ return total+fare(last,home);
+}
+// Keep the feasible paths so hints can respect the player's existing choices.
+function garden(title,brief,sequence,extra,points){
+ const beds=points.map(([x,y,c])=>({x,y,c}));
+ const targets=Array.from(sequence.slice(1),(b,i)=>key(sequence[i],b));
+ const routes=[];
+ function walk(prefix){
+  const n=prefix.length;
+  if(n===sequence.length){routes.push({path:prefix,spent:circuit(beds,prefix)});return}
+  beds.forEach((f,i)=>{
+   if(prefix.includes(i))return;
+   if(n===0?!targets[0].includes(f.c):key(f.c,beds[prefix[n-1]].c)!==targets[n-1])return;
+   walk([...prefix,i]);
+  });
+ }
+ walk([]);
+ routes.sort((a,b)=>a.spent-b.spent);
+ const budget=routes[0].spent+extra;
+ return {title,brief,targets,beds,routes,budget,route:[],best:null};
+}
+const gardens=designs.map(data=>garden(...data));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function fresh(round){
+ const palette=['R','Y','B'];
+ let seq=pick(palette);
+ const size=round%4===1?3:4;
+ while(seq.length<size)seq+=pick(palette.filter(c=>c!==seq[seq.length-1]));
+ const colours=[...seq,...palette,pick(palette)];
+ const positions=[[117,181],[292,153],[477,150],[665,174],[186,314],[387,292],[596,320],[246,451],[697,465]];
+ const points=colours.map(c=>{
+  const [x,y]=positions.splice(Math.floor(Math.random()*positions.length),1)[0];
+  return [x+Math.round(Math.random()*34-17),y+Math.round(Math.random()*28-14),c];
+ });
+ return garden(pick(['Saffron','Wildflower','Orchard','Clover','Dappled','Willow','Summer','Misty'])+' '+pick(['hollow','hill','grove','walk','brook','bend','meadow']),
+ 'Mix the blends in order, sharing a flower between them. Shuffle for a new puzzle.',seq,Math.max(0,3-round%4),points);
+}
+let current=0,mode=false,round=1,remix=fresh(1),g=gardens[0];
+let flight=null,frame=0,toastTimer=0,suggestion=null,focusIndex=-1;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const spent=(path=g.route)=>circuit(g.beds,path);
+const possible=()=>g.routes.find(p=>begins(p.path,g.route)&&p.spent<=g.budget);
+const solved=()=>g.route.length===g.targets.length+1&&!!possible();
+const pad=n=>String(n).padStart(2,'0');
+const node=i=>$('node'+i);
+const loc=i=>i<0?home:g.beds[i];
+const routePts=()=>[home,...g.route.map(loc),home];
+const position=p=>p.x+','+p.y;
+const coordName=p=>(p.y<225?'upper ':p.y>345?'lower ':'middle ')+(p.x<305?'left':p.x>500?'right':'centre');
+const namesFor=k=>names[k[0]]+' and '+names[k[1]];
+const capital=s=>s[0].toUpperCase()+s.slice(1);
+function toast(message){
+ clearTimeout(toastTimer);
+ $('toast').hidden=!message;
+ $('toast').textContent=message;
+ if(message)toastTimer=setTimeout(()=>$('toast').hidden=true,2500);
+}
+function tell(msg,pop=false){
+ $('status').textContent=msg;
+ if(pop)toast(msg);
+}
+function clearHint(){
+ if(suggestion!==null)node(suggestion)?.classList.remove('suggest');
+ suggestion=null;
+ toast('');
+}
+function goHint(){
+ if(flight)return;
+ clearHint();
+ const plan=possible();
+ if(!plan){
+  const cut=g.route.findIndex((_,i)=>!g.routes.some(r=>r.spent<=g.budget&&begins(r.path,g.route.slice(0,i+1))));
+  suggestion=g.route[Math.max(0,cut)];
+  tell('Tap the outlined flower to undo from stop '+(cut+1)+'. Then ask for another hint.');
+ }else if(solved()){
+  suggestion=-1;
+  tell('The chain is complete. Select the honeycomb to fly home.');
+ }else{
+  suggestion=plan.path[g.route.length];
+  const f=loc(suggestion);
+  tell('Try the '+names[f.c]+' flower at the '+coordName(f)+'. Look for the dotted ring.');
+ }
+ node(suggestion)?.classList.add('suggest');
+}
+const hive=wrap(0,1,'<ellipse cy="17" rx="76" ry="56" fill="#466534" opacity=".17"/>'+[[0,0],[42,0],[-42,0],[21,36],[-21,36],[21,-36],[-21,-36]].map(([x,y])=>use('cell',x,y)).join(''))+
+ '<rect x="-47" y="52" width="94" height="32" rx="16" fill="#254637"/><text y="75" fill="#fffdf3" text-anchor="middle" font-weight="800" font-size="19" letter-spacing="2">HOME</text>';
+function drawGarden(){
+ clearHint();
+ focusIndex=-1;
+ $('gardens').setAttribute('aria-pressed',String(!mode));
+ $('endless').setAttribute('aria-pressed',String(mode));
+ $('chapter').textContent=mode?'Remix '+pad(round):'Garden '+pad(current+1)+' / '+pad(gardens.length);
+ $('prev').hidden=mode;
+ $('prev').disabled=!mode&&current===0;
+ $('next').disabled=!mode&&current===gardens.length-1;
+ $('next').innerHTML=icon(mode?'shuffle':'right');
+ $('next').title=mode?'Shuffle meadow':'Next garden';
+ $('next').setAttribute('aria-label',$('next').title);
+ $('gardenName').textContent=g.title;
+ $('brief').textContent=g.brief;
+ $('stems').innerHTML=g.beds.map((p,i)=>{
+  const d=i%2?1:-1;
+  return wrap(p.x,p.y,`<ellipse cx="5" cy="24" rx="51" ry="36" fill="#416d3b" opacity=".12"/><path d="M0 5q${d*16} 26 ${d*5} 63" fill="none" stroke="#487855" stroke-width="5" stroke-linecap="round"/>`+use('leaf',d*6,59,-51+i%3*8,.89,'#6fac6a')+use('leaf',d*7,53,60-i%3*7,.95,'#91bf72')+use('leaf',-9,-3,-86-d*27,.99,'#8dc77c'));
+ }).join('');
+ const ring=r=>`<circle class="focus" r="${r}" fill="transparent" stroke="none"/>`;
+ $('blooms').innerHTML=g.beds.map((p,i)=>`<g class="node" role="button" tabindex="0" id="node${i}" transform="translate(${position(p)})">${ring(57)}<g class="face">${use('petal'+p.c,0,4,i*37,.99).replace('/>',' opacity=".25"/>')}${use('petal'+p.c,0,0,i*37,1)}</g><g class="order"></g><g class="price" pointer-events="none"></g></g>`).join('')+
+ `<g class="node" role="button" tabindex="0" id="node-1" transform="translate(${position(home)})">${ring(74)}<g class="face">${hive}</g></g>`;
+ for(let i=-1;i<g.beds.length;i++){
+  const el=node(i);
+  el.addEventListener('click',()=>choose(i));
+  el.addEventListener('keydown',e=>{
+   if(e.key==='Enter'){e.preventDefault();if(!e.repeat)choose(i)}
+   if(e.key.startsWith('Arrow')){e.preventDefault();moveFocus(i,e.key)}
+  });
+  el.addEventListener('focus',()=>{focusIndex=i;price(i,true)});
+  el.addEventListener('blur',()=>price(i,false));
+  el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')price(i,true)});
+  el.addEventListener('pointerleave',()=>price(i,false));
+ }
+ update();
+}
+function moveFocus(i,keyName){
+ const [dx,dy]={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[keyName];
+ const p=loc(i);
+ let score=Infinity,best=i;
+ for(let j=-1;j<g.beds.length;j++){
+  const q=loc(j),x=q.x-p.x,y=q.y-p.y;
+  const forward=x*dx+y*dy,across=Math.abs(x*dy-y*dx);
+  if(forward<12)continue;
+  const rank=Math.hypot(x,y)+across*1.65;
+  if(rank<score){score=rank;best=j}
+ }
+ node(best).focus({preventScroll:true});
+}
+function price(i,show){
+ if(i<0)return;
+ const el=node(i).querySelector('.price');
+ if(!show||flight||g.route.includes(i)||g.route.length>g.targets.length){el.innerHTML='';return}
+ const total=spent([...g.route,i]),cost=total-spent();
+ const tone=total>g.budget?'#913f27':'#264a39';
+ el.innerHTML=`<g transform="translate(0 60)"><rect x="-38" y="-17" width="76" height="34" rx="16" fill="${tone}" stroke="#fff9db" stroke-width="2"/><path d="M-19 -11Q-34 7-19 9Q-5 7-19 -11" fill="#ffce53"/><text x="9" y="7" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">−${cost}</text></g>`;
+}
+function line(a,b,back){
+ const d='M'+position(a)+'L'+position(b);
+ const x=a.x*.47+b.x*.53,y=a.y*.47+b.y*.53;
+ const angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+ return `<path d="${d}" stroke="#fff9ce" stroke-width="${back?8:11}" stroke-linecap="round" opacity=".94"/><path d="${d}" fill="none" stroke="${back?'#667856':'#28543c'}" stroke-linecap="round" stroke-width="${back?4:5}" stroke-dasharray="${back?'2 12':'10 10'}"/>`+(back?'':`<path d="M-7 -8L8 0L-7 8Z" transform="translate(${x} ${y}) rotate(${angle})" fill="#28543c" stroke="#fff8d5" stroke-width="2" stroke-linejoin="round"/>`);
+}
+function drawTrail(){
+ const pts=routePts();
+ $('trail').innerHTML=(g.route.length?line(pts[pts.length-2],home,true)+pts.slice(1,-1).map((p,i)=>line(pts[i],p,false)).join(''):'')+'<path id="travelled" fill="none" stroke="#f9ac33" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';
+ g.beds.forEach((p,i)=>{
+  const k=g.route.indexOf(i),el=node(i),cost=spent([...g.route,i])-spent();
+  el.querySelector('.order').innerHTML=k<0?'':`<circle cx="34" cy="-34" r="20" stroke="#fff9d8" stroke-width="3" fill="#244637"/><text x="34" y="-26" font-size="23" text-anchor="middle" fill="#fffef0" font-weight="800">${k+1}</text>`;
+  el.setAttribute('aria-pressed',String(k>=0));
+  el.setAttribute('aria-label',capital(names[p.c])+' flower, '+coordName(p)+', '+(k<0?'costs '+cost+' nectar including return':'stop '+(k+1)+', undo from here'));
+  el.querySelector('.price').innerHTML='';
+ });
+ node(-1).setAttribute('aria-label',flight?'Stop flight':'Honeycomb, fly home');
+}
+function recipes(){
+ let count=0;
+ const order=g.route.map(i=>loc(i).c);
+ $('steps').innerHTML=g.targets.map((k,j)=>{
+  const a=order[j],b=order[j+1],[blend,colour]=blends[k];
+  const ok=!!b&&key(a,b)===k;
+  const bad=(a&&!k.includes(a))||(b&&!ok);
+  if(ok)count++;
+  const state=ok?'done':bad?'wrong':j===Math.max(0,order.length-1)?'current':'';
+  const first=a&&k.includes(a)?a:k[0],second=k.replace(first,'');
+  const label=namesFor(k)+' make '+blend+(ok?', complete':bad?', try again':'');
+  const one=mini(first).replace('<svg',a===first?'<svg class="got"':'<svg');
+  const two=mini(second).replace('<svg',ok?'<svg class="got"':'<svg');
+  return `<div class="step ${state}" role="img" aria-label="${label}" title="${label}"><div class="pair">${one}${icon('plus')}${two}</div>${icon('arrow')}<span class="product">${drop(colour)}${blend}</span><span class="mark">${ok?icon('check'):bad?icon('close'):''}</span></div>`;
+ }).join('');
+ $('tally').textContent=count+' / '+g.targets.length;
+}
+function guidance(){
+ const n=g.route.length;
+ if(!n){
+  if(g.best!==null)return 'Best flight used '+g.best+' of '+g.budget+' nectar. Try a new melody.';
+  return 'Choose a flower to begin. Nectar for the trip home is set aside.';
+ }
+ if(solved())return 'Chain complete! Fly your route to hear the melody and bring the pollen home.';
+ if(!possible()){
+  const valid=g.routes.find(r=>begins(r.path,g.route));
+  if(valid)return 'This path needs '+(valid.spent-g.budget)+' more nectar. Undo a stop and try a shorter hop.';
+  const wrong=g.targets.findIndex((k,j)=>n>j+1&&key(loc(g.route[j]).c,loc(g.route[j+1]).c)!==k);
+  if(wrong!==-1)return 'Blend '+(wrong+1)+' needs '+namesFor(g.targets[wrong])+'. Undo and change your route.';
+  if(n===1&&!g.targets[0].includes(loc(g.route[0]).c))return 'The first blend needs '+namesFor(g.targets[0])+'. Try a different start.';
+  return 'This order leaves no matching flower for the next blend. Undo or ask for a hint.';
+ }
+ const k=g.targets[n-1],wanted=k.replace(loc(g.route[n-1]).c,'');
+ return 'Add a '+names[wanted]+' flower to make '+blends[k][0]+'. Shorter hops use less nectar.';
+}
+function placeBee(p,d=1,tilt=-8,s=1){
+ $('bee').setAttribute('transform',`translate(${p.x} ${p.y}) scale(${d*s} ${s}) rotate(${tilt})`);
+}
+function perch(){placeBee({x:home.x+3,y:home.y-32},1,-14,1.08)}
+function buttons(){
+ const playing=!!flight;
+ $('undo').disabled=playing||!g.route.length;
+ $('reset').disabled=!playing&&!g.route.length;
+ $('hint').disabled=playing;
+ $('fly').disabled=!g.route.length;
+ $('fly').innerHTML=playing?icon('stop')+'Stop flight':icon('play')+'Fly route';
+ $('fly').style.background=solved()&&!playing?'#ffcd4c':'';
+ $('fly').setAttribute('aria-label',playing?'Stop flight':'Fly route');
+}
+function update(){
+ const left=g.budget-spent();
+ $('count').textContent=left+' / '+g.budget;
+ $('fuel').style.width=100*left/g.budget+'%';
+ $('count').setAttribute('aria-label',left+' nectar left out of '+g.budget+', including the flight home');
+ drawTrail();recipes();buttons();perch();tell(guidance());
+}
+function choose(i){
+ if(i<0){toggleFlight();return}
+ if(flight)return;
+ clearHint();
+ const idx=g.route.indexOf(i);
+ if(idx>=0){g.route.length=idx;update();return}
+ if(g.route.length>=g.targets.length+1){
+  tell(solved()?'Ready to fly! Select the honeycomb.':'All stops used. Undo a flower or restart.',true);
+  return;
+ }
+ const next=[...g.route,i];
+ if(spent(next)>g.budget){
+  const more=spent(next)-g.budget;
+  tell('That hop needs '+more+' more nectar to get home. Try a closer flower.',true);
+  return;
+ }
+ unlockSound();
+ g.route.push(i);
+ soundNote(loc(i),.55);
+ update();
+}
+function undo(){
+ if(flight||!g.route.length)return;
+ clearHint();g.route.pop();update();
+}
+function restart(){
+ cancelFlight();
+ clearHint();g.route=[];update();
+}
+function navigate(isRemix,n=current,shuffle=false){
+ cancelFlight();
+ if(shuffle)remix=fresh(++round);
+ mode=isRemix;
+ current=Math.max(0,Math.min(gardens.length-1,n));
+ g=mode?remix:gardens[current];
+ drawGarden();
+}
+// A soft, short pluck. The colour chooses a chord tone and the row its register.
+let audio=null,master=null,soundOn=true;
+const AudioEngine=window.AudioContext||window.webkitAudioContext;
+function unlockSound(){
+ if(!soundOn||!AudioEngine||document.hidden)return;
+ try{
+  if(!audio){
+   audio=new AudioEngine();
+   master=audio.createGain();master.gain.value=.65;master.connect(audio.destination);
+  }
+  if(audio.state==='suspended')audio.resume().catch(()=>{});
+ }catch{soundOn=false;updateSpeaker()}
+}
+function updateSpeaker(){
+ $('sound').innerHTML=icon(soundOn?'sound':'mute');
+ $('sound').title=soundOn?'Mute sound':'Enable sound';
+ $('sound').setAttribute('aria-pressed',String(soundOn));
+ if(master)master.gain.setTargetAtTime(soundOn?.65:0,audio.currentTime,.012);
+}
+function tone(hz,when=0,power=1){
+ if(!audio||!soundOn||document.hidden||!master)return;
+ const start=audio.currentTime+when;
+ for(const [ratio,amp,decay,type] of [[1,.15,.86,'sine'],[2.004,.055,.52,'sine'],[.5,.04,.68,'triangle'],[3.001,.018,.23,'sine']]){
+  const o=audio.createOscillator(),v=audio.createGain();
+  o.type=type;o.frequency.value=hz*ratio;
+  v.gain.setValueAtTime(.0001,start);
+  v.gain.exponentialRampToValueAtTime(amp*power,start+.02);
+  v.gain.exponentialRampToValueAtTime(.0001,start+decay);
+  o.connect(v);v.connect(master);o.start(start);o.stop(start+decay+.03);
+  o.onended=()=>{o.disconnect();v.disconnect()};
+ }
+}
+function soundNote(p,strength=1){
+ const semi=p.c==='H'?0:({Y:4,R:7,B:9}[p.c]+(p.y<240?5:0));
+ tone(261.6256*2**(semi/12),0,strength);
+}
+function canRun(){return !document.hidden&&!$('guide').open&&!$('summary').open}
+function pauseChanged(){
+ if(document.hidden&&audio&&audio.state==='running')audio.suspend().catch(()=>{});
+ if(canRun()&&audio&&soundOn&&audio.state==='suspended')audio.resume().catch(()=>{});
+ if(!flight)return;
+ cancelAnimationFrame(frame);
+ flight.last=null;
+ if(canRun())frame=requestAnimationFrame(animate);
+}
+document.addEventListener('visibilitychange',pauseChanged);
+function cancelFlight(){
+ if(!flight)return;
+ cancelAnimationFrame(frame);flight=null;
+ update();
+}
+function toggleFlight(){
+ if(flight){cancelFlight();return}
+ if(!g.route.length){tell('Choose a flower first.',true);return}
+ unlockSound();clearHint();
+ const points=routePts();
+ flight={points,index:0,last:null,elapsed:0};
+ drawTrail();buttons();
+ tell('Flying your melody… Select Stop flight to return to your plan.');
+ soundNote(home,.83);
+ frame=requestAnimationFrame(animate);
+}
+function animate(now){
+ const f=flight;
+ if(!f||!canRun())return;
+ if(f.last!==null)f.elapsed+=Math.min(65,now-f.last);
+ f.last=now;
+ const a=f.points[f.index],b=f.points[f.index+1],dir=b.x<a.x?-1:1;
+ const travel=reduced.matches?360:Math.min(900,400+length(a,b)*.92);
+ const t=Math.min(1,f.elapsed/travel);
+ const z=reduced.matches?(t<1?0:1):t*t*(3-2*t);
+ const x=a.x+(b.x-a.x)*z,y=a.y+(b.y-a.y)*z;
+ const lift=reduced.matches?0:Math.sin(Math.PI*z)*22;
+ const tilt=(b.y-a.y)/length(a,b)*22;
+ placeBee({x,y:y-30-lift},dir,tilt,.98);
+ $('travelled').setAttribute('d','M'+f.points.slice(0,f.index+1).map(position).join('L')+'L'+x+','+y);
+ if(t>=1&&!f.rang){
+  f.rang=true;
+  soundNote(b);
+  if(b===home&&solved()){tone(329.63,.085,.65);tone(392,.17,.6);tone(523.25,.25,.58)}
+ }
+ if(f.elapsed>=travel+230){
+  f.index++;f.rang=false;f.elapsed=0;
+  if(f.index===f.points.length-1){
+   flight=null;update();
+   if(solved())celebrate();
+   else tell('Back home. '+guidance());
+   return;
+  }
+ }
+ frame=requestAnimationFrame(animate);
+}
+function celebrate(){
+ g.best=g.best===null?spent():Math.min(g.best,spent());
+ const last=!mode&&current===gardens.length-1;
+ const complete=gardens.every(x=>x.best!==null);
+ $('summaryTitle').textContent=mode?'Remix complete!':complete?'Gardens in bloom!':'Sweet success!';
+ $('summaryText').textContent=g.title+' is pollinated. '+(spent()===g.routes[0].spent?'You found a shortest route!':'Your bee brought '+(g.budget-spent())+' spare nectar home.');
+ $('stats').innerHTML='<span>'+g.route.length+' flowers</span><span>'+spent()+' / '+g.budget+' nectar</span>';
+ $('continue').innerHTML=(mode?'Next remix':last?complete?'Play endless':'Find an unfinished garden':'Next garden')+icon('right');
+ $('summary').showModal();
+}
+$('continue').onclick=()=>{
+ $('summary').close();
+ if(mode)navigate(true,current,true);
+ else if(current<gardens.length-1)navigate(false,current+1);
+ else{
+  const open=gardens.findIndex(x=>x.best===null);
+  if(open===-1)navigate(true);
+  else navigate(false,open);
+ }
+};
+$('listen').onclick=()=>{$('summary').close();toggleFlight()};
+$('help').onclick=()=>{$('guide').showModal();pauseChanged()};
+document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',pauseChanged);
+$('sound').onclick=()=>{
+ if(!AudioEngine){tell('This browser cannot play audio. You can still plan and fly.');return}
+ soundOn=!soundOn;
+ if(soundOn)unlockSound();
+ updateSpeaker();
+ if(soundOn)tone(392,0,.5);
+};
+$('fly').onclick=toggleFlight;
+$('hint').onclick=goHint;
+$('undo').onclick=undo;
+$('reset').onclick=restart;
+$('gardens').onclick=()=>{if(mode)navigate(false)};
+$('endless').onclick=()=>{if(!mode)navigate(true)};
+$('prev').onclick=()=>navigate(false,current-1);
+$('next').onclick=()=>mode?navigate(true,current,true):navigate(false,current+1);
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||!canRun()||e.defaultPrevented)return;
+ const k=e.key.toLowerCase();
+ if(k==='backspace'||k==='z'){e.preventDefault();undo()}
+ else if(k==='h')goHint();
+ else if(k==='r'&&!e.repeat)restart();
+ else if(k==='escape'&&flight)cancelFlight();
+ else if(k===' '&&!e.target.closest('button')){e.preventDefault();if(!e.repeat)toggleFlight()}
+ else if(k.startsWith('arrow')&&!e.target.closest('.node')){
+  e.preventDefault();node(focusIndex).focus({preventScroll:true});
+ }
+});
+if(!AudioEngine){soundOn=false;updateSpeaker()}
+drawGarden();
+</script>
+</body>
+</html>

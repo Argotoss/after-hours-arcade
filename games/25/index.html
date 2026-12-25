@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f2e7">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Dispatch trains across two illustrated rail districts. Meet the inland timetable, route rescue trains through a coastal storm or build a perfect streak in free play.">
+  <title>Signal Yard · Railway dispatch</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="yard.css">
+  <script defer src="engine.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="schedules.js"></script>
+  <script defer src="storm.js"></script>
+  <script defer src="storm-timetable.js"></script>
+  <script defer src="storm-district.js"></script>
+  <script defer src="storm-stock.js"></script>
+  <script defer src="storm-weather.js"></script>
+  <script defer src="postcards.js"></script>
+  <script defer src="storm-cards.js"></script>
+  <script defer src="scenery.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <div class="game">
+    <header class="masthead">
+      <div class="brand"><img src="mark.svg" alt="" width="50" height="50"><h1>Signal Yard</h1></div>
+      <nav class="modes" aria-label="Game mode">
+        <button id="campaign" aria-pressed="true" data-icon="map">Campaign</button>
+        <button id="storm" aria-pressed="false" data-icon="storm" title="Breakwater district · Storm timetable">Storm</button>
+        <button id="free" aria-pressed="false" data-icon="infinite">Free play</button>
+      </nav>
+      <div class="tools">
+        <button class="plain" id="guide" data-icon="book" title="How to play (?)"><span>How to play</span></button>
+        <button class="plain square" id="audio" aria-label="Turn sound on" aria-pressed="false" title="Turn sound on" data-icon="mute"></button>
+        <button class="plain square" id="settings" title="Game settings" aria-label="Game settings" data-icon="gear"></button>
+      </div>
+    </header>
+    <main>
+      <section class="table" aria-label="Signal controls and junction">
+        <div class="map" id="map">
+          <svg id="yard" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Railway junction. A and B on the left. C and D on the right."></svg>
+          <div class="toast" id="toast" role="status" hidden></div>
+          <div class="float-tools">
+            <button type="button" class="map-action" id="forecast" aria-pressed="false" title="Preview traffic with these switch settings (F)" data-icon="radar">Forecast</button>
+            <button type="button" class="map-action" id="expand" title="Expand the yard" aria-label="Expand the yard" data-icon="expand"></button>
+          </div>
+          <div id="prediction" hidden></div>
+        </div>
+        <div id="stormWatch" hidden>
+          <button id="weatherLog" title="See the full closure timetable" data-icon="storm">
+            <span id="weatherReport"></span>
+          </button>
+          <button id="rescueLog" title="Review rescue deadlines"></button>
+          <button id="lamps" aria-pressed="false" title="Toggle floodlights (L)" data-icon="lamp">Lights</button>
+        </div>
+        <div class="touch-points" id="touchPoints" aria-label="Departure switches">
+          <button data-point="A"></button><button data-point="B"></button>
+          <button data-point="C"></button><button data-point="D"></button>
+        </div>
+        <div class="deck">
+          <div class="clock"><span id="dayIcon" aria-hidden="true"></span><div><span class="micro" id="clockLabel">Yard time</span><strong id="clock">07:00:00</strong></div></div>
+          <div class="transport">
+            <button type="button" id="play" data-icon="play" title="Start or pause (Space)">Start shift</button>
+            <div class="speed" role="group" aria-label="Simulation speed">
+              <button data-speed="1" aria-pressed="true" title="Normal speed (1)">1×</button>
+              <button data-speed="2" aria-pressed="false" title="Double speed (2)">2×</button>
+              <button data-speed="4" aria-pressed="false" title="Four times speed (4)">4×</button>
+            </div>
+          </div>
+          <div class="history">
+            <button type="button" id="back" class="plain" data-icon="back" title="Rewind eight seconds (Z)" aria-label="Rewind eight seconds" disabled></button>
+            <button type="button" id="restart" class="plain" data-icon="restart" title="Restart this shift (R)" aria-label="Restart this shift"></button>
+          </div>
+        </div>
+      </section>
+      <aside class="ledger" aria-label="Shift and timetable">
+        <div class="summary">
+          <button class="shift-link" id="shift">
+            <span class="eyebrow"><span id="flag"></span><span id="shiftNumber"></span></span>
+            <span id="shiftTitle"></span>
+            <span class="change-shift" id="switchSheet" aria-hidden="true"></span>
+          </button>
+          <div class="stats">
+            <div><span class="micro">On time</span><div class="stat"><span id="target"></span><span class="pips" id="pips" aria-hidden="true"></span></div></div>
+            <div><span class="micro">Score</span><div class="stat" id="score">0</div></div>
+          </div>
+        </div>
+        <div class="perforation"></div>
+        <div class="list-head"><h2>Timetable</h2><button id="showLog" title="View arrivals" data-icon="check"><span id="done">0 / 4</span></button></div>
+        <div id="services" aria-label="Scheduled trains"></div>
+        <div class="footnote">
+          <button id="note"><span id="noteIcon"></span><span><strong id="noteTitle"></strong><span id="hint"></span></span><span id="noteArrow"></span></button>
+        </div>
+      </aside>
+    </main>
+    <footer>
+      <span id="saveState"></span>
+      <button id="excursions" data-icon="map">Side trips</button>
+      <button id="keys" data-icon="keyboard">Shortcuts</button>
+    </footer>
+  </div>
+  <dialog id="modal" aria-labelledby="modalHeading"><div id="paper"></div></dialog>
+  <svg width="0" height="0" aria-hidden="true" class="library"><defs id="artLibrary"></defs></svg>
+  <noscript>Signal Yard requires JavaScript. Enable it and open this local page again.</noscript>
+</body>
+</html>

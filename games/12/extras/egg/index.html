@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egg Safety Board · Bad Patent Office</title>
+<meta name="description" content="Build a tiny landing capsule, read the wind and deliver one very nervous egg safely through five illustrated drop trials.">
+<meta name="theme-color" content="#f6edda">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffcb43' stroke='%23203640' stroke-width='3' d='M16 2C6 2 0 30 16 30S26 2 16 2Z'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#203640;--paper:#fff9e9;--red:#e55538;--teal:#086f69;--gold:#ffca4b;--rule:2px solid var(--ink);--mono:'Courier New',monospace;--serif:Georgia,'Times New Roman',serif;color:var(--ink);font:600 16px 'Avenir Next','Trebuchet MS',Arial,sans-serif;background:#f4ead4}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(#9b733b1b .85px,transparent 1px) 0 0/6px 6px}
+button,input{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+button{border:var(--rule);background:var(--paper);border-radius:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.15;transition:background .12s,transform .12s,box-shadow .12s}
+button:hover:enabled{background:#ffedb6;transform:translateY(-2px)}
+button:disabled{cursor:default;opacity:.55}
+button:active:enabled{transform:translateY(2px);box-shadow:none}
+:focus-visible{outline:3px solid #0064b7;outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+svg{display:block}
+main{width:min(1200px,95%);margin:auto;padding:clamp(12px,2.7vh,32px) 0 16px}
+header,.brand,.stats,.row,.casebar,.aim,.tabs,.bar,.stat,.meter,.note{display:flex;align-items:center}
+header,.casebar,.bar,.row,.stats{justify-content:space-between}
+header{margin-bottom:20px;gap:12px}
+.brand{gap:14px}
+.brand svg{width:91px;transform:rotate(-7deg)}
+.small,.badge,.stat,.tabs,.meter,.aim label,.serial{font:800 12px var(--mono);letter-spacing:1.25px;text-transform:uppercase}
+.small{color:var(--teal)}
+h1{font:900 clamp(32px,3.8vw,52px)/1.04 var(--serif);letter-spacing:-.055em}
+.tabs{gap:8px}
+.tabs button,#help{height:42px;width:42px;border-radius:50%;font:900 17px var(--mono);box-shadow:0 2px var(--ink);position:relative}
+.tabs button[aria-current]{background:var(--ink);color:var(--paper)}
+.tabs button.done:after{content:'✓';position:absolute;bottom:-6px;right:-4px;color:white;background:var(--teal);font:bold 12px Arial;border:1px solid var(--paper);border-radius:50%;width:17px;line-height:17px}
+#help{margin-left:10px;background:transparent;font:900 23px var(--serif)}
+.layout{display:grid;grid-template-columns:minmax(0,1.98fr) minmax(338px,1fr);gap:20px}
+.panel{border:2.5px solid var(--ink);border-radius:19px;background:var(--paper);box-shadow:0 5px var(--ink);overflow:hidden}
+.range{display:flex;flex-direction:column}
+.casebar{padding:15px 19px;gap:10px}
+h2{font:900 27px/1.1 var(--serif);letter-spacing:-.035em}
+.casebar p{font-size:14px;margin-top:3px}
+.badge{white-space:nowrap;display:flex;align-items:center;gap:6px;color:#754411;letter-spacing:.5px;background:#ffe8a0;border:1.5px solid #a17220;border-radius:7px;padding:7px 10px}
+.field{background:#a8dce7;position:relative;overflow:hidden;border-block:var(--rule);display:flex;align-items:flex-end;flex:1}
+#sky{width:100%;height:auto;display:block;touch-action:pan-y;overflow:visible}
+#pod{cursor:grab;touch-action:none}
+.flying #pod,.settled #pod{cursor:default}
+.stats{position:absolute;top:15px;left:15px;right:15px;pointer-events:none;align-items:flex-start}
+.stat{background:#fffae9ed;border:var(--rule);border-radius:9px;padding:7px 11px;gap:7px;letter-spacing:0;font-size:14px;font-variant-numeric:tabular-nums}
+.stat svg{width:21px;height:21px}
+.aim{padding:13px 18px;gap:12px}
+.aim label{white-space:nowrap;letter-spacing:.7px}
+.aim button{width:36px;height:34px;flex-shrink:0;font-size:20px;border-radius:8px}
+input[type=range]{width:100%;min-width:40px;accent-color:var(--teal);height:30px}
+#position{font:800 14px var(--mono);min-width:60px;text-align:right}
+.bench{padding:19px;display:flex;flex-direction:column;gap:13px;justify-content:space-between}
+#clear{font-size:13px;border:0;text-decoration:underline;text-underline-offset:3px;padding:6px}
+.instructions{font-size:14px;margin-top:4px}
+#parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.part{position:relative;display:flex;flex-direction:column;gap:2px;padding:5px 2px 8px;box-shadow:0 3px var(--ink);background:#f9f0d7;min-height:100px;border-radius:12px}
+.part svg{width:86px;height:52px;overflow:visible}
+.part strong{font-size:15px}
+.part span{font-size:12px;font-weight:650;color:#425962}
+.part i{display:grid;place-items:center;position:absolute;right:6px;top:6px;width:20px;height:20px;background:#fffbea;border:1.5px solid;border-radius:50%;font:900 16px/1 Arial}
+.part[aria-pressed=true],.part[aria-pressed=true]:hover{background:#c9ebda;border-color:var(--teal);box-shadow:0 3px var(--teal)}
+.part[aria-pressed=true] i{background:var(--teal);color:white;border-color:var(--teal);font-size:13px}
+#tip{font-size:13px;line-height:1.4;min-height:36px;color:#35515a}
+.meter{justify-content:space-between;gap:6px;padding:11px 0 0;border-top:2px dashed #c9bfa6;color:#4f6266;font-size:11px;letter-spacing:.4px}
+.meter b{font:900 18px var(--mono);color:var(--ink);display:block;text-transform:none;letter-spacing:-.8px;margin-top:3px}
+#launch,.primary{width:100%;background:var(--gold);box-shadow:0 4px var(--ink);font-size:20px;min-height:54px}
+#launch:hover:enabled,.primary:hover{background:#ffda76}
+#launch svg{width:26px;height:26px}
+#report{position:absolute;top:4%;left:50%;transform:translateX(-50%);width:min(88%,410px);box-shadow:0 4px var(--ink);background:var(--paper);border:2.5px solid var(--ink);padding:16px;text-align:center;border-radius:14px}
+#report h2{color:var(--teal);font-size:30px}
+#report.fail h2{color:#ac311d}
+#report p{font-size:14px;line-height:1.4;margin:6px 0 10px}
+#report button{padding:9px 14px;font-size:14px;box-shadow:0 2px var(--ink)}
+#next{background:var(--gold)}
+.note{justify-content:space-between;margin:19px 2px 0;gap:12px;font-size:13px;color:#475c60}
+.serial{letter-spacing:.8px;font-size:11px}
+dialog{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:18px;width:min(92%,460px);padding:26px;box-shadow:0 6px var(--ink)}
+dialog::backdrop{background:#172a38a3}
+dialog p{margin:15px 0;font-weight:550;line-height:1.48}
+dialog b{font-weight:900;color:var(--teal)}
+#eyes{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+@keyframes blink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.08)}}
+@media(min-width:1000px) and (max-height:820px){
+main{width:min(1100px,95%);padding-top:12px}header{margin-bottom:12px}.brand svg{width:72px}h1{font-size:40px}.bench{padding:14px;gap:10px}.part{min-height:90px;padding:3px 1px 5px}.part svg{height:45px}.casebar,.aim{padding-block:10px}.note{margin-top:13px}}
+@media(max-width:950px){
+.layout{grid-template-columns:minmax(0,1.65fr) 315px;gap:13px}.bench{padding:12px;gap:10px}.part{min-height:90px}.part svg{height:45px}.casebar{padding:12px}.casebar h2{font-size:23px}.badge{padding:6px}.aim{gap:6px;padding-inline:10px}.tabs{gap:5px}.tabs button,#help{width:36px;height:36px}.brand svg{width:68px}.note{font-size:12px}.part span{font-size:11px}}
+@media(max-width:790px){
+main{width:min(96%,630px)}header{flex-wrap:wrap;justify-content:center;margin-bottom:14px;gap:10px}.layout{grid-template-columns:1fr;gap:14px}.bench{gap:12px}.field{flex:none}.brand{gap:8px}.brand svg{width:63px}.small{font-size:10px}.tabs{gap:10px}.tabs button,#help{width:35px;height:35px;font-size:15px}.casebar h2{font-size:22px}.casebar p{font-size:12px}.casebar{padding:10px 12px}.badge{font-size:11px}.aim{padding:7px 10px}.aim label{font-size:10px}.stats{top:7px;left:7px;right:7px}.stat{font-size:12px;padding:4px 7px;gap:3px}.stat svg{width:16px;height:16px}#parts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.part{min-height:80px}.part svg{height:40px;width:70px}.part i{width:16px;height:16px;font-size:13px;right:3px;top:3px}.part strong{font-size:13px}.part span{font-size:10.5px}.note{flex-wrap:wrap;justify-content:center;text-align:center}#report{padding:9px;top:3%}#report h2{font-size:22px}#report p{font-size:12px;margin:3px 0 6px}#report button{font-size:12px;padding:6px 9px}.bench h2{font-size:23px}#tip{min-height:0}.meter{padding-top:8px}#launch{min-height:48px}.panel{border-radius:14px}.instructions{font-size:13px;margin:2px 0 0}}
+@media(max-width:390px){.serial{display:none}.bench{padding:10px}.part span{font-size:10px}.part strong{font-size:12px}.aim label{max-width:44px;white-space:normal}.badge{font-size:10px}.small{letter-spacing:.5px}.brand svg{width:55px}h1{font-size:29px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg viewBox="0 0 103 80" aria-hidden="true" fill="#fff9e9" stroke="#203640" stroke-width="3" stroke-linejoin="round">
+<circle cx="51" cy="40" r="36" fill="#f06443"/><circle cx="51" cy="40" r="30" fill="none" stroke="#ffd889" stroke-dasharray="3 4" stroke-width="2"/>
+<path id="wing" d="M37 33 2 23q2 13 14 15L7 37q4 10 16 12h-8q8 11 25 8Z"/><use href="#wing" transform="translate(103 0) scale(-1 1)"/>
+<path d="M51 12C38 12 23 43 33 57c9 12 31 12 38-2C78 41 63 12 51 12Z"/><path d="m51 29 4 9 10 1-8 7 2 10-8-5-9 5 2-10-7-7 10-1Z" fill="#ffca4b"/>
+</svg>
+<div><div class="small">Bad Patent Office · Flight Division</div><h1>Egg Safety Board</h1></div>
+</div>
+<nav class="tabs" aria-label="Drop trials"><span>Trial</span><button id="help" aria-label="How to play" title="How to play">?</button></nav>
+</header>
+<div class="layout">
+<section class="panel range" aria-labelledby="mission">
+<div class="casebar"><div><h2 id="mission">The garden shed</h2><p>Land intact on the striped pad.</p></div><div class="badge" id="best"></div></div>
+<div class="field" id="field">
+<svg id="sky" viewBox="0 0 800 520" role="img" aria-labelledby="picture">
+<title id="picture">An egg in flight goggles hangs from a crane above a striped landing pad.</title>
+<defs>
+<linearGradient id="air" x2="0" y2="1"><stop stop-color="#a8dce7"/><stop offset="1" stop-color="#fff5cf"/></linearGradient>
+<linearGradient id="shell" x2=".95" y2=".3"><stop stop-color="#fff3cd"/><stop offset=".48" stop-color="#fffdf0"/><stop offset="1" stop-color="#edc58b"/></linearGradient>
+<pattern id="caution" patternUnits="userSpaceOnUse" width="31" height="20" patternTransform="skewX(-31)"><rect width="31" height="20" fill="#fff6de"/><rect width="16" height="20" fill="#e4553c"/></pattern>
+<pattern id="brick" patternUnits="userSpaceOnUse" width="58" height="25"><path d="M0 0h58M0 12h58M14 0v12m29 0v13" stroke="#9e684c" stroke-width="2" fill="none"/></pattern>
+<path id="cloud" d="M0 32q-1-15 19-16C24-5 55-4 64 12c15-6 28 1 32 11q21-2 22 9Z" fill="#fffdef"/>
+<g id="house" stroke="#4f7479" stroke-width="2.5" stroke-linejoin="round">
+<path d="M0 0v-70l34-29 34 29V0" fill="#f3d9ac"/><path d="M-5-68l39-34 40 34H60L34-90 9-68Z" fill="#d9785d"/>
+<path d="M11-55h13v23H11zm31 0h13v23H42zM28-71h10v10H28z" fill="#75a9a9"/>
+</g>
+<g id="tree" stroke="#477975" stroke-width="3"><path d="M0 0v-80"/><path d="M-2-29C-32-26-31-68-22-76-20-110 14-113 15-83 37-68 25-32-2-29Z" fill="#83b792"/><path d="M0-12v-57m0 22-10-10m10 3 10-11" fill="none"/></g>
+<g id="bolt"><circle r="4" fill="#e1e3cc" stroke="#203640" stroke-width="2"/><path d="M-2 2 2-2" stroke="#203640" stroke-width="1.5"/></g>
+<g id="spring" fill="none" stroke-width="4" stroke-linejoin="round"><path d="M-10 0 11 6-10 12l21 6-21 6 19 5"/><rect x="-18" y="27" width="36" height="9" rx="4" fill="#f06744"/></g>
+<g id="puff"><circle cx="-25" cy="1" r="12"/><circle cx="-10" cy="-6" r="15"/><circle cx="8" cy="-6" r="17"/><circle cx="26" cy="0" r="11"/></g>
+<g id="fin" stroke-width="3.5"><path d="M-50 17-153-17q-16-5-7 9l42 48 69 5Z" fill="#ffca4b"/><path d="m-153-14 40 41 61 10m-55-38 27 31" fill="none" stroke="#9e602a" stroke-width="2"/><path d="m-135-10 19 7 39 44-21-1Z" fill="#eb6846" stroke-width="2.5"/></g>
+</defs>
+<rect x="-50" y="-650" width="900" height="1190" fill="#a8dce7"/>
+<rect width="800" height="520" fill="url(#air)"/>
+<circle cx="653" cy="107" r="61" fill="#ffe89a"/><circle cx="653" cy="107" r="48" fill="#ffd46a"/>
+<g opacity=".96"><use href="#cloud" transform="translate(44 99) scale(1.75)"/><use href="#cloud" transform="translate(580 117) scale(1.6)"/><use href="#cloud" transform="translate(256 57) scale(.8)"/><use href="#cloud" x="465" y="212"/><use href="#cloud" transform="translate(-60 226) scale(1.7)"/></g>
+<g fill="none" stroke="#507e86" stroke-width="3.5" stroke-linecap="round"><path d="M534 85q9-1 13 8 3-10 14-9m-45 21q7-1 11 6 3-7 10-7M202 198q7-1 11 6 3-7 10-7"/></g>
+<path d="M0 353Q166 215 303 340Q445 233 592 310Q715 226 800 273V465H0" fill="#a5cbaf"/>
+<path d="M0 349Q104 298 215 359Q390 293 486 353Q652 275 800 334V470H0" fill="#80b6a4"/>
+<g stroke="#547b7d" stroke-width="2.5" fill="#92b5aa">
+<path d="M172 371V254h20v117m7 0v-96h17v96" fill="#df9e78"/><path d="M168 254h28v10h-28zm27 19h25v9h-25z" fill="#e3dfbf"/>
+<path d="M92 402v-60l59-24v24l62-24v24l62-24v94" fill="#f5d6a0"/>
+<path d="M109 353h25v25h-25zm54 0h25v25h-25zm53 0h25v25h-25z" fill="#7fa3a2"/>
+<path d="m596 389 19-111h43l16 111m-70-36 56-53m6 53-57-53" fill="none" stroke-width="5"/><path d="M604 246h63v45h-63z" fill="#dfa572"/><path d="m596 248 39-22 40 22Zm6 31h67v9h-67z" fill="#b95d4d"/>
+</g>
+<g opacity=".67" fill="#fff9e8"><use href="#puff" transform="translate(181 230) scale(.54)"/><use href="#puff" transform="translate(148 211) scale(.76)"/><use href="#puff" transform="translate(101 194) scale(1.04)"/></g>
+<use href="#house" x="534" y="415"/><use href="#house" transform="translate(687 414) scale(1.3)"/><use href="#house" transform="translate(307 420) scale(.83)"/>
+<use href="#tree" x="82" y="392"/><use href="#tree" x="288" y="428"/><use href="#tree" transform="translate(510 430) scale(.78)"/><use href="#tree" transform="translate(771 424) scale(1.36)"/>
+<path d="M0 401Q170 363 376 412Q624 365 800 401V455H0" fill="#9ac578" stroke="#507e68" stroke-width="3"/>
+<path d="M0 425Q167 388 396 431Q671 391 800 414V466H0" fill="#659d72"/>
+<g stroke="#203640" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 457h800v72H0" fill="#d89564"/><rect y="474" width="800" height="50" fill="url(#brick)" stroke="none"/><path d="M0 455h800v19H0" fill="#f4d293"/><path d="M0 461h800" stroke="#fff0b5" stroke-width="4"/>
+<g id="mast" transform="translate(53 451)"><path d="M0 0v-166" stroke-width="5"/><path id="sock" d="M0-158l22-12 69 13v13l-69 7-22-13Z" fill="url(#caution)"/><circle cy="-166" r="6" fill="#ffcc47"/><path d="M-14 2-7-20H7L14 2Z" fill="#587c7c"/></g>
+<g id="pad"><rect id="strip" y="439" height="24" rx="5" fill="url(#caution)" stroke-width="4"/><path id="deck" d="" fill="#ffcb49"/><path d="M-13 430 0 438l13-8" stroke="#203640" stroke-width="5" fill="none"/></g>
+<path id="guide" stroke="#203640" opacity=".46" stroke-dasharray="5 10" fill="none"/>
+<ellipse id="shadow" cy="439" rx="58" ry="7" stroke="none" fill="#173541" opacity=".16"/>
+<g id="hook"><path d="M-4-600V46H4v-646" fill="#587778"/><rect x="-26" y="33" width="52" height="27" rx="6" fill="#ffd05d"/><path d="M-18 51-9 41m6 10 9-10m6 10 8-10" stroke-width="5"/><path d="M0 60v10q19 10 1 18-11 0-11-8" fill="none" stroke-width="6"/></g>
+<g id="pod">
+<g id="canopy">
+<path d="m-113-77 64 108m-10-109 15 104M113-77 49 31M59-78 44 26" fill="none" stroke-width="2.5"/>
+<path d="M-115-74C-106-170 106-170 115-74Q87-91 58-74Q28-92 0-74Q-28-92-58-74Q-87-91-115-74Z" fill="#f16a4e" stroke-width="4"/>
+<path d="M-58-74Q-54-141 0-146Q-16-119 0-74Q-28-92-58-74ZM58-74Q54-141 0-146Q16-119 0-74Q28-92 58-74Z" fill="#fff3d4"/>
+</g>
+<g id="balloons"><g id="balloon"><path d="M-51 26-95-33" fill="none"/><path d="M-102-36-95-48-89-36Z" fill="#e65943"/><path d="M-95-42C-115-44-142-112-95-112S-74-44-95-42Z" fill="#ee7555"/><path d="M-111-85q0-12 11-14" stroke="#ffe0bc" stroke-width="6" fill="none"/></g><use href="#balloon" transform="scale(-1 1)"/></g>
+<g id="wings"><use href="#fin"/><use href="#fin" transform="scale(-1 1)"/></g>
+<g id="springs"><use href="#spring" x="-35" y="61"/><use href="#spring" x="35" y="61"/></g>
+<g id="ballast"><path d="M-20 58H20L31 84H-31Z" fill="#577281"/><path d="M-10 70h20" stroke="#b5cdcc" stroke-width="4"/></g>
+<g id="foam"><rect x="-71" y="50" width="142" height="32" rx="15" fill="#f6aaad"/><path d="M-48 59v14m22-14v14m52-14v14m22-14v14" stroke="#b7616e" fill="none"/><rect x="-79" y="10" width="26" height="58" rx="13" fill="#ffc2be"/><rect x="53" y="10" width="26" height="58" rx="13" fill="#ffc2be"/></g>
+<path d="M-61 7q12-19 61-19T61 7l-4 40H-57Z" fill="#3c595d" stroke-width="4"/>
+<g id="egg">
+<path d="M-45 6C-45-23-24-67 0-67S45-23 45 6C45 56-45 56-45 6Z" fill="url(#shell)" stroke-width="4.3"/>
+<path d="M-22-40q5-10 14-13" fill="none" stroke="#fff" stroke-width="7"/>
+<path d="M-41-16Q0-28 41-16v11Q0-12-41-5Z" fill="#b07346"/>
+<g fill="#4a8f92" stroke-width="3.5"><circle cx="-19" cy="-12" r="21"/><circle cx="19" cy="-12" r="21"/></g>
+<g fill="#e2f5ee" stroke-width="2.5"><circle cx="-19" cy="-12" r="15"/><circle cx="19" cy="-12" r="15"/></g>
+<g id="eyes" fill="#203640"><ellipse cx="-17" cy="-11" rx="3.6" ry="6"/><ellipse cx="17" cy="-11" rx="3.6" ry="6"/></g>
+<g fill="#ed9674" stroke="none"><ellipse cx="-27" cy="12" rx="8" ry="4"/><ellipse cx="27" cy="12" rx="8" ry="4"/></g>
+<path id="mouth" d="M-7 12Q0 18 7 12" fill="none" stroke-width="3.5"/>
+<path id="crack" d="M-8-64 4-50-4-41 3-29M-37 14l10 7-2 9" fill="none" stroke-width="4"/>
+</g>
+<path d="M-62 7Q0 34 62 7l-6 39q-2 17-18 17h-76q-16 0-18-17Z" fill="#348b86" stroke-width="4"/>
+<path d="M-56 34q57 16 112 0l-2 10q-54 15-108 0Z" fill="#ffcf54" stroke-width="2.5"/>
+<path d="M-63 7Q0 34 63 7" fill="none" stroke-width="10"/><path d="M-63 7Q0 34 63 7" stroke="#96d5b9" stroke-width="4" fill="none"/>
+<use href="#bolt" x="-44" y="28"/><use href="#bolt" x="44" y="28"/>
+<circle cy="41" r="15" fill="#fff6cf"/><path d="m0 31 3 7 8 1-6 5 2 7-7-4-7 4 2-7-6-5 8-1Z" fill="#ed6545" stroke-width="2"/>
+</g>
+<g id="burst"></g>
+</g>
+</svg>
+<div class="stats" id="stats">
+<div class="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 2v20M6 8l6-6 6 6M6 16l6 6 6-6"/></svg><span id="height"></span></div>
+<div class="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 8h11a3 3 0 1 0-3-3M1 12h18a3 3 0 1 0-3-3M4 16h10a3 3 0 1 1-3 3"/></svg><span id="wind"></span></div>
+</div>
+<div id="report" hidden><div role="status" aria-atomic="true"><h2 id="verdict"></h2><p id="details"></p></div><button id="retry">Edit &amp; retry</button> <button id="next">Next trial →</button></div>
+</div>
+<div class="aim"><label for="start">Drop point</label><button id="left" aria-label="Move left">←</button><input id="start" type="range" min="4" max="28" value="16" step=".25"><button id="right" aria-label="Move right">→</button><output for="start" id="position">16 m</output></div>
+</section>
+<section class="panel bench" aria-labelledby="benchTitle">
+<div><div class="row"><h2 id="benchTitle">Parts bench</h2><button id="clear">Clear all</button></div><p class="instructions">Fit up to 3 parts. Tap again to remove.</p></div>
+<div id="parts"></div>
+<p id="tip" aria-live="polite"></p>
+<div class="meter"><div>Mass<b id="mass"></b></div><div>Air drag<b id="drag"></b></div><div>Safe speed<b id="safe"></b></div></div>
+<button id="launch"><svg viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M13 2v15m-7-6 7 7 7-7M3 23h20"/></svg><span id="action">Drop egg</span></button>
+</section>
+</div>
+<div class="note"><span id="target"></span><span class="serial" id="record">Space to drop · R to rebuild</span></div>
+</main>
+<dialog id="manual" aria-labelledby="guideTitle">
+<h2 id="guideTitle">Flight school</h2>
+<p><b>1. Build.</b> Fit up to three inventions. Drag slows the fall but gives wind more time to push you. Padding and springs raise the speed your egg can survive. Mass makes the rig fall faster and reduces wind drift.</p>
+<p><b>2. Aim.</b> Drag the egg or move the drop point slider. The dotted line shows a straight fall. Start upwind and aim the middle of the capsule at the yellow pad.</p>
+<p><b>3. Drop.</b> The egg must land at or below its safe speed. A bullseye earns up to 600 points, a gentle touchdown up to 400, and every empty slot earns 50 more.</p>
+<p>Choose any trial above. Space drops, R rebuilds, and arrow keys move the slider. Best scores stay in this browser when local storage is available.</p>
+<form method="dialog"><button class="primary">Ready for takeoff</button></form>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const trials=[
+  ['The garden shed',8,0,16,8],
+  ['Rooftop breeze',14,1.8,20,6],
+  ['Water tower',23,-3.3,12,4.6],
+  ['Clockwork gusts',34,4.2,22,3.6],
+  ['The cloud line',48,-4.8,9,2.6]
+];
+const parts=[
+  ['canopy','Parachute','High drag','Slows the fall dramatically. A big sail also catches more wind.',.16,.22,0,'<path d="M-35 3 0 24 35 3M-18 2 0 24 18 2" fill="none"/><path d="M-37 5C-34-31 34-31 37 5q-9-7-18 0Q9-2 0 5q-10-7-19 0-9-7-18 0Z" fill="#ee694c"/><path d="M-19 5q1-25 19-27Q16-21 19 5 9-2 0 5-10-2-19 5Z" fill="#fff9e9"/><rect x="-5" y="19" width="10" height="5" rx="2" fill="#448f89"/>'],
+  ['wings','Glider fins','Glide with wind','Adds drag and glides downwind. Useful when the pad is far away.',.14,.087,0,'<path d="m-7 0-34-15L-28 9l22 6m14-15 34-15L28 9 6 15" fill="#ffcc51"/><path d="m-32-11 10 21 9 2-9-18ZM32-11 22 10l-9 2 9-18Z" fill="#f1694a"/><rect x="-8" y="-9" width="16" height="27" rx="6" fill="#40958c"/>'],
+  ['foam','Marshmallow','+4 m/s safety','Soft, light padding absorbs four extra metres per second of impact.',.1,.017,4,'<g transform="rotate(-10)"><rect x="-33" y="-9" width="63" height="29" rx="11" fill="#ea9699"/><rect x="-30" y="-18" width="63" height="29" rx="11" fill="#ffc2be"/><path d="M-16-9v11M0-9V2m16-11V2" stroke="#b46169"/><path d="M-20-13h16" stroke="#fff4e3"/></g>'],
+  ['springs','Spring boots','+6 m/s safety','Heavy coils cushion hard landings. Combine with padding for a higher limit.',.32,.006,6,'<g transform="rotate(9)"><path d="M-19-16 19-9-19-2 19 5-19 12 12 17" fill="none" stroke-width="4"/><rect x="-25" y="-23" width="50" height="8" rx="4" fill="#ed6945"/><rect x="-25" y="15" width="50" height="8" rx="4" fill="#ed6945"/></g>'],
+  ['balloons','Balloon pair','Extra lift','Buoyancy offsets 380 g of weight. Expect a longer ride and more drift.',.055,.052,0,'<path d="M-18 8Q0 17 0 24 0 14 16 7" fill="none"/><path d="M-17 11C-26 9-41-20-18-20S-8 9-17 11Z" fill="#f07759"/><path d="M13 14C3 10-14-23 13-23S23 10 13 14Z" fill="#ffce58"/><path d="M-24-9q0-5 4-6M6-9q0-5 5-7" stroke="#fff" fill="none"/>'],
+  ['ballast','Iron ballast','Less drift','Adds 650 g. Cuts wind drift at the cost of a harder landing.',.65,.002,0,'<circle cy="-10" r="12" fill="none" stroke-width="5"/><path d="M-20-7h40l10 26h-60Z" fill="#718e9b"/><path d="M-20 12h40M-9 2H9" stroke="#c1d9da"/>']
+];
+let level=0,mode='ready',built=new Set(['foam']),best={},saved=true,frame=0,held=false;
+const storageKey='egg-safety-board.best.v1';
+try{best=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};if(typeof best!=='object')best={}}catch{saved=false}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const buttons=parts.map(([id,name,short,desc,mass,drag,protection,art])=>{
+  const b=document.createElement('button');
+  b.className='part';b.title=desc+' +'+Math.round(mass*1000)+' g';
+  b.innerHTML='<svg viewBox="-45 -28 90 56" aria-hidden="true" stroke="#203640" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+art+'</svg><strong>'+name+'</strong><span>'+short+'</span><i aria-hidden="true">+</i>';
+  b.onclick=()=>{
+    if(mode!=='ready')return;
+    if(built.has(id)){built.delete(id);$('tip').textContent=name+' removed.'}
+    else if(built.size===3){$('tip').textContent='All three mounts are full. Remove one part first.';return}
+    else{built.add(id);$('tip').textContent=desc}
+    update();
+  };
+  $('parts').append(b);return b;
+});
+const tabs=trials.map(([name],i)=>{
+  let b=document.createElement('button');b.textContent=i+1;b.title=name;
+  b.setAttribute('aria-label','Trial '+(i+1)+', '+name);b.onclick=()=>load(i);
+  $('help').before(b);return b;
+});
+const show=(id,on)=>$(id).style.display=on?'':'none';
+const at=(id,x,y,extra='')=>$(id).setAttribute('transform','translate('+x+' '+y+') '+extra);
+const dropX=()=>Number($('start').value)*25;
+function specs(){
+  let m=.72,d=.009,s=4.5;
+  for(const [id,,,,mass,drag,protection] of parts)if(built.has(id)){m+=mass;d+=drag;s+=protection}
+  return {m,d,s,l:built.has('balloons') ? .38 : 0,feet:built.has('springs')?97:built.has('ballast')?(built.has('foam')?97:84):built.has('foam')?82:63};
+}
+function scores(){
+  $('best').textContent='★ Best '+(best[level]||'—');
+  tabs.forEach((b,i)=>{b.classList.toggle('done',!!best[i]);if(i===level)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+  if(!saved)$('record').textContent='Scores kept for this session';
+}
+function load(n){
+  level=n;
+  const [name,h,w,t,width]=trials[n];
+  $('mission').textContent=name;
+  $('wind').textContent=w?(w<0?'← ':'→ ')+Math.abs(w)+' m/s':'Calm';
+  $('wind').setAttribute('aria-label',w?'Wind blowing '+(w<0?'left':'right')+' at '+Math.abs(w)+' metres per second':'Calm wind');
+  $('target').textContent='Pad centre '+t+' m · Width '+width+' m · Field width 32 m';
+  $('start').value=16;
+  at('pad',t*25,0);
+  let r=width*12.5;
+  $('strip').setAttribute('x',-r);$('strip').setAttribute('width',r*2);
+  $('deck').setAttribute('d','M'+(-r-3)+' 438h'+(2*r+6)+'v7h-'+(2*r+6)+'Z');
+  at('mast',w<0?747:53,451);
+  $('sock').setAttribute('transform',w?'scale('+Math.sign(w)+' 1)':'rotate(65 0 -154)');
+  scores();reset();
+}
+function reset(){
+  cancelAnimationFrame(frame);mode='ready';held=false;
+  $('field').className='field';$('report').hidden=true;$('stats').hidden=false;
+  $('height').textContent=trials[level][1]+' m';
+  if(level===3)$('wind').textContent='→ 4.2 m/s';
+  $('tip').textContent=level===3?'The wind pulses around 4.2 m/s. Ballast can steady the flight.':level?'Read the wind and start upwind of the pad.':built.has('foam')&&!built.has('springs')?'Your egg has a soft seat. Try adding spring boots to cushion the landing.':'A soft landing counts only if the centre of your pod hits the pad.';
+  $('mouth').setAttribute('d','M-7 12Q0 18 7 12');
+  $('burst').replaceChildren();show('crack',false);show('eyes',true);
+  $('egg').removeAttribute('transform');$('canopy').removeAttribute('transform');
+  $('action').textContent='Drop egg';$('launch').disabled=false;
+  update();
+}
+function controls(){
+  const lock=mode!=='ready';
+  [...buttons,$('start'),$('left'),$('right'),$('clear')].forEach(b=>b.disabled=lock);
+  tabs.forEach(b=>b.disabled=mode==='flying');
+  if(!lock){$('left').disabled=+$('start').value<=4;$('right').disabled=+$('start').value>=28;$('clear').disabled=!built.size}
+}
+function update(){
+  const {m,d,s}=specs();
+  $('ballast').setAttribute('transform',built.has('foam')?'translate(0 13)':'');
+  $('mass').textContent=Math.round(m*1000)+' g';
+  $('drag').textContent=d>.2?'High':d>.05?'Medium':'Low';
+  $('safe').textContent=s.toFixed(1)+' m/s';
+  parts.forEach(([id],i)=>{
+    let on=built.has(id);show(id,on);buttons[i].setAttribute('aria-pressed',String(on));
+    buttons[i].querySelector('i').textContent=on?'✓':'+';
+  });
+  const x=dropX();
+  $('position').textContent=Number($('start').value)+' m';
+  $('start').setAttribute('aria-valuetext',$('position').textContent+' from the left');
+  $('guide').setAttribute('d','M'+x+' 166V439');
+  $('pod').setAttribute('aria-label','Drag to move the capsule');
+  at('pod',x,164);at('hook',x,9);show('hook',!built.has('canopy'));show('guide',true);
+  $('shadow').setAttribute('cy',439);$('shadow').setAttribute('cx',x);$('shadow').setAttribute('rx',39);
+  $('picture').textContent='Egg at '+$('start').value+' metres. '+$('target').textContent+'. Equipped with '+(parts.filter(p=>built.has(p[0])).map(p=>p[1]).join(', ')||'no parts')+'.';
+  controls();
+}
+$('start').oninput=update;
+$('left').onclick=()=>{$('start').stepDown();update()};
+$('right').onclick=()=>{$('start').stepUp();update()};
+$('clear').onclick=()=>{built.clear();$('tip').textContent='Bare shell. Even a garden shed looks tall from here.';update()};
+$('help').onclick=()=>$('manual').showModal();
+$('retry').onclick=()=>{reset();$('launch').focus({preventScroll:true})};
+$('next').onclick=()=>{load((level+1)%trials.length);$('launch').focus({preventScroll:true})};
+function point(e){
+  const box=$('sky').getBoundingClientRect();
+  $('start').value=Math.round((e.clientX-box.left)*128/box.width)/4;update();
+}
+$('pod').onpointerdown=e=>{
+  if(mode!=='ready')return;
+  $('pod').setPointerCapture(e.pointerId);held=true;
+};
+$('pod').onpointermove=e=>{if(held&&mode==='ready')point(e)};
+$('pod').onlostpointercapture=()=>held=false;
+function flight(){
+  if(mode!=='ready')return;
+  mode='flying';held=false;controls();
+  $('field').className='field flying';$('action').textContent='In flight…';$('launch').disabled=true;
+  show('guide',false);show('hook',false);
+  $('mouth').setAttribute('d','M-5 13a5 6 0 1 0 10 0a5 6 0 1 0-10 0');
+  const [,height,wind]=trials[level],{m,d,s,l,feet}=specs();
+  const floor=439-feet,dt=1/120,windGain=built.has('wings')?1.32:1;
+  let x=dropX()/25,y=0,vx=0,v=0,t=0;
+  let previous=performance.now(),elapsed=0;
+  function draw(now){
+    if(!document.hidden)elapsed+=Math.min(75,Math.max(0,now-previous));
+    previous=now;
+    const end=reduced.matches?60:elapsed/820;
+    while(t<end&&y<height){
+      const ay=9.81*(m-l)/m-d*v*v/m;
+      const gust=level===3?1+.32*Math.sin(3*t):1;
+      const ax=(wind*windGain*gust-vx)*(.16+3.1*d)/m;
+      v+=ay*dt;vx+=ax*dt;x+=vx*dt;y+=v*dt;t+=dt;
+    }
+    if(level===3)$('wind').textContent='→ '+(wind*(1+.32*Math.sin(3*t))).toFixed(1)+' m/s';
+    const p=Math.min(1,y/height);
+    const px=Math.max(50,Math.min(750,x*25));
+    at('pod',px,164+(floor-164)*p,'rotate('+(vx*2.7*Math.sin(p*Math.PI))+')');
+    $('shadow').setAttribute('cx',px);$('shadow').setAttribute('rx',39+25*p);
+    $('height').textContent=Math.max(0,height-y).toFixed(1)+' m';
+    if(y>=height){finish(x,v,s,px,floor);return}
+    frame=requestAnimationFrame(draw);
+  }
+  frame=requestAnimationFrame(draw);
+}
+function finish(x,v,s,px,floor){
+  const [,,,target,width]=trials[level],miss=x-target;
+  const cracked=v>s,off=Math.abs(miss)>width/2,win=!cracked&&!off;
+  if(off){
+    floor+=16;at('pod',px,floor);
+    $('shadow').setAttribute('cy',455);
+  }
+  const score=Math.max(1,Math.round(600*Math.max(0,1-Math.abs(miss)/(width/2))+400*Math.max(0,1-v/s)+50*(3-built.size)));
+  const high=win&&score>(best[level]||0);
+  if(high){
+    best[level]=score;
+    try{localStorage.setItem(storageKey,JSON.stringify(best))}catch{saved=false}
+    scores();
+  }
+  mode='settled';controls();$('field').className='field settled';
+  $('stats').hidden=true;$('report').hidden=false;$('report').className=win?'':'fail';
+  $('verdict').textContent=win?(high?'New best! ':'Safe landing! ')+score+' pts':cracked?'Shell shock!':'Missed the pad!';
+  const direction=miss>0?'right':'left';
+  const drift=Math.abs(miss)<.05?'Dead centre':Math.abs(miss).toFixed(1)+' m '+direction+' of centre';
+  $('details').textContent=v.toFixed(2)+' m/s · '+drift+'. '+(cracked?'Over the '+s.toFixed(1)+' m/s limit. Add drag or cushioning.':off?'Move the drop point '+(miss>0?'left':'right')+' or adjust drift.':level===4?'Cleared the cloud line!':'Egg intact. Flight approved!');
+  $('next').hidden=!win;$('next').textContent=level===4?'First trial ↻':'Next trial →';
+  $('retry').textContent=cracked?'Repair & retry':'Edit & retry';
+  $('action').textContent=cracked?'Repair capsule':'Back to bench';$('launch').disabled=false;
+  $('tip').textContent=win?'Certified! Try a lighter build or aim closer to the centre.':'Rebuild keeps your parts and drop point.';
+  $('mouth').setAttribute('d',win?'M-10 10Q0 27 10 10Z':'M-7 16Q0 7 7 16');
+  show('crack',cracked);show('eyes',!cracked);
+  if(cracked)$('burst').innerHTML='<path d="m-23-15 8 8m-8 0 8-8m30 0 8 8m-8 0 8-8" fill="none" stroke-width="4" transform="translate('+px+' '+floor+')"/>';
+  $('picture').textContent=$('verdict').textContent+' '+$('details').textContent;
+  (win?$('next'):$('retry')).focus({preventScroll:true});
+  if(!reduced.matches){
+    const pieces=[];
+    for(let i=0;i<24;i++){
+      const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+      p.setAttribute('d',win?'M-3-7H3V7H-3Z':'M-6 3 0-6 6 3Z');
+      p.setAttribute('fill',win?['#ee6543','#ffcf4b','#5ba995','#fff5cd'][i%4]:cracked?'#fff5cd':'#edc486');
+      p.setAttribute('stroke-width','1.5');$('burst').append(p);pieces.push(p);
+    }
+    const then=performance.now();
+    function bounce(now){
+      const u=Math.min(1,(now-then)/1050),jump=(built.has('springs')?39:19)*Math.abs(Math.sin(u*3*Math.PI))*(1-u)**2;
+      at('pod',px,floor-jump);
+      pieces.forEach((p,i)=>{
+        const dx=(i%2?1:-1)*(47+(i*73%155))*u;
+        atParticle(p,px+dx,433-(310+i*97%540)*u+760*u*u,i*80+u*360);
+        p.style.opacity=Math.min(1,(1-u)*3);
+      });
+      if(u<1)frame=requestAnimationFrame(bounce);else pieces.forEach(p=>p.remove());
+    }
+    frame=requestAnimationFrame(bounce);
+  }
+  if(matchMedia('(max-width:790px)').matches)$('field').scrollIntoView({block:'nearest'});
+}
+function atParticle(el,x,y,a){el.setAttribute('transform','translate('+x+' '+y+') rotate('+a+')')}
+$('launch').onclick=()=>{
+  if(mode==='settled')reset();
+  else if(mode==='ready'){
+    if(matchMedia('(max-width:790px)').matches)$('field').scrollIntoView({block:'nearest'});
+    flight();
+  }
+};
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||$('manual').open)return;
+  if(e.key.toLowerCase()==='r'){reset();return}
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('launch').click()}
+});
+load(0);
+</script>
+</body>
+</html>

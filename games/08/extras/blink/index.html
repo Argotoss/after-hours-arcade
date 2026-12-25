@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blink · A moonlight reaction game</title>
+<meta name="description" content="Wait for a shy pixel moon to open its eyes, then tap as fast as you can. Play offline and beat your best reaction time.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100e29;color:#fff4d6;font:16px ui-monospace,monospace}
+button{font:inherit;color:inherit;width:100%;min-height:100vh;min-height:100svh;border:0;cursor:pointer;touch-action:manipulation;user-select:none;display:grid;place-items:center;align-content:center;gap:clamp(14px,4vh,40px);padding:24px 12px;background:radial-gradient(ellipse at 50% 45%,#403866,#171436 62%,#100e29)}
+b{font:bold clamp(52px,11vw,86px)/1 system-ui;letter-spacing:-.07em;text-shadow:0 5px #865899}
+small{color:#d3bee9;letter-spacing:.09em}svg{width:min(90vw,48vh,420px);overflow:visible}
+#face{filter:drop-shadow(0 0 7px #ffd78b33)}
+#prompt{font-weight:bold;font-size:clamp(16px,4vw,24px)}
+#action{padding:14px 26px;background:#ffbcad;color:#271a42;box-shadow:0 5px #a86183;border-radius:8px;font-weight:bold}
+#open,.go #closed{display:none}.go #open{display:block}.go #action{background:#96ffd2;box-shadow:0 5px #46ab99}.go #face{filter:drop-shadow(0 0 9px #fff5a6aa)}
+</style></head>
+<body><button id="sky" type="button">
+<b>Blink</b><small id="best"></small>
+<svg viewBox="0 0 100 76" shape-rendering="crispEdges" aria-hidden="true">
+<defs><path id="star" d="M-1-4h2v3h3v2H1v3h-2V1h-3v-2h3Z"/></defs>
+<g fill="#eacaff"><use href="#star" x="9" y="24"/><use href="#star" x="81" y="7"/><use href="#star" x="89" y="57"/><path d="M22 7h2v2h-2zM5 51h2v2H5zM94 30h2v2h-2zM18 66h2v2h-2z"/></g>
+<g id="face">
+<path fill="#f3b280" d="M40 8h20v4h8v4h6v6h4v8h4v18h-4v8h-4v6h-6v4h-8v4H40v-4h-8v-4h-6v-6h-4v-8h-4V30h4v-8h4v-6h6v-4h8Z"/>
+<path fill="#fff1ba" d="M40 8h20v4h8v4h6v6h4v8h4v14h-4v6h-4v6h-6v4h-8v4H40v-4h-8v-4h-6v-6h-4V30h4V20h6v-4h8Z"/>
+<path fill="#f7d593" d="M34 22h7v5h-7zM43 17h4v4h-4zM63 51h5v4h-5z"/>
+<path fill="#ff9f91" d="M27 43h10v4H27zM63 43h10v4H63z"/>
+<g fill="#35213e"><path id="closed" d="M32 38h10v3H32zM58 38h10v3H58z"/>
+<g id="open"><path d="M33 30h9v12h-9zM58 30h9v12h-9z"/><path fill="white" d="M34 31h4v4h-4zM59 31h4v4h-4z"/></g>
+<path d="M47 45h6v2h-6z"/></g></g></svg>
+<span id="prompt" aria-live="polite">Tap when the eyes open</span>
+<span id="action">Tap to start</span><small>TOUCH · CLICK · SPACE</small>
+</button>
+<script>
+const sky=document.querySelector('button'),say=document.querySelector('#prompt'),key='blink.best.ms'
+let record,phase=0,timer,start
+try{record=+localStorage.getItem(key)}catch{}
+function score(){best.textContent='BEST  '+(record?record+' ms':'—')}
+score()
+function tap(){
+const now=performance.now()
+if(!phase){
+phase=1
+sky.className=''
+say.textContent='Wait for open eyes…'
+action.textContent='Hold on'
+timer=setTimeout(()=>{
+phase=2
+sky.className='go'
+say.textContent='Eyes open!'
+action.textContent='TAP!'
+start=performance.now()
+},1300+Math.random()*3500)
+return
+}
+clearTimeout(timer)
+const ms=Math.round(now-start)
+if(phase===1)say.textContent='Too soon! Still asleep.'
+else{
+const win=!record||ms<record
+say.textContent=ms+' ms'+(win?' · New best!':'')
+if(win){record=ms;score();try{localStorage.setItem(key,ms)}catch{}}
+}
+phase=0
+sky.className=''
+action.textContent='Play again'
+}
+sky.onclick=tap
+document.onkeydown=e=>{
+if(['Space','Enter'].includes(e.code)){e.preventDefault();if(!e.repeat)tap()}
+}
+</script></body></html>

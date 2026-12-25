@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f0e2">
+<title>The Glass Meridian · Impossible Property</title>
+<meta name="description" content="Route sunlight through six open-roof galleries. Turn glass prisms, split a single beam and step light through paired red arches to fill every receiving dish.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23225b59' d='M16 0 32 16 16 32 0 16Z'/%3E%3Cpath stroke='%23fecc58' stroke-width='4' d='M5 27 27 5'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163e3d;--red:#af3e25;--rule:#b6b9a7;--paper:#f5f0e2;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,sans-serif}
+button,a{color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{font:inherit;background:none;border:0;padding:0}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #b04329;outline-offset:3px}
+a{text-decoration:none}
+button:enabled:hover,a:hover{color:var(--red)}
+header,main,footer{margin:auto;width:min(94%,1500px)}
+header,footer,.row,.wordmark,.actions,.levels,.tools{display:flex;align-items:center;justify-content:space-between}
+header{padding:clamp(14px,2.4vh,30px) 0;border-bottom:1px solid var(--rule)}
+.wordmark{gap:15px}
+.wordmark svg{width:44px}
+h1,h2{font:normal clamp(27px,3vw,49px)/1.07 Georgia,'Times New Roman',serif;letter-spacing:-.043em;margin:0}
+em{font-weight:400}
+.small,header a,.levels button,footer{font:normal 12px/1.4 var(--mono);letter-spacing:.105em;text-transform:uppercase}
+header a{display:flex;gap:12px;align-items:center;font-size:11px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(285px,25vw,370px);align-items:center;gap:clamp(22px,3.8vw,68px);padding:clamp(18px,3vh,38px) 0}
+.scene{width:100%;margin:auto;position:relative;max-width:calc((100svh - 172px)*1.3);min-width:min(100%,620px)}
+#court{display:block;width:100%;height:auto;overflow:hidden;background:#92bbb3;touch-action:manipulation;user-select:none}
+aside{padding-right:clamp(0px,1vw,22px)}
+.eyebrow{color:var(--red);font-weight:bold;display:flex;gap:10px;align-items:center}
+.eyebrow:before{content:'';height:1px;background:currentColor;width:24px}
+h2{font-size:clamp(34px,3.3vw,54px);margin:14px 0}
+#brief{margin:0 0 24px;color:#395958;max-width:36ch;line-height:1.55}
+.stats{border-block:1px solid var(--rule);padding:15px 0;gap:12px}
+.stats>div{display:flex;align-items:center;gap:10px}
+.stats strong{font:normal 27px Georgia,serif;white-space:nowrap}
+.stats .small{font-size:10px}
+.tools{margin:20px 0 14px;gap:8px}
+.tools button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 0;border:1px solid #aeb8a9;flex:1;font-size:14px}
+.tools svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#message{font-size:14px;line-height:1.5;min-height:4.5em;margin:0;color:#3f5c59}
+#message.hinted{color:var(--red)}
+#next{background:var(--ink);color:var(--paper);padding:13px 18px;font-size:16px;width:100%;text-align:left;margin-bottom:12px}
+#next:hover{background:#215654}
+#next:after{content:'→';float:right}
+.levels{gap:6px;margin-top:22px}
+.levels button{line-height:40px;height:43px;flex:1;border-top:2px solid #bbbfad;letter-spacing:.01em;position:relative}
+.levels .done{border-color:#448783}
+.levels .done:after{content:'✓';position:absolute;right:1px;top:-7px;font-size:10px}
+.levels [aria-current=true]{background:var(--red);border-color:var(--red);color:white!important}
+footer{padding:16px 0 22px;gap:20px;border-top:1px solid var(--rule);font-size:10px;color:#4b6460}
+footer div{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+footer span{display:inline-flex;align-items:center;gap:7px}
+footer svg{width:23px;height:23px}
+#court text{font-family:var(--mono)}
+.prism{cursor:pointer;outline:none}
+.prism .ring{fill:none;stroke:#aa341e;stroke-width:3;opacity:0}
+.prism:focus-visible .ring,.prism.hint .ring{opacity:1}
+.prism.hint .ring{stroke-dasharray:6 4;animation:mark 12s linear infinite}
+@media (hover:hover){.prism:hover .ring{opacity:1;stroke:#367770}}
+@keyframes mark{to{stroke-dashoffset:-200}}
+.flow{animation:drift 2s linear infinite}
+@keyframes drift{to{stroke-dashoffset:-64}}
+@media(prefers-reduced-motion:reduce){.flow,.prism.hint .ring{animation:none}}
+@media(max-width:940px){
+main{grid-template-columns:1fr;gap:20px;max-width:740px}
+.scene{max-width:100%;min-width:0}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:12px 25px;padding:0}
+aside section{grid-row:span 2}
+.stats{padding:9px 0}
+.tools,.levels{margin:0}
+#message,#brief{margin:0;min-height:0}
+footer{line-height:1.7}
+footer .keys{display:none}
+}
+@media(max-width:610px){
+header,main,footer{width:92%}
+.wordmark{gap:7px}
+.wordmark svg{width:29px}
+h1{font-size:clamp(20px,6.1vw,32px)}
+header a{letter-spacing:.02em;gap:5px;font-size:10px}
+header a b{display:none}
+main{gap:16px;padding:0 0 15px}
+.scene{width:100vw;max-width:none;margin-left:-4vw;overflow:hidden}
+#court{width:117%;margin:-5% 0 -4% -8.5%}
+aside{display:flex;flex-direction:column;gap:10px}
+aside section{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}
+.eyebrow{grid-column:2;grid-row:1;font-size:10px}
+.eyebrow:before{display:none}
+h2{font-size:28px;grid-row:1;margin:0}
+#brief{font-size:14px;line-height:1.4;grid-column:1/-1;max-width:none}
+.stats{padding:6px 0}
+.stats strong{font-size:21px}
+#message{font-size:13px}
+footer div{gap:10px}
+footer{letter-spacing:.04em}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="wordmark"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="34" cy="12" r="8" fill="#d59324"/><path d="M3 42 21 9l21 33Z" fill="#407571"/><path d="m3 42 18-33 3 33" fill="#1c4a49"/><path d="M0 32h17L39 4" stroke="#fff1ce" stroke-width="2.4" fill="none"/></svg>
+<h1>The Glass <em>Meridian</em></h1></div>
+<a href="../../index.html"><span aria-hidden="true">←</span> <span><b>Back to </b>gallery</span></a>
+</header>
+<main>
+<div class="scene">
+<svg id="court" viewBox="0 0 920 708" xmlns="http://www.w3.org/2000/svg" aria-labelledby="courtTitle courtDesc">
+<title id="courtTitle">The sun court</title>
+<desc id="courtDesc">A nine by seven limestone terrace. Select a glass prism to reflect sunlight through the paired arches and into each dish.</desc>
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#96b9b3"/><stop offset="1" stop-color="#397a76"/></linearGradient>
+<linearGradient id="tile" x2="1" y2=".6"><stop stop-color="#fff5da"/><stop offset=".72" stop-color="#e7d9bb"/><stop offset="1" stop-color="#dbceb2"/></linearGradient>
+<linearGradient id="glass" x2=".8" y2="1"><stop stop-color="#f6fff1"/><stop offset=".45" stop-color="#80cabf"/><stop offset="1" stop-color="#236561"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#fffbc5" stop-opacity=".96"/><stop offset=".38" stop-color="#ffcf46" stop-opacity=".69"/><stop offset="1" stop-color="#eab337" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse" x="100" y="68"><path d="M0 80V0H80" stroke="#777961" stroke-opacity=".34" fill="none" stroke-width="1.5"/><path d="M0 5V0H5M75 0h5v5M0 75v5h5M75 80h5v-5" stroke="#52685b" fill="none" opacity=".53"/></pattern>
+<pattern id="stairs" width="7" height="9" patternUnits="userSpaceOnUse"><path fill="#d3c4a2" d="M0 0h7v9H0z"/><path stroke="#f8efd9" stroke-width="3" d="M0 7h7"/><path stroke="#6b887a" d="M0 2h7"/></pattern>
+<pattern id="arcade" width="90" height="96" patternUnits="userSpaceOnUse" x="100" y="647">
+<path fill="#c6b995" d="M0 0h90v96H0z"/><path fill="#1c5352" d="M12 96V44a33 33 0 0 1 66 0v52Z"/>
+<path fill="#668980" d="M12 96V44a33 33 0 0 1 49-29 34 34 0 0 0-35 33v48Z"/>
+<path d="M6 96V44a39 39 0 0 1 78 0v52M0 44h12m66 0h12" fill="none" stroke="#efe2c4" stroke-width="2"/>
+</pattern>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/></filter>
+<clipPath id="floor"><rect x="100" y="68" width="720" height="560"/></clipPath>
+<g id="tree"><path d="M-2 0v-30h4V0" fill="#433f31"/><path d="M0-122Q-10-99-13-52T0-12Q16-9 12-55T0-122" fill="#205250"/><path d="M0-122Q-18-48-5-17L0-12Z" fill="#47776b"/></g>
+<g id="pier"><path d="M0 0h24v66H0z" fill="#45746d"/><path d="M0 0h9v66H0z" fill="#cfbf9f"/><path d="M-5-5h34v17H-5" fill="#f3e8cc"/><path d="M-5 12h34v6H-5" fill="#907f66"/></g>
+<g id="wing">
+<path d="M0 89 78 45v607L0 696Z" fill="#285a57"/>
+<path d="M0 73 78 29v23L0 96Z" fill="#ecdfc0"/>
+<path d="M15 185h58v260H15" fill="url(#stairs)"/>
+<path d="M6 180h9v273H6zm63-36h12v311H69" fill="#f4e7ca"/>
+<path d="M6 453h75v15H6z" fill="#ad9d7c"/>
+<use href="#tree" x="36" y="186"/><use href="#tree" transform="translate(57 184) scale(.7)"/>
+<path d="M0 568h80v84H0z" fill="#658780"/><use href="#pier" x="8" y="565"/><use href="#pier" x="51" y="565"/>
+<path d="M0 558h80v10H0z" fill="#efdeba"/>
+<use href="#tree" transform="translate(20 559) scale(.82)"/>
+<path d="M76 37h24v602H76" fill="#baad91"/><path d="M76 37h15v602H76" fill="#fff1cf"/>
+<path d="M78 52v576" stroke="#d7ccaf" stroke-width="2"/>
+</g>
+<g id="dial"><circle r="30" fill="none" stroke="#786e4d" stroke-width="1.5"/><circle r="26" fill="#d1bb89" stroke="#f9edce" stroke-width="2"/><circle r="21" fill="#1d5252"/><path d="M0-33v8M0 25v8M-33 0h8M25 0h8" stroke="#645c48" stroke-width="2"/></g>
+</defs>
+<rect width="920" height="708" fill="url(#sky)"/>
+<path d="M0 51 84 19l60 12L244 5l79 30 88-10 95 14 92-26 65 19L760 2l160 37v81H0" fill="#c6d2ba"/>
+<path d="M0 45 150 28l62 16 149-12 98 14 199-24 74 9 89-11 99 24v68H0" fill="#709b90"/>
+<g fill="#e1d3b3"><path d="M122 44V10h86v34m30 0V25h50v19m367 0V18h81v26m8 0V6h50v38"/></g>
+<path d="M149 44V10h59v34m47 0V25h33v19m390 0V18h58v26m27 0V6h31v38" fill="#5f857b"/>
+<path d="M118 10h94m441 8h85M742 6h54" stroke="#fff1d2" stroke-width="5"/>
+<path d="M342 15q8-2 13 5 1-7 11-9m22 13q6-2 10 3 1-6 7-7m-40 9q6-2 9 2 3-5 7-6" fill="none" stroke="#245251" stroke-width="1.7"/>
+<use href="#wing"/><use href="#wing" transform="translate(920) scale(-1 1)"/>
+<path d="M77 36h766v32H77" fill="#b5ac91"/><path d="M77 36h766v15H77" fill="#f7eacc"/>
+<path d="M78 643h764v65H78" fill="url(#arcade)"/>
+<path d="M77 628h766v17H77" fill="#fff2d6"/><path d="M77 645h766v6H77" fill="#988c72"/>
+<rect x="100" y="68" width="720" height="560" fill="url(#tile)"/>
+<g clip-path="url(#floor)">
+<path d="M100 68h720v30H132v550h-32" fill="#356764" opacity=".15"/>
+<path d="m100 68 220 0-220 240M820 628H490l330-368" fill="#5c8d89" opacity=".11"/>
+<path d="m100 628 150-150h55L155 628m665-560L665 223h-40L780 68" fill="#fff9dc" opacity=".31"/>
+<g stroke="#987939" opacity=".24" fill="none"><circle cx="460" cy="348" r="242"/><circle cx="460" cy="348" r="236"/><circle cx="460" cy="348" r="170" stroke-dasharray="2 7"/><path d="M460 68v560M100 348h720M289 177l342 342m0-342L289 519"/></g>
+<rect x="100" y="68" width="720" height="560" fill="url(#grid)"/>
+</g>
+<rect x="100" y="68" width="720" height="560" fill="none" stroke="#6a7865" stroke-width="2"/>
+<rect width="920" height="708" filter="url(#grain)" opacity=".085" pointer-events="none"/>
+<g id="coordinates" fill="#405e54" font-size="12" text-anchor="middle"></g>
+<g id="bases" pointer-events="none"></g>
+<g id="rays" pointer-events="none" fill="none" stroke-linecap="round"></g>
+<g id="objects" pointer-events="none"></g>
+<g id="controls"></g>
+</svg>
+</div>
+<aside aria-label="Puzzle controls">
+<section><div class="small eyebrow" id="number"></div><h2 id="name"></h2><p id="brief"></p></section>
+<div class="row stats" aria-live="polite">
+<div><strong id="count"></strong><span class="small">Dishes lit</span></div>
+<div><strong id="moves"></strong><span class="small">Turns</span></div>
+</div>
+<div class="tools">
+<button id="undo" title="Undo (Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3 3 8l5 5M3 8h9a5 5 0 0 1 0 10H9"/></svg>Undo</button>
+<button id="reset" title="Restart (R)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9a7 7 0 1 1 1 5M3 3v6h6"/></svg>Restart</button>
+<button id="hint" title="Hint (H)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 14c0-3-3-3-3-7a6 6 0 1 1 12 0c0 4-3 4-3 7Zm1 3h4"/></svg>Hint</button>
+</div>
+<div><button id="next" hidden></button><p id="message" role="status"></p></div>
+<nav id="levels" class="levels" aria-label="Choose a gallery"></nav>
+</aside>
+</main>
+<footer><div>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12 12 1l11 11-11 11Z" fill="#478c85"/><path d="m5 19 14-14" stroke="#fff" stroke-width="2"/></svg>Prism</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V10a8 8 0 0 1 16 0v12" fill="#234f4c" stroke="#b53f23" stroke-width="4"/></svg>Arch</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="#ad9151" stroke-width="3" fill="#245350"/><circle cx="12" cy="12" r="4" fill="#f7d486"/></svg>Dish</span>
+</div><div class="keys">Arrows select · Space turns · Z undo · R restart · H hint</div></footer>
+<script>
+'use strict';
+// Coordinates are column and row, starting at zero. Directions run clockwise from east.
+// A star marks a half-silvered prism. Each arch gives the outgoing direction at its own end.
+const galleries = [
+  {
+    name:'First light', source:'030', dishes:['76'], pillars:['12','56','82'],
+    glass:['33','31','74'], start:'110', arches:[['612','540']],
+    brief:'Turn the glass to guide sunlight into the brass dish. A ray entering one red arch leaves its twin in the arrow’s direction.',
+    note:'Tap a blue prism to turn it. Its bright diagonal shows which way it reflects the beam.'
+  },
+  {
+    name:'A divided sky', source:'050', dishes:['20','45'], pillars:['14','33','81','66'],
+    glass:['25','22*','71','75'], start:'1001', arches:[['622','410']],
+    brief:'Light both dishes at once. A prism with a gold fork sends one ray straight ahead and reflects a second ray.',
+    note:'Turn the fork to steer its reflected branch. The straight branch stays in place.'
+  },
+  {
+    name:'Three vessels', source:'030', dishes:['15','83','84'], pillars:['02','40','36','62'],
+    glass:['23*','21','53*','55','74'], start:'01011', arches:[['412','763']],
+    brief:'Carry a single sun to three dishes. Follow the main beam between two forks, then trace each branch.',
+    note:'Rays can cross freely. An unlit dish catches any beam that reaches its centre.'
+  },
+  {
+    name:'Twin cloisters', source:'401', dishes:['13','35','84'], pillars:['11','50','66','81'],
+    glass:['42*','72','75','24','46','30','33*'], start:'0010101', arches:[['063','000'],['550','211']],
+    brief:'Two pairs of arches share this roof. Match the white marks above their openings and read the arrow at the far end.',
+    note:'One mark leads to one mark, two to two. Light can travel through either end of a pair.'
+  },
+  {
+    name:'The long return', source:'060', dishes:['50','45','14'], pillars:['04','31','72','46','80'],
+    glass:['26','23*','63*','65','51','21','84'], start:'1101000', arches:[['832','712'],['010','863']],
+    brief:'Find the path back across the width of the court. Two of the three dishes need light from a distant arch.',
+    note:'Stone columns end a ray. Watch which side of each fork still has a clear path.'
+  },
+  {
+    name:'The meridian', source:'030', dishes:['20','40','16','26'], pillars:['02','32','62','86'],
+    glass:['43*','41','71','75','45*','25','21*','10'], start:'11011010', arches:[['832','050'],['463','000']],
+    brief:'Bring four bowls of light to the last roof. A prism can carry two different beams at the same time.',
+    note:'Look for a second approach to the same glass. The diagonal reflects rays on both of its faces.'
+  }
+];
+const $=id=>document.getElementById(id);
+const dirs=[[1,0],[0,1],[-1,0],[0,-1]], letters='ABCDEFGHI';
+const pad=n=>String(n).padStart(2,'0');
+const x=p=>140+80*Number(p[0]), y=p=>108+80*Number(p[1]);
+const label=p=>letters[p[0]]+(Number(p[1])+1);
+const at=(p,content)=>`<g transform="translate(${x(p)} ${y(p)})">${content}</g>`;
+const edge=(p,dir,distance)=>[x(p)+dirs[dir][0]*distance,y(p)+dirs[dir][1]*distance];
+let index=0,level,bits,historyStack=[],mirror,doors,selected=0,hinted=-1,solved=false;
+const finished=new Set(), saves=[];
+$('coordinates').innerHTML=Array.from(letters,(c,i)=>`<text x="${140+i*80}" y="62">${c}</text>`).join('')+
+  Array.from({length:7},(_,i)=>`<text x="84" y="${112+i*80}">${i+1}</text>`).join('');
+
+// Trace each incoming direction once per square. A returning ray adds no new light.
+function trace(state){
+  const paths=[], lit=new Set(), visits=new Set(), struck=new Set(), active=new Set();
+  const work=[[level.source.slice(0,2),Number(level.source[2])]];
+  while(work.length){
+    let [p,d]=work.pop();
+    const [dx,dy]=dirs[d], start=p;
+    let end;
+    while(true){
+      const nx=Number(p[0])+dx, ny=Number(p[1])+dy;
+      if(nx<0||nx>8||ny<0||ny>6){end=edge(p,d,39);break}
+      p=String(nx)+ny;
+      const key=p+d;
+      if(visits.has(key)){end=[x(p),y(p)];break}
+      visits.add(key);
+      if(level.pillars.includes(p)){end=edge(p,(d+2)%4,23);break}
+      if(level.dishes.includes(p)){lit.add(p);break}
+      if(doors.has(p)){
+        const {other,out}=doors.get(p);
+        active.add(p);active.add(other);
+        work.push([other,out]);break
+      }
+      if(mirror.has(p)){
+        const i=mirror.get(p);
+        struck.add(i);
+        if(level.glass[i].endsWith('*'))work.push([p,d]);
+        work.push([p,d^(state[i]?1:3)]);break
+      }
+    }
+    paths.push(`M${x(start)} ${y(start)}L${(end||[x(p),y(p)]).join(' ')}`);
+  }
+  return {paths:paths.join(' '),lit,active,struck}
+}
+function arch(p,door,awake){
+  const direction=Number(door.own[2]);
+  const marks=door.pair?'<path d="M-4-31v7m8-7v7"/>':'<path d="M0-32v8"/>';
+  return at(p,`<path fill="#803124" d="M-27 26V-8a27 27 0 0 1 54 0v34l-6 6h-54Z" transform="translate(2 2)"/>
+  <path d="M-26 26V-8a26 26 0 0 1 52 0v34Z" fill="#c74a2e"/>
+  <path d="M-18 25V-8a18 18 0 0 1 36 0v33Z" fill="${awake?'#1f6662':'#163f40'}"/>
+  <path d="M-24 26V-8a24 24 0 0 1 48 0" fill="none" stroke="#f08b62" stroke-width="2"/>
+  <path d="M-15 24V-7a15 15 0 0 1 30 0v31" fill="none" stroke="${awake?'#faca56':'#58857d'}" stroke-width="1.5"/>
+  <path d="M-29 26h58v6h-58z" fill="#973627"/><path d="M-29 26h58" stroke="#fc9671" stroke-width="2"/>
+  <g stroke="white" stroke-width="3">${marks}</g>
+  <g transform="rotate(${direction*90})" stroke="${awake?'#ffda6f':'#faf0d2'}" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5"><path d="M-10 0H10m-8-8 8 8-8 8"/></g>`);
+}
+function bowl(p,lit){
+  return at(p,`${lit?'<circle r="59" fill="url(#light)"/>':''}<use href="#dial"/>
+  <circle r="17" fill="${lit?'#ffc039':'#306460'}" stroke="#ddba6c" stroke-width="1.6"/>
+  <path d="M-15 0Q0 24 15 0Z" fill="${lit?'#fff5b4':'#ae9358'}"/>
+  <ellipse rx="15" ry="5" stroke="#ffe2a3" stroke-width="1.6" fill="${lit?'#fffcd6':'#224845'}"/>
+  ${lit?'<path d="M0-20 3-5 12-3 3 0 0 9-3 0-12-3-3-5Z" fill="white"/>':'<circle cy="-7" r="3" fill="#ffe4a3"/>'}`)
+}
+function sun(p){
+  let ticks='';
+  for(let i=0;i<24;i++)ticks+=`<path transform="rotate(${i*15})" d="M0-24v-${i%2?7:13}"/>`;
+  return at(p,`<circle r="64" fill="url(#light)"/><g stroke="#b87713" stroke-width="2">${ticks}</g>
+  <circle r="22" fill="#ffd254" stroke="#c38a22" stroke-width="2"/><circle r="16" fill="#fff6bb"/>
+  <circle r="12" fill="#ffc333"/><path transform="rotate(${Number(level.source[2])*90})" d="M-4-7 7 0-4 7Z" fill="#9e570e"/>`)
+}
+function stone(p){
+  return at(p,`<path d="M-23-20h46v43l-7 7h-45v-44Z" fill="#60837b"/>
+  <rect x="-24" y="-24" width="48" height="48" fill="#b9ac8e" stroke="#8c866b"/>
+  <circle cy="1" r="21" fill="#748a7c"/><circle cy="-4" r="21" fill="#f3e8cc" stroke="#a19676"/>
+  <circle cy="-4" r="15" fill="none" stroke="#cfc1a3" stroke-width="2"/><circle cy="-4" r="5" fill="#ded1b3"/>`)
+}
+function base(){
+  let markup='';
+  for(const p of [...level.glass,...level.dishes,...level.pillars,...doors.keys()]){
+    markup+=at(p,'<path d="M-19-18 24 19 3 39H-37V0Z" fill="#286362" opacity=".19"/>');
+  }
+  for(const p of level.glass)markup+=at(p,'<circle r="30" fill="#f8efd3" stroke="#96967a"/><circle r="27" fill="#244f50" stroke="#a6b0a1" stroke-width="2"/>');
+  $('bases').innerHTML=markup;
+  $('controls').innerHTML=level.glass.map((p,i)=>`<g transform="translate(${x(p)} ${y(p)})" class="prism" data-i="${i}" role="button" tabindex="0">
+  <rect x="-39" y="-39" width="78" height="78" fill="transparent"/>
+  <circle class="ring" r="35"/>
+  <g class="facet">
+  <path d="M-29 0 0-29 29 0 0 29Z" fill="url(#glass)" stroke="#164e50" stroke-width="2"/>
+  <path d="M-26 0 0-26 0 0Z" fill="#d0f0d9"/><path d="M0 0 26 0 0 26Z" fill="#136465"/>
+  <path d="M-21 21 21-21" stroke="#15494a" stroke-width="9" stroke-linecap="round"/>
+  <path d="M-21 21 21-21" stroke="#fbfff2" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  ${p.endsWith('*')?'<circle cy="-25" r="12" fill="#ffd274" stroke="#815f21" stroke-width="1.5"/><path d="M0-18v-6l-6-6m6 6 6-6" fill="none" stroke="#5b411a" stroke-width="3"/>':''}
+  </g>`).join('');
+  for(const node of $('controls').children){
+    const i=Number(node.dataset.i);
+    node.addEventListener('focus',()=>{selected=i});
+    node.addEventListener('click',()=>{selected=i;turn(i)});
+    node.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)turn(i)}
+    });
+  }
+}
+function draw(){
+  const {paths,lit,active,struck}=trace(bits);
+  const oldSolved=solved;
+  solved=lit.size===level.dishes.length;
+  if(solved)finished.add(index);
+  $('rays').innerHTML=`<path d="${paths}" stroke="#dda224" stroke-width="17" opacity=".21"/>
+    <path d="${paths}" stroke="#cd7f11" stroke-width="7" opacity=".73"/>
+    <path d="${paths}" stroke="#ffd04a" stroke-width="5"/>
+    <path d="${paths}" stroke="#fff9cd" stroke-width="2.3"/>
+    <path d="${paths}" class="flow" stroke="#fff" stroke-dasharray="3 61" stroke-width="3.6"/>`;
+  $('objects').innerHTML=sun(level.source)+level.dishes.map(p=>bowl(p,lit.has(p))).join('')+
+    level.pillars.map(stone).join('')+Array.from(doors,([p,d])=>arch(p,d,active.has(p))).join('');
+  for(const node of $('controls').children){
+    const i=Number(node.dataset.i), p=level.glass[i];
+    node.classList.toggle('hint',hinted===i);
+    node.querySelector('.facet').setAttribute('transform',bits[i]?'rotate(90)':'rotate(0)');
+    node.querySelector('.facet').lastElementChild.setAttribute('stroke',struck.has(i)?'#ffe58c':'#f9fff2');
+    node.setAttribute('aria-label',`Turn ${p.endsWith('*')?'splitter':'prism'} at ${label(p)}, sloping ${bits[i]?'down':'up'} to the right, ${struck.has(i)?'in sunlight':'unlit'}`);
+  }
+  $('count').textContent=lit.size+' / '+level.dishes.length;
+  $('moves').textContent=historyStack.length;
+  $('undo').disabled=!historyStack.length;
+  $('reset').disabled=!historyStack.length;
+  $('hint').disabled=solved;
+  $('next').hidden=!solved;
+  const complete=finished.size===galleries.length;
+  $('next').textContent=complete?'Play again':index===galleries.length-1?'Next unlit court':'Next gallery';
+  $('message').classList.toggle('hinted',hinted>=0);
+  $('message').textContent=solved?
+    complete?'All six courts are lit. The meridian is complete.':'Every dish is lit. The light holds in this court.':
+    hinted>=0?`Turn the marked ${level.glass[hinted].endsWith('*')?'splitter':'prism'} at ${label(level.glass[hinted])} once. Its diagonal should slope ${bits[hinted]?'up':'down'} to the right.`:level.note;
+  for(const b of $('levels').children){
+    const i=Number(b.dataset.i);
+    b.setAttribute('aria-current',String(i===index));
+    b.classList.toggle('done',finished.has(i));
+    b.setAttribute('aria-label',`Gallery ${i+1}, ${galleries[i].name}${finished.has(i)?', completed':''}`);
+  }
+  if(solved&&!oldSolved&&document.activeElement?.classList.contains('prism'))$('next').focus({preventScroll:true});
+}
+function load(i,replay=false){
+  if(level)saves[index]={bits:bits.slice(),moves:historyStack.slice()};
+  index=i;level=galleries[i];
+  const saved=replay?null:saves[i];
+  bits=saved?saved.bits.slice():Array.from(level.start,Number);
+  historyStack=saved?saved.moves.slice():[];
+  mirror=new Map(level.glass.map((p,i)=>[p.slice(0,2),i]));
+  doors=new Map();
+  level.arches.forEach((pair,n)=>pair.forEach((own,j)=>{
+    const dest=pair[1-j];
+    doors.set(own.slice(0,2),{own,other:dest.slice(0,2),out:Number(dest[2]),pair:n});
+  }));
+  selected=0;hinted=-1;solved=false;
+  $('number').textContent='Court '+pad(i+1)+' / '+pad(galleries.length);
+  $('name').textContent=level.name;
+  $('brief').textContent=level.brief;
+  base();draw()
+}
+function turn(i){
+  historyStack.push(i);bits[i]^=1;hinted=-1;draw()
+}
+function undo(){
+  if(!historyStack.length)return;
+  selected=historyStack.pop();bits[selected]^=1;hinted=-1;draw()
+}
+function restart(){
+  bits=Array.from(level.start,Number);historyStack=[];hinted=-1;selected=0;draw()
+}
+// At most eight prisms. Search all configurations for the shortest remaining route.
+function hint(){
+  if(solved)return;
+  let best=Infinity;
+  const current=trace(bits).struck;
+  for(let mask=1;mask<(1<<bits.length);mask++){
+    const changed=[];
+    const candidate=bits.map((bit,i)=>{
+      if(mask&(1<<i)){changed.push(i);return bit^1}
+      return bit;
+    });
+    if(changed.length>=best)continue;
+    if(trace(candidate).lit.size!==level.dishes.length)continue;
+    best=changed.length;
+    hinted=changed.find(i=>current.has(i))??changed[0];
+  }
+  if(hinted>=0)selected=hinted;
+  draw()
+}
+$('undo').onclick=undo;
+$('reset').onclick=restart;
+$('hint').onclick=hint;
+$('next').onclick=()=>{
+  if(finished.size===galleries.length){
+    finished.clear();saves.length=0;level=null;load(0,true);
+  }else{
+    let i=(index+1)%galleries.length;
+    while(finished.has(i))i=(i+1)%galleries.length;
+    load(i);
+  }
+  $('controls').children[0].focus({preventScroll:true})
+};
+galleries.forEach((g,i)=>{
+  const button=document.createElement('button');
+  button.textContent=pad(i+1);button.dataset.i=i;button.title=g.name;
+  button.onclick=()=>load(i);
+  $('levels').appendChild(button)
+});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented)return;
+  const key=e.key.toLowerCase(),arrows=['arrowright','arrowdown','arrowleft','arrowup'];
+  if(arrows.includes(key)){
+    e.preventDefault();
+    const [dx,dy]=dirs[arrows.indexOf(key)], origin=level.glass[selected];
+    let best=Infinity, next=selected;
+    if(document.activeElement?.classList.contains('prism')){
+      level.glass.forEach((p,i)=>{
+        if(i===selected)return;
+        const a=x(p)-x(origin),b=y(p)-y(origin),along=a*dx+b*dy,across=Math.abs(a*dy-b*dx);
+        const score=along>0?along+across*1.6:2000+along+across*1.6;
+        if(score<best){best=score;next=i}
+      })
+    }
+    $('controls').children[next].focus({preventScroll:true});return
+  }
+  if(e.repeat)return;
+  if(key==='z')undo();
+  else if(key==='r')restart();
+  else if(key==='h')hint();
+  else if((key===' '||key==='enter')&&document.activeElement===document.body){
+    e.preventDefault();
+    if(solved)$('next').click();else turn(selected)
+  }
+});
+load(0);
+</script>
+</body>
+</html>

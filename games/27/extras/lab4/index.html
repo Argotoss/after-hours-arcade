@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clockwork Courier · Tiny Foundry</title>
+<meta name="description" content="Program a brass courier to collect gears and dock in five clockwork puzzles, then build and play your own board in Tiny Foundry.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 20%,#193e3c,transparent 65%),#091c20;color:#f8ecd0;font:15px/1.5 system-ui,sans-serif;min-height:100vh}main{width:min(1060px,94%);margin:auto;padding:20px 0 36px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #45615b;padding-bottom:15px}a{color:#96d8c8;text-decoration:none}a:hover{text-decoration:underline}h1{font: bold clamp(32px,5vw,58px)/1.1 Georgia,serif;letter-spacing:-.045em;margin:19px 0 6px}p{margin:4px 0 18px;color:#b8cfc6}small,.tag,label{font:bold 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.6px;color:#dbb376}button,select{font:inherit;font-weight:650;cursor:pointer;border:1px solid #53746a;border-radius:9px;padding:9px 13px;color:#f6ebd0;background:linear-gradient(#284c4b,#1a3739);box-shadow:0 3px 0 #071718;touch-action:manipulation}select{max-width:100%;background:#173737}button:hover:not(:disabled),button.active{border-color:#f8c679;color:#ffda8b;background:#36514a}button:active:not(:disabled){transform:translateY(2px);box-shadow:none}button:disabled{opacity:.42;cursor:default}:focus-visible{outline:3px solid #74ffdc;outline-offset:3px}.layout{display:grid;grid-template-columns:1.57fr 1fr;gap:20px;align-items:start}.case,aside{border-radius:20px;border:1px solid #58776d;background:#112c2e;padding:16px;box-shadow:0 16px 38px #0004,inset 0 1px #ffffff18}.case{background:linear-gradient(130deg,#466259,#183438 35%,#10292c 75%,#2c4943);border:2px solid #8a7955}.case nav{margin-bottom:14px}.meter{font:bold 15px monospace;color:#ffd082}canvas{display:block;width:100%;aspect-ratio:7/6;border-radius:12px;box-shadow:0 0 0 3px #081e21,0 0 0 5px #9d8155;touch-action:manipulation}.legend{display:flex;justify-content:center;gap:18px;color:#c4d6c9;font-size:13px;margin-top:15px}.gold{color:#f5be62}.teal{color:#6af0cb}aside{padding:21px}h2{font: bold 25px Georgia,serif;margin:0 0 10px}.moves{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 24px}.moves button{padding:10px 0;font-size:13px}.moves b{display:block;font:32px/1.2 system-ui;color:#f6cc85}.queue{padding:9px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;min-height:106px;background:#081f22;box-shadow:inset 0 2px 6px #0005;border:1px solid #385851;border-radius:11px;margin:9px 0;color:#8daea4;font-size:14px}.queue button{width:34px;height:35px;font-size:21px;line-height:1;padding:0;border-radius:6px}.queue button.done{color:#74bca9;opacity:.63}.queue button.current{background:#ffcb78;color:#212e2e;opacity:1}.tools{display:flex;gap:7px;flex-wrap:wrap}.tools button{padding:6px 11px;font-size:14px}.run{display:flex;gap:9px;margin:20px 0 14px}.run button{flex:1}.run .primary,.primary{background:linear-gradient(#ffd68c,#dd973d);color:#32240f;border-color:#ffdc91;box-shadow:0 3px #87531f}.primary:hover:not(:disabled){background:#ffe0a2;color:#30220d}.status{border-left:3px solid #53cdb2;background:#183c3b;padding:12px 14px;border-radius:3px 9px 9px 3px;min-height:67px;color:#c6eee1;font-size:14px}.hint{margin:14px 0 0;font-size:13px}.palette{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}#next{width:100%;margin-top:12px}[hidden]{display:none!important}@media(max-width:760px){.layout{grid-template-columns:1fr;gap:13px}main{max-width:580px;padding-top:12px}.case,aside{padding:12px}.moves{margin:9px 0 14px}.moves b{font-size:25px}.moves button{padding:5px}.queue{min-height:60px}.run{margin:13px 0}h1{margin-top:12px}p{margin-bottom:12px}.legend{margin-top:10px}header{padding-bottom:10px}.case nav{margin-bottom:11px}button,select{padding:8px 10px}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="../../index.html">← Tiny Foundry</a><small>Bonus lab / 04</small><button id="edit">✎ Level editor</button></header>
+<h1>Clockwork Courier</h1>
+<p>Queue your moves, collect every brass gear and finish on the glowing dock.</p>
+<div class="layout">
+<section class="case">
+<nav><select id="level" aria-label="Choose a board"></select><span class="meter" id="meter"></span></nav>
+<canvas width="840" height="720" id="board" aria-label="Courier puzzle board with seven columns and six rows"></canvas>
+<div class="legend"><span class="gold">⚙ Gear</span><span class="teal">◎ Dock</span><span>▣ Barrier</span></div>
+</section>
+<aside>
+<div id="program">
+<div class="row"><h2>Move queue</h2><small id="count"></small></div>
+<div class="moves"><button data-m="L"><b>↶</b>Left</button><button data-m="F"><b>↑</b>Forward</button><button data-m="R"><b>↷</b>Right</button></div>
+<div class="row"><label>Program tape</label><small id="progress"></small></div>
+<div class="queue" id="queue"></div>
+<div class="tools"><button id="undo">↶ Undo</button><button id="clear">Clear</button><button id="reset">Reset bot</button></div>
+<div class="run"><button class="primary" id="run">▶ Run</button><button id="step">Step ▸</button></div>
+</div>
+<div hidden id="editor">
+<h2>Build a route</h2>
+<p>Select a part, then tap a tile. Tap the courier again to rotate it.</p>
+<div class="palette" id="palette"></div>
+<div class="tools"><button id="empty">Blank board</button><button id="restore">Copy level</button></div>
+<div class="run"><button class="primary" id="play">▶ Play this board</button></div>
+</div>
+<div class="status" id="status" role="status"></div>
+<button class="primary" hidden id="next">Next board →</button>
+<p class="hint" id="help">Turns rotate in place. Tap a queued move to remove it. Use ↑ ← → to add moves, Space to run or pause, and Backspace to undo.</p>
+</aside>
+</div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),ctx=$('board').getContext('2d');
+const stages=[
+['First delivery','.......','.##..#.','....#..','.>.*.*D','..##...','.......'],
+['Elbow room','.......','.#.*.D.','.#.##..','...#...','.>. *.#.'.replace(' ',''),'.......'],
+['Switchback','D...*..','###.#..','.*..#..','.#.###.','.*...<.','.......'],
+['The long haul','..*..#D','.#.#.#.','.#.#.*.','.#.###.','^#...*.','...#...'],
+['Midnight shift','*..#..D','.#.*.#.','.#.#.#.','.*.#.*.','##.#.##','>..*...']
+];
+const arrows='^>v<',delta=[-7,1,7,-1],names={L:'Turn left',F:'Forward',R:'Turn right'},icons={L:'↶',F:'↑',R:'↷'};
+const levels=$('level'),canvas=$('board');
+stages.forEach((s,i)=>levels.add(new Option('0'+(i+1)+'  ·  '+s[0],i)));
+levels.add(new Option('Workshop board',stages.length));
+let id=0,base=0,map=[],custom=null,editing=false,brush='*',pos,dir,gears,initial,queue=[],pc=0,timer=null,finished=false,crash=-1;
+const read=i=>stages[i].slice(1).join('').split('');
+const say=t=>$('status').textContent=t;
+function halt(){clearInterval(timer);timer=null}
+function rewind(){
+ halt();pc=0;finished=false;crash=-1;pos=map.findIndex(c=>arrows.includes(c));dir=arrows.indexOf(map[pos]);gears=new Set(map.flatMap((c,i)=>c==='*'?[i]:[]));initial=gears.size;
+ say('Ready. The arrow on the courier shows which way it faces.');refresh()
+}
+function load(i){
+ id=i;levels.value=i;if(i<stages.length){base=i;map=read(i)}else{custom??=read(base);map=custom.slice()}
+ queue=[];rewind()
+}
+function refresh(){
+ $('meter').textContent='⚙ '+(initial-gears.size)+' / '+initial;
+ $('count').textContent=queue.length+' / 64';
+ $('progress').textContent=pc?pc+' played':'';
+ $('queue').replaceChildren();
+ if(!queue.length)$('queue').textContent='Add a move to start programming.';
+ queue.forEach((m,i)=>{
+ let b=document.createElement('button');b.textContent=icons[m];b.title='Remove move '+(i+1)+' · '+names[m];b.setAttribute('aria-label',b.title);b.className=i===pc-1?'current':i<pc?'done':'';b.disabled=!!timer;b.onclick=()=>{queue.splice(i,1);rewind()};$('queue').append(b)
+ });
+ $('run').textContent=timer?'Ⅱ Pause':finished||pc===queue.length&&pc?'↻ Replay':pc?'▶ Resume':'▶ Run';
+ $('run').disabled=!queue.length;$('step').disabled=!!timer||!queue.length;
+ $('undo').disabled=$('clear').disabled=!!timer||!queue.length;
+ document.querySelectorAll('[data-m]').forEach(b=>b.disabled=!!timer||queue.length>=64);
+ $('next').hidden=!finished||pos!==map.indexOf('D')||gears.size>0||crash>=0||editing;
+ $('next').textContent=id===stages.length?'Edit board':id===stages.length-1?'Build your own →':'Next board →';
+ draw()
+}
+function add(m){if(timer||editing||queue.length>=64)return;queue.push(m);rewind()}
+function advance(){
+ const m=queue[pc++];let message='Move '+pc+' · '+names[m];
+ if(m==='F'){
+ const to=pos+delta[dir];
+ if(to<0||to>=42||Math.abs(to%7-pos%7)>1||map[to]==='#'){
+ crash=pos;finished=true;message='Blocked on move '+pc+'. Adjust the queue and try again.'
+ }else{pos=to;if(gears.delete(pos))message=gears.size?'Gear collected!':'All gears secured. Head to the dock.'}
+ }else dir=(dir+(m==='L'?3:1))%4;
+ if(crash<0&&map[pos]==='D'&&!gears.size){finished=true;message='Delivery complete in '+pc+' moves!'}
+ if(finished||pc===queue.length){halt();if(!finished)message=gears.size?'Tape ended. '+gears.size+' gear'+(gears.size===1?'':'s')+' left. Add moves to retry.':'All gears collected. Extend the route to the dock.'}
+ say(message);refresh()
+}
+$('run').onclick=()=>{if(timer){halt();say('Paused at move '+pc+'.');refresh();return}if(finished||pc===queue.length)rewind();timer=setInterval(advance,420);advance()};
+$('step').onclick=()=>{if(finished||pc===queue.length)rewind();advance()};
+$('reset').onclick=rewind;$('undo').onclick=()=>{queue.pop();rewind()};$('clear').onclick=()=>{queue=[];rewind()};
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>add(b.dataset.m));
+levels.onchange=()=>load(+levels.value);
+function mode(on){
+ editing=on;$('editor').hidden= !on;$('program').hidden=on;$('help').hidden=on;levels.disabled=on;$('edit').textContent=on?'← Back to game':'✎ Level editor';
+ if(on){custom??=map.slice();map=custom;rewind();say('Your workshop board stays available until you reload this page.')}
+ else load(id)
+}
+$('edit').onclick=()=>mode(!editing);
+$('next').onclick=()=>id>=stages.length-1?mode(true):load(id+1);
+for(const [v,t] of [['*','⚙ Gear'],['#','▣ Barrier'],['>','➤ Courier'],['D','◎ Dock'],['.','Erase']]){
+ const b=document.createElement('button');b.textContent=t;b.classList.toggle('active',v===brush);b.onclick=()=>{brush=v;for(const e of $('palette').children)e.classList.toggle('active',e===b)};$('palette').append(b)
+}
+function updateBoard(){rewind();say(initial?'Tap Play to try your route.':'Place at least one gear to play.')}
+$('empty').onclick=()=>{custom=map=Array(42).fill('.');map[35]='>';map[6]='D';updateBoard()};
+$('restore').onclick=()=>{custom=map=read(base);updateBoard()};
+$('play').onclick=()=>{if(!initial){say('Place at least one gear to play.');return}id=stages.length;mode(false)};
+canvas.onclick=e=>{
+ if(!editing)return;
+ const r=canvas.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)*7/r.width)+7*Math.floor((e.clientY-r.top)*6/r.height);
+ if(i===pos&&brush==='>')map[i]=arrows[(dir+1)%4];
+ else if(i===pos||map[i]==='D'){say('Move the courier or dock by placing it on another tile.');return}
+ else{if(brush==='>')map[pos]='.';if(brush==='D')map[map.indexOf('D')]='.';map[i]=brush}
+ updateBoard()
+};
+document.addEventListener('keydown',e=>{
+ if(editing||e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return;
+ const m={ArrowUp:'F',ArrowLeft:'L',ArrowRight:'R'}[e.key];
+ if(m){e.preventDefault();add(m)}else if(e.key===' '){e.preventDefault();if(!e.repeat)$('run').click()}else if(e.key==='Backspace'){e.preventDefault();$('undo').click()}
+});
+const c=ctx;
+function box(x,y,w,h,r,color){c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function circle(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+function metal(y,h,top,bottom){let g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,top);g.addColorStop(1,bottom);return g}
+function cog(){
+ c.save();circle(0,5,34,'#071c1e99');let brass=metal(-34,68,'#ffe6a4','#c07a24');
+ for(let i=0;i<10;i++){c.rotate(Math.PI/5);box(-7,-37,14,18,3,'#eeb456')}
+ circle(0,0,29,brass);circle(0,0,20,'#925619');circle(0,1,17,'#fac970');circle(0,0,11,'#143234');c.restore()
+}
+function draw(){
+ c.fillStyle='#0a2124';c.fillRect(0,0,840,720);
+ map.forEach((ch,i)=>{
+ c.save();c.translate(i%7*120+60,Math.floor(i/7)*120+60);
+ box(-57,-57,114,114,12,'#102b2d');box(-57,-57,114,109,12,'#50766a');box(-57,-54,114,106,11,metal(-55,110,i%2?'#355a55':'#315651','#203f40'));
+ for(let a of [-45,45])for(let b of [-44,41]){circle(a,b,3,'#152f30');circle(a,b-1,1.5,'#799083')}
+ if(ch==='#'){
+ box(-52,-49,104,101,12,'#091c20');box(-51,-55,102,97,11,metal(-55,95,'#85765c','#423d34'));box(-45,-49,90,85,8,'#243132');
+ for(let k=0;k<4;k++)box(-35,-38+k*19,70,10,4,metal(-38+k*19,10,'#736853','#403e35'))
+ }else if(ch==='D'){
+ c.shadowColor='#36ffce';c.shadowBlur=18;circle(0,0,44,'#66f3c7');c.shadowBlur=0;circle(0,0,38,'#123b3b');circle(0,0,27,'#58cba9');circle(0,0,22,'#1b4e48');circle(0,0,8,'#afffe5')
+ }else if(gears.has(i))cog();
+ else circle(0,0,4,'#53756a');
+ if(i===pos){
+ c.rotate(dir*Math.PI/2);circle(0,4,44,crash===i?'#fb795b':'#0a1a1d99');
+ for(let x of [-39,24]){box(x,-25,15,51,6,'#101d20');for(let j=-20;j<24;j+=10)box(x+1,j,13,5,2,'#587273')}
+ box(-29,-31,58,65,16,'#855522');box(-29,-34,58,62,15,metal(-34,60,'#ffdea0','#d49442'));
+ box(-23,-24,46,24,10,'#112b30');for(let x of [-10,10])circle(x,-12,5,'#86ffe0');
+ circle(0,14,9,'#895318');circle(0,13,6,'#ffda88');
+ c.fillStyle='#fcf8c4';c.beginPath();c.moveTo(0,-55);c.lineTo(15,-37);c.lineTo(-15,-37);c.closePath();c.fill()
+ }
+ c.restore()
+ })
+}
+load(0)
+</script>
+</body>
+</html>

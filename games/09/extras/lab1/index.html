@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#262432">
+<meta name="description" content="Work the repair bench in The Company. Open six vintage computers, diagnose their circuits, fit spare parts and bring each machine back to life.">
+<title>Bench Repair · The Company</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23262432'/%3E%3Cpath fill='%23ff8c47' d='M4 13h3V9h4V6h10v3h4v4h3v3H4zm0 5h24v3H4zm4 5h16v3H8z'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#282632;--cream:#fff8e6;--tan:#eadabc;--orange:#ff8848;--green:#22664e;--mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;--rule:2.5px solid var(--ink);--shadow:0 4px 0 var(--ink);font:16px/1.45 "Avenir Next","Trebuchet MS",Arial,sans-serif;color:var(--ink);background:#eee3cb}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(#67421b1a .85px,transparent 1px) 0 0/5px 5px}
+h1,h2,h3,p,blockquote{margin:0}
+button{color:inherit;font:inherit;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:var(--rule);border-radius:7px;background:var(--cream);padding:10px 14px;touch-action:manipulation;transition:background .12s,transform .12s,box-shadow .12s}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+button:focus-visible{outline:3px solid #0086b3;outline-offset:3px}
+button:disabled{cursor:default}
+svg{display:block;flex-shrink:0}
+header{background:#282632;border-bottom:3px solid #171623;color:var(--cream)}
+.wrap,main{width:min(1210px,93%);margin:auto}
+.wrap,.brand,.head,.inline,.tag,.receipt-head,.modal-head,.status-head,.job,.money,.key-tip,.ticket-label{display:flex;align-items:center}
+.wrap{gap:10px;min-height:67px}
+.brand{gap:11px;margin-right:auto}
+.brand b{font:italic 1000 23px/1 "Arial Black","Avenir Next",Arial,sans-serif;letter-spacing:-1.35px;white-space:nowrap;transform:scaleX(1.04);transform-origin:left}
+.brand small{border-left:1px solid #716b77;padding:4px 0 4px 20px;margin-left:17px;color:#dacbb6}
+.mono,.tag,small,.ticket-label,.status-head,.job,.key-tip{font:700 12px/1.3 var(--mono);letter-spacing:1px;text-transform:uppercase}
+.money{gap:9px;font:800 19px/1 var(--mono);color:#ffdc81;margin-right:14px}
+.darkbtn{color:#fff7e2;background:#393745;border:1.5px solid #696373;min-height:38px;min-width:40px;padding:7px 11px;font-size:14px}
+.darkbtn:hover{background:#55505d}
+.darkbtn:focus-visible,.bottom-action:focus-visible{outline-color:#ffb561}
+.head{justify-content:space-between;gap:12px;padding:clamp(17px,3.3vh,36px) 0 clamp(16px,2.7vh,28px)}
+h1{font:1000 clamp(33px,3.7vw,50px)/1.07 "Avenir Next","Arial Black",Arial,sans-serif;letter-spacing:-2.3px}
+h1:after{content:"";display:inline-block;width:64px;height:.63em;margin-left:22px;transform:skewX(-25deg);background:repeating-linear-gradient(90deg,#d36136 0 13px,transparent 13px 20px);vertical-align:.05em}
+.job{gap:16px;font-size:14px;letter-spacing:.4px}
+#progress{display:flex;gap:4px}
+#progress i{display:block;width:21px;height:12px;border:2px solid var(--ink);background:#f9f0dc;border-radius:2px}
+#progress .done{background:#538a6c}
+#progress .current{background:var(--orange)}
+#clock{display:flex;align-items:center;gap:7px;border-left:2px solid #bba98d;padding-left:17px;font-size:15px;letter-spacing:0}
+.layout{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(299px,1fr);grid-template-areas:"bench ticket" "bench readout" "bench .";align-items:start;gap:17px clamp(17px,2vw,27px)}
+.bench,.ticket,.readout,dialog{border:var(--rule);box-shadow:var(--shadow);border-radius:12px;background:var(--cream)}
+.bench{grid-area:bench;overflow:hidden}
+#mat{position:relative;aspect-ratio:760/485;isolation:isolate;overflow:hidden;background:#245b57;user-select:none;-webkit-user-select:none}
+#art{width:100%;height:100%;position:absolute;inset:0}
+#targets{position:absolute;inset:0}
+.hot{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;box-shadow:none;border-radius:8px;color:#fff4b8;-webkit-tap-highlight-color:transparent}
+.hot:active:not(:disabled){transform:translate(-50%,-50%) scale(.94)}
+.hot.screw{width:10%;height:15.7%;min-width:43px;min-height:43px;border-radius:50%;cursor:crosshair}
+.screw:before{content:"";width:57%;aspect-ratio:1;border:2.5px dashed #7e3c28;border-radius:50%;outline:2px solid #ffdc72;box-shadow:inset 0 0 0 2px #ffdc72,0 0 0 4px #67361a26;animation:pulse 2.2s ease-in-out infinite}
+.screw:hover:before,.screw:focus-visible:before{background:#fff59146;outline:4px solid #ffea81}
+.hot:focus-visible{outline:3px solid #fffbd9;outline-offset:0}
+.hot.part{width:21.8%;height:31%}
+.hot.part:hover,.hot.part:focus-visible{background:#fff6a414;outline:3px solid #ffdf71}
+.hot.part.sel{outline:3px solid #ffd669}
+.hot.part:after{content:"";height:9%;aspect-ratio:1;border-radius:50%;position:absolute;right:9.5%;bottom:10%;box-shadow:0 0 0 2px #f4e3a7,0 0 0 4px #273342;background:#ffd054}
+.hot.part.sel:after{background:white;box-shadow:0 0 0 3px #ffbd49,0 0 16px 5px #ffda7a}
+#art .opened{animation:appear .32s ease-out}
+#art .turn{animation:turn .25s ease-in forwards;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 2px #ffdc72,0 0 0 7px #ffdf7b50}}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}}
+@keyframes turn{to{transform:rotate(-200deg) scale(1.5);opacity:0}}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);padding:13px;gap:10px;border-top:var(--rule);background:#e8d9bc}
+.tool{position:relative;box-shadow:0 3px var(--ink);min-height:65px;padding:9px 5px 10px;gap:8px;line-height:1;font-size:clamp(14px,1.3vw,17px)}
+.tool svg{width:36px;height:36px}
+.tool b{position:absolute;right:6px;top:5px;font:700 11px/1 var(--mono);opacity:.65}
+.tool[aria-pressed=true]{background:var(--orange);box-shadow:0 1px var(--ink);transform:translateY(2px)}
+.tool:not(:disabled):hover,.light:hover{background:#ffd287}
+.tool:disabled{background:#d9cdb6;border-color:#938975;color:#766e61;box-shadow:0 3px #938975}
+.tool:disabled svg{opacity:.62;filter:grayscale(.55)}
+.ticket{grid-area:ticket;position:relative;overflow:hidden}
+.receipt-head{justify-content:space-between;background:#ffbc74;border-bottom:var(--rule);padding:12px 19px}
+.ticket-label{gap:8px;letter-spacing:1.45px}
+#price{font:900 19px/1 var(--mono);letter-spacing:-.7px}
+.ticket-body{padding:18px 20px}
+.model-line{display:flex;align-items:center;gap:7px;justify-content:space-between}
+#model,h2,h3{font-weight:850;line-height:1.15;letter-spacing:-.85px}
+#model{font-size:clamp(23px,2vw,30px)}
+#year{color:#766650;letter-spacing:.3px}
+blockquote{border-top:1.5px dashed #b5a68e;padding-top:12px;margin-top:12px;font-size:16px;line-height:1.45;font-weight:550}
+.readout{grid-area:readout;background:#373543;color:var(--cream);padding:17px 19px 19px;box-shadow:0 4px #211e2c}
+.status-head{justify-content:space-between;gap:10px;margin-bottom:12px;color:#f0e2c8}
+.led{display:inline-block;width:10px;height:10px;border-radius:50%;background:#a5ef9e;border:1px solid #152d28;box-shadow:0 0 6px #9aefa790;margin-right:7px}
+.vents{display:inline-block;width:48px;height:12px;background:repeating-linear-gradient(90deg,#211f2b 0 3px,transparent 3px 6px)}
+.lcd{overflow:hidden;position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#c5ffb1;font-family:var(--mono);padding:10px 14px;background:linear-gradient(115deg,#183d36,#122c2a);border:3px solid #161722;box-shadow:0 1px #777280,inset 0 3px 8px #081e21;border-radius:7px;min-height:81px;text-shadow:0 0 7px #a0ff9166}
+.lcd:after,.screen:after{content:"";position:absolute;pointer-events:none;inset:0;background:repeating-linear-gradient(0deg,#03061417 0 1px,transparent 1px 3px)}
+.lcd small{display:block;color:#9ace9d;font-size:11px}
+.lcd strong{display:block;font:800 clamp(24px,2.25vw,31px)/1.14 var(--mono);letter-spacing:-1px;margin-top:2px}
+.lcd.warn{color:#ffca76}
+.lcd.warn small{color:#ffca76}
+#message h3{margin:16px 0 7px;font-size:21px;letter-spacing:-.45px}
+#message p{font-size:15px;line-height:1.45;color:#e4dcca}
+#message strong{color:#fff3d4}
+.bottom-action,.cta{background:var(--orange);color:var(--ink);box-shadow:0 3px #191824;width:100%;min-height:46px;font-weight:850}
+.bottom-action{margin-top:14px}
+.bottom-action:hover,.cta:hover{background:#ffa365}
+.key-tip{margin:21px 0 22px;justify-content:space-between;gap:15px;color:#655b50;font-size:11px;letter-spacing:.35px}
+.inline,.tag{gap:7px}
+.key-tip button{padding:5px;border:none;background:none;text-transform:uppercase;letter-spacing:.35px;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px}
+dialog{position:fixed;color:var(--ink);padding:0;width:min(464px,94%);max-height:92dvh;overflow:auto;box-shadow:0 6px #211d28,0 22px 80px #08071866}
+dialog::backdrop{background:#171523b8}
+.modal-head{justify-content:space-between;padding:15px 20px;border-bottom:var(--rule);background:#f4e6ca}
+.modal-head h2{font-size:23px}
+.close{font:800 23px/1 var(--mono);width:35px;height:35px;padding:0}
+.modal-content{padding:20px}
+.modal-content>p{margin-bottom:15px;line-height:1.5;font-size:15px}
+.guide-row{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}
+.guide-row svg{width:37px;height:37px}
+.guide-row p{font-size:15px;line-height:1.4;margin-top:3px}
+.guide-row b{font-size:17px}
+.slot{width:100%;margin-bottom:10px;justify-content:flex-start;gap:13px;text-align:left;background:#f2e7d0}
+.slot:hover{background:#ffdf9a}
+.slot span{flex:1}
+.slot small{font-size:11px;color:#70614f;letter-spacing:.5px;display:block;margin-top:2px}
+.slot svg{width:46px;height:34px}
+.slot[disabled]{opacity:.6}
+#partsNote{color:#994322;margin:4px 0 0;font-weight:700}
+.screen{background:radial-gradient(ellipse at center,#1d4237,#102824);border:7px solid #353344;border-radius:19px;box-shadow:0 3px #171721,inset 0 0 16px #0e171c;color:#b1ffa5;min-height:235px;position:relative;overflow:hidden;text-shadow:0 0 7px #95ff90aa;padding:19px;font:700 15px/1.55 var(--mono);margin-bottom:18px}
+.screen .cursor{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.screen .fail{color:#ffcf80}
+.screen .mascot{position:absolute;bottom:15px;right:16px}
+.tally{display:flex;justify-content:space-between;gap:10px;margin:12px 0;padding-bottom:10px;border-bottom:1px dashed #ad9f8b}
+.modal-content .light{width:100%;margin-top:10px}
+.fine{color:#665846;font-size:13px!important}
+@media(min-width:901px) and (max-height:780px){
+.wrap{min-height:57px}.head{padding:15px 0}h1{font-size:38px}main,.wrap{width:min(1170px,92%,calc(137vh + 130px))}.tool{min-height:57px}.tools{padding:10px}.ticket-body{padding:14px 17px}.receipt-head{padding:10px 16px}.readout{padding:14px 16px 16px}.key-tip{margin-top:15px}
+}
+@media(max-width:1050px){
+.layout{grid-template-columns:minmax(0,1.97fr) minmax(282px,1fr);gap:15px}
+.tools{gap:8px;padding:11px}.tool{flex-direction:column;gap:4px;font-size:14px}.tool svg{width:30px;height:30px}.ticket-body,.readout{padding:15px}.receipt-head{padding:11px 15px}.ticket-body blockquote{font-size:15px}.brand small{display:none}.key-tip{font-size:10px}
+}
+@media(max-width:820px){
+main,.wrap{width:min(94%,690px)}.layout{grid-template-columns:1fr;grid-template-areas:"ticket" "bench" "readout";gap:14px}.wrap{min-height:58px}.head{padding:17px 0 13px}.brand b{font-size:20px}.brand{gap:8px}.ticket{display:grid;grid-template-columns:auto 1fr}.receipt-head{flex-direction:column;justify-content:center;gap:6px;border-bottom:0;border-right:var(--rule);padding:10px 14px}.ticket-label{font-size:11px;letter-spacing:.4px}.ticket-body{padding:10px 14px}.ticket-body #model{font-size:20px}.ticket-body blockquote{border:none;margin-top:4px;padding-top:0;font-size:14px;line-height:1.35}.readout{display:grid;grid-template-columns:40% 1fr;align-items:center;gap:12px;padding:13px 15px}.status-head{display:none}#message h3{margin:0 0 4px;font-size:19px}#message p{font-size:14px}.bottom-action{min-height:40px;padding:7px;margin-top:9px}.key-tip .inline{display:none}.key-tip{justify-content:flex-end;margin-top:15px}.job{gap:10px}#progress i{width:15px}.money{margin-right:5px}.tool{flex-direction:row;gap:7px;min-height:53px}.tools{padding:9px 10px 11px}
+}
+@media(max-width:590px){
+.wrap{gap:6px;min-height:54px}.brand b{font-size:16px;letter-spacing:-1px}.brand svg{width:30px}.brand{gap:6px}.darkbtn{padding:6px;min-height:35px;min-width:35px}.darkbtn span{display:none}.money{font-size:15px;gap:5px;margin-right:4px}.money svg{width:19px}h1{font-size:30px;letter-spacing:-1.4px}h1:after,#progress{display:none}.head{padding:14px 0 11px;gap:5px}.job{font-size:12px;gap:8px}#clock{font-size:12px;padding-left:8px;gap:4px}#clock svg{width:15px}.layout{gap:12px}.receipt-head{padding:8px 11px}.ticket-label{font-size:10px;letter-spacing:0;gap:0}.ticket-label svg{display:none}.ticket-body{padding:9px 11px}.ticket-body #model{font-size:18px}.ticket-body blockquote{font-size:13px}.ticket-label span{display:none}#price{font-size:16px}.tools{gap:6px;padding:7px 7px 10px}.tool{flex-direction:column;gap:3px;min-height:56px;padding:4px 2px 6px;font-size:12px}.tool b{display:none}.tool svg{width:27px;height:27px}.lcd{min-height:70px;padding:8px 9px}.lcd svg{display:none}.lcd small{font-size:10px;letter-spacing:0}.lcd strong{font-size:22px}.readout{grid-template-columns:35% 1fr;padding:12px 11px;gap:11px}#message h3{font-size:17px}#message p{font-size:13px}.bottom-action{font-size:14px}.key-tip{margin:10px 0}.screw:before{border-width:2px;outline-width:1px}.hot.part:after{box-shadow:0 0 0 1px #ffe2a1,0 0 0 2px #243141}.hot.part.sel{outline-width:2px}.modal-content{padding:16px}.modal-head{padding:12px 16px}.modal-head h2{font-size:21px}
+}
+@media(max-width:360px){.brand b{font-size:14px}.money svg,#clock svg{display:none}h1{font-size:26px}.lcd strong{font-size:19px}.receipt-head{padding:8px}.ticket-body{padding:8px}.wrap{gap:4px}.job{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg viewBox="0 0 42 36" width="41" height="36" aria-hidden="true"><path fill="#ffc16b" d="M3 16v-5h4V7h5V3h18v4h5v4h4v5Z"/><path fill="#ff8746" d="M3 19h36v5H3zm5 8h26v4H8z"/></svg><b>THE COMPANY</b><small>Service dept.</small></div>
+<div class="money" aria-label="Shift earnings"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#d38139" d="M6 4h12v2h3v13h-3v2H6v-2H3V6h3z"/><path fill="#ffdc72" d="M6 2h12v2h3v12h-3v2H6v-2H3V4h3z"/><path fill="#986038" d="M8 5h8v2h-5v2h5v6H8v-2h5v-2H8z"/></svg><span id="cash">$0</span></div>
+<button class="darkbtn" id="sound" aria-label="Turn sound on" title="Sound"></button>
+<button class="darkbtn" id="help" aria-label="How to play" title="How to play (?)"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M7.5 7.5a2.5 2.5 0 1 1 4.2 1.8Q10 10.2 10 12m0 1v2"/></svg><span>How to play</span></button>
+</div></header>
+<main>
+<div class="head"><h1>Bench Repair</h1><div class="job"><span id="job"></span><span id="progress" aria-hidden="true"></span><span id="clock"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="11" r="7"/><path d="M7 1h6m-3 0v3m0 3v5l3 1"/></svg><span id="time">00:00</span></span></div></div>
+<div class="layout">
+<section class="bench" aria-label="Repair workbench">
+<div id="mat"><svg id="art" viewBox="0 0 760 485" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg><div id="targets" role="group" aria-label="Machine"></div></div>
+<div class="tools" id="tools" role="group" aria-label="Tools"></div>
+</section>
+<section class="ticket" aria-label="Work order">
+<div class="receipt-head"><div class="ticket-label"><svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4H2v14h14V4h-3M5 9h8m-8 4h5"/><rect x="5" y="2" width="8" height="4" rx="1"/></svg><span>Work&nbsp;</span>order</div><div id="price"></div></div>
+<div class="ticket-body"><div class="model-line"><h2 id="model"></h2><small id="year"></small></div><blockquote id="complaint"></blockquote></div>
+</section>
+<section class="readout" aria-label="Bench instrument" aria-live="polite" aria-atomic="true">
+<div class="status-head"><span><i class="led"></i><span id="mode">Bench status</span></span><i class="vents"></i></div>
+<div class="lcd" id="lcd"></div><div id="message"></div>
+</section>
+</div>
+<footer class="key-tip"><span class="inline"><svg width="22" height="15" viewBox="0 0 22 15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="20" height="13" rx="2"/><path stroke-dasharray="2 2" d="M4 5h15M4 8h15"/><path d="M7 11h8"/></svg>1–4 tools &nbsp;·&nbsp; Arrows to move &nbsp;·&nbsp; Enter to use</span><button id="restart">Restart shift</button></footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<noscript>Turn on JavaScript to run the repair bench.</noscript>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const jobs=[
+ {model:'Kestrel 8',badge:'KESTREL 8',year:1977,color:0,pay:80,faults:[2],quote:'It counts to 4K, lets out a little chirp and forgets the rest of its memory.',os:'NEST BASIC 1.2',motto:'16K FREE. READY TO FLY.',pet:0},
+ {model:'Tangerine 16',badge:'TANGERINE',year:1979,color:1,pay:95,faults:[4],quote:'I can hear the start-up tune, but the picture is just one long orange stripe.',os:'PEEL/DOS 2.0',motto:'ALL SEGMENTS PRESENT.',pet:1},
+ {model:'Meridian II',badge:'MERIDIAN II',year:1980,color:2,pay:110,faults:[0],quote:'The power lamp barely glows. Now even the clock runs slow and the keys stutter.',os:'TIDE SYSTEM II',motto:'HIGH TIDE AT 08:00.',pet:2},
+ {model:'Finch Portable',badge:'FINCH P',year:1982,color:3,pay:135,faults:[1,5],quote:'It runs at half speed. Even when it catches up, the keyboard won’t answer.',os:'PERCH/OS 3.1',motto:'CHIRP IF YOU CAN READ ME.',pet:0},
+ {model:'Mulberry 48',badge:'MULBERRY',year:1984,color:4,pay:155,faults:[3,2],quote:'The startup text is scrambled and the memory test stops before it gets halfway.',os:'JAM SYSTEM 4',motto:'SEEDS LOADED. SPREAD OK.',pet:1},
+ {model:'Nightjar 64',badge:'NIGHTJAR',year:1986,color:5,pay:200,faults:[0,4,5],quote:'A dim lamp, a rolling picture and a dead cassette port. Can you save my mixtape?',os:'NIGHT SHIFT 6.4',motto:'SIDE B RESTORED. PLAY!',pet:2}
+];
+const modules=[
+ {name:'Power',code:'P5',part:'Regulator',unit:'V',ok:'5.0',bad:'2.1',need:[],options:['P3','P5','P9']},
+ {name:'Clock',code:'X2',part:'Crystal',unit:'MHz',ok:'2.0',bad:'0.8',need:[0],options:['X2','X4','X1']},
+ {name:'Memory',code:'M16',part:'RAM bank',unit:'KB',ok:'16',bad:'4',need:[0,1],options:['M8','M32','M16']},
+ {name:'Boot ROM',code:'R7',part:'ROM chip',unit:'HEX',ok:'7F',bad:'3B',need:[0,1],options:['R6','R7','R9']},
+ {name:'Video',code:'V60',part:'Sync IC',unit:'Hz',ok:'60',bad:'18',need:[0,1],options:['V60','V50','V72']},
+ {name:'Ports',code:'I8',part:'I/O board',unit:'BIT',ok:'8',bad:'0',need:[0,1],options:['I4','I16','I8']}
+];
+const palettes=[
+ ['#fff0c8','#ebd5ad','#c6a37e','#94765e','#79583f'],
+ ['#ffbd77','#ed8348','#c15a3a','#903f32','#783729'],
+ ['#b5e3d8','#74b1af','#508484','#3c5f6d','#264255'],
+ ['#eaf0b4','#b9ce89','#8a9e65','#697a57','#435448'],
+ ['#edcbe0','#c59dbc','#906e95','#705478','#4a405b'],
+ ['#9893a4','#646274','#49475b','#39364b','#28253a']
+];
+const glyph=[
+ '<path fill="#d7ddc9" d="m6 33 4-8L28 7l5 5-18 18z"/><path fill="#ffba58" d="m18 13 9-9q4-3 8 1t1 8l-9 9z"/><path fill="#e7773b" d="m16 15 3-3 10 10-3 3z"/><path d="m24 13 6-6M5 34l5-4"/>',
+ '<path d="M8 26Q0 37 15 37h15q7-1 5-13l-2-9" fill="none"/><rect x="6" y="3" width="23" height="30" rx="4" fill="#ffbd60"/><rect x="10" y="7" width="15" height="8" rx="1" fill="#b9e8bc"/><circle cx="17.5" cy="23" r="5" fill="#565666"/><path d="m17 23 3-3M33 18l-2-9" stroke="#d65337"/>',
+ '<path d="M10 3v34m7-34v34m7-34v34m7-34v34M3 10h34M3 17h34M3 24h34M3 31h34" stroke-width="3"/><rect x="7" y="7" width="26" height="26" rx="3" fill="#67ac91"/><rect x="12" y="12" width="16" height="16" fill="#444152"/><path d="M15 16h6" stroke="#fff0bd"/>',
+ '<rect x="3" y="4" width="34" height="27" rx="4" fill="#e4d1aa"/><rect x="7" y="8" width="26" height="18" rx="3" fill="#275953"/><path d="m12 13 4 4-4 4m7 0h6" stroke="#acfba5" fill="none"/><path d="M14 31v4H9v2h22v-2h-5v-4" fill="#a3967e"/>'
+];
+const icon=i=>'<svg width="40" height="40" viewBox="0 0 40 40" stroke="#272536" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+glyph[i]+'</svg>';
+const names=['Driver','Probe','Parts','Boot'];
+const screws=[[101,81],[613,81],[101,388],[613,388]];
+const centers=modules.map((m,i)=>[182+(i%3)*175,157+Math.floor(i/3)*166]);
+const rect=(x,y,w,h,r,c,s='none',sw=1)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+sw+'"/>';
+const cir=(x,y,r,c,s='none',sw=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+sw+'"/>';
+const line=(d,c,w=2,f='none')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" fill="'+f+'"/>';
+const txt=(x,y,t,size,c,anchor='start',font='monospace')=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-family="'+font+'" font-weight="bold" font-size="'+size+'" text-anchor="'+anchor+'">'+t+'</text>';
+const group=(x,y,art,other='')=>'<g transform="translate('+x+' '+y+') '+other+'">'+art+'</g>';
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const ink='#262637',creme='#ffedc7';
+function screwArt(x,y,angle=0){
+ return group(x,y,cir(0,2,13,'#433934')+cir(0,0,12,'#85858a','#3e3741',2)+cir(-1,-1,10,'#c7c5b5')+line('M-8 -4Q-4 -11 4 -8','#fff5d5',2.4)+line('M-7 0H7M0 -7V7','#484454',4),'rotate('+angle+')');
+}
+function mat(){
+ return '<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#a8e9be" opacity=".27" stroke-width="1.2"/></pattern><pattern id="major" width="120" height="120" patternUnits="userSpaceOnUse"><path d="M120 0H0V120" fill="none" stroke="#bce9c7" opacity=".23" stroke-width="2"/><path d="M0 5V0h5" fill="none" stroke="#d6ebbb" opacity=".6" stroke-width="3"/></pattern><linearGradient id="felt" x2=".85" y2="1"><stop stop-color="#34786c"/><stop offset="1" stop-color="#20534f"/></linearGradient><linearGradient id="steel" x2="1" y2="0"><stop stop-color="#72747a"/><stop offset=".35" stop-color="#e4ecd7"/><stop offset=".57" stop-color="#fcfadd"/><stop offset="1" stop-color="#686a75"/></linearGradient><linearGradient id="handle" x2="1" y2="0"><stop stop-color="#bd4c2b"/><stop offset=".32" stop-color="#ffa15c"/><stop offset=".6" stop-color="#f8823d"/><stop offset="1" stop-color="#b7442e"/></linearGradient></defs>'+
+ rect(0,0,760,485,0,'url(#felt)')+rect(0,0,760,485,0,'url(#grid)')+rect(0,0,760,485,0,'url(#major)')+
+ '<g opacity=".68">'+rect(15,14,730,455,6,'none','#a0d4ad',1.4)+repeat(71,i=>line('M'+(26+i*10)+' 15v'+(i%5?5:10),'#b2d8ab',1.25))+repeat(13,i=>txt(76+i*50,35,String((i+1)*5),9,'#c4e6b6','middle'))+
+ repeat(42,i=>line('M16 '+(32+i*10)+'h'+(i%5?5:11),'#b2d8ab',1.2))+txt(36,456,'CUTTING MAT   /   01',11,'#cbe9be')+txt(724,456,'10 mm',11,'#cbe9be','end')+'</g>'+
+ group(700,78,rect(-28,-26,56,146,10,'#163b38','#74a58c',2)+rect(-24,-21,48,136,7,'#284b46','#173633',2)+repeat(4,i=>cir(0,-5+i*33,13,'#163632','#4c7864',1.3)+(state.removed.includes(i)?screwArt(0,-5+i*33,i*37+12):'')))+
+ group(703,223,rect(-12,10,31,202,9,'#173c39')+rect(-5,0,11,101,2,'url(#steel)',ink,2)+line('M-5 12V-3L-2 -12H3L6 -3V12',ink,2,'url(#steel)')+rect(-11,79,22,22,4,'#a4a8a2',ink,2)+rect(-20,94,40,13,5,'#ee793c',ink,2.5)+rect(-14,106,28,15,4,'#3f3841',ink,2)+rect(-19,117,38,92,12,'url(#handle)',ink,2.8)+rect(-14,129,6,64,3,'#ffb060')+rect(5,128,8,66,4,'#ae4931')+rect(-4,130,6,62,3,'#e16735')+line('M-14 199H13','#8e3828',2.5),'rotate(7)');
+}
+function keyboard(){
+ let out=rect(111,194,492,172,10,'#f9e4b7')+rect(111,191,492,172,10,'#725845',ink,2.5)+rect(115,195,484,162,7,'#34303a');
+ const rows=[
+ [['ESC',1.4],...'1234567890-='.split('').map(v=>[v,1]),['DEL',1.6]],
+ [['TAB',1.65],...'QWERTYUIOP[]'.split('').map(v=>[v,1]),['↵',1.35]],
+ [['CTRL',1.95],...'ASDFGHJKL;'.split('').map(v=>[v,1]),[':',1],['RETURN',2.05]],
+ [['SHIFT',2.32],...'ZXCVBNM,./'.split('').map(v=>[v,1]),['SHIFT',1.68],['↑',1]],
+ [['◆',1.35],['ALT',1.45],['',7.9],['FN',1.3],['←',1],['↓',1],['→',1]]
+ ];
+ rows.forEach((row,r)=>{
+ let x=120,y=199+r*31;
+ row.forEach(([key,len],j)=>{
+ const w=31.65*len-2.5,accent=key==='ESC'||key==='RETURN',dark=key.length>1||r===4&&key!=='';
+ const colors=accent?['#ffae63','#f07a39','#a8482d']:dark?['#9b9090','#71666a','#504852']:['#fff6d8','#eadcba','#aa8d71'];
+ out+=rect(x,y+1,w,29,4,colors[2],'#201c2b',1.3)+rect(x+.6,y,w-1.2,24,4,colors[1])+rect(x+2.6,y+1.4,w-5.2,19.5,3,colors[0])+line('M'+(x+3)+' '+(y+2)+'h'+(w-6),accent?'#ffd090':dark?'#bcb3a8':'#fffde4',1.4)+txt(x+w/2,y+15,key,key.length>1?9.5:12,dark&&!accent?'#fff5dc':'#39303b','middle');
+ x+=31.65*len;
+ });
+ });
+ return out;
+}
+function cover(){
+ const p=palettes[jobs[state.job].color],dark=state.job===5;
+ return rect(66,53,582,365,22,p[3],ink,3.5)+rect(66,48,582,359,22,p[0],ink,3.5)+rect(70,54,574,352,19,p[1])+
+ line('M74 376Q74 398 95 398H620Q640 398 640 378V79',p[2],4)+line('M78 368V77Q78 59 96 59H614',p[0],3)+
+ rect(121,80,463,84,7,p[2])+rect(121,78,463,84,7,p[0])+rect(122,79,461,81,6,p[1])+
+ repeat(24,i=>rect(131+i*9,88,5.7,64,2.5,p[0])+rect(131+i*9,87,5.7,64,2.5,p[3])+rect(132+i*9,88,4,59,2,p[4]))+
+ rect(363,88,208,64,4,p[3])+rect(362,85,208,64,4,ink,'#181928',2)+
+ repeat(4,i=>rect(373,96+i*10,27,8,0,['#f6d66b','#ff9747','#de5b41','#8eb9ac'][i]))+
+ '<g transform="translate(411 115) skewX(-10)">'+txt(0,0,jobs[state.job].badge,21,'#fff0cd','start','Arial,sans-serif')+'</g>'+
+ txt(412,135,'MICROCOMPUTER',11,'#cec5b2')+cir(554,131,5,'#7f372e','#b99477',1.5)+cir(553,130,2,'#ee9066')+
+ line('M87 176H627',p[2],2)+line('M87 178H627',p[0],1.6)+keyboard()+
+ rect(231,376,252,4,2,p[2])+rect(231,380,252,2,1,p[0])+txt(357,397,'S E R I E S   /   0'+(state.job+1),9,dark?p[0]:p[4],'middle')+
+ screws.map(([x,y],i)=>cir(x,y+1,17,p[0])+cir(x,y,16,p[3])+cir(x,y,10,'#39313b')+(state.removed.includes(i)?cir(x,y,6,'#17182a'):'<g id="bolt'+i+'">'+screwArt(x,y,[15,42,60,8][i])+'</g>')).join('');
+}
+function chip(x,y,w,h,label,shade='#403e4c'){
+ const n=Math.max(4,Math.floor(w/9));
+ return group(x,y,repeat(n,k=>rect(3+k*(w-7)/(n-1),-5,4,h+10,1,'#d7cdb5','#444753',.8))+rect(-1,2,w+2,h+2,3,'#18272d')+rect(0,0,w,h,3,shade,'#20202f',2)+line('M3 3H'+(w-3),'#716876',2)+cir(6,h/2,2,'#a39c90')+txt(w/2+2,h/2+4,label,10,'#ede3c5','middle'));
+}
+function cap(x,y,r,shade='#65a2bb'){
+ return group(x,y,cir(1,5,r+1,'#162a36')+cir(0,0,r,shade,ink,2)+cir(0,-2,r-2,'#d6d3bc',ink,1.3)+line('M-4 -2H4M0 -6V2','#6e7072',1.6));
+}
+function resistor(x,y){
+ return group(x,y,line('M-5 0H43','#dbcbae',3)+rect(0,-4,36,8,3,'#e6bf77','#3f3c3a',1.3)+['#913c38','#362f3a','#dd6a45','#b28541'].map((c,k)=>rect(5+7*k,-4,3,8,0,c)).join(''));
+}
+function component(i){
+ switch(i){
+ case 0:return cap(-49,-14,16)+cap(-12,-14,16,'#bd6451')+cap(-49,20,13)+cap(-15,20,13)+rect(15,-33,46,68,3,'#222638',ink,2)+repeat(6,k=>rect(18+k*7,-30,4,60,1,'#999a94'))+rect(25,-9,26,22,2,'#42404c',ink,2)+cir(38,1,6,'#aea999')+line('M34 1h8','#45424e',2);
+ case 1:return chip(-60,-29,66,23,'CLK')+chip(-60,9,66,23,'DIV')+rect(20,-32,37,67,13,'#6c7776',ink,2)+rect(21,-35,35,65,13,'url(#steel)',ink,2)+group(42,0,txt(0,0,'2.0 MHz',12,ink,'middle'),'rotate(-90)');
+ case 2:return repeat(4,k=>chip(-63+(k%2)*68,-31+Math.floor(k/2)*39,56,25,'4K','#343748'));
+ case 3:return rect(-62,-32,124,68,4,'#81654e',ink,2)+chip(-56,-25,112,54,'')+rect(-39,-17,78,37,2,'#fde9bf','#b19478',1)+txt(0,-1,'BOOT',14,ink,'middle')+txt(0,13,'REV 7',11,ink,'middle');
+ case 4:return chip(-61,-26,76,52,'')+rect(-47,-16,48,32,1,'#4e5867','#b2b59b',1.6)+repeat(3,k=>rect(-40,-10+k*8,34,5,0,['#f97650','#7bce8d','#83bded'][k]))+cap(44,-19,12)+cap(44,14,12,'#dc9e53');
+ case 5:return chip(-62,7,123,24,'INTERFACE')+rect(-62,-34,123,29,3,'#b1b8a4',ink,2)+rect(-55,-29,109,19,3,'#38384b',ink)+repeat(10,k=>cir(-45+(k%5)*22,-23+Math.floor(k/5)*7,2.4,'#f8cb7c'));
+ }
+}
+function board(enter){
+ const p=palettes[jobs[state.job].color];
+ let out=rect(66,52,582,365,22,p[3],ink,3.5)+rect(66,48,582,357,20,p[1],ink,3)+rect(76,58,562,337,14,p[0],p[3],3)+rect(84,63,546,329,10,'#183937',ink,3)+rect(89,68,536,319,7,'#28644d','#46825b',2);
+ out+=repeat(9,n=>line('M'+(103+n*5)+' 72v35l17 17v210l-13 13v36','#67a46d',1.5)+line('M98 '+(207+n*6)+'h234l16 -16h110l16 16h144','#87a761',1.8));
+ out+=repeat(3,n=>line('M'+(256+n*6)+' 72v78l-8 8v109l8 8v107M'+(431+n*6)+' 72v127l-8 8v57l8 8v110','#adc17b',1.8));
+ out+=repeat(14,n=>cir(113+n*37,76,3,'#142d31','#e5c27e',1.6)+cir(113+n*37,381,3,'#142d31','#e5c27e',1.6));
+ out+=repeat(3,n=>resistor(133+n*175,240)+resistor(191+n*175,240));
+ out+=repeat(4,n=>cir(n%2?614:100,n>1?379:77,8,'#5e5745','#dabd88',3)+cir(n%2?614:100,n>1?379:77,4,'#232833'));
+ centers.forEach(([x,y],i)=>{
+ const m=modules[i],sel=state.selected===i,done=state.fixed.includes(i),seen=state.scanned.includes(i);
+ const color=done?'#adf0ac':seen?(fault(i)===null?'#a1f2c0':'#ffb35a'):'#f2e7b5';
+ const mark=done?'NEW':seen?(fault(i)===null?'OK':fault(i)===i?'BAD':'LOW'):m.code;
+ let part=rect(-79,-73,158,146,7,'#1c4d43',sel?'#feeaa0':'#a0bc81',1.8)+
+ rect(-75,-69,150,29,4,'#173735')+txt(-66,-49,m.name.toUpperCase(),15,'#fff6d8')+txt(65,-49,mark,13,color,'end');
+ part+=repeat(4,n=>line('M'+(-59+n*25)+' 30v10l10 10v12','#709e6a',1.4)+cir(-49+n*25,62,2,'#edc389'));
+ part+=component(i)+rect(-70,43,114,24,3,'#213d37')+txt(-62,60,m.code+' / '+String.fromCharCode(65+i),14,'#deebc7')+line('M28 55h17l6 5','#f2ca75',2);
+ out+=group(x,y,part);
+ });
+ if(state.selected!==null&&state.tool===1){
+ const [x,y]=centers[state.selected],px=x+60,py=y+53;
+ out+=line('M748 470Q681 463 670 395T'+(px+72)+' '+(py-66),'#251e2f',9)+line('M748 470Q681 463 670 395T'+(px+72)+' '+(py-66),'#e35e3c',5)+group(px,py,line('M0 0L23 -21','#ffefcc',5)+line('M17 -26l12 13',ink,7)+line('M23 -21L72 -66',ink,17)+line('M23 -21L72 -66','#de4d39',12)+line('M24 -24L66 -63','#ff9758',3));
+ }
+ return '<g'+(enter?' class="opened"':'')+'>'+out+'</g>';
+}
+const storageKey='company.bench.shift.v1';
+function fresh(job=0,cash=0,elapsed=0,perfect=0){
+ return {job,cash,elapsed,perfect,removed:[],fixed:[],scanned:[],selected:null,tool:0,loss:0,started:false,finished:false};
+}
+let state=fresh(),sound=false,context=null,lastTick=null,boot=null,modalKind='',flash='',lastSecond=-1;
+try{
+ const data=JSON.parse(localStorage.getItem(storageKey));
+ if(data&&data.state&&jobs[data.state.job]&&Array.isArray(data.state.removed)&&Array.isArray(data.state.fixed)&&Array.isArray(data.state.scanned)){
+ state=data.state;sound=!!data.sound;
+ }
+}catch{}
+function save(){
+ try{localStorage.setItem(storageKey,JSON.stringify({state,sound}));}catch{}
+}
+function tone(hz=560,duration=.06,type='square',delay=0){
+ if(!sound||document.hidden)return;
+ try{
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!context)context=new AC();
+ if(context.state==='suspended')context.resume().catch(()=>{});
+ const osc=context.createOscillator(),gain=context.createGain(),now=context.currentTime+delay;
+ osc.type=type;osc.frequency.value=hz;
+ gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.037,now+.004);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+ osc.connect(gain);gain.connect(context.destination);osc.start(now);osc.stop(now+duration+.01);
+ }catch{}
+}
+function soundIcon(){
+ $('sound').setAttribute('aria-label',sound?'Turn sound off':'Turn sound on');
+ $('sound').setAttribute('aria-pressed',String(sound));
+ $('sound').innerHTML='<svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l5-4v14l-5-4H3z"/><path d="'+(sound?'M15 8q3 3 0 6M18 5q6 6 0 12':'M15 8l6 6m0-6-6 6')+'"/></svg>';
+}
+const opened=()=>state.removed.length===4;
+const broken=i=>jobs[state.job].faults.includes(i)&&!state.fixed.includes(i);
+function fault(i){
+ for(const dep of modules[i].need)if(broken(dep))return dep;
+ return broken(i)?i:null;
+}
+function reading(i){
+ const m=modules[i],f=fault(i);
+ return (f===null?m.ok:f===i?m.bad:'--')+' '+m.unit;
+}
+function formatTime(ms){
+ const sec=Math.floor(ms/1000);
+ return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+}
+function displayTime(){
+ const now=Math.floor(state.elapsed/1000);
+ if(now!==lastSecond){$('time').textContent=formatTime(state.elapsed);lastSecond=now;}
+}
+function drawHeader(){
+ const j=jobs[state.job];
+ $('cash').textContent='$'+state.cash;
+ $('job').textContent='Job 0'+(state.job+1)+' / 06';
+ $('progress').innerHTML=repeat(jobs.length,i=>'<i class="'+(state.finished||i<state.job?'done':i===state.job?'current':'')+'"></i>');
+ $('model').textContent=j.model;$('year').textContent=j.year;
+ $('price').textContent='$'+j.pay;$('complaint').textContent='“'+j.quote+'”';
+ displayTime();soundIcon();
+}
+function renderBoard(enter=false){
+ const open=opened();
+ $('art').innerHTML=mat()+rect(72,64,588,370,23,'#112f32', 'none')+rect(68,58,587,371,22,'#1b3939')+(open?board(enter):cover());
+ $('targets').innerHTML=(open?centers:screws).map(([x,y],i)=>{
+ if(!open&&state.removed.includes(i))return '';
+ const name=open?((state.tool===1?'Probe ':'Inspect ')+modules[i].name+' ('+modules[i].code+')'):'Remove '+['upper left','upper right','lower left','lower right'][i]+' screw';
+ return '<button class="hot '+(open?'part':'screw')+(open&&state.selected===i?' sel':'')+'" id="point'+i+'" data-point="'+i+'" style="left:'+x/7.6+'%;top:'+y/4.85+'%" aria-label="'+name+'" title="'+name+'"></button>';
+ }).join('');
+}
+function drawTools(){
+ $('tools').innerHTML=names.map((n,i)=>'<button data-tool="'+i+'" class="tool" aria-label="'+n+', shortcut '+(i+1)+'" aria-pressed="'+(i===state.tool)+'" '+((opened()?i===0:i>0)?'disabled':'')+'>'+icon(i)+'<span>'+n+'</span><b>'+(i+1)+'</b></button>').join('');
+}
+function lcd(label,value,warn=false,art=''){
+ $('lcd').classList.toggle('warn',warn);
+ $('lcd').innerHTML='<div><small>'+label+'</small><strong>'+value+'</strong></div>'+(art||'<svg width="58" height="38" viewBox="0 0 58 38" aria-hidden="true">'+repeat(6,i=>line('M'+(i*10+3)+' 2v34','currentColor',.35))+line(warn?'M0 27h10V17h10v10h15V17h8v10h15':'M0 27h9V9h12v18h12V9h12v18h13','currentColor',2.4)+'</svg>');
+}
+function instructions(title,body,button='',action=null){
+ $('message').innerHTML='<h3>'+title+'</h3><p>'+body+'</p>'+(button?'<button class="bottom-action" id="primary">'+button+'</button>':'');
+ if(button)$('primary').onclick=action;
+}
+function renderStatus(){
+ const j=jobs[state.job],i=state.selected,m=modules[i];
+ if(!opened()){
+ $('mode').textContent='Bench status';
+ const n=state.removed.length;
+ lcd('Screws out',n+' / 4',false,'<svg width="64" height="31" viewBox="0 0 64 31" aria-hidden="true">'+repeat(4,k=>rect(1+k*16,3,11,25,1,k<n?'#beffac':'none','#93ca96',2))+'</svg>');
+ instructions(n?'Keep turning':'Open the case',n?'Remove the remaining '+(4-n)+' screw'+(n===3?'':'s')+'. The cover lifts off when the last one is out.':'The driver is ready. Tap each of the four highlighted screws to lift the cover.');
+ return;
+ }
+ const cleared=j.faults.every(k=>!broken(k));
+ if(cleared){
+ $('mode').textContent='Bench status';
+ lcd('Self-test ready','READY');
+ instructions('Time to boot',flash||'All faults are cleared. Power up the computer to confirm the repair.','Boot computer →',startBoot);
+ return;
+ }
+ if(state.tool===2){
+ $('mode').textContent='Parts drawer';
+ lcd('Parts fitted',String(state.fixed.length).padStart(2,'0'));
+ instructions('Choose a socket','Tap a circuit to inspect its part code. Fit the spare with the matching code.','Back to probe',()=>chooseTool(1));
+ return;
+ }
+ $('mode').textContent='Digital meter';
+ if(i===null){
+ lcd('Select a pad','— — —');
+ instructions('Trace the fault',flash||'Tap a circuit to measure it. Start with the one that best matches the complaint. The meter shows the expected reading.');
+ return;
+ }
+ const f=fault(i);
+ lcd(m.name+' · '+m.code,reading(i),f!==null);
+ const ref='Expected <strong>'+m.ok+' '+m.unit+'</strong>. ';
+ if(f!==null&&f!==i){
+ instructions('Check '+modules[f].name.toLowerCase()+' first',ref+'This circuit needs a stable '+(f===0?'power supply':'clock signal')+'. Test '+modules[f].name+' before replacing anything.','Probe '+modules[f].name,()=>usePoint(f));
+ }else if(f===i){
+ instructions(m.name+' fault',ref+'The reading is out of range. Replace the <strong>'+m.code+'</strong> '+m.part.toLowerCase()+'.','Choose a spare →',()=>openParts(i));
+ }else{
+ instructions(m.name+' passes',flash||ref+'This circuit is healthy. Try another test pad or run a boot check.');
+ }
+}
+function render(enter=false){
+ drawHeader();renderBoard(enter);drawTools();renderStatus();save();
+}
+function focusPoint(index){
+ const el=$('point'+index)||$('targets').querySelector('button');
+ if(el)el.focus({preventScroll:true});
+}
+function usePoint(i,keyboard=false){
+ if(state.finished||$('modal').open||document.hidden)return;
+ state.started=true;flash='';
+ if(!opened()){
+ if(i>3||state.removed.includes(i))return;
+ const prev=$('bolt'+i);
+ const ghost=prev?prev.outerHTML:'';
+ state.removed.push(i);
+ tone(340,.045,'triangle');tone(210,.055,'square',.045);tone(1120,.035,'sine',.10);
+ if(opened()){state.tool=1;tone(540,.11,'triangle',.13);tone(780,.15,'triangle',.22);}
+ render(opened());
+ if(!opened()&&ghost)$('art').insertAdjacentHTML('beforeend','<g class="turn">'+ghost+'</g>');
+ if(keyboard)focusPoint(opened()?0:(i+1)%4);
+ return;
+ }
+ if(i<0||i>5)return;
+ state.selected=i;
+ if(state.tool===2){
+ renderBoard();if(keyboard)focusPoint(i);openParts(i);return;
+ }
+ if(!state.scanned.includes(i))state.scanned.push(i);
+ const f=fault(i);tone(f===null?940:f===i?220:350,.09,'sine');if(f!==null)tone(180,.1,'sine',.11);
+ renderBoard();renderStatus();save();
+ if(keyboard)focusPoint(i);
+}
+function chooseTool(i,keyboard=false){
+ if(state.finished||$('modal').open||!opened()||i===0)return;
+ if(i===3){startBoot();return;}
+ state.tool=i;flash='';
+ if(i===1&&state.selected!==null&&!state.scanned.includes(state.selected))state.selected=null;
+ tone(435,.055,'triangle');render();
+ if(keyboard)focusPoint(state.selected??0);
+}
+function showModal(title,content,kind,closeable=true){
+ modalKind=kind;
+ const d=$('modal');
+ d.innerHTML='<div class="modal-head"><h2 id="modalTitle">'+title+'</h2>'+(closeable?'<button class="close light" id="close" aria-label="Close">×</button>':'')+'</div><div class="modal-content">'+content+'</div>';
+ if(closeable)$('close').onclick=closeModal;
+ if(!d.open)d.showModal();
+ d.scrollTop=0;
+ const first=d.querySelector('.cta')||d.querySelector('.slot')||d.querySelector('button');
+ if(first)first.focus({preventScroll:true});
+}
+function closeModal(){
+ if(modalKind==='boot'||modalKind==='result'||modalKind==='summary')return;
+ $('modal').close();modalKind='';lastTick=null;
+}
+function dismiss(){
+ modalKind='';$('modal').close();lastTick=null;
+}
+function openParts(i){
+ const m=modules[i],f=fault(i);
+ if(!state.scanned.includes(i)||f!==i){
+ const advice=!state.scanned.includes(i)?'Take a meter reading before ordering a spare.':f===null?'The reading is within spec. Keep this part in place.':'The meter needs a stable signal from '+modules[f].name+' before it can test this part.';
+ showModal(m.name+' · '+m.code,'<p>'+advice+'</p><button id="inspect" class="cta">'+(f===null&&state.scanned.includes(i)?'Return to meter':'Probe '+modules[f??i].name)+'</button>','inspect');
+ $('inspect').onclick=()=>{dismiss();state.tool=1;drawTools();usePoint(f??i,true);};
+ return;
+ }
+ const options=m.options.map((_,k)=>m.options[(k+state.job)%3]);
+ showModal('Fit a replacement','<p>Match the old '+m.part.toLowerCase()+' marked <strong>'+m.code+'</strong>. A mismatched spare costs $5 to return.</p>'+options.map((code,k)=>'<button class="slot" data-slot="'+k+'"><svg viewBox="0 0 75 48" aria-hidden="true">'+chip(6,9,62,30,code,['#51465b','#334e53','#634743'][k])+'</svg><span>'+m.part+' '+code+'<small>Bin 0'+(k+1)+'</small></span>Fit →</button>').join('')+'<p id="partsNote" role="status"></p>','parts');
+ $('modal').querySelectorAll('[data-slot]').forEach(btn=>btn.onclick=()=>{
+ const code=options[Number(btn.dataset.slot)];
+ if(code!==m.code){
+ btn.disabled=true;state.loss+=5;
+ $('partsNote').textContent=code+' does not fit. $5 return fee. Look for '+m.code+'.';
+ tone(160,.22,'sawtooth');save();return;
+ }
+ dismiss();state.fixed.push(i);state.tool=1;state.selected=i;
+ state.scanned=state.scanned.filter(k=>k===i||!modules[k].need.includes(i));
+ flash='New '+m.code+' fitted. '+(jobs[state.job].faults.some(broken)?'The meter is back in range. Check the other symptoms.':'All readings are in range. Run the boot check.');
+ tone(260,.07);tone(523,.11,'triangle',.08);tone(784,.15,'triangle',.16);
+ render();focusPoint(i);
+ });
+}
+function mascot(id){
+ const sprites=[
+ ['....##....','...####...','...#.###..','...######.','##.####...','.#####....','..####....','...#.#....','..##.##...'],
+ ['.....###..','....##....','..######..','.########.','###.######','##.#######','##########','.########.','..######..'],
+ ['..........','...####..#','..########','.#.######.','##########','.#########','..#####..#','....##....','..........']
+ ];
+ return '<svg class="mascot" width="54" height="48" viewBox="0 0 50 45" aria-hidden="true">'+sprites[id].map((r,y)=>r.split('').map((v,x)=>v==='#'?rect(x*5,y*5,5,5,0,'#aafa96'):'').join('')).join('')+'</svg>';
+}
+function startBoot(){
+ if(!opened()||boot||state.finished||$('modal').open)return;
+ state.started=true;
+ const failed=[0,1,3,2,4,5].find(broken);
+ boot={elapsed:0,step:-1,failed};
+ showModal('Power-on test','<div class="screen" id="crt" aria-live="polite"></div><p class="fine">Running the built-in checks…</p>','boot',false);
+ tone(140,.21,'triangle');tone(580,.09,'square',.17);drawBoot();
+}
+function drawBoot(){
+ if(!boot)return;
+ const tests=[0,1,3,2,4,5],faultAt=tests.indexOf(boot.failed);
+ const limit=faultAt===-1?6:faultAt+1;
+ const step=Math.min(limit,Math.floor(boot.elapsed/190));
+ const j=jobs[state.job];
+ if(step!==boot.step){
+ boot.step=step;
+ $('crt').innerHTML=j.badge+' / POST<br>'+tests.slice(0,step).map((i,n)=>'<div class="'+(n===faultAt?'fail':'')+'">'+modules[i].name.toUpperCase()+' ··· '+(n===faultAt?'FAIL':'OK')+'</div>').join('')+'<span class="cursor">▊</span>';
+ if(step)tone(330+step*55,.04,'triangle');
+ }
+ if(boot.elapsed<(limit+2)*190)return;
+ const bad=boot.failed;
+ boot=null;
+ if(bad!==undefined){
+ tone(130,.24,'square');
+ const m=modules[bad];
+ showModal('Boot interrupted','<div class="screen">'+j.badge+' / POST<br><br><span class="fail">STOP 0'+(bad+1)+' — '+m.name.toUpperCase()+'</span><br>CHECK SOCKET '+m.code+'<br><br>&gt; HALTED <span class="cursor">▊</span></div><p>The first failed check is <strong>'+m.name+'</strong>. Probe it to compare the reading with the service value.</p><button class="cta" id="back">Return to bench</button>','failed');
+ $('back').onclick=()=>{dismiss();state.tool=1;drawTools();usePoint(bad,true);};
+ return;
+ }
+ const amount=j.pay-state.loss;
+ state.cash+=amount;if(!state.loss)state.perfect++;
+ const finalJob=state.job===jobs.length-1;
+ const current=state.job;
+ if(finalJob){state.finished=true;}else{state=fresh(current+1,state.cash,state.elapsed,state.perfect);}
+ save();
+ $('cash').textContent='$'+state.cash;
+ $('progress').innerHTML=repeat(jobs.length,i=>'<i class="'+(i<=current?'done':'')+'"></i>');
+ [330,494,659,988].forEach((n,i)=>tone(n,.17,'triangle',i*.095));
+ showModal('Back in service','<div class="screen">'+j.os+'<br>SELF-TEST ........ OK<br>MEMORY ....... 16K OK<br>VIDEO ......... 60 Hz<br><br>'+j.motto+'<br><br>&gt; READY <span class="cursor">▊</span>'+mascot(j.pet)+'</div><div class="tally"><b>'+j.model+'</b><strong>+$'+amount+'</strong></div><p>'+(amount===j.pay?'Clean repair. Full payment earned.':'Payment includes $'+(j.pay-amount)+' in spare return fees.')+'</p><button class="cta" id="next">'+(finalJob?'See shift report':'Next job →')+'</button>','result',false);
+ $('next').onclick=()=>{
+ dismiss();flash='';render();
+ if(finalJob)summary();else{focusPoint(0);window.scrollTo(0,0);}
+ };
+}
+function summary(){
+ const total=jobs.reduce((sum,j)=>sum+j.pay,0);
+ showModal('Shift complete','<div class="screen">SERVICE DEPT. / REPORT<br><br>MACHINES SAVED ... 06<br>CLEAN REPAIRS .... 0'+state.perfect+'<br>BENCH TIME .... '+formatTime(state.elapsed)+'<br><br>ALL SYSTEMS GO.'+mascot(0)+'</div><div class="tally"><b>Total earnings</b><strong>$'+state.cash+' / $'+total+'</strong></div><p>'+((state.cash===total)?'Every spare fit on the first try. A perfect shift.':'Your six machines are back in service. Match every part code on a new shift to keep the full payout.')+'</p><button class="cta" id="again">Start a new shift</button>','summary',false);
+ $('again').onclick=reset;
+}
+function reset(){
+ dismiss();state=fresh();flash='';boot=null;render();focusPoint(0);window.scrollTo(0,0);
+}
+function guide(){
+ const points=[
+ ['Open the computer','Remove the four ringed screws. The driver switches to the meter once the cover is off.'],
+ ['Read the meter','Tap a circuit. Compare its reading with the expected value. A dash means you need to check power or the clock first.'],
+ ['Fit a spare','Choose a spare from the meter or use Parts and select a socket. Match the exact code to avoid a $5 return fee.'],
+ ['Try a boot','Run Boot any time the case is open. It reports the first remaining fault for free. Some jobs have several faults.']
+ ];
+ showModal('How to play',points.map(([a,b],i)=>'<div class="guide-row">'+icon(i)+'<div><b>'+(i+1)+'. '+a+'</b><p>'+b+'</p></div></div>').join('')+'<p class="fine">Finish six jobs to complete a shift. Time is for your records only. Use 1–4 for tools, arrows to move and Enter or Space to act. A–F select test pads. Press ? for this guide and Esc to close it.</p><button class="cta" id="gotIt">Back to work</button>','help');
+ $('gotIt').onclick=closeModal;
+}
+$('targets').addEventListener('click',e=>{
+ const hit=e.target.closest('[data-point]');if(hit)usePoint(Number(hit.dataset.point),e.detail===0);
+});
+$('tools').addEventListener('click',e=>{
+ const hit=e.target.closest('[data-tool]');if(hit)chooseTool(Number(hit.dataset.tool),e.detail===0);
+});
+$('sound').onclick=()=>{sound=!sound;soundIcon();save();if(sound)tone(610,.12,'triangle');};
+$('restart').onclick=()=>{
+ showModal('Restart this shift?','<p>You will return to the first work order with $0. This clears your current repair, earnings and time.</p><button id="keep" class="cta">Keep working</button><button id="confirm" class="light">Restart shift</button>','restart');
+ $('keep').onclick=closeModal;$('confirm').onclick=reset;
+};
+$('help').onclick=guide;
+$('modal').addEventListener('cancel',e=>{e.preventDefault();closeModal();});
+$('modal').addEventListener('click',e=>{
+ if(e.target!==$('modal'))return;
+ const r=e.target.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal();
+});
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||$('modal').open||document.hidden)return;
+ if(e.key==='?'){e.preventDefault();guide();return;}
+ if(/^[1-4]$/.test(e.key)){e.preventDefault();chooseTool(+e.key-1,true);return;}
+ if(/^[a-f]$/i.test(e.key)){e.preventDefault();usePoint(e.key.toUpperCase().charCodeAt(0)-65,true);return;}
+ if(e.key.startsWith('Arrow')){
+ e.preventDefault();
+ const targets=[...$('targets').querySelectorAll('button')];
+ const now=targets.indexOf(document.activeElement);
+ if(now===-1){focusPoint(state.selected??0);return;}
+ const side=opened()?3:2;
+ const dir={ArrowLeft:-1,ArrowRight:1,ArrowUp:-side,ArrowDown:side}[e.key];
+ const max=side*2;
+ let index=Number(document.activeElement.dataset.point);
+ for(let n=0;n<max;n++){
+ index=(index+dir+max)%max;
+ if($('point'+index)&&$('point'+index)!==document.activeElement){focusPoint(index);return;}
+ }
+ targets[(now+1)%targets.length].focus({preventScroll:true});
+ }
+});
+function tick(now){
+ const delta=lastTick===null?0:Math.max(0,now-lastTick);
+ lastTick=now;
+ if(!document.hidden){
+ if(boot){boot.elapsed+=delta;drawBoot();}
+ else if(state.started&&!state.finished&&!$('modal').open){state.elapsed+=delta;displayTime();}
+ }
+ requestAnimationFrame(tick);
+}
+document.addEventListener('visibilitychange',()=>{
+ lastTick=null;
+ if(document.hidden){save();if(context&&context.state==='running')context.suspend().catch(()=>{});}
+ else if(sound&&context&&context.state==='suspended')context.resume().catch(()=>{});
+});
+window.addEventListener('pagehide',save);
+window.addEventListener('pageshow',()=>{lastTick=null;});
+render();if(state.finished)summary();requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
