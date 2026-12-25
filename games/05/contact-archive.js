@@ -10,8 +10,9 @@
     return `<section class="relay-record-controls">
       ${x.future||v.now<C.start||v.now>C.latest?`<div class="relay-away">
         <p>${x.future?'You are before a saved dispatch.':'The relays are outside their sending window.'} The original recordings are safe.</p>
-        ${btn('contact-present','Resume at '+a.fmt(returnTo),'secondary')}
-        ${x.future&&v.now>=C.start?btn('contact-change','Branch from here','text-button','here'):''}
+        ${v.now!==returnTo?btn('contact-present','Go to last order · '+a.fmt(returnTo),'secondary'):''}
+        ${returnTo>C.latest?btn('contact-change','Branch at the last sending year','text-button','gate'):''}
+        ${x.future&&v.now>=C.start&&v.now<=C.latest?btn('contact-change','Branch from here','text-button','here'):''}
       </div>`:''}
       ${withLog&&v.log.length?btn('contact-log',icon('history')+' Dispatches · '+count(v),'text-button'):''}
       ${a.data.contactBackup?btn('contact-change',icon('reset')+' Switch histories','text-button','swap'):''}
@@ -34,7 +35,7 @@
         return {year:e.sent,html:`<article class="relay-note">
           <div class="row-between"><span class="kicker amber">${e.from.name} · ${fmt(e.sent)}</span>
             <span class="mono">${e.home?e.seen?'Received':'New reply':'In flight'}</span></div>
-          <h3>${esc(e.choice)}</h3>
+          <h3>${esc(e.choice)}</h3>${e.donor?`<span class="fine">Echo of ${e.donor.name}</span>`:''}
           ${e.home?`<p>${esc(e.message)}</p>${route}`:`<p>Reply due in ${fmt(e.arrived-v.now)} years.</p>`}
           <div class="relay-note-actions">
             ${btn('contact-site',e.home?'Open exchange':'Track reply','text-button accent',e.key)}
@@ -53,7 +54,7 @@
           <div class="row-between"><span class="kicker amber">Tablet ${i+1} · ${fmt(r.sent)}</span>
             <span class="mono">${result}</span></div>
           <h3>${r.route.map(station).join(' → ')} → Silex</h3>
-          <p>${r.quiet?'Private route':'Public beacons allowed'} · ${note}</p>
+          <p>${r.quiet?'Private route':r.towers?'Towers · '+(r.towers.map(station).join(', ')||'none'):'Public beacons allowed'} · ${note}</p>
           <div class="relay-note-actions">
             ${btn('kiln-read',received?'Read tablet':'Track letter','text-button accent',i)}
             ${btn('contact-change','Try another route','text-button','letters:'+i)}
@@ -89,6 +90,8 @@
         reason:'The two histories will trade places. You can switch back at any time.'};
       if(where==='new')return {data:C.fresh(),screen:'contact-write',key:'unlit',
         reason:'Open a new listening sea at Ilex. Your current contact history will move to the alternate slot.'};
+      if(where==='gate')return {data:C.fork({...prev,now:C.latest},null),
+        reason:'Reopen the relays in year '+fmt(C.latest)+', the last year a new thought can leave. Your original history keeps every later wake order in the alternate slot.'};
       if(where==='here')return {data:C.fork(prev,null),
         reason:'Keep everything sent up to this year. Continue independently while your original future stays in the alternate slot.'};
       const [,group='log',raw]=/^(?:(letters|pulses):)?(\d+)$/.exec(String(where))||[];
@@ -96,7 +99,7 @@
       if(!item)return null;
       const data=C.fork(prev,i,group);
       const note=' The original history and its later orders will move to the alternate slot.';
-      if(group==='letters')return {data,screen:'kiln-plan',
+      if(group==='letters')return {data,screen:'kiln-plan',key:{route:item.route.slice(),quiet:item.quiet,allowed:item.towers?.slice()},
         reason:'Go back to the moment before tablet '+(i+1)+' left. Draft another route with the clay and signatures you had then.'+note};
       if(group==='pulses')return {data,screen:'courier',key:item.key,
         reason:'Return to the forecast for the archive from '+station(item.key)+'. Aim a different pulse or let the receiver fall quiet.'+note};

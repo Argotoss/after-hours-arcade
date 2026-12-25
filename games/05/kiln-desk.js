@@ -79,6 +79,20 @@
     });
     return link(a)+'<ol class="chronicle">'+notes.join('')+'</ol>';
   }
+  function notices(a,key,received=a.view.received){
+    const notices=[];
+    const station=k=>a.model.stars[C.sites[k]].name;
+    for(const [i,r] of K.visible(a.model,a.view).entries()){
+      for(const d of r.disclosures){
+        if((key!==d.via&&key!==d.key)||a.view.now<(received?d.heard:d.at))continue;
+        const word=d.via===d.key?station(d.via)+' made its own address public.':
+          station(d.via)+' broadcast the address of '+station(d.key)+'.';
+        notices.push({year:d.at,source:d.at,arrival:d.heard,text:'Tablet '+(i+1)+' · Public address',
+          note:word+' '+a.action('kiln-read','Follow the letter','inline-link',i)});
+      }
+    }
+    return notices;
+  }
   function chamber(relay,v){
     const run=relay.letters.at(-1),number=relay.letters.length;
     const heard=new Set(relay.events.filter(e=>e.home).map(e=>e.key));
@@ -142,10 +156,16 @@
       if(x.archive.length&&!x.remaining){receipt(x.archive.length-1);return;}
       draft(x);
     }
-    function draft(x){
-      const order={sent:a.view.now,route:[],quiet:true};
+    function draft(x,prior=null){
+      const order={sent:a.view.now,route:prior?.route.slice()||[],quiet:prior?.quiet??true};
+      const towers=x.roster.filter(n=>n.open);
+      const allowed=new Set(prior?.allowed??towers.map(n=>n.key));
+      const gates=towers.map(n=>`<label class="kiln-toggle"><input type="checkbox" data-tower="${n.key}" ${allowed.has(n.key)?'checked':''}>
+        <span>${n.s.name}<small></small></span></label>`).join('');
+      let undo=null;
       const phrase=n=>[
         x.listed.has(n.key)?'Listed':'',n.open?'Beacon':'', n.refuge?'Refuge':'',n.links.length?'Link to '+Array.from(new Set(n.links)).map(station).join(', '):'',
+        n.returns.length?'Return to '+Array.from(new Set(n.returns)).map(station).join(', '):'',
         n.divisions?'Split × '+n.divisions:''
       ].filter(Boolean).join(' · ')||'Returns via observer';
       const choices=x.roster.map(n=>`<button class="kiln-choice" type="button" data-key="${n.key}" aria-pressed="false" ${n.heard?'':'disabled'}>
@@ -160,30 +180,54 @@
         <p class="fine">Choose worlds in order. Select one again to remove it. ${when}</p>
         ${x.listed.size?`<p class="kiln-index">Listed addresses · ${Array.from(x.listed).map(station).join(', ')}. Later letters can reach these worlds directly.</p>`:''}
         <div class="kiln-choices">${choices}</div>
-        <label class="kiln-toggle"><input type="checkbox" id="kiln-quiet" checked> Keep the letter off public beacons</label>
+        ${gates?`<label class="kiln-toggle"><input type="checkbox" id="kiln-quiet" ${order.quiet?'checked':''}> Keep the letter off public beacons</label>
+          <fieldset id="kiln-towers" hidden><legend>Allow these towers to forward the letter</legend>
+          ${gates}<p class="fine">A private link or known address always takes priority. Uncheck a tower to return through the observer instead.</p></fieldset>`:
+          '<p class="fine">Only private paths are available. A public voice would open a direct route.</p>'}
         <div id="kiln-plan" aria-live="polite"></div>
-        ${next?btn('kiln-confirm','Wait for '+next.from.name+' → '+next.peer.name+' · '+fmt(next.confirmed-a.view.now)+' yr','text-button accent',next.confirmed):''}
+        <div class="kiln-advice"><button type="button" class="text-button accent" id="kiln-hint" hidden>Suggest one move</button>
+          <span id="kiln-suggestion" role="status"></span></div>
+        ${next&&!x.future&&!x.flight&&next.confirmed<=K.latest?`<button type="button" id="kiln-wait" class="text-button accent">Wait for ${next.from.name} → ${next.peer.name} · ${fmt(next.confirmed-a.view.now)} yr</button>`:''}
         <details class="kiln-rules"><summary>How the route works</summary>
-          <p>Every leg travels at light speed. A confirmed one-way link can go straight to its peer. Otherwise a private letter returns to the observer before going on. Allow public beacons to take faster direct paths.</p>
-          <p>Each stop adds its address and takes 1,500 years. A division adds a witness and 6,500 years. A refuge removes all addresses carried so far. A public beacon exposes any remaining addresses permanently. Future letters can go straight to a listed world over a narrow beam. The clay lasts ${fmt(K.life)} years from dispatch, including all stops. The receipt may come later.</p>
+          <p>Every leg travels at light speed. A confirmed one-way link can go straight to its peer. After a reply uses a borrowed echo, a tablet can also travel back to its donor. Otherwise a private letter returns to the observer before going on. Allow public beacons to take faster direct paths. Their relay towers can still forward a letter after their annual flashes fade.</p>
+          <p>Each stop adds its address and takes 1,500 years. A division adds a witness and 6,500 years. A refuge strips all addresses from the letter. It cannot retract a previous disclosure. A public beacon exposes any remaining addresses permanently. Future letters can go straight to a listed world over a narrow beam. The clay lasts ${fmt(K.life)} years from dispatch, including all stops. The receipt may come later.</p>
         </details>
         ${past?'<div class="kiln-prior">'+past+'</div>':''}
         ${foot(back()+btn('kiln-clear','Clear route','secondary')+btn('kiln-send','Send signed letter '+icon('arrow'),'primary','','id="kiln-send" disabled'))}`,'wide');
       const host=$('kiln-plan'),buttons=[...$('dialog').querySelectorAll('.kiln-choice')],send=$('kiln-send');
       const clear=$('dialog').querySelector('[data-action="kiln-clear"]');
-      function draw(){
+      const hint=$('kiln-hint'),advice=$('kiln-suggestion'),toggles=[...$('dialog').querySelectorAll('[data-tower]')];
+      function draw(keepHint=false){
+        if(!keepHint){undo=null;advice.replaceChildren();}
+        if(order.quiet)delete order.towers;
+        else order.towers=order.route.filter(k=>allowed.has(k));
         const r=K.plan(a.model,a.view.log,order,x.listed),l=order.route.length;
+        if(gates)$('kiln-towers').hidden=order.quiet;
+        for(const toggle of toggles){
+          const i=order.route.indexOf(toggle.dataset.tower);
+          const way=i<0?'':r.stops[i+1].method;
+          toggle.disabled=i<0||(way!=='Open beacon'&&way!=='Via observer');
+          const carried=i<0?[]:r.stops[i].carried.map(station);
+          toggle.nextElementSibling.querySelector('small').textContent=i<0?'Off route':
+            way==='Open beacon'?(carried.length?'Carries '+carried.join(', '):'No names aboard'):way;
+        }
+        hint.hidden=l<3;
+        hint.textContent=undo?'Undo move':'Suggest one move';
         buttons.forEach(b=>{
           const i=order.route.indexOf(b.dataset.key);
           b.setAttribute('aria-pressed',String(i!==-1));b.firstElementChild.textContent=i<0?'+':String(i+1);
         });
         const path=r.stops.map(s=>`<li><strong>${s.s.name}</strong> · ${s.method}<small>+${fmt(s.at-r.sent)} yr</small></li>`).join('');
         const left=K.life-r.elapsed;
+        const consequences=r.disclosures.map(d=>station(d.via)+' would publish the address of '+station(d.key)+'.');
+        const strips=r.stops.filter(s=>s.erased.length).map(s=>s.s.name+' would remove '+s.erased.map(station).join(', ')+' from the letter.');
         host.innerHTML=`<div class="kiln-proof">${tablet(order.route,l>0&&!r.onTime,'draft')}
           <section><span class="kicker amber">${l<3?l+' / 3':l} worlds · ${r.signers} ${r.signers===1?'witness':'witnesses'}</span>
             ${l?`<ol>${path}</ol><p class="${r.onTime?'accent':'warning'}">${fmt(Math.abs(left))} yr ${left<0?'late':'to spare'} · ${r.exposed.length} new ${r.exposed.length===1?'address':'addresses'} exposed</p>`:
               '<p>Start with a world that has answered. Each witness leaves a different impression. You have '+fmt(K.life)+' years.</p>'}
-          </section></div>`;
+          </section></div>
+          ${consequences.length?`<p class="kiln-index">${consequences.join(' ')}</p>`:''}
+          ${strips.length?`<p class="fine">${strips.join(' ')}</p>`:''}`;
         clear.disabled=l===0;send.disabled=!x.canSend||l<3;
       }
       buttons.forEach(b=>b.onclick=()=>{
@@ -192,7 +236,29 @@
         else order.route.push(k);
         draw();
       });
-      $('kiln-quiet').onchange=e=>{order.quiet=e.target.checked;draw();};
+      if(gates)$('kiln-quiet').onchange=e=>{order.quiet=e.target.checked;draw();};
+      for(const toggle of toggles)toggle.onchange=()=>{
+        if(toggle.checked)allowed.add(toggle.dataset.tower);else allowed.delete(toggle.dataset.tower);
+        draw();
+      };
+      if($('kiln-wait'))$('kiln-wait').onclick=()=>{
+        const keep={route:order.route.slice(),quiet:order.quiet,allowed:[...allowed]};
+        a.go(next.confirmed,true,true);a.save(true);draft(K.windowAt(a.model,a.view),keep);
+      };
+      hint.onclick=()=>{
+        if(undo){order.route=undo;draw();advice.textContent='Original route restored.';return;}
+        const change=K.suggest(a.model,a.view.log,order,x.listed);
+        if(!change){advice.textContent='No single move improves this route without exposing someone new.';return;}
+        const {key,after,run,before}=change;
+        const fewer=before.exposed.filter(k=>!run.exposed.includes(k)).map(station);
+        const delta=before.elapsed-run.elapsed;
+        undo=order.route.slice();
+        order.route=run.route.slice();
+        draw(true);
+        advice.textContent='Moved '+station(key)+(after?' after '+station(after):' to the front')+'. '+
+          (fewer.length?'Kept '+fewer.join(', ')+' off the public map. ':'')+
+          (delta?fmt(Math.abs(delta))+' years '+(delta>0?'faster.':'slower.'):'Same crossing time.');
+      };
       clear.onclick=()=>{order.route=[];draw();};
       send.onclick=()=>{
         if(send.disabled||!host.isConnected||order.route.length<3||!K.windowAt(a.model,a.view).canSend)return;
@@ -215,13 +281,22 @@
       const log=r.stops.map(s=>`<li><strong>${s.s.name}</strong> · ${s.method}<small>${fmt(s.at)}</small></li>`).join('');
       const notes=`<div class="kiln-proof">${tablet(known?r.route:r.route.slice(0,progress),known&&!r.onTime,'receipt')}
         <section><span class="kicker amber">${known?'Fired clay':'Expected route'}</span><ol>${log}</ol>
-          <p>${fmt(r.elapsed)} yr to Silex · ${r.exposed.length} new ${r.exposed.length===1?'address':'addresses'} exposed</p></section></div>`;
+          <p>${fmt(r.elapsed)} yr to Silex · ${r.exposed.length} new ${r.exposed.length===1?'address':'addresses'} ${known?'exposed':'at risk'}</p></section></div>`;
+      const legs=r.legs.map((l,i)=>`<li>${btn('kiln-leg',l.from.name+' → '+l.to.name+' '+icon('arrow'),'inline-link',n+','+i)}
+        <small>${l.way} · ${fmt(l.end-l.start)} yr</small></li>`).join('');
+      const removed=r.stops.filter(s=>s.erased.length).map(s=>`<p>${s.s.name} ${known?'removed':'is expected to remove'} ${s.erased.map(station).join(', ')} from the letter.</p>`).join('');
+      const echoes=r.disclosures.map(d=>`<p>${station(d.via)} ${now>=d.heard?'published':'is expected to publish'} the address of ${station(d.key)}.</p>
+        <div class="dates">${btn('kiln-flash','Source '+fmt(d.at),'time-link',n+','+d.key+',0')}
+        ${btn('kiln-flash','Arrival '+fmt(d.heard),'time-link',n+','+d.key+',1')}</div>`).join('');
+      const crossings=`<details class="kiln-rules"><summary>Follow the crossings · ${r.legs.length} legs</summary>
+        <p>Choose a leg to see the letter in flight in Actual events. A detour through the observer takes two legs.</p>
+        <ol class="kiln-legs">${legs}</ol>${removed}${echoes||'<p>No new addresses on public beacons.</p>'}</details>`;
       const prior=x.archive.map((item,i)=>i===Number(n)?'':btn('kiln-read','Tablet '+(i+1)+' · '+(item.received>now?'In flight':verdict(item).title)+' '+icon('arrow'),'text-button',i)).join('');
       const next=!known?btn('kiln-receive','Jump to receipt '+icon('step'),'primary',n):
         x.flight?btn('kiln','Follow current letter','primary'):
         btn('kiln-plan',x.remaining?'Plan another route':'Study the route','primary');
       modal('kiln-receipt',icon('star')+' Silex · Tablet '+(Number(n)+1),title,`
-        <p class="intro">${status}</p>${notes}
+        <p class="intro">${status}</p>${notes}${crossings}
         <p class="fine">${known?fmt(r.signers)+' witnesses · Received '+fmt(r.received):'The destination can change before we know the outcome. Switch to Actual events to see the letter traveling.'}</p>
         <div class="kiln-prior">${btn('contact-change','Try another route in a new history','text-button accent','letters:'+n)}${prior}</div>${foot(back()+btn('kiln-map','Trace on galaxy','secondary',n)+next)}`,'wide');
     }
@@ -234,9 +309,23 @@
         a.go(run.received,true,true);a.save(true);a.cue('solve');receipt(n);
       }
     }
-    return {kiln:open,'kiln-plan':()=>draft(K.windowAt(a.model,a.view)),'kiln-read':receipt,
-      'kiln-map':v=>jump(v,true),'kiln-receive':v=>jump(v,false),
-      'kiln-confirm':v=>{a.go(Number(v),true,true);open();}};
+    function followLeg(value){
+      const [n,i]=value.split(',').map(Number);
+      const leg=K.visible(a.model,a.view)[n]?.legs[i];
+      if(!leg)return;
+      p.close();a.go(leg.start+Math.floor((leg.end-leg.start)/2),false,true);
+      a.select(leg.to.id??leg.from.id??1,true);
+      a.toast('Tablet '+(n+1)+' · '+leg.from.name+' → '+leg.to.name+' · '+leg.way);
+    }
+    function flash(value){
+      const [n,key,received]=value.split(',');
+      const d=K.visible(a.model,a.view)[Number(n)]?.disclosures.find(entry=>entry.key===key);
+      if(!d)return;
+      p.close();a.go(received==='1'?d.heard:d.at,received==='1',true);a.select(C.sites[d.key],true);
+      a.toast(station(d.via)+' · '+station(d.key)+' added to the public map');
+    }
+    return {kiln:open,'kiln-plan':prior=>draft(K.windowAt(a.model,a.view),prior?.route?prior:null),'kiln-read':receipt,
+      'kiln-map':v=>jump(v,true),'kiln-receive':v=>jump(v,false),'kiln-leg':followLeg,'kiln-flash':flash};
   }
-  root.KilnDesk={link,create,history,chamber,draw};
+  root.KilnDesk={link,create,history,notices,chamber,draw};
 })(globalThis);

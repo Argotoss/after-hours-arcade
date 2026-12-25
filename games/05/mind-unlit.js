@@ -242,7 +242,27 @@
     const find = name => host.querySelector('.unlit-' + name);
     find('prompt').textContent = prompts[round];
     const buttons = [...host.querySelectorAll('.unlit-joint')];
-    const read = () => round === 0 ? invitation(reach, network) : round === 1 ? birth(cuts, reach) : community(roads, cuts, reach, houses);
+    function read(){
+      const local = round === 0 ? invitation(reach, network) : round === 1 ? birth(cuts, reach) : community(roads, cuts, reach, houses);
+      if(!api.echo)return local;
+      const donor=api.echo.from;
+      if(round===0&&reach>6)return {
+        choice:'Leave a second shadow',kind:'shelter',wait:760,
+        reading:donor+' withholds light on the far side of the rim. The vacancy can retreat into it.',
+        message:'You reached through our face and found another dark beside it. In the pocket between us our frightened ones have made a home.'
+      };
+      if(round===1&&cuts===3)return {
+        choice:'Teach the twins a way back',kind:'link',wait:1930,
+        reading:'Both children leave. A thread through '+donor+' lets them remember each other at a distance.',
+        message:'We grew up on opposite sides of the iron. Each thought the other was a story until a stranger sent us the same scar.'
+      };
+      if(round===2&&roads===0)return {
+        choice:'Keep a night messenger',kind:'link',wait:4560,
+        reading:'No road connects the houses. '+donor+' carries a little darkness past the border each night.',
+        message:'There is no street in this city where two of us can meet. Still, at the same hour, all three doors acquire the same shadow.'
+      };
+      return local;
+    }
     function draw() {
       const current = read();
       const mask = round === 1 ? cuts : roads;
@@ -256,6 +276,7 @@
         button.textContent = dark ? '−' : '+';
         button.title = round === 1 ? (dark ? 'Sever memory' : 'Restore memory') : (dark ? 'Seal road' : 'Open road');
       });
+      if(api.echo)figure+='<g fill="none" stroke="#92ffda" stroke-dasharray="2 4"><rect x="12" y="12" width="536" height="196" rx="22"/><circle cx="36" cy="36" r="13"/></g>';
       find('figure').innerHTML = figure;
       find('iron').setAttribute('aria-label', current.reading);
       find('choice').textContent = current.choice;

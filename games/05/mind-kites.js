@@ -289,14 +289,15 @@
     const id = 'kites-' + ++serial;
     const wings = [count(state.dawn, 3, 1), count(state.dusk, 3, 2)];
     const pull = wings[0] + wings[1];
-    const rain = drops(pull);
+    const extraRain = count(state.extraRain, 2, 0) + (api.echo && round < 2 ? 1 : 0);
+    const rain = drops(pull) + extraRain;
     const food = [count(state.gold, 3, 1), count(state.blue, 3, 1)];
     if (food[0] + food[1] > rain) food[1] = rain - food[0];
     const values = round === 0 ? wings : food;
     const hatched = rain - food[0] - food[1] >= 2;
     const weights = [food[0] === 3 ? 1 : 2, 1, food[1] === 3 ? 1 : 2];
     const skins = () => food.filter(n => n >= 2).length;
-    const lift = 2 + skins();
+    const lift = 2 + skins() + (api.echo && round === 2 ? 1 : 0);
     let mask = hatched ? 2 : food[0] >= 2 ? 3 : food[1] >= 2 ? 6 : 2;
     let sent = false;
     const title = ['Can one self ride two winds?', 'Whose mouth tastes the rain?', 'What can a sky take with it?'][round];
@@ -347,7 +348,7 @@
       const current = read();
       const load = wings[0] + wings[1];
       const gauge = [
-        'Pull ' + load + ' / 4  ·  Rain caught ' + drops(load),
+        'Pull ' + load + ' / 4  ·  Rain caught ' + (drops(load) + extraRain),
         'Rain left ' + reserve() + ' / ' + rain + '  ·  Next lift ' + (2 + skins()),
         'Weight ' + weight() + '  ·  Lift ' + lift + '  ·  ' +
           (weight() > lift ? 'Over by ' + (weight() - lift) : (lift - weight()) + ' spare')
@@ -461,9 +462,13 @@
       host.querySelectorAll('.kites-port button').forEach(button => { button.disabled = true; });
       const {choice,kind,wait,message} = read();
       const next = {dawn: wings[0], dusk: wings[1]};
+      if(extraRain)next.extraRain=extraRain;
       if (round >= 1) Object.assign(next, {gold: food[0], blue: food[1]});
       if (round === 2) next.cargo = mask;
-      api.send({choice, kind, wait, message, state: next});
+      const tail = !api.echo ? '' : round === 2 ?
+        ' There is one knot in the wind we did not tie. We call it ' + api.echo.from + '.' :
+        ' One drop fell from the wrong sky. In it the little sun of ' + api.echo.from + ' was still shining.';
+      api.send({choice, kind, wait, message:message+tail, state: next});
     });
     draw();
   }

@@ -147,6 +147,8 @@
       if(signal){
         circle(0,0,r*.64,'#051924',color,.8);
         if(signal.kind==='voice'){
+          if(n.beacon)circle(0,0,r*.34,'#fff5b4','#ffc67e',.9);
+          else ctx.globalAlpha=.48;
           for(let i=0;i<6;i++) {
             ctx.rotate(rad/6);
             line(0,2,0,r*.42,color,1.5);
@@ -168,6 +170,11 @@
         ctx.setLineDash(dashed?[2,5]:[]);
         line(a.x,a.y,b.x,b.y,tint,1.4);ctx.setLineDash([]);
       };
+      const arrow=(a,b,tint)=>{
+        const dx=b.x-a.x,dy=b.y-a.y;
+        ctx.save();ctx.translate(a.x+.68*dx,a.y+.68*dy);ctx.rotate(Math.atan2(dy,dx));
+        line(-5,-3,0,0,tint,1.8);line(-5,3,0,0,tint,1.8);ctx.restore();
+      };
       const packet=(a,b,t0,t1,tint)=>{
         if(now<t0||now>=t1)return;
         const t=(now-t0)/(t1-t0);
@@ -182,15 +189,12 @@
           packet(o,src,e.sent,e.landed,'#ffc181');
           if(actual)packet(src,o,e.act,e.arrived,'#abffe1');
         }
+        if(e.visible&&e.donor)arrow(src,project(e.donor),'#ffda9d');
         if(!e.visible||!e.peer)continue;
         const dest=project(e.peer);
         course(src,dest,e.connected?'#a8ffe5ae':'#ddb8ff90',!e.connected);
         if(actual)packet(src,dest,e.act,e.joined,'#e3b4ff');
-        if(e.connected){
-          const dx=dest.x-src.x,dy=dest.y-src.y;
-          ctx.save();ctx.translate(src.x+.68*dx,src.y+.68*dy);ctx.rotate(Math.atan2(dy,dx));
-          line(-5,-3,0,0,'#a8ffe5',1.8);line(-5,3,0,0,'#a8ffe5',1.8);ctx.restore();
-        }
+        if(e.connected)arrow(src,dest,'#a8ffe5');
       }
       for(const c of view.relay.couriers){
         const from=project(c.origin),to=project(c.target);
@@ -218,6 +222,17 @@
           if(actual)packet(from,to,leg.start,leg.end,'#ffbe87');
         }
         if(actual){
+          // A single public flash can publish several addresses. Follow its
+          // light once, from the tower that actually forwarded the tablet.
+          const broadcasting=new Set();
+          for(const d of run.disclosures){
+            if(now<d.at||now>=d.heard||broadcasting.has(d.via))continue;
+            broadcasting.add(d.via);
+            const tower=project(view.model.stars[Chorus.sites[d.via]]);
+            course(tower,o,'#ff98779c',true);
+            packet(tower,o,d.at,d.heard,'#ff906c');
+            circle(tower.x,tower.y,19,null,'#ff9877b3',1.25);
+          }
           const held=run.stops.find(s=>s.at<=now&&now<s.leave);
           if(held){const at=project(held.s);circle(at.x,at.y,19,null,'#ffd7a3',1.6);}
         }

@@ -59,7 +59,7 @@
     if(events.length!==3||!events.every(e=>e.home))return '';
     const e=events[2],body=nights[e.key][e.kind==='shelter'?1:0];
     const note=e.kind==='fracture'?' Two versions of this record survive. Neither will sign the other.':
-      e.kind==='link'&&e.connected?' A copy reached '+e.peer.name+'.':e.kind==='voice'?' The beacon repeats it once a year.':'';
+      e.kind==='link'&&e.connected?' A copy reached '+e.peer.name+'.':e.kind==='voice'?' The beacon repeats it once a year until its material wears out.':'';
     return body+note;
   }
   root.RelayStories={bridge,epilogue};

@@ -122,7 +122,8 @@
     const get = name => host.querySelector('.glass-' + name);
     const keys = get('keys'), send = get('send'), slider = get('gap'), dial = get('dial');
     get('question').textContent = question;
-    get('scene').textContent = scene;
+    get('scene').textContent = api.echo && !round ?
+      'All three panes can agree if someone outside the chamber objects. Turn the panes and listen for a fourth voice from ' + api.echo.from + '.' : scene;
     keys.setAttribute('aria-label', ['Cast three votes', 'Swap two panes', 'Partner for the reflection'][round]);
     keys.innerHTML = panes.map(() => '<button class="glass-key" type="button"><span></span><strong></strong></button>').join('');
     const buttons = [...keys.querySelectorAll('button')];
@@ -131,6 +132,24 @@
     function draw() {
       const tally = votes.filter(Boolean).length;
       outcome = round === 0 ? ballot(votes) : round === 1 ? archive(order, seated, lone) : kinship(partner, gap, history);
+      if(api.echo){
+        if(!round&&!outcome.kind){
+          const seat=tally===3,proxy=Universe.hash(api.echo.key)%3;
+          outcome={
+            title:'A vote from outside',kind:'link',wait:1360,state:{seated:seat,lone:proxy,proxy:true},
+            detail:'All three agree. '+api.echo.from+' objects through the '+panes[proxy]+' pane. It will keep the dissent on file.',
+            message:'We voted as one and the room went dark. Then a faint objection came through the wall. It had taken half a sky to get here. We sat up.'
+          };
+        }else if(round===1&&outcome.kind==='fracture'){
+          outcome={...outcome,title:'A carbon copy in the dark',kind:'link',wait:2260,
+            detail:api.echo.from+' catches the erased vote before the silver can flake away.',
+            message:'We swept the pieces under a distant sun. Every evening it lays them out in the shape of the vote we tried to lose.'};
+        }else if(round===2&&outcome.kind==='fracture'){
+          outcome={...outcome,title:'Meet in a distant mirror',kind:'shelter',wait:3650,
+            detail:'The pairs stay apart, but a pane at '+api.echo.from+' holds both reflections in private.',
+            message:'Far from either of our houses, in a room with no windows, we still live together. We have agreed never to go there.'};
+        }
+      }
       const reading = [
         tally + ' yes  /  ' + (3 - tally) + ' no',
         picked === -1 ? panes[lone] + ' · lone vote' : 'Swap ' + panes[order[picked]] + ' with…',
@@ -144,7 +163,7 @@
           partner === back ? 'A shell encloses the departing pair.' : 'A crack runs between the two eyes.'][gap]
       ][round];
       dial.setAttribute('aria-label', reading + '. ' + shape);
-      dial.innerHTML = optics(uid, round, votes, order, lone, picked, partner, gap);
+      dial.innerHTML = optics(uid, round, votes, order, lone, picked, partner, gap, api.echo && outcome.state?.proxy === true && round === 0);
       buttons.forEach((button, i) => {
         const n = round === 1 ? order[i] : i, name = panes[n];
         const pressed = [votes[i], picked === i, partner === i][round];
@@ -312,15 +331,15 @@
     </g>`;
   }
 
-  function optics(uid, round, votes, order, lone, picked, partner, gap) {
+  function optics(uid, round, votes, order, lone, picked, partner, gap, proxy) {
     let layers = '', awake = true;
     if (round === 0) {
       const count = votes.filter(Boolean).length;
       const minority = votes.indexOf(count === 1);
-      awake = count > 0 && count < 3;
+      awake = proxy || (count > 0 && count < 3);
       const x = i => 280 + (i-1)*(awake ? 78 : 4);
       layers = votes.map((vote, i) => pane(uid, i, x(i), vote ? 19 : -19, 1)).join('');
-      layers += awake ? iris(uid, 280 + (minority-1)*32, 1.05, count === 1) :
+      layers += proxy ? iris(uid, 280, .93)+medallion(3,410,100,true) : awake ? iris(uid, 280 + (minority-1)*32, 1.05, count === 1) :
         '<path d="M211 100Q280 127 349 100" stroke="#081128" stroke-width="5"/><path d="M211 97Q280 124 349 97" stroke="#fffae0" stroke-width="2"/>';
       layers += votes.map((vote, i) => medallion(i, 280+(i-1)*107, vote ? 49 : 151, awake && i === minority)).join('');
     } else if (round === 1) {

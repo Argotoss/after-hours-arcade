@@ -38,9 +38,9 @@
         'Someone took the pearl between their teeth. Across all that darkness we can still feel the pressure.']
     }
   ];
-  function release(pools,i,dir){
-    const amount=pools[i], next=pools.slice();
-    next[i]=0;
+  function release(pools,i,dir,kept){
+    const amount=pools[i]-kept, next=pools.slice();
+    next[i]=kept;
     for(let n=1;n<=amount;n++)next[(i+dir*n+25)%5]++;
     return next;
   }
@@ -84,7 +84,7 @@
     const valid=Array.isArray(state.pools)&&state.pools.length===5&&state.pools.every(n=>Number.isInteger(n)&&n>=0)&&
       state.pools.reduce((n,x)=>n+x,0)===10;
     const initial=valid?state.pools.slice():starts.slice();
-    const dir=round===1?-1:1, history=[initial];
+    const dir=round===1?-1:1, history=[initial],kept=api.echo?1:0;
     const mark=(initial.indexOf(Math.max(...initial))+1+network.links)%5;
     const maxMoves=3+(network.shelters>0?1:0);
     const task=[
@@ -98,7 +98,7 @@
       <div class="reef-bowl">${drawSea()}
         ${coords.map(([x,y],i)=>`<button type="button" class="reef-shell" style="left:${x/5.6}%;top:${y/2.4}%;--pearl:${colors[i]}"><span></span><b>${names[i]}</b></button>`).join('')}
       </div>
-      <p class="reef-guide">Pick a shell to pour all its drops, one per shell, ${dir>0?'clockwise from Eye to Tongue':'backwards from Tongue to Eye'}. ${network.shelters?'A refuge buys you a fourth pour.':''}</p>
+      <p class="reef-guide">${kept?api.echo.from+' keeps one drop at home in each pour. Choose a shell with at least two drops. Pass the rest':'Pick a shell to pour all its drops'}, one per shell, ${dir>0?'clockwise from Eye to Tongue':'backwards from Tongue to Eye'}. ${network.shelters?'A refuge buys you a fourth pour.':''}</p>
       <div class="reef-tools"><span class="mono"></span><button type="button" class="text-button">Undo pour</button></div>
       <div class="reef-note" role="status" aria-atomic="true"></div>
       <button type="button" class="primary reef-send full"></button>
@@ -110,12 +110,13 @@
       const pools=history.at(-1), moves=history.length-1, kind=reading(pools,round,mark);
       const [choice,detail,message]=outcomes[round][kind];
       const wait=122+round*410+Math.max(...pools)*110+network.fractures*93;
-      answer={choice,message,kind,wait,state:{pools}};
+      answer={choice,message:kept?message+' We saved a drop for '+api.echo.from+'. No two shores remember the same rain.':message,
+        kind,wait,state:kept?{pools,anchored:true}:{pools}};
       shells.forEach((b,i)=>{
         const marked=round===2&&mark===i;
         b.firstElementChild.innerHTML=shell(i,pools[i],marked);
         b.setAttribute('aria-label',names[i]+(marked?', marked':'')+', '+pools[i]+' drops. Pour into '+names[(i+dir+5)%5]+' and onward');
-        b.disabled=!pools[i]||moves>=maxMoves;
+        b.disabled=pools[i]<=kept||moves>=maxMoves;
         b.classList.toggle('reef-dry',!pools[i]);
       });
       undo.disabled=!moves;
@@ -125,7 +126,7 @@
       submit.disabled=!moves;
     }
     shells.forEach((b,i)=>b.onclick=()=>{
-      history.push(release(history.at(-1),i,dir));refresh();
+      history.push(release(history.at(-1),i,dir,kept));refresh();
       if(b.disabled&&b.matches(':focus-visible'))undo.focus();
     });
     undo.onclick=()=>{history.pop();refresh();};

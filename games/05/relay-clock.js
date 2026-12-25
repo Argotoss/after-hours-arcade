@@ -19,13 +19,21 @@
         append(e.confirmed,e.peer.id,'received','Link confirmed by '+e.peer.name,['contact-report',index]);
       }
     }
+    for(const key of C.keys){
+      const log=v.log.filter(e=>e.key===key).map(e=>C.packet(model,e));
+      for(const {e,end} of C.spans(log,false)){
+        if(end!==e.act+C.beaconYears(e))continue;
+        if(end<=U.END)append(end,e.from.id,'source','Beacon fades on '+e.from.name);
+        if(end+e.from.delay<=U.END)append(end+e.from.delay,e.from.id,'received','Beacon fades in light from '+e.from.name);
+      }
+    }
     for(const [index,run] of Kiln.visible(model,{...v,now:U.END}).entries()){
       append(run.sent,1,'sent','Letter to Silex');
       append(run.delivered,1,'source','Letter reaches Silex');
       append(run.received,1,'received','Receipt from Silex',['kiln-read',index]);
       for(const e of run.disclosures){
         const id=C.sites[e.key];
-        append(e.at,id,'source',model.stars[id].name+' is named in public');
+        append(e.at,id,'source',model.stars[C.sites[e.via]].name+' publishes '+model.stars[id].name+'’s address');
         append(e.heard,id,'received','Address heard for '+model.stars[id].name);
       }
     }

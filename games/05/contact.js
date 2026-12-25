@@ -2,6 +2,14 @@
 (function(root){
   'use strict';
   const C=Chorus, ports=MindPorts;
+  const borrowed={
+    unlit:['Another shadow can cross the rim without tearing it.','Two children can leave with a shared way back.','A stranger can carry words even if every road is closed.'],
+    reef:['Pour without emptying the source shell.','Hold back one drop in every shell you pour.','Pour without letting the marked name run dry.'],
+    salt:['A second tongue can hide a public cry or keep a family together.','A second tongue can keep a divided colony together or carry a private bud.','A second tongue changes who will hear the child.'],
+    glass:['A distant dissenter can sign when all three panes agree.','An erased vote can survive on a foreign pane.','Distant glass can hold two separated minds together.'],
+    kites:['Bank an extra drop of rain for the next feeding.','Feed the flocks one extra drop of rain.','A foreign wind adds one unit of lift.'],
+    tides:['A second bell reveals the midwater mooring at once.','Two bells can turn a weapon into a rescue.','The second bell lets you change a single nursery at a time.']
+  };
   function create(a,p){
     const {action:btn,fmt,escape:esc,$,U}=a;
     const {modal,close,foot}=p;
@@ -57,19 +65,21 @@
       close();a.data.mode=a.view.previous;a.load(a.data,true);
     }
     function hub(){
-      const {events,returned,network,waiting,unread,nodes}=state();
+      const sky=state(),{events,returned,network,waiting,unread,nodes}=sky;
       const transfers=Couriers.observe(a.model,a.view,true);
       const navigation=a.view.log.length||a.data.contactBackup?`<nav class="relay-shortcuts" aria-label="Contact records">
         ${a.view.log.length?btn('contact-log',icon('history')+' Dispatches','text-button'):''}
+        ${returned?btn('listening',icon('wave')+' Would we hear them?','text-button','hub'):''}
         ${transfers.length?btn('couriers',icon('route')+' Inheritance · '+transfers.length,'text-button'):''}
         ${a.data.contactBackup?btn('contact-compare',icon('swap')+' Compare histories','text-button'):''}
       </nav>`:'';
       const sites=entries().map(key=>{
         const log=events.filter(e=>e.key===key),last=log.at(-1),waiting=last&&!last.home;
+        const gift=log.length<3?C.available(sky,key).length:0;
         const hint=waiting?fmt(last.arrived-a.view.now)+' yr to reply':last&&!last.seen?'New reply · '+log.length+' / 3':log.length?log.length+' / 3 · Read reply':'Open instrument';
         return btn('contact-site',`${seal(key,nodes[key].visible.length)}<span class="kicker">${station(key).name} · ${fmt(station(key).delay)} ly</span>
           <strong>${esc(ports[key].title)}</strong><small>${esc(ports[key].intro)}</small>
-          <span class="relay-status">${hint} ${icon('arrow')}${nodes[key].inbound.length?`<span title="Incoming links">${icon('route')} ${nodes[key].inbound.length}</span>`:''}</span>`,
+          <span class="relay-status">${hint} ${icon('arrow')}${gift?`<span title="Available to borrow">${icon('route')} ${gift} ${gift===1?'echo':'echoes'}</span>`:''}</span>`,
           'relay-site'+(last&&last.home&&!last.seen?' new':'')+(waiting?' awaiting':''),key);
       }).join('');
       modal('contact-hub',icon('radio')+' Contact · '+fmt(a.view.now)+' yr','The listening sea',`
@@ -77,6 +87,7 @@
         ${navigation}
         ${!returned?'<p class="intro">Here, minds survive long after radio falls quiet. Borrow their senses to answer them. Every exchange takes at least two light crossings. Other minds can hear from you while you wait.</p>':''}
         ${stats(network)}
+        ${network.voices?`<p class="fine">${sky.shining} of ${network.voices} annual beacons still lit in received light.</p>`:''}
         <div class="relay-projects">${Witness.link(a)}${KilnDesk.link(a)}</div>
         <div class="relay-options"><span>${returned} ${returned===1?'reply':'replies'} received · ${waiting.length} in flight</span>
         ${unread.length?btn('contact-site',unread.length+' unread · '+unread[0].from.name+' '+icon('arrow'),'text-button accent',unread[0].key):waiting.length?btn('contact-arrive','Next reply · '+waiting[0].from.name+' '+icon('step'),'text-button accent',waiting[0].key):''}</div>
@@ -86,9 +97,10 @@
         ${foot(btn('contact-exit',icon('left')+' Return to '+(a.view.previous==='case'?'investigation':'sandbox'),'text-button')+map())}`,'wide');
     }
     function report(id){
-      const e=state().events[Number(id)];
+      const sky=state(),e=sky.events[Number(id)];
       if(!e?.connected)return hub();
-      const transit=e.joined-e.act;
+      const transit=e.joined-e.act,recipient=sky.nodes[e.peerKey];
+      const ready=!sky.future&&a.view.now<=C.latest&&recipient.sent.length<3&&!recipient.waiting&&C.available(sky,e.peerKey).includes(e);
       modal('contact-report',icon('route')+' Confirmed link · '+fmt(e.confirmed),
         e.from.name+' → '+e.peer.name,`
         <section class="relay-letter">${seal(e.peerKey,1)}
@@ -97,6 +109,7 @@
           <small>${fmt(transit)} yr between worlds · ${fmt(e.peer.delay)} yr for confirmation</small>
         </section>
         <p class="intro">A tablet can now travel straight from ${e.from.name} to ${e.peer.name} without passing through the observer or naming its passengers in public.</p>
+        ${ready?`<p class="relay-gift">${e.peer.name} can borrow this echo once. ${borrowed[e.peerKey][recipient.sent.length]} ${btn('contact-borrow','Try the echo '+icon('arrow'),'text-button accent',e.index)}</p>`:''}
         <p class="fine">The channel opened in ${fmt(e.joined)}. Its confirmation reached us ${fmt(e.confirmed-e.arrived)} years after the first reply.</p>
         ${foot(back()+btn('contact-site','Visit '+e.peer.name,'secondary',e.peerKey)+btn('kiln','Plan a route '+icon('arrow'),'primary'))}`);
     }
@@ -113,7 +126,7 @@
         ${x.connected?`<p>${RelayStories.bridge(x)}</p>`:''}
       </div>`;
       const line=log.filter(x=>x.home).reverse().map((x,i)=>`<section class="relay-letter">${seal(key,log.filter(t=>t.home).length-i)}<div class="kicker">${esc(x.choice)} · ${fmt(x.arrived)}</div>
-        <blockquote>${esc(x.message)}</blockquote>${Impressions.figure(x)}<small>${C.names[x.kind]}${x.peer?' → '+x.peer.name:''} · ${fmt(x.arrived-x.sent)} yr round trip</small>${connection(x)}</section>`).join('');
+        <blockquote>${esc(x.message)}</blockquote>${Impressions.figure(x)}<small>${C.names[x.kind]}${x.peer?' → '+x.peer.name:''} · ${fmt(x.arrived-x.sent)} yr round trip${x.kind==='voice'?' · Up to '+fmt(C.beaconYears(x))+' annual flashes':''}</small>${x.donor?`<p class="relay-gift">${icon('route')} Borrowed from ${x.donor.name} · A private return path is open.</p>`:''}${connection(x)}</section>`).join('');
       const now=a.view.now,pct=(now-e.sent)/(e.arrived-e.sent)*100;
       const flight=`<div class="relay-flight"><span class="kicker">${esc(e.choice)}</span>
         <h3>${fmt(e.arrived-now)} years to reply</h3><div class="relay-beam"><i style="width:${pct}%"></i></div>
@@ -125,40 +138,66 @@
         <p>${ending}</p></aside>`:'';
       const kiln=e.home&&new Set(state().events.filter(x=>x.home).map(x=>x.key)).size>=3?KilnDesk.link(a):'';
       const evidence=e.home?Witness.link(a):'';
+      const disclosures=KilnDesk.notices(a,key,true).map(item=>`<p class="kiln-index">${item.note}</p>`).join('');
       const projects=kiln||evidence?'<div class="relay-projects">'+evidence+kiln+'</div>':'';
       const control=!e.home?btn('contact-arrive','Jump to reply '+icon('step'),'primary',key):log.length<3?btn('contact-write','Answer again '+icon('arrow'),'primary',key):btn('contact-hub','Other minds '+icon('arrow'),'primary');
-      modal('contact-site',mast(key,log.length),esc(ports[key].title),(!e.home?flight:'')+CourierDesk.list(a,key)+line+closing+incoming(key)+projects+
+      modal('contact-site',mast(key,log.length),esc(ports[key].title),(!e.home?flight:'')+CourierDesk.list(a,key)+line+closing+disclosures+incoming(key)+projects+
         `<div class="relay-record-controls">${btn('contact-log',icon('history')+' Dispatches','text-button')}
         ${btn('contact-change','Try another choice','text-button',e.index)}</div>`+foot(back()+map()+control),'wide');
     }
-    function instrument(key){
+    function borrow(id){
+      const e=state().events[Number(id)];
+      if(!e?.connected)return hub();
+      instrument(e.peerKey,e.index);
+    }
+    function instrument(key,chosen,peerKey){
       if(!ports[key])return hub();
       a.select(C.sites[key],true);
-      const {events,network,future}=state(),log=events.filter(e=>e.key===key),s=station(key);
+      const sky=state(),{events,network,future}=sky,log=events.filter(e=>e.key===key),s=station(key);
       if(log.length===3||log.some(e=>!e.home))return site(key);
       if(future||a.view.now<C.start||a.view.now>C.latest){
-        modal('contact-past',icon('clock')+' Contact','Outside the sending window',
-          `<p>Your recorded choices are safe. Resume from the last dispatch to continue. Relays open in year ${fmt(C.start)} and close in ${fmt(C.latest)}.</p>`+
-          ContactArchive.options(a)+foot(back()+btn('contact-resume','Resume contact','primary',key)));
+        const lateOrder=C.lastSent(a.view)>C.latest;
+        const help=lateOrder?'An archive order was filed after the relays closed. Branch at the last sending year to continue with the original intact.':
+          'Resume at your latest order to continue, or branch before a recorded decision.';
+        modal('contact-past',icon('clock')+' Contact',future?'Earlier in the record':'Outside the sending window',
+          `<p>${help} Relays open in year ${fmt(C.start)} and close in ${fmt(C.latest)}.</p>`+
+          ContactArchive.options(a)+foot(back()+(lateOrder?map():btn('contact-resume','Resume contact','primary',key))));
         return;
       }
       const peers=entries().filter(k=>k!==key).sort((x,y)=>U.distance(station(x),s)-U.distance(station(y),s));
+      const gifts=C.available(sky,key),echo=gifts.find(e=>e.index===chosen);
+      const offer=gifts.length?`<section class="relay-gift">
+        <label for="mind-borrow">${icon('route')} Borrow a confirmed echo</label>
+        <select id="mind-borrow"><option value="">Work alone</option>
+          ${gifts.map(e=>`<option value="${e.index}" ${e===echo?'selected':''}>${e.from.name} · ${esc(e.choice)}</option>`).join('')}</select>
+        <p>${borrowed[key][log.length]} A borrowed echo opens a private path back to its sender when the reply arrives. Changing this setting resets the unsent instrument. Each echo can be sent once.</p>
+      </section>`:'';
       modal('contact-write',mast(key,log.length+1),esc(ports[key].title),`
         <p class="intro">${esc(ports[key].intro)}</p>
         <div class="relay-route-head"><span class="relay-tools">${back()}${speaker()}</span>
         <label class="relay-peer">Link target
           <select id="mind-peer">${peers.map(k=>`<option value="${k}">${station(k).name} · ${fmt(U.distance(s,station(k)))} ly</option>`).join('')}</select>
         </label></div>
-        ${incoming(key)}<div id="mind-desk"></div>
+        ${offer}${incoming(key)}<div id="mind-desk"></div>
         <p class="fine">If this exchange opens a peer link, it will travel to the selected target. A reply is never instant. You can jump to its arrival.</p>
         ${foot(back()+map())}`,'wide');
       const host=$('mind-desk');
-      const context={round:log.length,site:s.name,year:a.view.now,delay:s.delay,network,
+      if(peers.includes(peerKey))$('mind-peer').value=peerKey;
+      if(gifts.length)$('mind-borrow').onchange=event=>{
+        const choice=event.target.value;
+        instrument(key,choice===''?undefined:Number(choice),$('mind-peer').value);
+        $('mind-borrow')?.focus({preventScroll:true});
+      };
+      const context={echo:echo?{from:echo.from.name,key:echo.key}:null,round:log.length,site:s.name,year:a.view.now,delay:s.delay,network,
         state:JSON.parse(JSON.stringify(log.at(-1)?.state||{})),
         send(payload){
           if(!host.isConnected||a.data.mode!=='contact')return;
-          const record=C.prepare(a.model,a.view,key,payload,$('mind-peer').value);
-          if(!record)return;
+          const record=C.prepare(a.model,a.view,key,payload,$('mind-peer').value,echo?.index);
+          if(!record){
+            modal('contact-error',icon('radio')+' Contact','The signal stayed here',
+              '<p>The instrument could not seal this exchange. Your earlier dispatches are intact.</p>'+foot(back()+btn('contact-write','Reopen instrument','primary',key)));
+            return;
+          }
           a.view.log.push(record);a.save(true);a.render();a.cue('select');site(key);
         }};
       ports[key].mount(host,context);
@@ -180,9 +219,11 @@
       site(key);
     }
     function resume(key){
-      a.go(C.lastSent(a.view),true,true);site(key);
+      const last=C.lastSent(a.view);
+      if(last>C.latest)return p.open('contact-change','gate');
+      a.go(last,true,true);site(key);
     }
-    return {contact:enter,'contact-report':report,'contact-radio':radio,'contact-sound':sound,'contact-exit':exit,'contact-hub':hub,'contact-site':site,'contact-arrive':arrive,'contact-write':instrument,'contact-resume':resume};
+    return {contact:enter,'contact-borrow':borrow,'contact-report':report,'contact-radio':radio,'contact-sound':sound,'contact-exit':exit,'contact-hub':hub,'contact-site':site,'contact-arrive':arrive,'contact-write':instrument,'contact-resume':resume};
   }
   function reading(node,received,listed){
     const e=node.sent.at(-1), done=node.visible.length;
@@ -200,6 +241,9 @@
     }else if(node.inbound.length){
       body=node.inbound.at(-1).from.name+' sent this world a link. '+body;
     }
+    if(node.visible.at(-1)?.kind==='voice'){
+      body+=node.beacon?' Its annual beacon is still visible.':' Only a recording of its beacon remains.';
+    }
     if(listed)body+=' Its home address is public.';
     return {button,label,body,tag:(received?'Heard ':'Source ')+done+'/3'};
   }
@@ -208,8 +252,9 @@
     const key=C.keyAt(s.id);
     if(key&&ports[key]){
       const impression=reading(relay.nodes[key],a.view.received,relay.publicHomes.has(key));
-      return {...impression,icon:'radio',status:radio?'Radio live':'Radio quiet',
-        action:'contact-site',value:key,lit:radio};
+      const shining=relay.nodes[key].beacon;
+      return {...impression,icon:'radio',status:shining?'Beacon lit':radio?'Radio live':'Radio quiet',
+        action:'contact-site',value:key,lit:shining||radio};
     }
     if(s.id===1){
       return {...relay.chamber,icon:'star',label:'Firing chamber',lit:relay.chamber.fired&&!relay.chamber.late};
@@ -266,10 +311,12 @@
   }
   function summary(a){
     if(a.data.mode!=='contact')return '';
-    const {network:n,waiting}=C.observe(a.model,a.view);
+    const {network:n,waiting,events,shining}=C.observe(a.model,a.view);
+    const echoes=events.filter(e=>e.visible&&e.donor);
     const journeys=Couriers.observe(a.model,a.view);
     return `<section class="finding"><div class="kicker amber">${icon('radio')} Contact channels</div>
-      <p>${n.voices} beacons · ${n.links} links · ${n.shelters} refuges · ${n.fractures} divisions</p>
+      <p>${shining} of ${n.voices} beacons still lit · ${n.links} links · ${n.shelters} refuges · ${n.fractures} divisions</p>
+      ${echoes.length?`<p>Borrowed paths · ${echoes.map(e=>e.from.name+' → '+e.donor.name).join(' · ')}</p>`:''}
       ${journeys.length?`<p>${journeys.length} archives · ${journeys.filter(c=>c.accepted&&!c.expired).length} awake · ${journeys.filter(c=>c.phase==='lost').length} unanswered</p>`:''}
       <p class="fine">${waiting.length} waiting for an answer. These channels are independent of the original radio survey.</p>
       <div class="relay-record-controls">${a.action('contact-hub','Open contact '+icon('arrow'),'text-button accent')}
@@ -287,10 +334,11 @@
     const {escape:esc,action:btn,fmt}=a;
     const node=C.observe(a.model,a.view).nodes[key];
     const rows=node.sent.map(e=>({year:e.sent,text:esc(e.choice),
-      note:e.home?esc(e.message):e.visible?'The source has changed. Its words are still in flight.':'The receiver is waiting for light.',
+      note:e.home?esc(e.message)+(e.donor?' · Borrowed from '+e.donor.name+'.':''):e.visible?'The source has changed. Its words are still in flight.':'The receiver is waiting for light.',
       source:e.act,arrival:e.arrived}));
     for(const e of node.inbound)rows.push({year:e.joined,text:'Link from '+e.from.name,
       note:e.confirmed<=a.view.now?RelayStories.bridge(e):'A private channel has opened. Its confirmation is crossing to the observer.',source:e.joined,arrival:e.confirmed});
+    rows.push(...KilnDesk.notices(a,key));
     return `<div class="section-heading kicker">First contact · ${esc(ports[key].title)}</div>
       ${rows.length?'<ol class="chronicle">'+rows.sort((x,y)=>x.year-y.year).map(e=>`<li><strong>${e.text}</strong>
       <p>${e.note}</p><div class="dates">${btn('history-at','Source '+fmt(e.source),'time-link',e.source)}

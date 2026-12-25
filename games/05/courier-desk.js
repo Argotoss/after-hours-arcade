@@ -127,7 +127,7 @@
         ${c.order?btn('contact-change','Try a different pulse in a new history','text-button accent','pulses:'+a.view.pulses.indexOf(c.order)):''}
         ${locked?ContactArchive.options(a):''}
         ${foot(back(key)+see+arrival+(!locked&&!beyond?review:'')+actions)}
-        ${c.expired?btn('courier-receipt','Revisit the first imprint '+icon('arrow'),'text-button accent',key):known&&c.contact+c.lifetime+c.lag<=U.END?btn('courier-last','Visit the final imprint '+icon('arrow'),'text-button accent',key):''}`,'wide');
+        ${c.expired?btn('courier-receipt','Revisit the first imprint '+icon('arrow'),'text-button accent',key):known&&c.contact+c.lifetime+c.lag<=U.END?btn('courier-last','Visit its first silent year '+icon('arrow'),'text-button accent',key):''}`,'wide');
       if(!canAim)return;
       const slider=$('courier-year'),out=$('courier-dispatch'),summary=$('courier-result'),send=$('courier-send');
       const lo=Math.max(t,c.landing-2*c.lag),hi=Math.max(lo+1,Math.min(U.END-2*c.lag,c.finish+Math.ceil(c.lag*.5)));

@@ -42,7 +42,7 @@
     if(e.key==='glass'){
       const panes=['Dawn','Noon','Dusk'],lone=unit(s.lone,2),gap=unit(s.gap,2,1);
       const front=unit(s.front,2),seated=s.seated===true;
-      let label=panes[lone]+' dissents · '+(seated?'seated':'unseated');
+      let label=panes[lone]+(s.proxy===true?' carries a foreign vote · ':' dissents · ')+(seated?'seated':'unseated');
       if(s.front!==undefined)label+=' · '+panes[front]+' in front';
       if(s.gap!==undefined)label+=' · '+['overlap','touch','part'][gap];
       return {label,read:x=>{
@@ -60,6 +60,7 @@
       const rain=s.gold!==undefined;
       const load=bits(unit(s.cargo,7),3),carried=['dawn','rain','dusk'].filter((_,i)=>load[i]);
       let label='Dawn '+a+' · Dusk '+b;
+      if(s.extraRain)label+=' · '+unit(s.extraRain,2)+' borrowed drops';
       if(rain)label+=' · rain '+unit(s.gold,3)+' / '+unit(s.blue,3);
       if(s.cargo!==undefined)label+=' · '+(carried.join(' + ')||'empty sail');
       return {label,read:x=>{
@@ -89,10 +90,11 @@
       const v=Math.max(.012,Math.min(1,read(x)));
       return [v,Math.min(v*.8,phase)];
     });
-    return {points,label,color:RelayArt.colors[e.key]};
+    const echo=e.donor?RelayArt.colors[Chorus.keyAt(e.donor.id)]:null;
+    return {points,label,color:RelayArt.colors[e.key],echo};
   }
   function figure(e){
-    const {points,label,color}=samples(e,165);
+    const {points,label,color,echo}=samples(e,165);
     const bars=points.map(([v,g],i)=>{
       const r=(v*19).toFixed(1),y=(g*19).toFixed(1);
       return 'M'+(1+3*i)+' -'+r+'V-'+y+'M'+(1+3*i)+' '+y+'V'+r;
@@ -101,15 +103,20 @@
       <svg viewBox="0 -22 495 44" preserveAspectRatio="none" aria-hidden="true">
         <path stroke="currentColor" opacity=".18" d="M0 0H495M0-12H495M0 12H495"/>
         <path d="${bars}" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.45"/>
+        ${echo?`<path d="M0 0H495" stroke="${echo}" stroke-dasharray="2 7" stroke-width="2.5"/>`:''}
       </svg><figcaption>${label}</figcaption></figure>`;
   }
   function plot(g,w,h,e){
-    const {points,color}=samples(e,Math.max(1,Math.floor(w/2)));
+    const {points,color,echo}=samples(e,Math.max(1,Math.floor(w/2)));
     g.save();g.strokeStyle=color;g.lineWidth=1.12;g.lineCap='round';g.translate(1,h/2);
     points.forEach(([v,gap],i)=>{
       const r=v*h*.46,y=gap*h*.46;
       g.beginPath();g.moveTo(i*2,-r);g.lineTo(i*2,-y);g.moveTo(i*2,y);g.lineTo(i*2,r);g.stroke();
     });
+    if(echo){
+      g.strokeStyle=echo;g.lineWidth=2;g.setLineDash([1,7]);
+      g.beginPath();g.moveTo(0,0);g.lineTo(w,0);g.stroke();
+    }
     g.restore();
   }
   root.Impressions={figure,plot};

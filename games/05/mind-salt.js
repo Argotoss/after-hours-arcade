@@ -140,14 +140,31 @@
             'At her core, ' + grains[seed].trace + '. Keeping the shell means hollowing her out.'][round];
         return;
       }
-      const [kind, years, forecast, reply, inverted] = exchanges[round][round === 2 ? pick : bath];
+      let [kind, years, forecast, reply, inverted] = exchanges[round][round === 2 ? pick : bath];
       const hollow = round === 2 && bath === seed;
       // Etching down to a buried seed takes six millennia in a single channel.
       const wait = Math.ceil((years + (hollow ? 6000 : 0)) / (1 + veins));
       const choice = round === 0 ? 'Dissolve ' + grains[bath].noun :
         round === 1 ? 'Seed with ' + grains[pick].noun + ' · dissolve ' + grains[bath].noun :
         (hollow ? 'Keep the shell' : 'Keep the seed') + ' · ' + grains[pick].label;
-      const message = round === 1 ? reply(grains[pick].trace) : hollow ? inverted : reply;
+      let message = round === 1 ? reply(grains[pick].trace) : hollow ? inverted : reply;
+      if(api.echo){
+        const quiet = kind==='voice'||kind==='link';
+        kind = quiet ? 'shelter' : 'link';
+        forecast = quiet ? 'A second tongue catches the taste before it leaves the bed. The question stays private.' :
+          'A second tongue carries the taste to a neighboring world. The lost grain becomes a bridge.';
+        const memory=grains[round===2?pick:bath].trace;
+        const place=api.echo.from;
+        message = quiet ? [
+          'We asked after her without opening a mouth. Somewhere in the salt of '+place+' there is a small room with '+memory+' inside.',
+          'The bud has no ears for the sky. When we knock with '+memory+' it opens one white door.',
+          'I have a tongue that only '+place+' can hear. I keep '+memory+' on the quiet side.'
+        ][round] : [
+          'Something under another sea has learned to taste '+memory+'. We spit into the rain and it knows to answer.',
+          'The first thing the bud tasted was '+memory+'. The second was a stranger tasting it back.',
+          'I lift '+memory+' to the roof of my mouth. At the other end of the sky a grain turns over in its sleep.'
+        ][round];
+      }
       get('reading').innerHTML = `<strong>${choice}</strong> · ${forecast}
         <small>${effects[kind]} · ${wait.toLocaleString('en-US')} yr to taste${veins ? ' · ' + (veins + 1) + '× faster via links' : ''}</small>`;
       payload = {choice,kind,wait,message,state:{lost:[...past,bath],seed:round === 2 ? seed : pick}};

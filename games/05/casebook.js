@@ -117,6 +117,7 @@
       const other={seed:current().seed,params:{...current().params,...params}};
       const run=U.build(other.seed,other.params);
       const old=U.airtime(a.model,U.EPOCH),next=U.airtime(run,U.EPOCH);
+      const miss=model=>a.escape(Listening.radioWatch(model,U.EPOCH).miss);
       const scale=Math.max(old,next,1);
       const duration=t=>t>=U.GY?(t/U.GY).toFixed(2)+' Gyr':(t/U.MY).toFixed(2)+' Myr';
       const ratio=next/Math.max(1,old);
@@ -125,7 +126,8 @@
         <div class="kicker accent">${icon('sliders')} Change one condition</div><strong>${label}</strong>
         <div class="counter-row"><span>Original</span><div class="meter"><i style="width:${100*old/scale}%"></i></div><b>${duration(old)}</b></div>
         <div class="counter-row"><span>Altered</span><div class="meter"><i style="width:${100*next/scale}%"></i></div><b>${duration(next)}</b></div>
-        <p class="fine">${result}. Airtime adds up all years of radio received from each world by 8.420 Gyr, including overlapping broadcasts.</p></section>`;
+        <p class="fine">${result}. Airtime adds up all years of radio received from each world by 8.420 Gyr, including overlapping broadcasts.</p>
+        <p class="fine">Chance of hearing nothing in a 100-year watch during the preceding billion years · ${miss(a.model)} original → ${miss(run)} altered.</p></section>`;
       return {chart,other};
     }
     function submit(){

@@ -36,7 +36,7 @@
     const past = shared ? 'hung the bell between two nurseries' : high ? 'raised the bell to the shaft' :
       state.high === false ? 'hid the bell at the vent' : 'moored a bell for the nursery';
     const lastOrder = typeof state.order === 'string' && Object.hasOwn(endings, state.order) ? state.order : '';
-    const meaning = endings[lastOrder]?.[0] || 'the sound of home';
+    const meaning = state.rescued === true ? 'a rescue' : endings[lastOrder]?.[0] || 'the sound of home';
     const title = ['The loose end', 'The last sound first', 'Who inherits the bell?'][round];
     const scene = [
       'A diver has cut the nursery wire. One bell of air clings to the loose end. Where you moor it decides who hears the young sleeping.',
@@ -81,7 +81,7 @@
     if (round === 0) {
       // Both extremes leave a standing wave in the local model. There is no
       // need to send (or receive) a message to discover the midpoint.
-      let sounded = 0;
+      let sounded = api.echo ? 3 : 0;
       panel.innerHTML = `<div class="tides-field">${ocean(uid)}
         <input type="range" min="0" max="12" value="6" step="1" class="tides-depth" aria-label="Tow the air bell left to the shaft or right to the vent"></div>
         <div class="tides-pair">${key('raise','Shaft · broadcast')}${key('share','Midwater · share')}${key('sink','Vent · conceal')}</div>`;
@@ -104,7 +104,7 @@
         get('raise').setAttribute('aria-pressed', up);
         get('share').setAttribute('aria-pressed', mid);
         get('sink').setAttribute('aria-pressed', pos === 12);
-        const echo = found ? ' Both ends rang. Try the new mooring at six fathoms.' : ' Try both ends to feel for another mooring.';
+        const echo = api.echo ? ' A distant bell has already found the middle.' : found ? ' Both ends rang. Try the new mooring at six fathoms.' : ' Try both ends to feel for another mooring.';
         if (mid) {
           preview('A shared lullaby', 'Two echoes meet at six fathoms. A nursery across the sea can sing the other half.', {
             choice:'Share the bell', kind:'link', wait:460, state:{shared:true},
@@ -163,6 +163,13 @@
               'Strike the remaining sound to learn what your first gift meant.'][order.length]);
           return;
         }
+        if(api.echo && order === '120'){
+          preview('A rescue', 'A second bell takes the force of the blow. The young can follow the echo into another sea.', {
+            choice:'Open a water door', kind:'link', wait:1550, state:{high,shared,order,rescued:true},
+            message:'It should have been the sound that cut the nursery in half. Under it we heard the knock of '+api.echo.from+'. The ice opened like a door.'
+          });
+          return;
+        }
         const [reading, detail, kind, wait, message] = endings[order];
         const choice = reading.replace(/^a (.)/, (_, initial) => initial.toUpperCase());
         const lullaby = shared ? 'A shared' : high ? 'A public' : state.high === false ? 'A private' : 'Your';
@@ -181,10 +188,11 @@
           ${eddy()}
           ${loop(5, i => key('pool', pearl(i) + '<span>' + (i+1) + '</span>'))}
         </div>
-        <div class="tides-strip"><span>Choose a pattern. Tap a pool to flip it and both neighbors. Pools 1 and 5 touch.</span>${key('hint','Hint')}</div>`;
+        <div class="tides-strip"><span>Choose a pattern. ${api.echo?'A foreign bell holds the neighbors still. Each tap flips one pool.':'Tap a pool to flip it and both neighbors. Pools 1 and 5 touch.'}</span>${key('hint','Hint')}</div>`;
       const pools = [...panel.querySelectorAll('.tides-pool')], goals = [...panel.querySelectorAll('.tides-goal')];
-      const flip = i => (1 << i) | (1 << ((i+1)%5)) | (1 << ((i+4)%5));
+      const flip = i => api.echo ? (1 << i) : (1 << i) | (1 << ((i+1)%5)) | (1 << ((i+4)%5));
       function nextRipple(difference) {
+        if(api.echo)return pools.findIndex((_, i) => difference & (1<<i));
         // On this five-pool ring, a tap and the two opposite taps invert one bit.
         let moves = 0;
         for (let i=0; i<5; i++) if (difference & (1<<i)) {

@@ -189,6 +189,7 @@
       modal('stats',icon('bars')+' '+lens()+' · '+units(a.view.now),'Survey statistics',`
         <p class="intro">${a.model.seed} · ${U.COUNT} sampled systems · ${v.ended} ended transmissions</p>
         ${Contact.summary(a)}
+        ${btn('listening',icon('wave')+'<span>Would we hear them?</span>'+icon('arrow'),'watch-launch','stats')}
         <div class="measurements">${list}</div>
         <p class="fine">Counts use the selected time perspective. Outposts are one-way settlements. ${a.mask()?'The casebook reveals the causes of the lost carriers after three traces.':'The last three rows divide all ended transmissions by their first cause.'}</p>
         ${foot(btn('sight',icon('light')+' Perspective','secondary')+btn(a.isCase()?'casebook':'lab',a.isCase()?'Open casebook':'Compare scenarios','primary'))}`);
@@ -225,11 +226,14 @@
           <h3>Years, distances and light</h3>
           <p>One kyr is a thousand years, one Myr a million, one Gyr a billion. A signal takes one year per light-year. The disk is shown at a tilt. Distances use the unprojected plane. The scale follows the long axis.</p>
           <p>Received light shows the source at the current year minus its light-travel delay. Actual events show the simulated state at that year. The casebook keeps any notes you already decoded when you rewind. The deduction always uses the received survey at 8.420 Gyr.</p>
+          <h3>A stranger’s chances</h3>
+          <p>In Survey statistics, choose <strong>Would we hear them?</strong> to slide a short watch across all elapsed time. The instrument counts possible start years exactly. In Contact you can compare public signals alone with a receiver that has access to private mail.</p>
           <h3>Where the filter acts</h3>
           <p>Life may arise on a world. Emergence controls which living worlds develop technology. A mature biosphere is at least 4.5 Gyr old. Each caller gets one continuous radio window. A random catastrophe can destroy it while on air.</p>
           <p>On first reception, a cooperative listener prepares a reply for 500 years. Others may go silent after deliberation. If several voices arrive by switch-on, the nearest wins. A received reply is counted as contact. When a carrier ends peacefully, the model stops following that society.</p>
           <h3>Six other ways to speak</h3>
           <p>In Contact, six minds keep a second channel after ordinary radio. Each dispatch travels at light speed, waits for a decision, then travels back. A peer link takes a separate crossing from the sender to the partner. Its confirmation reaches the observer from that partner. Only returned answers affect your next instrument. The map can preview actual changes before the answer arrives.</p>
+          <p>After confirmation the receiving world can borrow that echo once. Each instrument uses it differently. Pick it before adjusting the controls. When the borrowed reply returns, a tablet can take the same path in reverse. Mint arrows follow the original link. A gold arrow points back.</p>
           <h3>An inheritance in flight</h3>
           <p>After three exchanges, one archive sets sail. The final choice selects its route and listening windows. A public beacon keeps a long watch, a refuge listens briefly, a division opens two different receivers and a link moves the launch site. Each design travels at a fixed 2 to 9 percent of light speed. The archive is an artifact, separate from ordinary radio and settlement counts.</p>
           <p>Use Align or set the emission year manually. One pulse can wake an archive. You can retune until the pulse leaves. The imprint lasts one million years plus three for each beacon choice, two for each link and five for each refuge.</p>
@@ -325,7 +329,7 @@
       checkpoint:()=>Store.load('checkpoint')||Store.protectedCopy('checkpoint')!==null?confirm('checkpoint'):checkpoint(),
       restore:()=>confirm('restore'),reset:()=>confirm('reset'),'confirm-change':applySave,
       adopt:()=>confirm('adopt'),'export-original':exportSave,export:()=>exportSave(),import:()=>$('import-file').click(),
-      ...book.handlers,...lab.handlers,...glimpse.handlers,...ReplyWindow.create(a,panels),...Contact.create(a,panels),...Witness.create(a,panels),...CourierDesk.create(a,panels),...ContactArchive.create(a,panels),...ContactCompare.create(a,panels),...RelayClock.controls(a,panels),...KilnDesk.create(a,panels)
+      ...book.handlers,...lab.handlers,...glimpse.handlers,...ReplyWindow.create(a,panels),...Contact.create(a,panels),...Witness.create(a,panels),...Listening.create(a,panels),...CourierDesk.create(a,panels),...ContactArchive.create(a,panels),...ContactCompare.create(a,panels),...RelayClock.controls(a,panels),...KilnDesk.create(a,panels)
     };
     function keyboard(e){
       if(e.key!=='Enter'||e.target.tagName==='BUTTON'||e.isComposing)return;
